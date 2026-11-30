@@ -575,10 +575,15 @@ function ciz(){
   $('alt').innerHTML = 'Puanlar Danışman Takip ile birebir aynı kurallarla hesaplanır; her dakika kendiliğinden yenilenir.<br>Broker hesapları sıralamada yer almaz.';
 }
 function once(ts){
-  var dk = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 60000));
+  var t = new Date(ts).getTime(), dk = Math.max(0, Math.round((Date.now() - t) / 60000));
   if (dk < 1) return 'şimdi'; if (dk < 60) return dk + ' dk önce';
-  var sa = Math.floor(dk / 60); if (sa < 24) return sa + ' sa önce';
-  var g = Math.floor(sa / 24); return g === 1 ? 'dün' : g + ' gün önce';
+  /* Takvim günü İstanbul saatine göre: 33 saat önceki pazar gösterimi "dün" değil "Pazar" yazsın */
+  var TR = 3 * 3600000, g0 = Math.floor((Date.now() + TR) / 864e5), g1 = Math.floor((t + TR) / 864e5), fark = g0 - g1;
+  var d = new Date(t + TR), ss = ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
+  if (fark <= 0) return Math.floor(dk / 60) + ' sa önce';
+  if (fark === 1) return 'dün ' + ss;
+  if (fark < 7) return ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'][d.getUTCDay()] + ' ' + ss;
+  return d.getUTCDate() + ' ' + ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'][d.getUTCMonth()];
 }
 var KAT = {gosterim:'gos',gosterim_imza:'gos',gosterim_coop:'gos',fzbo:'ara',etki:'ara',sunum1:'sun',sunum2:'sun',kibris_sunum:'kib',yetki:'yet',kapora:'yet',kapora_ortak:'yet',kapora_iste:'yet',
   story:'ic',story_ortak:'ic',sosyal_medya:'ic',sosyal_medya_ortak:'ic',brosur:'ara',emlak_nobet:'gos',egitim:'sun',yorum:'yor',musteri_kayit:'mus',musteri_not:'mus',kira_masasi:'mus',
