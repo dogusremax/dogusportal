@@ -267,7 +267,9 @@ function ciz(d){
     : '<div><strong style="font-size:3vh">Henüz hareket yok</strong><p>Günün ilk hamlesi kimden gelecek?</p></div>';
 
   /* Bant: sütunlarda zaten görünen gösterim, yetki, kapora ve kapanış hareketleri bantta yer almaz (Umut 17.11) */
-  bantCiz(akt.filter(function(a){ return !/^(gosterim|yetki|kapanis)|^kapora(_ortak)?$/.test(String(a.type)); }).slice(0, 24));
+  /* Kayan yazı yalnız bu haftayı gösterir: pazartesi 00:00 (İstanbul) sıfırlanır */
+  var hb = tr(); hb.setUTCHours(0,0,0,0); var hBas = hb.getTime() - ((hb.getUTCDay()+6)%7)*864e5 - 3*3600e3;
+  bantCiz(akt.filter(function(a){ return new Date(a.timestamp).getTime() >= hBas && !/^(gosterim|yetki|kapanis)|^kapora(_ortak)?$/.test(String(a.type)); }).slice(0, 24));
   /* Yeni gelen hareketleri ekranın ortasında kutla (ilk yüklemede değil) */
   if (SON_HAREKET !== null) akt.filter(function(a){ return String(a.timestamp) > SON_HAREKET && Date.now() - Date.parse(a.timestamp) < 20 * 60 * 1000; })
     .slice(0, 5).reverse().forEach(function(a){ KUYRUK.push(a); });   // yalnız son 20 dk, en çok 5 kutlama
@@ -276,7 +278,8 @@ function ciz(d){
 }
 function bantCiz(l){
   var imza = l.map(function(a){ return a.timestamp + a.type; }).join('|');
-  if (imza === BANT_IMZA || !l.length) return;
+  if (!l.length) { if (BANT_IMZA !== 'bos') { BANT_IMZA = 'bos'; $('bantIc').innerHTML = '<span class="ti"><b>Yeni hafta başladı</b><em>İlk hamle kimden gelecek?</em></span>'; bantBaslat(); } return; }
+  if (imza === BANT_IMZA) return;
   BANT_IMZA = imza;
   var parca = l.map(function(a){
     var t = TUR_AD[a.type] || ['•', a.type], pu = PUAN[a.type];
