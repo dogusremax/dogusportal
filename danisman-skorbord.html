@@ -349,7 +349,7 @@ function cipKur(){
     [].forEach.call($('sekme').children, function(x){ x.classList.toggle('on', x === t); });
     ['Hafta','Ay','Ceyrek'].forEach(function(n){ $('cip' + n).classList.toggle('gizli', TUR !== {Hafta:'hafta',Ay:'ay',Ceyrek:'ceyrek'}[n]); });
     var kutu = {hafta:'cipHafta', ay:'cipAy', ceyrek:'cipCeyrek'}[TUR];
-    if (kutu) sec($(kutu).firstElementChild); else { SECIM = null; yukle(true); }
+    if (kutu) sec($(kutu).firstElementChild); else { SECIM = null; yukle(true); bantGuncelle(true); }
   });
   ['cipHafta','cipAy','cipCeyrek'].forEach(function(id){
     $(id).addEventListener('click', function(ev){ var t = ev.target.closest('button'); if (t) sec(t); });
@@ -362,6 +362,7 @@ function cipKur(){
 function sec(btn, sessiz){
   if (!btn) return;
   SECIM = btn.dataset.v;
+  setTimeout(function(){ bantGuncelle(true); }, 0);
   [].forEach.call(btn.parentNode.children, function(x){ x.classList.toggle('on', x === btn); });
   if (!sessiz) { try { btn.scrollIntoView({block:'nearest', inline:'center'}); } catch(e){} }
   yukle(true);
@@ -594,10 +595,57 @@ var PUAN = {gosterim:3,gosterim_imza:5,gosterim_coop:3,fzbo:1,etki:2,sunum1:5,su
   kibris_davet_ortak:1.5,kibris_teyit_ortak:2.5,kibris_son_ortak:2.5,kibris_geldi_ortak:7.5,yorum:15};
 var BUYUK = {yetki:1,kapora:1,kapora_ortak:1,yorum:1,sunum2:1,kibris_geldi:1,kibris_geldi_ortak:1};
 var AKIS_SON = null, GORULEN = null;
-var BANT_IMZA = '';
+var BANT_IMZA = '', BANT_DONEM = null, BANT_AY = {}, BANT_AY_SURUYOR = {};
+/* Kayan yazı seçili dönemi gösterir (Hafta → o hafta, Ay → o ay, Çeyrek → o çeyrek, Tümü → en son hareketler).
+   Dönem İstanbul saatiyle başlar/biter; yeni hafta/ay/çeyrek başlayınca bant boşalır. */
+function donemAraligi(){
+  var TR = 3*3600e3, s;
+  if (TUR === 'hafta' && SECIM) { s = Date.parse(SECIM + 'T00:00:00Z') - TR; return [s, s + 7*864e5]; }
+  if (TUR === 'ay' && SECIM) { var y = +SECIM.slice(0,4), m = +SECIM.slice(5,7) - 1; return [Date.UTC(y, m, 1) - TR, Date.UTC(y, m + 1, 1) - TR]; }
+  if (TUR === 'ceyrek' && SECIM) { var qy = +SECIM.slice(0,4), qm = (+SECIM.slice(-1) - 1) * 3; return [Date.UTC(qy, qm, 1) - TR, Date.UTC(qy, qm + 3, 1) - TR]; }
+  return null;
+}
+function bantAyAl(ay){   // geçmiş dönem için o ayın hareketleri (bir kez çekilir, geçmiş aylar tarayıcıda saklanır)
+  if (BANT_AY[ay] || BANT_AY_SURUYOR[ay]) return;
+  var k = 'dtSkor:aktAy:' + ay, o = onbellekOku(k);
+  if (o && ay < ayKod(tr())) { BANT_AY[ay] = o.d; return; }
+  BANT_AY_SURUYOR[ay] = true;
+  getJSON(DT_API + '?action=toplanti&k=' + KEY + '&ay=' + ay, 40).then(function(x){
+    BANT_AY[ay] = (x && x.activities) || [];
+    if (ay < ayKod(tr())) onbellekYaz(k, BANT_AY[ay]);
+    BANT_AY_SURUYOR[ay] = false; bantGuncelle(true);
+  }).catch(function(){ BANT_AY_SURUYOR[ay] = false; });
+}
+function bantGuncelle(yeniVeri){
+  var ar = donemAraligi(), simdi = Date.now();
+  var gecerli = function(a){ var k = KISILER[a.consultantId]; return k && !k.isAdmin && !k.hiddenFromRanking; };
+  var hepsi = (AKIS_SON || []).slice(), gor = {};
+  Object.keys(BANT_AY).forEach(function(a){ hepsi = hepsi.concat(BANT_AY[a]); });
+  hepsi = hepsi.filter(function(a){ var key = a.consultantId + a.type + a.timestamp; if (gor[key]) return false; gor[key] = 1; return gecerli(a); })
+    .sort(function(a,b){ return String(b.timestamp).localeCompare(String(a.timestamp)); });
+  var l = ar ? hepsi.filter(function(a){ var t = Date.parse(a.timestamp); return t >= ar[0] && t < ar[1]; }) : hepsi;
+  if (ar && l.length < 24) {
+    /* Yüklü hareketler dönemin başına kadar inmiyorsa dönemin aylarını sondan başa doğru çek */
+    var enEski = (AKIS_SON || []).reduce(function(m, a){ var t = Date.parse(a.timestamp); return t < m ? t : m; }, simdi);
+    var son = Math.min(ar[1], simdi) - 1;
+    for (var t = son, n = 0; t >= ar[0] && n < 3; n++) {
+      var ay = ayKod(new Date(t + 3*3600e3));
+      if (t < enEski && !BANT_AY[ay]) { bantAyAl(ay); break; }
+      var d = new Date(t + 3*3600e3); t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - 3*3600e3 - 1;
+    }
+  }
+  var donem = (TUR || '') + ':' + (SECIM || '') + ':' + (ar ? ar[0] : '');
+  if (!yeniVeri && donem === BANT_DONEM) return;
+  BANT_DONEM = donem;
+  bantCiz(l.slice(0, 24));
+}
 function bantCiz(l){
   var imza = l.map(function(a){ return a.timestamp + a.type; }).join('|');
-  if (!l.length) { $('bant').hidden = true; return; }
+  if (!l.length) {                          // dönem yeni başladı: bant boş kalmasın
+    if (BANT_IMZA === 'bos') return; BANT_IMZA = 'bos';
+    var bos = '<span class="ti"><b>' + ({hafta:'Yeni hafta başladı', ay:'Yeni ay başladı', ceyrek:'Yeni çeyrek başladı'}[TUR] || 'Henüz hareket yok') + '</b><em>İlk hamle kimden gelecek?</em></span>';
+    $('bantIc').innerHTML = bos + bos + bos + bos; $('bantIc').style.setProperty('--sure', '30s'); $('bant').hidden = false; return;
+  }
   if (imza === BANT_IMZA) return;           // aynı veri: bant yeniden başlamasın
   BANT_IMZA = imza;
   var parca = l.map(function(a){
@@ -642,7 +690,7 @@ function akisCiz(akt){
       '<div class="sag">' + (pu ? '<span class="pp">+' + p(pu) + '</span>' : '') + '<time' + (dk < 15 ? ' class="simdi"' : '') + '>' + (dk < 2 ? 'az önce' : once(a.timestamp)) + '</time></div></li>';
   }).join('');
   $('akisListe').innerHTML = html || '<li class="gun">Bu ay henüz hareket yok.</li>';
-  if (yeniVeri) bantCiz(liste.slice(0, 24));
+  bantGuncelle(yeniVeri);
   GORULEN = ust[0] ? String(ust[0].timestamp) : (GORULEN || '');
 }
 setInterval(function(){ if (!document.hidden && AKIS_SON) { var g = GORULEN; akisCiz(); GORULEN = g; } }, 30 * 1000);   // "x dk önce" yazıları tazelensin
