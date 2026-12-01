@@ -17,6 +17,9 @@ on:
       dry_run:
         description: "1 = üret ama Instagram'a paylaşma"
         required: false
+      duzeltme:
+        description: 'Elle düzeltme (JSON), örn. {"sosyal":"irem","sosyal2":"gamze"}'
+        required: false
 permissions:
   contents: write
 concurrency:
@@ -40,6 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DRY_RUN: ${{ github.event.inputs.dry_run }}
+      DONEM_OVR: ${{ github.event.inputs.duzeltme }}
       PAYLASIM_DIR: performans/oto/${{ github.event.inputs.donem }}
     steps:
       - uses: actions/checkout@v4

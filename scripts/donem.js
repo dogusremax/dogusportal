@@ -36,6 +36,13 @@ function varsayilan(donem) {
     await page.waitForTimeout(2000);
   }
   if (!(await page.$('body[data-ready]'))) throw new Error('Sayfa hazır olmadı: ' + await durum());
+  // Elle düzeltme (isteğe bağlı): DONEM_OVR = performans-gorsel.html'deki OVR alanlarından JSON, örn. {"sosyal":"irem","sosyal2":"gamze"}
+  if (process.env.DONEM_OVR) {
+    const o = JSON.parse(process.env.DONEM_OVR);
+    await page.evaluate(async o => { Object.assign(OVR, o); await render(applyOverrides(DATA)); }, o);
+    console.log('Düzeltme uygulandı:', process.env.DONEM_OVR);
+    await page.waitForTimeout(2500);
+  }
   await page.waitForTimeout(1500);
   const media = { q: key, caption: await page.evaluate(() => igCaption()), gonderi: [], story: [] };
   const slides = await page.$$('.slide');
