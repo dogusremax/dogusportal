@@ -9,7 +9,7 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DP, YF = 'https://dogusportal.com/', 'https://yenifikirtepeburada.com/'
 # id -> site klasoru (alan adi alininca <klasor>.com olacak)
 SITELER = {'gamze': 'gamzeyetkin', 'irem': 'iremtetik', 'aysegul_alpay': 'aysegulalpay', 'aysun': 'aysunyilmaz',
-           'evsen': 'evsenozazman', 'orhan': 'orhanozazman', 'gizem': 'gizemgok'}
+           'evsen': 'evsenozazman', 'orhan': 'orhanozazman', 'gizem': 'gizemgok', 'ismet': 'ismetaydin'}
 
 ekip = {d['id']: d for d in json.load(open(os.path.join(KOK, 'data/danismanlar.json')))}
 veri = json.load(open(os.path.join(KOK, 'data/danisman-site.json')))
