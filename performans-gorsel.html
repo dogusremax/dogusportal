@@ -80,6 +80,10 @@ let DATA=null, TOTAL=6;
 const SET=(new URLSearchParams(location.search).get('set')||'puan');
 const DONEM=(new URLSearchParams(location.search).get('donem')||'ay'); // 'ay' | 'hafta' | 'ceyrek'
 const CEYREK=DONEM==='ceyrek';
+// Kupalı tasarım: çeyrekte her zaman; aylık şampiyonlarda ?kupa=1 ile (Umut 01.12.2026, Kasım seti)
+// Kırmızı kapak (?kapak=kirmizi): kapak slaytı kırmızı zemin, lacivert vurgular (Umut 01.12.2026)
+const KKAPAK=new URLSearchParams(location.search).get('kapak')==='kirmizi';
+const KUPALI=CEYREK||(DONEM==='ay'&&new URLSearchParams(location.search).get('kupa')==='1');
 const STORY=DONEM==='hafta'||new URLSearchParams(location.search).get('fmt')==='story';   // story = 9:16, değilse gönderi
 // Dönem dili: aylıkta "Ağustos ayında", çeyrekte "Temmuz – Eylül döneminde"
 const ROZET=d=>CEYREK?d.q+'. Çeyrek '+d.yil:d.ayAdi+' Ayı', DONEMDE=d=>CEYREK?d.donemAdi+' döneminde':d.ayAdi+' ayında', DONEMIN=d=>CEYREK?d.donemAdi+' döneminin':d.ayAdi+' ayının', ONEK=CEYREK?'ÇEYREĞİN':'AYIN';
@@ -126,14 +130,14 @@ function catSlide(r,label,valueHtml,sub,red,no){
   const ptc=red?NAVY:CORAL;
   // Story: haftalık podyum slaytıyla aynı yerleşim (büyük rakam, sağda büyük fotoğraf, isim solda altta)
   if(STORY) return `<div class="slide" style="background:${red?RGRAD:NAVY};">
-${wm(String(no||1),red?'rgba(255,255,255,.10)':'rgba(255,255,255,.06)')}${logo(false)}${CEYREK?KUPA(120,'left:42px;top:356px;z-index:5;'):''}
+${wm(String(no||1),red?'rgba(255,255,255,.10)':'rgba(255,255,255,.06)')}${logo(false)}${KUPALI?KUPA(120,'left:42px;top:356px;z-index:5;'):''}
 <div style="position:absolute;right:-6px;bottom:-6px;width:340px;height:545px;overflow:hidden;clip-path:inset(0);">${cut(r.id,545,340)}</div>
 <div style="position:absolute;left:36px;width:170px;bottom:90px;z-index:5;">
 <div class="sans" style="display:inline-block;background:${red?NAVY:CORAL};color:#fff;font-size:9px;font-weight:800;letter-spacing:1.4px;padding:5px 9px;border-radius:7px;margin-bottom:10px;white-space:nowrap;">${label}</div>
 <div class="sans" style="font-size:${r.first.length>9||r.last.length>9?32:40}px;font-weight:700;letter-spacing:-1.4px;color:#fff;line-height:1.02;margin-bottom:8px;">${r.first}<br>${r.last}</div>
 <div class="sans" style="font-size:12px;color:rgba(255,255,255,.75);line-height:1.4;">${sub}</div></div>${arrow()}${progress()}</div>`;
   return `<div class="slide" style="background:${red?RGRAD:NAVY};">
-<div class="sans" style="position:absolute;top:-50px;left:10px;font-size:340px;font-weight:800;line-height:1;color:${red?'rgba(255,255,255,.10)':'rgba(255,255,255,.06)'};letter-spacing:-12px;">${no||1}</div>${logo(false)}${CEYREK?KUPA(96,'left:40px;top:238px;z-index:5;'):''}
+<div class="sans" style="position:absolute;top:-50px;left:10px;font-size:340px;font-weight:800;line-height:1;color:${red?'rgba(255,255,255,.10)':'rgba(255,255,255,.06)'};letter-spacing:-12px;">${no||1}</div>${logo(false)}${KUPALI?KUPA(96,'left:40px;top:238px;z-index:5;'):''}
 <div style="position:absolute;right:-6px;bottom:-6px;width:260px;height:440px;overflow:hidden;clip-path:inset(0);">${cut(r.id,440,260)}</div>
 <div style="position:absolute;left:36px;width:190px;bottom:60px;z-index:5;">
 <div class="sans" style="display:inline-block;background:${red?NAVY:CORAL};color:#fff;font-size:10px;font-weight:800;letter-spacing:1.6px;padding:6px 11px;border-radius:8px;margin-bottom:12px;white-space:nowrap;">${label}</div>
@@ -157,7 +161,7 @@ function catSlideMulti(ws,label,valueHtml,sub,red,no){
 <div class="sans" style="display:inline-block;background:${red?NAVY:CORAL};color:#fff;font-size:10px;font-weight:800;letter-spacing:1.6px;padding:6px 11px;border-radius:8px;margin-bottom:10px;">${label}</div>
 ${valueHtml?`<div class="sans" style="font-size:48px;font-weight:700;letter-spacing:-1.5px;color:${ptc};line-height:1;white-space:nowrap;">${valueHtml}</div>`:``}
 <div class="sans" style="font-size:12px;color:rgba(255,255,255,.65);margin-top:6px;">${sub}</div></div>
-${CEYREK?KUPA(STORY?120:96,`right:${STORY?40:36}px;top:${STORY?150:84}px;`):''}
+${KUPALI?KUPA(STORY?120:96,`right:${STORY?40:36}px;top:${STORY?150:84}px;`):''}
 <div style="position:absolute;left:0;right:0;bottom:-6px;height:${h}px;overflow:hidden;display:flex;justify-content:center;align-items:flex-end;">${figs}</div>
 <div style="position:absolute;left:0;right:0;bottom:${STORY?116:56}px;z-index:6;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 12px;">${tags}</div>
 ${arrow()}${progress()}</div>`;
@@ -186,17 +190,17 @@ ${progress()}</div>`;
 const KUPA=(h,st='')=>`<div data-kupa style="position:absolute;${st}width:${Math.round(h*.613)}px;height:${h}px;"><div style="position:absolute;left:12%;right:12%;bottom:-2%;height:9%;border-radius:50%;background:rgba(0,0,0,.45);box-shadow:0 0 ${Math.round(h*.12)}px ${Math.round(h*.05)}px rgba(0,0,0,.4);"></div><div style="position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,92,.38),rgba(255,206,92,0));"></div><img src="assets/kupa.png" style="position:relative;display:block;width:100%;height:100%;"></div>`;
 /* Şampiyonlar story kapağı: haftalık story kapağıyla aynı (kırmızı zemin, podyum, KAYDIR) */
 function kapakStory(d){
-  const pod=(n,h,col,txt)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;">${CEYREK&&n===1?`<div style="position:relative;width:101px;height:165px;margin-bottom:-4px;">${KUPA(165,'left:0;top:0;')}</div>`:`<div class="sans" style="width:46px;height:46px;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:rgba(255,255,255,.75);">?</div>`}<div style="width:100%;height:${h}px;border-radius:14px 14px 0 0;background:${col};display:flex;align-items:flex-start;justify-content:center;padding-top:12px;box-shadow:0 -10px 30px rgba(0,0,0,.25);"><span class="sans" style="font-size:40px;font-weight:800;color:${txt};line-height:1;letter-spacing:-2px;">${n}</span></div></div>`;
+  const pod=(n,h,col,txt)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;">${KUPALI&&n===1?`<div style="position:relative;width:101px;height:165px;margin-bottom:-4px;">${KUPA(165,'left:0;top:0;')}</div>`:`<div class="sans" style="width:46px;height:46px;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:rgba(255,255,255,.75);">?</div>`}<div style="width:100%;height:${h}px;border-radius:14px 14px 0 0;background:${col};display:flex;align-items:flex-start;justify-content:center;padding-top:12px;box-shadow:0 -10px 30px rgba(0,0,0,.25);"><span class="sans" style="font-size:40px;font-weight:800;color:${txt};line-height:1;letter-spacing:-2px;">${n}</span></div></div>`;
   return `<div class="slide" style="background:${RGRAD};">${wm('D','rgba(255,255,255,.08)')}${logo(true)}
 <div style="position:absolute;left:32px;right:32px;top:96px;"><div class="sans" style="display:inline-block;background:${NAVY};color:#fff;font-size:26px;font-weight:700;letter-spacing:-.6px;padding:8px 16px;border-radius:10px;line-height:1.1;box-shadow:0 8px 20px rgba(0,0,0,.25);">${ROZET(d)}</div><h1 class="sans" style="font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-1.2px;color:#fff;margin:8px 0 0;">${CEYREK?'Çeyreğin':'Ayın'}<br>Şampiyonları</h1>
 <p class="sans" style="font-size:15px;color:rgba(255,255,255,.8);margin:10px 0 0;line-height:1.5;">${CEYREK?'Ciro, işlem, performans, müşteri memnuniyeti ve sosyal medyada çeyreğin':'Ciro, işlem, performans, sosyal medya ve müşteri memnuniyetinde ayın'} ilk üçü.</p></div>
-<div style="position:absolute;left:32px;right:32px;bottom:110px;display:flex;align-items:flex-end;gap:8px;">${pod(2,CEYREK?125:170,'rgba(5,10,48,.55)','rgba(255,255,255,.85)')}${pod(1,CEYREK?170:240,NAVY,CORAL)}${pod(3,CEYREK?95:130,'rgba(5,10,48,.45)','rgba(255,255,255,.85)')}</div>
+<div style="position:absolute;left:32px;right:32px;bottom:110px;display:flex;align-items:flex-end;gap:8px;">${pod(2,KUPALI?125:170,'rgba(5,10,48,.55)','rgba(255,255,255,.85)')}${pod(1,KUPALI?170:240,NAVY,CORAL)}${pod(3,CEYREK?95:130,'rgba(5,10,48,.45)','rgba(255,255,255,.85)')}</div>
 <div style="position:absolute;left:32px;right:32px;bottom:106px;height:4px;background:rgba(5,10,48,.7);border-radius:2px;"></div>
 <div class="sans" style="position:absolute;left:32px;bottom:60px;font-size:11px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:8px;">KAYDIR <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="rgba(255,255,255,.75)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 </div>`;
 }
 function ctaSlide(d){
-  return `<div class="slide" style="background:${RGRAD};">${wm('D','rgba(255,255,255,.08)')}${logo(true)}${CEYREK?KUPA(STORY?200:180,`right:14px;bottom:${STORY?44:26}px;`):''}
+  return `<div class="slide" style="background:${RGRAD};">${wm('D','rgba(255,255,255,.08)')}${logo(true)}${KUPALI?KUPA(STORY?200:180,`right:14px;bottom:${STORY?44:26}px;`):''}
 <div style="position:absolute;left:36px;right:36px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;">
 <h2 class="sans" style="font-size:36px;font-weight:700;letter-spacing:-1.2px;color:#fff;margin:0 0 14px;line-height:1.05;">${DONEM==='hafta'?'Önümüzdeki hafta':CEYREK?'Bu çeyrek':'Bu ay'}<br>podyumda<br>kim olacak?</h2>
 <p class="sans" style="font-size:14px;line-height:1.55;color:rgba(255,255,255,.9);margin:0 0 24px;">${DONEM==='hafta'?'Her hafta yeni sıralama. Sürpriz hediyeler.':CEYREK?'Her çeyrek yeni sıralama. Sürpriz hediyeler.':'Her ay yeni sıralama. Sürpriz hediyeler.'}<br>${DONEM==='hafta'?'Sen de kazanan bir ekibin parçası olmak istersen bizi ara.':'Sen de kazanan bir ekibin parçası olmak istiyorsan bizi ara.'}</p>
@@ -234,15 +238,15 @@ function build(d){
     // Çeyrekte müşteri memnuniyeti, performansın hemen ardından gelir (aylık sıra aynı)
     const SIRA=a=>CEYREK?[a[0],a[1],a[2],a[4],a[3]]:a;
     const cats=SIRA([[KAT(d,'CİRO',1),'En yüksek hizmet bedeli','ciro'],[KAT(d,'İŞLEM',1),'En çok kapanan işlem','islem'],[KAT(d,'PERFORMANS',1),CEYREK?'En yüksek çeyrek puanı':'En yüksek aylık puan','perf'],[KAT(d,'SOSYAL MEDYA'),'En çok içerik üreten','sosyal'],[KAT(d,'MÜŞTERİ MEMNUNİYETİ'),'En çok Google yorumu alan','yorum']]);
-    const cards=cats.map((c,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:6px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;backdrop-filter:blur(4px);">
-<div style="width:34px;height:34px;border-radius:10px;background:${RGRAD};display:flex;align-items:center;justify-content:center;flex:0 0 34px;box-shadow:0 8px 18px rgba(220,28,46,.35);"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ico[c[2]]}</svg></div>
-<div style="flex:1;"><div class="sans" style="font-size:11px;font-weight:800;letter-spacing:1.6px;color:${CORAL};">${c[0]}</div><div class="sans" style="font-size:12px;color:rgba(255,255,255,.7);margin-top:1px;">${c[1]}</div></div>
+    const cards=cats.map((c,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:6px 14px;background:${KKAPAK?'rgba(5,10,48,.28)':'rgba(255,255,255,.06)'};border:1px solid rgba(255,255,255,${KKAPAK?'.16':'.1'});border-radius:16px;backdrop-filter:blur(4px);">
+<div style="width:34px;height:34px;border-radius:10px;background:${KKAPAK?NAVY:RGRAD};display:flex;align-items:center;justify-content:center;flex:0 0 34px;box-shadow:0 8px 18px ${KKAPAK?'rgba(5,10,48,.4)':'rgba(220,28,46,.35)'};"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ico[c[2]]}</svg></div>
+<div style="flex:1;"><div class="sans" style="font-size:11px;font-weight:800;letter-spacing:1.6px;color:${KKAPAK?'#fff':CORAL};">${c[0]}</div><div class="sans" style="font-size:12px;color:rgba(255,255,255,${KKAPAK?'.85':'.7'});margin-top:1px;">${c[1]}</div></div>
 <div class="sans" style="width:30px;height:30px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:rgba(255,255,255,.6);">?</div></div>`).join('');
-    if(STORY) slides.push(kapakStory(d)); else slides.push(`<div class="slide" style="background:${NAVY};">
-<div style="position:absolute;inset:0;background:radial-gradient(120% 60% at 80% 110%,rgba(220,28,46,.45),transparent 60%);"></div>
-${wm('1','rgba(255,255,255,.06)')}${logo(true)}${CEYREK?KUPA(104,'right:44px;top:74px;'):''}
-<div style="position:absolute;left:32px;right:32px;top:${STORY?150:76}px;"><div class="sans" style="display:inline-block;background:${RGRAD};color:#fff;font-size:26px;font-weight:700;letter-spacing:-.6px;padding:8px 16px;border-radius:10px;line-height:1.1;box-shadow:0 8px 20px rgba(0,0,0,.25);">${ROZET(d)}</div><h1 class="sans" style="font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-1.2px;color:#fff;margin:8px 0 0;">Şampiyonları</h1>
-<p class="sans" style="font-size:13px;color:rgba(255,255,255,.6);margin:10px 0 0;line-height:1.5;">${DONEMDE(d)} beş kategoride zirveye çıkan danışmanlarımız.</p></div>
+    if(STORY) slides.push(kapakStory(d)); else slides.push(`<div class="slide" style="background:${KKAPAK?RGRAD:NAVY};">
+<div style="position:absolute;inset:0;background:radial-gradient(120% 60% at 80% 110%,${KKAPAK?'rgba(5,10,48,.55)':'rgba(220,28,46,.45)'},transparent 60%);"></div>
+${wm('1',KKAPAK?'rgba(255,255,255,.10)':'rgba(255,255,255,.06)')}${logo(true)}${KUPALI?KUPA(104,'right:44px;top:74px;'):''}
+<div style="position:absolute;left:32px;right:32px;top:${STORY?150:76}px;"><div class="sans" style="display:inline-block;background:${KKAPAK?NAVY:RGRAD};color:#fff;font-size:26px;font-weight:700;letter-spacing:-.6px;padding:8px 16px;border-radius:10px;line-height:1.1;box-shadow:0 8px 20px rgba(0,0,0,.25);">${ROZET(d)}</div><h1 class="sans" style="font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-1.2px;color:#fff;margin:8px 0 0;">Şampiyonları</h1>
+<p class="sans" style="font-size:13px;color:rgba(255,255,255,${KKAPAK?'.85':'.6'});margin:10px 0 0;line-height:1.5;">${DONEMDE(d)} beş kategoride zirveye çıkan danışmanlarımız.</p></div>
 <div style="position:absolute;left:32px;right:32px;bottom:${STORY?150:66}px;display:flex;flex-direction:column;gap:${STORY?10:7}px;">${cards}</div>
 <div class="sans" style="position:absolute;left:32px;bottom:${STORY?116:40}px;font-size:11px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.5);display:flex;align-items:center;gap:8px;">KAYDIR <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="rgba(255,255,255,.5)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 </div>`);
@@ -373,7 +377,7 @@ async function render(d){
   const st=document.getElementById('status'), grid=document.getElementById('grid');
   document.body.removeAttribute('data-ready'); document.getElementById('zipbtn').disabled=true;
   const slides=build(d);
-  grid.innerHTML=slides.map((h,i)=>`<div class="card">${h}<small>${i+1}/${slides.length}</small><button class="ghost" onclick="downloadOne(${i})">${CEYREK&&h.includes('data-kupa')?'Video indir':'PNG indir'}</button></div>`).join('');
+  grid.innerHTML=slides.map((h,i)=>`<div class="card">${h}<small>${i+1}/${slides.length}</small><button class="ghost" onclick="downloadOne(${i})">${KUPALI&&h.includes('data-kupa')?'Video indir':'PNG indir'}</button></div>`).join('');
   await Promise.all([...grid.querySelectorAll('img')].map(im=>im.complete?1:new Promise(r=>{const f=im.onload;im.onload=e=>{f&&f.call(im,e);r();};im.onerror=r;})));
   await document.fonts.ready;
   st.textContent=`${CEYREK?d.ayAdi:d.ayAdi+' '+d.yil} · ${d.siralama.length} danışman · 1. ${d.siralama[0].name} (${d.siralama[0].puan} p)`+(d.force?' · elle düzenlendi':'');
@@ -504,7 +508,7 @@ async function karnePaylas(dl){
 let _donT=0;
 function kupaDon(){
   cancelAnimationFrame(_donT); document.body.classList.remove('don');
-  if(!CEYREK||navigator.webdriver) return;
+  if(!KUPALI||navigator.webdriver) return;
   const kutular=[...document.querySelectorAll('[data-kupa]')]; if(!kutular.length) return;
   const kare=[...Array(72)].map((_,i)=>{const im=new Image();im.src=`assets/kupa-360/${String(i).padStart(3,'0')}.png`;return im;});
   const imgs=kutular.map(k=>{const h=Math.round(k.offsetHeight*1.04),im=document.createElement('img');im.className='kupa-don';
@@ -521,8 +525,8 @@ if(window.html2canvas){const _h2c=window.html2canvas;window.html2canvas=(el,o={}
 /* Kupalı çeyrek slaytının videosu (otomatik paylaşımın ürettiği gonderi_N.mp4 / story_N.mp4); yoksa PNG'ye düşülür */
 async function kapakVideo(i){
   const el=document.querySelectorAll('.slide')[i];
-  if(!CEYREK||!el||!el.querySelector('[data-kupa]')) return null;
-  try{const r=await fetch(`performans/ceyrek/${DATA.ay}/${STORY?'story':'gonderi'}_${i+1}.mp4`,{cache:'no-store'});return r.ok?await r.blob():null;}catch(e){return null;}
+  if(!KUPALI||!el||!el.querySelector('[data-kupa]')) return null;
+  try{const r=await fetch(`performans/${CEYREK?'ceyrek':'ay'}/${DATA.ay}/${STORY?'story':'gonderi'}_${i+1}.mp4`,{cache:'no-store'});return r.ok?await r.blob():null;}catch(e){return null;}
 }
 async function renderPng(i){
   const el=document.querySelectorAll('.slide')[i];
