@@ -26,6 +26,8 @@ function varsayilan(donem) {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1080 / 420 });
   await page.addInitScript(() => sessionStorage.setItem('perfAuth', 'ok'));
+  // Dal denemesi: DONEM_YEREL=1 ise sayfa yayındaki değil bu daldaki performans-gorsel.html'den yüklenir
+  if (process.env.DONEM_YEREL) await page.route(/performans-gorsel\.html/, r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync('performans-gorsel.html', 'utf8') }));
   await page.goto(`${BASE}performans-gorsel.html?${sorgu}&cb=${Date.now()}`, { waitUntil: 'networkidle' });
   const durum = () => page.textContent('#status').catch(() => '?');
   // Kayıt yoksa sayfa data-ready vermez, "kayıt bulunamadı" yazar → paylaşacak bir şey yok
