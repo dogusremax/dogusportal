@@ -475,7 +475,7 @@ if(q.get('durum')){
     if(!elleDegisti) $('fAciklama').value=otomatikAciklama();
     var n=$('fAciklama').value.length;
     $('uzunluk').textContent=n?(n+6)+' karakter (kodla birlikte)'+(n>60?' — biraz uzun, bazı bankalar kesebilir':''):'';
-    var tur=secilenTur(), tt=$('fTutar').value.trim();
+    var tur=secilenTur(), tt=tutarBicim();   // 2 Ara: biçimleyiciden önce çalıştığı için ham değeri okuyordu (138.000 → 13.8000)
     $('waOnizle').textContent='Sayın '+($('fMusteri').value.trim()||'…')+', '+[tt?tt+' '+$('fPara').value:'',String(tur||'ödeme').toLocaleLowerCase('tr')].filter(Boolean).join(' ')+
       ' ödemeniz için banka bilgileri hazır. Aşağıdaki düğmeye dokunarak IBAN\'ı, alıcı adını ve havale açıklamasını tek dokunuşla kopyalayabilirsiniz.'+
       ($('fDan').value?'\n\nDanışmanınız: '+$('fDan').value:'');
@@ -522,7 +522,7 @@ if(q.get('durum')){
     b.disabled=true; b.textContent='Gönderiliyor…'; $('hazirlaHata').textContent='';
     var u=tutarBicim(), m=$('fMusteri').value.trim(), t=secilenTur();
     api({islem:'olustur', m:m, mtel:$('fMTel').value, t:t, u:u, p:u?$('fPara').value:'',
-         mulk:$('fMulk').value.trim(), a:$('fAciklama').value.trim()||otomatikAciklama(), d:$('fDan').value, dt:$('fDanTel').value, i:islemSecili.value})
+         gonder:'1', mulk:$('fMulk').value.trim(), a:$('fAciklama').value.trim()||otomatikAciklama(), d:$('fDan').value, dt:$('fDanTel').value, i:islemSecili.value})
     .then(function(j){
       if(!j.ok) throw new Error(j.error||'Kaydedilemedi.');
       kayit=j;
@@ -531,7 +531,7 @@ if(q.get('durum')){
       $('onizleLink').href=link;
       var mesaj='Merhaba '+m+', '+(t?t.toLocaleLowerCase('tr')+' ':'')+'ödemesi için banka bilgileri ve havale açıklaması bu linkte, tek dokunuşla kopyalayabilirsiniz:\n'+link;
       $('waGonder').href='https://wa.me/'+tel90($('fMTel').value)+'?text='+encodeURIComponent(mesaj);
-      return api({islem:'gonder',kod:j.kod}).then(function(g){
+      return (j.gonder?Promise.resolve(j.gonder):api({islem:'gonder',kod:j.kod})).then(function(g){
         $('sonuc').hidden=false; b.hidden=true;
         if(g.ok){
           $('sonucBaslik').textContent='Gönderildi ✓'; $('yedek').hidden=true;
