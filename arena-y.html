@@ -108,6 +108,7 @@ footer{padding:10px 16px 14px;text-align:center;font-size:11.5px;color:rgba(255,
 </main>
 <footer>RE/MAX Doğuş · Doğuş Arena · 0216 315 15 15</footer>
 <script src="/assets/yarisma/yz.js?v=20261202a"></script>
+<script src="/assets/arena/etkinlik-tel.js?v=20261203a"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -134,7 +135,7 @@ footer{padding:10px 16px 14px;text-align:center;font-size:11.5px;color:rgba(255,
         if (yeni && yeni !== oyun) { oyun = yeni; s = null; sv = ''; ad = kayitliAd(); return yokla(); }
         if (!oyun) { goster('yok'); return sonrakiYoklama(4000); }
       }
-      if (!j.ok || !j.s || j.s.f === 'bitti') { goster('yok'); return sonrakiYoklama(4000); }
+      if (!j.ok || !j.s || (j.s.f === 'bitti' && j.s.tr !== 'etkinlik')) { goster('yok'); return sonrakiYoklama(4000); } // etkinlik bitişinde karne/kart düğmeleri kalır
       isle(j);
       // Katılım kaydı kaybolduysa (aynı anda çok kişi katılınca olabilir) sessizce yeniden yaz
       if (j.kayit === false && kayitliAd() && Date.now() - sonYeniden > 2500) { sonYeniden = Date.now(); YZ.post({ yz: 'katil', o: oyun, pid: pid, ad: kayitliAd() }).catch(function () {}); }
@@ -144,8 +145,16 @@ footer{padding:10px 16px 14px;text-align:center;font-size:11.5px;color:rgba(255,
       sonrakiYoklama(Math.min(2000 * hataSay, 8000));
     });
   }
+  var etCtx = {
+    pid: pid, post: YZ.post, goster: goster,
+    oyun: function () { return oyun; },
+    kayitli: function () { return !!kayitliAd(); },
+    katil: function (a) { return YZ.post({ yz: 'katil', o: oyun, pid: pid, ad: a }).then(function (j) { if (j.ok) localStorage.setItem('yzAd:' + oyun, a); return !!j.ok; }).catch(function () { return false; }); },
+    yenile: function () { sv = ''; clearTimeout(zam); yokla(); }
+  };
   function sonrakiAralik() {
     if (!s) return 4000;
+    if (s.tr === 'etkinlik') return s.f === 'soru' ? 2500 : 3000;
     if (s.f === 'lobi') return 3000;
     if (s.f === 'soru') { var kalan = s.bit - YZ.simdi(); return kalan > 4000 ? 2500 : 1500; }
     if (s.f === 'final') return 6000;
@@ -169,6 +178,7 @@ footer{padding:10px 16px 14px;text-align:center;font-size:11.5px;color:rgba(255,
   function isle(j) {
     var yeni = JSON.stringify(j.s) + '|' + JSON.stringify(j.ben || '') + '|' + (j.cevap || '');
     s = j.s; metaUygula();
+    if (s && s.tr === 'etkinlik' && window.ARENA_ET) { ARENA_ET.isle(j, etCtx); return; } // etkinlik: isimsiz, kendi ekranları
     if (j.ben && !anketMi()) $('ustPuan').innerHTML = j.ben[0] + '<small>' + (j.ben[1] ? j.ben[1] + '. sıra' : 'puan') + '</small>';
     ad = kayitliAd();
     if (!ad) { if (!$('ad').value) $('ad').value = localStorage.getItem('yzSonAd') || ''; goster('ad'); return; }
