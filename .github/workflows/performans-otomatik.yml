@@ -20,6 +20,9 @@ on:
       duzeltme:
         description: 'Elle düzeltme (JSON), örn. {"sosyal":"irem","sosyal2":"gamze"}'
         required: false
+      etiket:
+        description: 'Etiketlenecek Instagram hesapları (virgüllü), boş = slaytlarda adı geçen herkes'
+        required: false
 permissions:
   contents: write
 concurrency:
@@ -44,6 +47,7 @@ jobs:
     env:
       DRY_RUN: ${{ github.event.inputs.dry_run }}
       DONEM_OVR: ${{ github.event.inputs.duzeltme }}
+      DONEM_ETIKET: ${{ github.event.inputs.etiket }}
       DONEM_YEREL: ${{ github.ref_name != 'main' && '1' || '' }}
       PAYLASIM_DIR: performans/oto/${{ github.event.inputs.donem }}
     steps:

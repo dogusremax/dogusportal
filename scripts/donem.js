@@ -6,8 +6,9 @@
 // Kullanım: node scripts/donem.js ay|hafta [anahtar]
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const RAW = 'https://raw.githubusercontent.com/dogusremax/dogusportal/main/';
+const RAW = `https://raw.githubusercontent.com/dogusremax/dogusportal/${process.env.DONEM_YEREL && process.env.GITHUB_REF_NAME ? process.env.GITHUB_REF_NAME : 'main'}/`;
 const BASE = process.env.DONEM_BASE || 'https://dogusportal.com/';
+const IZIN = (process.env.DONEM_ETIKET || '').split(',').map(x => x.trim()).filter(Boolean);   // doluysa yalnız bu hesaplar etiketlenir (ör. sıralamanın ilk üçü)
 const kucuk = x => String(x || '').toLocaleLowerCase('tr').trim();
 let IG = []; try { IG = JSON.parse(fs.readFileSync('data/danismanlar.json', 'utf8')).filter(d => d.instagram).map(d => ({ ad: d.ad, instagram: d.instagram.replace(/^@/, '') })); } catch (e) {}
 const bugunTR = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
@@ -54,13 +55,17 @@ function varsayilan(donem) {
     await slides[i].screenshot({ path: f, type: 'jpeg', quality: 95 });
     media[tur].push(RAW + f.replace(/\\/g, '/'));
     // Haftalık story: bu karede adı geçen danışmanlar Instagram'da etiketlenir (data/danismanlar.json → instagram)
-    if (donem === 'hafta') {
+    if (donem === 'hafta' || tur === 'gonderi') {
       const metin = kucuk(await slides[i].evaluate(el => el.innerText)).replace(/\s+/g, ' ');
       media.etiket = media.etiket || [];
-      media.etiket.push(IG.filter(d => { const p = kucuk(d.ad).split(' '); return metin.includes(p.join(' ')) || metin.includes(p[0] + ' ' + p[p.length - 1]); }).map(d => d.instagram));
+      media.etiket.push(IG.filter(d => { const p = kucuk(d.ad).split(' '); return metin.includes(p.join(' ')) || metin.includes(p[0] + ' ' + p[p.length - 1]); }).map(d => d.instagram).filter(u => !IZIN.length || IZIN.includes(u)));
       console.log('  etiket:', media.etiket[i].join(', ') || '(yok)');
     }
     console.log('✓', donem, key, tur, i + 1);
+  }
+  if (tur === 'gonderi' && media.etiket) {   // aylık carousel: sıralamaya giren herkes açıklamada da etiketlenir
+    const hepsi = [...new Set(media.etiket.flat())];
+    if (hepsi.length) media.caption = media.caption.replace('\n\n#remaxdogus', '\n\nTebrikler ' + hepsi.map(u => '@' + u).join(' ') + ' 👏\n\n#remaxdogus');
   }
   await browser.close();
   fs.writeFileSync(path.join(kok, '.media'), JSON.stringify(media, null, 1));

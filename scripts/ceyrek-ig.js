@@ -47,8 +47,13 @@ async function videoYaDaGorsel(u, videoGovde, gorselGovde, hazirBekle) {
   for (const u of [...media.gonderi, ...media.story]) await yayinda(u);
   if (!pub.carousel && media.gonderi.length) {
     const children = [];
-    for (const u of media.gonderi) {   // kupalı slaytlar dönen kupalı videodur (.mp4); video olmazsa aynı slaytın görseli
-      children.push(await videoYaDaGorsel(u, url => ({ media_type: 'VIDEO', video_url: url, is_carousel_item: true }), url => ({ image_url: url, is_carousel_item: true }), false));
+    for (let gi = 0; gi < media.gonderi.length; gi++) {   // kupalı slaytlar dönen kupalı videodur (.mp4); video olmazsa aynı slaytın görseli
+      const u = media.gonderi[gi];
+      const et = ((media.etiket || [])[gi] || []).slice(0, 4).map((username, k) => ({ username, x: 0.25 + 0.5 * (k % 2), y: 0.45 + 0.1 * Math.floor(k / 2) }));
+      const yap = ek => videoYaDaGorsel(u, url => ({ media_type: 'VIDEO', video_url: url, is_carousel_item: true }), url => ({ image_url: url, is_carousel_item: true, ...ek }), false);
+      let id = null;
+      if (et.length) { try { id = await yap({ user_tags: et }); } catch (e) { console.log('! görsel etiketi olmadı, etiketsiz deneniyor:', e.message); } }
+      children.push(id || await yap({}));
     }
     const cont = await post(`${UID}/media`, { media_type: 'CAROUSEL', children: children.join(','), caption: media.caption });
     await hazir(cont.id);
