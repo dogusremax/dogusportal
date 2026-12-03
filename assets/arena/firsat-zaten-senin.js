@@ -12,6 +12,8 @@
   var GUN = [0, 1, 2, 3, 4, 5, 6, 7];
 
   var HIKAYE = [["Bir pazartesi sabahı düşünün.","Telefonunuza bir mesaj geliyor. Tanımadığınız bir numara.","\"Sizinle bir kahve içmek istiyoruz. Size bir teklifimiz var.\"","Merak ediyorsunuz… ve gidiyorsunuz.","Karşınızda, uzun yıllardır iletişim ve müşteri ilişkileri alanında çalışan bir şirketin yöneticisi oturuyor.","Güçlü bir markaları var. Geniş bir müşteri ağları var. Yılların birikimiyle kurulmuş, çalışan bir sistemleri var.","Kahvesinden bir yudum alıyor ve şöyle diyor:","\"Büyümek istiyoruz. Ama çalışan aramıyoruz. Kendi işini kurmak, kendi adını büyütmek isteyen iş ortakları arıyoruz.\"","Sonra gözlerinizin içine bakıyor:","\"Size bir ortaklık teklifim var.\""],["Büyük bir yatırım isteyeceğini düşünüyorsunuz. İstemiyor.","\"Bir şahıs şirketi kurun,\" diyor. \"Pazartesi ofisimize gelin.\"","İşi bilmediğinizi söylüyorsunuz. Gülümsüyor.","\"Eğitiminizi biz vereceğiz. Bağlı olduğumuz uluslararası markanın ücretli eğitimlerini biz karşılayacağız. İlk yılın sistem ödemelerini de sizin adınıza biz yapacağız.\""],["İçinizden hesap yapmaya başlıyorsunuz. Bir iş kurmak kolay değil.","Kira… aidat… elektrik, su, doğal gaz… internet… mobilya… temizlik, mutfak… teknoloji…","Sanki aklınızı okuyor.","\"Bunların hiçbirini düşünmeyeceksiniz. Ofisin bütün giderlerini biz karşılayacağız.\""],["\"Ama size sadece bir masa vermeyeceğiz,\" diyor. \"Yılların tecrübesini vereceğiz.","Eğitimleriniz hiç bitmeyecek. Her sorunuzda danışacağınız birileri olacak. Bağlantılarımızı sizinle paylaşacağız.","Zorlandığınızda yol göstereceğiz. Kriz anında yanınızda olacağız.","Siz işinize odaklanırken, arkadaki bütün sistemi biz ayakta tutacağız.\""],["Sonra sesini biraz alçaltıyor.","\"Ama bu işin en güzel tarafı başka.","Müşterinin karşısında biz olmayacağız. Siz olacaksınız.","İnsanlar sizi tanıyacak. Sizin telefonunuzu arayacak. Size danışacak, size güvenecek.","Hayatlarının en önemli kararlarında yanlarında sizi isteyecekler.","Bir gün sizi ailelerinden biri gibi görecekler.","Ve başarılı olduğunuzda… insanlar sizin adınızı konuşacak.\""],["Sonra masaya bir kâğıt koyuyor.","\"Gelelim kazanca. Ürettiğiniz her işten elde edilen gelirin yüzde kırk sekizi sizin.","Yüzde kırk ikisi şirketin. Ofisin, eğitimlerin, teknolojinin ve yönetimin bütün giderleri bu paydan karşılanacak.","Kalan yüzde on ise bağlı olduğumuz uluslararası markanın Türkiye organizasyonuna gidecek.\""],["\"Size sabit bir maaş vaat etmiyorum,\" diyor. \"Ama kazancınıza bir tavan da koymuyorum.","Sistemi hazır tutmak bizim işimiz. Sistemi öğrenmek, her gün uygulamak ve iş üretmek sizin işiniz.","Ne kadar büyüyeceğinize siz karar vereceksiniz.\""],["Kahvesini bitiriyor. Ayağa kalkıyor. Elini size uzatıyor.","Ve son sorusunu soruyor:","\"Böyle bir ortaklık teklifini… kabul eder miydiniz?\""]];
+  // Umut'un ElevenLabs kaydında her ekran cümlesinin başladığı saniye (assets/arena/ses/firsat-zaten-senin-hikaye.mp3, 181 sn)
+  var ZAMAN = [[0.0, 1.96, 5.63, 7.54, 9.38, 12.2, 18.91, 26.43, 29.44, 30.65, 32.51, 37.34, 39.67], [42.08, 45.71, 49.61, 52.8, 54.6, 59.39], [63.61, 67.82, 75.52, 77.35, 79.78], [83.02, 88.23, 90.25, 93.07, 95.59, 97.84, 100.12], [105.39, 107.82, 110.63, 113.12, 114.75, 116.5, 118.44, 121.14, 125.76, 129.23], [133.9, 136.1, 137.6, 141.95, 143.91, 149.87], [156.06, 161.32, 163.64, 168.06], [171.5, 175.7, 177.81]];
   var hk = function (i) { return HIKAYE[i].join('\n'); };
   var EKRAN = [["Bir pazartesi sabahı düşünün.", "Telefonunuza bir mesaj geliyor. Tanımadığınız bir numara.", "“Sizinle bir kahve içmek istiyoruz.”", "“Size bir teklifimiz var.”", "Merak ediyorsunuz… ve gidiyorsunuz.", "Karşınızda, uzun yıllardır iletişim ve müşteri ilişkileri alanında çalışan bir şirketin yöneticisi oturuyor.", "Güçlü bir markaları var. Geniş bir müşteri ağları var. Yılların birikimiyle kurulmuş, çalışan bir sistemleri var.", "Kahvesinden bir yudum alıyor ve şöyle diyor:", "“Büyümek istiyoruz.”", "“Ama çalışan aramıyoruz.”", "“Kendi işini kurmak, kendi adını büyütmek isteyen iş ortakları arıyoruz.”", "Sonra gözlerinizin içine bakıyor:", "“Size bir ortaklık teklifim var.”"],
      ["Büyük bir yatırım isteyeceğini düşünüyorsunuz. İstemiyor.", "“Bir şahıs şirketi kurun,” diyor. “Pazartesi ofisimize gelin.”", "İşi bilmediğinizi söylüyorsunuz. Gülümsüyor.", "“Eğitiminizi biz vereceğiz.”", "“Bağlı olduğumuz uluslararası markanın ücretli eğitimlerini biz karşılayacağız.”", "“İlk yılın sistem ödemelerini de sizin adınıza biz yapacağız.”"],
@@ -106,19 +108,19 @@
     },
     kategoriler: [],
     bolumler: [
-      { id: 'hikaye', ad: 'Ortaklık Hikâyesi', tema: 'guclu', girisYok: true, gizliMarka: true, sonuc: { tip: 'yok' }, video: '', videoSlayt: false, tartisma: 0,
+      { id: 'hikaye', ad: 'Ortaklık Hikâyesi', tema: 'guclu', girisYok: true, gizliMarka: true, sonuc: { tip: 'yok' }, video: '', videoSlayt: false, tartisma: 0, ses: 'assets/arena/ses/firsat-zaten-senin-hikaye.mp3',
         not: 'HİKÂYE METNİNİN TAMAMI (seslendirme ya da canlı okuma için)\n\n' + HIKAYE.map(function (x) { return x.join('\n'); }).join('\n\n'),
         sorular: [
-          sl('h1', 'hikaye', { metin: EKRAN[0].join('\n'), not: hk(0) }),
-          sl('h2', 'hikaye', { metin: EKRAN[1].join('\n'), not: hk(1) }),
-          sl('h3', 'hikaye', { metin: EKRAN[2].join('\n'), not: hk(2) }),
-          sl('h4', 'hikaye', { metin: EKRAN[3].join('\n'), not: hk(3) }),
-          sl('h5', 'hikaye', { metin: EKRAN[4].join('\n'), not: hk(4) }),
-          sl('h6', 'hikaye', { metin: EKRAN[5].join('\n'), not: hk(5) }),
+          sl('h1', 'hikaye', { metin: EKRAN[0].join('\n'), zaman: ZAMAN[0], not: hk(0) }),
+          sl('h2', 'hikaye', { metin: EKRAN[1].join('\n'), zaman: ZAMAN[1], not: hk(1) }),
+          sl('h3', 'hikaye', { metin: EKRAN[2].join('\n'), zaman: ZAMAN[2], not: hk(2) }),
+          sl('h4', 'hikaye', { metin: EKRAN[3].join('\n'), zaman: ZAMAN[3], not: hk(3) }),
+          sl('h5', 'hikaye', { metin: EKRAN[4].join('\n'), zaman: ZAMAN[4], not: hk(4) }),
+          sl('h6', 'hikaye', { metin: EKRAN[5].slice(0, 2).join('\n'), zaman: ZAMAN[5].slice(0, 2), not: HIKAYE[5].slice(0, 2).join('\n') }),
           sl('h6p', 'pay', { metin: 'Gelir paylaşımı', dilimler: [{ ad: 'İş ortağı', y: 48 }, { ad: 'Şirket', y: 42 }, { ad: 'Uluslararası markanın Türkiye organizasyonu', y: 10 }],
-            alt: 'Ürettiğiniz her işten elde edilen paylaşım esasına tabi gelirin dağılımı. Bu bir kâr garantisi değil, gelir paylaşım modelidir.\nŞirketin %42\'lik payının tamamı net kâr değildir: ofis giderleri, yatırımlar, eğitimler, teknolojik altyapı ve yönetim desteği bu paydan karşılanır.', not: 'Grafiği gösterin, kısa bir sessizlik bırakın.', sure: 25 }),
-          sl('h7', 'hikaye', { metin: EKRAN[6].join('\n'), not: hk(6) }),
-          sl('h8', 'hikaye', { metin: EKRAN[7].join('\n'), not: hk(7) }),
+            alt: 'Ürettiğiniz her işten elde edilen paylaşım esasına tabi gelirin dağılımı. Bu bir kâr garantisi değil, gelir paylaşım modelidir.\nŞirketin %42\'lik payının tamamı net kâr değildir: ofis giderleri, yatırımlar, eğitimler, teknolojik altyapı ve yönetim desteği bu paydan karşılanır.', zaman: [ZAMAN[5][2]], not: HIKAYE[5].slice(2).join('\n'), sure: 25 }),
+          sl('h7', 'hikaye', { metin: EKRAN[6].join('\n'), zaman: ZAMAN[6], not: hk(6) }),
+          sl('h8', 'hikaye', { metin: EKRAN[7].join('\n'), zaman: ZAMAN[7], not: hk(7) }),
           sl('h10', 'karanlik', { metin: 'Böyle bir ortaklık teklifini\nkabul eder miydiniz?', not: 'Sessizlik bırakın. Sonra telefonlarda teklif sorularına geçin.', sure: 10 })
         ] },
       { id: 'teklif', ad: 'Ortaklık Teklifi', tema: 'guclu', gizliMarka: true, giris: 'Teklifi değerlendirin. Cevaplar isimsiz.', sonucGizle: true, tartisma: 2,
