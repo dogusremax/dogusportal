@@ -1,0 +1,24 @@
+name: Bronz ödül gönderisi
+# RE/MAX Europe Honors Program 2026 Bronz ödül gönderisi (elle, Umut onayıyla 3 Ara 2026)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      - name: Güncel IG token'ı al
+        run: |
+          T=$(curl -sL "https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec?action=igToken&k=${{ secrets.PORTAL_ANAHTAR }}")
+          if [ -z "$T" ] || [ "${#T}" -lt 50 ]; then T="${{ secrets.IG_TOKEN }}"; fi
+          echo "::add-mask::$T"
+          echo "IG_TOKEN=$T" >> $GITHUB_ENV
+      - name: Instagram'a paylaş
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          GORSEL_URL: https://raw.githubusercontent.com/dogusremax/dogusportal/${{ github.sha }}/paylasim/bronz-odul/gonderi.jpg
+        run: node scripts/bronz-odul-ig.js
