@@ -115,7 +115,8 @@ details summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
       <div class="bosluk"></div>
       <button class="ana" id="yeniYarisma">＋ Yeni yarışma</button>
       <button class="lac" id="yeniAnket">＋ Yeni anket</button>
-      <button id="yeniEtk" title="Başarıya Giden Yol atölye şablonundan yeni etkinlik">＋ Atölye (Başarıya Giden Yol)</button>
+      <button id="yeniEtkKisa" title="10 soruluk kısa atölye">＋ Kısa atölye (Bilmek mi, Yapmak mı?)</button>
+      <button id="yeniEtk" title="Başarıya Giden Yol atölye şablonundan yeni etkinlik">＋ Uzun atölye (Başarıya Giden Yol)</button>
     </div>
     <div class="liste" id="liste"><div class="yukleniyor">Yükleniyor…</div></div>
     <div class="bilgikutu">
@@ -220,7 +221,7 @@ details summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
       <div class="izgara3">
         <label class="alan">Bölüm adı<input type="text" class="b-ad" maxlength="80"></label>
         <label class="alan">Atmosfer<select class="b-tema"><option value="enerjik">Enerjik</option><option value="ciddi">Ciddi, sakin</option><option value="guclu">Güçlü, kararlı</option></select></label>
-        <label class="alan">Bölüm sonu ekranı<select class="b-stip"><option value="yok">Yok</option><option value="model">Model (kategoriler)</option><option value="istatistik">Hedef istatistikleri</option><option value="bant">Büyük yazı (bant)</option><option value="yuzlesme">Büyük Yüzleşme + kişisel karne</option><option value="kart">Söz kartı (telefonda)</option></select></label>
+        <label class="alan">Bölüm sonu ekranı<select class="b-stip"><option value="yok">Yok</option><option value="model">Model (kategoriler)</option><option value="istatistik">Hedef istatistikleri</option><option value="bant">Büyük yazı (bant)</option><option value="yuzlesme">Büyük Yüzleşme + kişisel karne</option><option value="kart">Söz kartı (telefonda)</option><option value="ayna2">Gerekli görüyoruz, yapıyor muyuz?</option></select></label>
       </div>
       <div class="izgara" style="margin-top:10px">
         <label class="alan">Giriş cümlesi (ekranda)<textarea class="b-giris" rows="2" maxlength="300"></textarea></label>
@@ -313,12 +314,14 @@ details summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
   }
   $('yeniYarisma').onclick = function () { yeni('yarisma'); };
   $('yeniAnket').onclick = function () { yeni('anket'); };
-  $('yeniEtk').onclick = function () {
-    var s = document.createElement('script'); s.src = 'assets/arena/basariya-giden-yol.js?v=' + Date.now();
-    s.onload = function () { var x = JSON.parse(JSON.stringify(window.ARENA_SABLON_BGY)); delete x.id; icGoster(x); kirliYap(true); };
+  function sablonAc(dosya, ad) {
+    var s = document.createElement('script'); s.src = 'assets/arena/' + dosya + '?v=' + Date.now();
+    s.onload = function () { var x = JSON.parse(JSON.stringify(window[ad])); delete x.id; icGoster(x); kirliYap(true); };
     s.onerror = function () { alert('Şablon yüklenemedi, sayfayı yenileyin.'); };
     document.head.appendChild(s);
-  };
+  }
+  $('yeniEtk').onclick = function () { sablonAc('basariya-giden-yol.js', 'ARENA_SABLON_BGY'); };
+  $('yeniEtkKisa').onclick = function () { sablonAc('bilmek-yapmak.js', 'ARENA_SABLON_BMY'); };
   function icAc(id) {
     b_mesgul(true);
     api({ islem: 'al', id: id }).then(function (j) { if (!j.ok) throw new Error('İçerik bulunamadı'); icGoster(j.ic); })
@@ -497,7 +500,7 @@ details summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
       '<label><input type="checkbox" class="q-gizli"' + (s.gizli ? ' checked' : '') + '> Ekranda gösterme</label>';
     if (s.tip === 'acik' || s.tip === 'hedef') h += '<label>Cevap sayısı <input type="text" class="q-min" value="' + (s.min || 1) + '" size="2"> – <input type="text" class="q-max" value="' + (s.max || 5) + '" size="2"></label>';
     if (s.tip === 'sayi') h += '<label>En fazla <input type="text" class="q-max" value="' + (s.max != null ? s.max : 1000) + '" size="6"></label><label>Birim <input type="text" class="q-birim" value="' + esc(s.birim) + '" size="8"></label>';
-    if (s.tip === 'coklu') h += '<label>En fazla seçim <input type="text" class="q-en" value="' + (s.enFazla || 3) + '" size="2"></label>';
+    if (s.tip === 'coklu') h += '<label>En fazla seçim <input type="text" class="q-en" value="' + (s.enFazla || 3) + '" size="2"></label><label>Önce anahtar kelime <input type="text" class="q-ok" value="' + (s.onKelime || 0) + '" size="2"> sn</label>';
     h += '</div>';
     if (s.tip === 'tek' || s.tip === 'coklu') h += '<textarea class="q-sec" rows="3" placeholder="Seçenekler (her satır bir seçenek)" style="margin-top:6px">' + esc((s.secenekler || []).join('\n')) + '</textarea>';
     el.innerHTML = h + '</div>';
@@ -536,7 +539,7 @@ details summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
         var q = JSON.parse(JSON.stringify(el._q)), v = function (c) { var i = el.querySelector(c); return i ? i.value.trim() : null; };
         q.metin = v('.metin'); q.kisa = v('.q-kisa'); q.sure = +v('.q-sure') || 0; q.kapali = !el.querySelector('.q-ac').checked; q.gizli = el.querySelector('.q-gizli').checked;
         if (v('.q-min') != null) q.min = +v('.q-min') || 1; if (v('.q-max') != null) q.max = +v('.q-max') || q.max;
-        if (v('.q-birim') != null) q.birim = v('.q-birim'); if (v('.q-en') != null) q.enFazla = +v('.q-en') || 3;
+        if (v('.q-birim') != null) q.birim = v('.q-birim'); if (v('.q-en') != null) q.enFazla = +v('.q-en') || 3; if (v('.q-ok') != null) q.onKelime = +v('.q-ok') || 0;
         if (v('.q-sec') != null) q.secenekler = satirlar(el.querySelector('.q-sec').value);
         var h = !q.metin ? 'Soru metni boş.' : ((q.tip === 'tek' || q.tip === 'coklu') && (q.secenekler || []).length < 2) ? 'En az 2 seçenek yazın.' : '';
         el.style.borderColor = h ? '#DC1C2E' : ''; el.title = h;

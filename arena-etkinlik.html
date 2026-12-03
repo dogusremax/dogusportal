@@ -150,6 +150,15 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
 .yuzUst .genel{text-align:right}.yuzUst .genel b{font-size:96px;font-weight:900;color:var(--tur);line-height:1}.yuzUst .genel span{display:block;font-size:20px;color:var(--soluk);letter-spacing:.08em;text-transform:uppercase}
 .lej{display:flex;gap:24px;font-size:19px;color:var(--soluk);margin-top:12px}.lej i{display:inline-block;width:26px;height:11px;border-radius:6px;margin-right:8px;vertical-align:2px}
 .demoRozet{position:fixed;left:16px;bottom:16px;background:#E3A21A;color:#050A30;font-weight:900;padding:6px 12px;border-radius:8px;z-index:50;font:800 14px system-ui;letter-spacing:.1em}
+.scip{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px;max-width:1600px}
+.scip span{font-size:28px;font-weight:600;padding:10px 22px;border-radius:40px;background:var(--kart2);border:2px solid rgba(255,255,255,.14)}
+.kelime{font-size:30px;color:var(--alt);font-weight:700;margin-top:26px}
+.ayna2{width:100%;border-collapse:collapse;font-size:30px}
+.ayna2 th{font-size:18px;letter-spacing:.1em;text-transform:uppercase;color:var(--soluk);font-weight:700;text-align:left;padding:0 12px 10px}
+.ayna2 td{padding:8px 12px;border-top:1px solid rgba(255,255,255,.08);vertical-align:middle}
+.ayna2 td.s{text-align:right;font-weight:800;white-space:nowrap;width:110px}
+.ayna2 .cub{position:relative;height:16px;border-radius:8px;background:rgba(255,255,255,.07);width:420px}
+.ayna2 .cub i{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
 </style>
 </head><body>
 <div id="sahne">
@@ -251,14 +260,15 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
 
   /* ---------- adımlar ---------- */
   function adimlarKur(ic) {
-    var A = [{ t: 'acilis' }], sayac = 0;
+    var A = [{ t: 'acilis' }], sayac = 0, toplam = 0;
+    ic.bolumler.forEach(function (b) { toplam += b.sorular.filter(function (q) { return !q.kapali; }).length; });
     ic.bolumler.forEach(function (b, bi) {
       var sorular = b.sorular.filter(function (q) { return !q.kapali; });
       if (!sorular.length) return;
       A.push({ t: 'bolum', b: bi });
       sorular.forEach(function (q, i) {
         sayac++;
-        A.push({ t: 'soru', b: bi, s: q.id, no: i + 1, n: sorular.length, q: sayac });
+        A.push(ic.genelNumara ? { t: 'soru', b: bi, s: q.id, no: sayac, n: toplam, q: sayac, genel: 1 } : { t: 'soru', b: bi, s: q.id, no: i + 1, n: sorular.length, q: sayac });
         if (!b.sonucGizle) A.push({ t: 'sonuc', b: bi, s: q.id, q: sayac });
       });
       if (b.sonuc && b.sonuc.tip && b.sonuc.tip !== 'yok') A.push({ t: 'bolumSonu', b: bi });
@@ -351,17 +361,28 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
   /* ---------- soru ---------- */
   function soruGoster(A, b) {
     var q = soruBul(A.s); tema(b.tema); goster('soru');
-    $('sNo').textContent = b.ad + ' · ' + A.no + ' / ' + A.n;
+    $('sNo').textContent = (A.genel ? 'Soru ' : b.ad + ' · ') + A.no + ' / ' + A.n + (A.genel && q.tip === 'coklu' ? ' · ' + (q.enFazla < (q.secenekler || []).length ? 'En fazla ' + q.enFazla + ' seçim' : 'Çoklu seçim') : '');
     $('sMetin').textContent = q.metin; $('sMetin').style.fontSize = q.metin.length > 110 ? '54px' : '';
     $('sAralik').textContent = q.donem && /^Geçen/.test(q.metin) ? (q.donem === 'ay' ? 'Geçen ay: ' + H.aralik.ay : 'Geçen hafta: ' + H.aralik.hafta) : '';
     var ip = { acik: q.max > 1 ? 'Telefonunuzdan ' + (q.min === q.max ? q.min : q.min + '–' + q.max) + ' ayrı cevap yazın' : 'Telefonunuzdan cevabınızı yazın',
-               sayi: 'Telefonunuzdan bir sayı yazın', tek: 'Telefonunuzdan bir seçenek seçin', coklu: 'Telefonunuzdan en fazla ' + q.enFazla + ' seçenek seçin',
+               sayi: 'Telefonunuzdan bir sayı yazın', tek: 'Telefonunuzdan bir seçenek seçin', coklu: q.enFazla < (q.secenekler || []).length ? 'Telefonunuzdan en fazla ' + q.enFazla + ' seçenek seçin' : 'Telefonunuzdan gerekli gördüğünüz bütün seçenekleri işaretleyin',
                kaydir: 'Telefonunuzdan 0 ile 100 arasında puan verin', cumle: 'Cümleyi telefonunuzda tamamlayın',
                hedef: 'Telefonunuzda en az ' + q.min + ' ölçülebilir hedef yazın: aktivite, sayı, gün ve saat' }[q.tip] || '';
     $('sIpucu').textContent = q.gizli ? ip + '. Bu cevap ekranda gösterilmez.' : ip;
     var p = { id: q.id, tip: q.tip, metin: q.metin, min: q.min, max: q.max, birim: q.birim, donem: /^Geçen/.test(q.metin) ? q.donem : '', secenekler: q.secenekler,
               enFazla: q.enFazla, hatirlamiyorum: q.hatirlamiyorum, cevapsiz: q.cevapsiz };
     if (q.tip === 'hedef') p.aktiviteler = aktiviteler();
+    var kb = 0, kelimeZam = null;
+    if (q.tip === 'coklu' && q.onKelime) { kb = YZ.simdi() + q.onKelime * 1000; p.onKelime = q.onKelime; p.kb = kb; }
+    var cipler = function () { $('sAralik').innerHTML = '<div class="scip">' + q.secenekler.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>'; };
+    if (q.tip === 'coklu') {
+      if (kb) {
+        $('sAralik').innerHTML = '<div class="kelime">Önce aklınıza gelen anahtar kelimeleri yazın: <b id="kSn">' + q.onKelime + '</b> sn</div>';
+        $('sIpucu').textContent = 'Sonra seçenekler açılacak. Yazmak istemeyen doğrudan seçeneklere geçebilir.';
+        kelimeZam = setInterval(function () { var k = Math.ceil((kb - YZ.simdi()) / 1000); if (H.adim[H.a] !== A) return clearInterval(kelimeZam);
+          if (k > 0) { if ($('kSn')) $('kSn').textContent = k; return; } clearInterval(kelimeZam); cipler(); $('sIpucu').textContent = ip; }, 250);
+      } else cipler();
+    }
     H.qacik = A.q;
     yayinla({ f: 'soru', q: A.q, no: A.no, n: A.n, bad: b.ad, tema: b.tema, soru: p, sure: q.sure || 0, okuma: 0, aralik: H.aralik }).then(function (j) { if (j && j.s && j.s.q === A.q) H.bit = q.sure ? j.s.bit : 0; });
     $('sayac').textContent = ''; H.bit = q.sure ? YZ.simdi() + q.sure * 1000 : 0;
@@ -425,6 +446,8 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
           return '<div class="sec"><span class="h">' + 'ABCDEFGHIJKLMNO'[i] + '</span><div class="c"><i style="width:' + y + '%"></i><span>' + esc(q.secenekler[i]) + '</span></div><b>%' + y + '</b></div>'; }).join('') + '</div>';
         h += '<div class="az" style="margin-top:22px">' + n + ' kişi cevapladı' + (q.tip === 'coklu' ? ' · yüzdeler kişi sayısına göre, toplam 100’ü geçebilir' : '') + '</div>';
         if (q.secenekler.length > 8) h = h.replace('class="secler"', 'class="secler" style="gap:8px;font-size:26px"');
+        var kel = []; Object.keys(c).forEach(function (p) { (c[p].k || []).forEach(function (t) { if (t) kel.push(t); }); });
+        if (kel.length) { h = h.replace('class="secler"', 'class="secler" style="gap:7px;font-size:24px"') + '<div style="margin-top:18px;transform:scale(.8);transform-origin:top center">' + bulut(kel, 16) + '</div>'; }
         $('rIc').innerHTML = h; return;
       }
       if (q.tip === 'kaydir') {
@@ -529,8 +552,34 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
       $('yGenel').textContent = oranlar.length ? '%' + Math.round(100 * ort(oranlar)) : '–';
     });
   }
+  // Ayna (çoklu, esle): ilk sorularda gerekli görülen ↔ geçen hafta yapılan, kişi sayısıyla
+  function ayna2(A, b) {
+    var S = b.sonuc, y = b.sorular.filter(function (q) { return !q.kapali && q.esle; })[0];
+    if (!y) { $('aIc').innerHTML = ''; return; }
+    var ids = {}; y.esle.forEach(function (l) { l.forEach(function (x) { ids[x.split(':')[0]] = 1; }); });
+    var kaynak = Object.keys(ids).map(soruBul).filter(function (q) { return q && !q.kapali; });
+    yayinla({ f: 'ayna2', tema: b.tema, ayna: { y: y.id, yq: soruNo(y.id), sec: y.secenekler, esle: y.esle, kaynak: kaynak.map(function (q) { return { id: q.id, q: soruNo(q.id) }; }) } });
+    $('aIc').innerHTML = '<div class="yuk">Cevaplar toplanıyor…</div>';
+    cevapTazele(kaynak.concat([y])).then(function () {
+      if (H.adim[H.a] !== A) return;
+      var cy = H.cev[y.id] || {}, kisiler = Object.keys(cy), N = kisiler.length;
+      var secti = function (pid, x) { var p = x.split(':'), v = (H.cev[p[0]] || {})[pid]; return !!(v && Array.isArray(v.s) && v.s.indexOf(+p[1]) >= 0); };
+      var h = '<div class="rbas" style="font-size:60px;font-weight:900;margin-bottom:6px">' + esc(S.baslik || 'Gerekli görüyoruz. Peki yapıyor muyuz?') + '</div><div class="az" style="margin:0 0 18px;text-align:left">' + N + ' danışman · isim yok</div>';
+      if (N < ENAZ) { $('aIc').innerHTML = h + '<div class="az">Sonuç en az ' + ENAZ + ' cevapla gösterilir.</div>'; return; }
+      h += '<table class="ayna2"><tr><th>Aktivite</th><th colspan="2">Gerekli gören</th><th colspan="2">Gerçekleştiren</th></tr>';
+      y.secenekler.forEach(function (ad, i) {
+        var ger = 0, yap = 0;
+        kisiler.forEach(function (pid) { if ((y.esle[i] || []).some(function (x) { return secti(pid, x); })) ger++; var v = cy[pid]; if (v && Array.isArray(v.s) && v.s.indexOf(i) >= 0) yap++; });
+        var e0 = ((y.esle[i] || [])[0] || '').split(':'), kq = soruBul(e0[0]), etk = kq && kq.secenekler && kq.secenekler[+e0[1]] || ad; // ilk eşleşen seçeneğin adı (kısa)
+        h += '<tr><td>' + esc(etk) + '</td>' +
+          '<td><div class="cub"><i style="width:' + (100 * ger / N) + '%;background:#3a55d6"></i></div></td><td class="s" style="color:#8fa6ff">' + ger + '/' + N + '</td>' +
+          '<td><div class="cub"><i style="width:' + (100 * yap / N) + '%;background:var(--tur)"></i></div></td><td class="s" style="color:var(--tur)">' + yap + '/' + N + '</td></tr>';
+      });
+      $('aIc').innerHTML = h + '</table>';
+    });
+  }
   function kartEkrani(A, b) {
-    var S = b.sonuc, ql = b.sorular.filter(function (q) { return !q.kapali; }).map(function (q) { return { id: q.id, q: soruNo(q.id), kisa: q.kisa || q.metin, metin: q.metin, tip: q.tip }; });
+    var S = b.sonuc, ql = b.sorular.filter(function (q) { return !q.kapali; }).map(function (q) { return { id: q.id, q: soruNo(q.id), kisa: q.kisa || q.metin, metin: q.metin, tip: q.tip, secenekler: q.secenekler }; });
     yayinla({ f: 'kart', tema: b.tema, kart: { baslik: b.ad, sorular: ql } });
     $('aIc').innerHTML = '<div class="orta"><div class="dev" style="font-size:96px">' + esc(S.baslik || 'SÖZ KARTINIZ TELEFONUNUZDA') + '</div>' + (S.alt ? '<div class="alt">' + esc(S.alt) + '</div>' : '') + '</div>';
   }
@@ -538,6 +587,7 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
     tema(b.tema); goster('ara');
     if (b.sonuc.tip === 'yuzlesme') return yuzlesme(A, b);
     if (b.sonuc.tip === 'kart') return kartEkrani(A, b);
+    if (b.sonuc.tip === 'ayna2') return ayna2(A, b);
     yayinla({ f: 'ara', tema: b.tema });
     if (b.sonuc.tip === 'istatistik' && !bolumSonu.taze) { // son cevaplarla bir kez yeniden çiz
       $('aIc').innerHTML = '<div class="yuk">Cevaplar toplanıyor…</div>';
@@ -657,7 +707,8 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
       if (q.tip === 'acik' || q.tip === 'cumle') v = { m: [DEMO_ACIK[(i * 3) % 10], DEMO_ACIK[(i * 3 + 1) % 10], DEMO_ACIK[(i * 7 + 2) % 10]].slice(0, q.tip === 'cumle' ? 1 : Math.max(q.min || 1, 1)) };
       else if (q.tip === 'sayi') v = q.hatirlamiyorum && i === 7 ? { h: 1 } : { n: Math.round((q.eslesme ? 0.55 : 1) * Math.min(q.max, q.donem === 'ay' ? 6 : 20) * (0.5 + rnd)) };
       else if (q.tip === 'tek') v = { s: Math.floor(rnd * q.secenekler.length) };
-      else if (q.tip === 'coklu') v = { s: [i % q.secenekler.length, (i + 3) % q.secenekler.length] };
+      else if (q.tip === 'coklu') { v = { s: [i % q.secenekler.length, (i + 3) % q.secenekler.length, (i + 5) % q.secenekler.length].slice(0, q.enFazla).filter(function (x, j, l) { return l.indexOf(x) === j; }) };
+        if (q.onKelime) v.k = [['disiplin', 'plan', 'takip'][i % 3], ['FSBO', 'bölge', 'referans', 'sosyal medya'][i % 4]]; }
       else if (q.tip === 'kaydir') v = { n: Math.round(40 + rnd * 50) };
       else v = { g: [] };
       c['demo' + i] = v; H.oyuncu['demo' + i] = 1;

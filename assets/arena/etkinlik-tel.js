@@ -78,7 +78,9 @@
     return '<div class="et-not">' + (q.donem === 'ay' ? 'Geçen ay: ' : 'Geçen hafta: ') + esc(s.aralik[q.donem] || '') + '</div>';
   }
   function soruCiz() {
-    var q = s.soru, yer = yerelAl(q.id), v = yer && yer.v;
+    var q = s.soru;
+    if (ekranAnahtar === 'kelime:' + s.q && !(q.onKelime && YZ.simdi() < q.kb && !kelimeGecildi[s.q])) kelimeKaydet(q, s.q); // süre doldu: ekran değişmeden kelimeleri al
+    var yer = yerelAl(q.id), v = yer && yer.v;
     var ust = '<div class="et-bolum">' + esc(s.bad || '') + (s.no ? ' · ' + s.no + ' / ' + s.n : '') + '</div><div class="et-soru">' + esc(q.metin) + '</div>' + aralikNot(q);
     var h = '';
     if (q.tip === 'acik') {
@@ -96,9 +98,16 @@
       if (q.cevapsiz) cip += '<button data-k="x"' + (v && v.x ? ' class="on"' : '') + '>Cevaplamak istemiyorum</button>';
       if (cip) h += '<div class="et-cip" id="etCip">' + cip + '</div>';
       if (q.hatirlamiyorum) h += '<div class="et-not">Sıfır da geçerli bir cevaptır.</div>';
+    } else if (q.tip === 'coklu' && q.onKelime && !(v && v.s) && !kelimeGecildi[s.q] && YZ.simdi() < q.kb) {
+      // önce anahtar kelime: süre dolunca ya da "Seçeneklere geç" ile seçenekler açılır
+      var kk = (v && v.k) || [];
+      h += '<div class="et-not">Aklınıza gelen anahtar kelimeleri yazın (birkaç kelime yeter). <b id="etKsn"></b></div><div class="et-satirlar">';
+      for (var z = 0; z < 3; z++) h += '<input class="et-k" maxlength="40" placeholder="Anahtar kelime ' + (z + 1) + '" value="' + esc(kk[z] || '') + '">';
+      h += '</div><button class="ana" id="etKgec">Seçeneklere geç</button><div class="et-durum" id="etDurum"></div>';
+      return ciz('kelime:' + s.q, ust + h, function () { kelimeBagla(q); });
     } else if (q.tip === 'tek' || q.tip === 'coklu') {
       var sec = v ? (q.tip === 'tek' ? [v.s] : v.s || []) : [];
-      if (q.tip === 'coklu') h += '<div class="et-not">En fazla ' + q.enFazla + ' seçenek seçebilirsiniz.</div>';
+      if (q.tip === 'coklu') h += '<div class="et-not" id="etSay">' + (q.enFazla < q.secenekler.length ? 'En fazla ' + q.enFazla + ' seçenek seçebilirsiniz.' : 'Gerekli gördüğünüz bütün seçenekleri işaretleyin.') + ' <b>' + sec.length + ' işaretli</b></div>';
       h += '<div class="et-sec" id="etSec">';
       q.secenekler.forEach(function (x, i) { h += '<button data-i="' + i + '"' + (sec.indexOf(i) >= 0 ? ' class="on"' : '') + '><b>' + 'ABCDEFGHIJKLMNO'[i] + '</b><span>' + esc(x) + '</span></button>'; });
       h += '</div>';
@@ -118,8 +127,24 @@
       var dk = v && v.n != null;
       h += '<div class="et-kaydir"><output id="etOut" class="' + (dk ? '' : 'bos') + '">' + (dk ? v.n : '–') + '</output><input type="range" id="etR" min="0" max="100" step="1" value="' + (dk ? v.n : 50) + '"><div class="uc"><span>0</span><span>100</span></div></div>';
     }
-    h += '<button class="ana" id="etGonder">' + (yer && yer.g ? 'Cevabı güncelle' : 'Gönder') + '</button><div class="et-durum' + (yer && yer.g ? ' ok' : '') + '" id="etDurum">' + (yer && yer.g ? '✓ Cevabınız alındı. Soru açıkken değiştirebilirsiniz.' : '') + '</div>';
+    var alindi = yer && yer.g && !(q.tip === 'coklu' && !(v && v.s)); // yalnız anahtar kelime gittiyse seçim henüz yapılmadı
+    h += '<button class="ana" id="etGonder">' + (alindi ? 'Cevabı güncelle' : 'Gönder') + '</button><div class="et-durum' + (alindi ? ' ok' : '') + '" id="etDurum">' + (alindi ? '✓ Cevabınız alındı. Soru açıkken değiştirebilirsiniz.' : '') + '</div>';
     ciz('soru:' + s.q, ust + h, function () { baglaSoru(q); });
+  }
+  var kelimeGecildi = {}, kelimeZam = null;
+  function kelimeTopla() { var t = {}; return [].map.call(kok.querySelectorAll('.et-k'), function (i) { return i.value.replace(/\s+/g, ' ').trim(); }).filter(function (x) { var k = x.toLocaleLowerCase('tr'); if (!x || t[k]) return false; t[k] = 1; return true; }); }
+  function kelimeKaydet(q, qn) { // yazılan anahtar kelimeleri sakla ve gönder (bir kez)
+    clearInterval(kelimeZam); if (kelimeGecildi[qn]) return; kelimeGecildi[qn] = 1;
+    var k = kelimeTopla(); if (k.length) { yerelYaz(q.id, { k: k }, false); gonder(q, { k: k }, true); }
+  }
+  function kelimeBagla(q) {
+    var qn = s.q, gec = function () {
+      if (kelimeGecildi[qn]) return; kelimeKaydet(q, qn);
+      ekranAnahtar = ''; if (s && s.q === qn && s.f === 'soru') soruCiz();
+    };
+    $('etKgec').onclick = gec;
+    clearInterval(kelimeZam);
+    kelimeZam = setInterval(function () { if (!s || s.q !== qn || s.f !== 'soru') return clearInterval(kelimeZam); var k = Math.ceil((q.kb - YZ.simdi()) / 1000); if (k > 0) { if ($('etKsn')) $('etKsn').textContent = k + ' sn'; } else gec(); }, 300);
   }
   var GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar', 'Her gün'];
   function binlik(n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -128,7 +153,8 @@
     if (q.tip === 'tek' || q.tip === 'coklu') $('etSec').onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (q.tip === 'tek') [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
-      else { if (!b.classList.contains('on') && this.querySelectorAll('.on').length >= q.enFazla) { durum('En fazla ' + q.enFazla + ' seçenek.', 'hata'); return; } b.classList.toggle('on'); durum(''); }
+      else { if (!b.classList.contains('on') && this.querySelectorAll('.on').length >= q.enFazla) { durum('En fazla ' + q.enFazla + ' seçenek.', 'hata'); return; } b.classList.toggle('on'); durum('');
+        var sy = $('etSay') && $('etSay').querySelector('b'); if (sy) sy.textContent = this.querySelectorAll('.on').length + ' işaretli'; }
     };
     if (q.tip === 'sayi') {
       var n = $('etN'), cip = $('etCip');
@@ -160,7 +186,8 @@
       return { n: Math.round(sayi * 10) / 10 };
     }
     if (q.tip === 'tek') { var b = $('etSec').querySelector('.on'); if (!b) { durum('Bir seçenek seçin.', 'hata'); return null; } return { s: +b.dataset.i }; }
-    if (q.tip === 'coklu') { var ss = [].map.call($('etSec').querySelectorAll('.on'), function (x) { return +x.dataset.i; }); if (!ss.length) { durum('En az bir seçenek seçin.', 'hata'); return null; } return { s: ss }; }
+    if (q.tip === 'coklu') { var ss = [].map.call($('etSec').querySelectorAll('.on'), function (x) { return +x.dataset.i; }); if (!ss.length) { durum('En az bir seçenek seçin.', 'hata'); return null; }
+      var ek = yerelAl(q.id); return ek && ek.v && ek.v.k ? { s: ss, k: ek.v.k } : { s: ss }; }
     if (q.tip === 'hedef') {
       var l = [], eksik = 0;
       [].forEach.call(kok.querySelectorAll('.et-hedef'), function (el) {
@@ -176,7 +203,8 @@
     if (q.tip === 'kaydir') { var yer = yerelAl(q.id); if (!dokundu && !(yer && yer.v)) { durum('Kaydırıcıyı hareket ettirerek puanınızı seçin.', 'hata'); return null; } return { n: +$('etR').value }; }
     return null;
   }
-  function gonder(q, v) {
+  function gonder(q, v, sessiz) {
+    if (sessiz) { var dk = function (n) { ctx.post({ yz: 'ecevap', o: ctx.oyun(), pid: ctx.pid, q: s.q, v: JSON.stringify(v) }).then(function (j) { if (j.ok) yerelYaz(q.id, v, true); }).catch(function () { if (n < 2) setTimeout(function () { dk(n + 1); }, 1500); }); }; return dk(0); }
     yerelYaz(q.id, v, false);
     var qn = s.q, btn = $('etGonder'); if (btn) btn.disabled = true; durum('Gönderiliyor…');
     var dene = function (n) {
@@ -224,6 +252,30 @@
       if (j && j.ok) K.forEach(function (k) { [[k.m, k.mq], [k.a, k.aq]].forEach(function (p) { var v = j.c[String(p[1])]; if (v && !sayiAl(p[0])) try { yerelYaz(p[0], JSON.parse(v), true); } catch (e) {} }); });
     }).catch(function () {}).then(ciziyor);
   }
+  /* ---------- ayna (gerekli gördüklerim ↔ yaptıklarım): yalnız bu telefondaki cevaplardan ---------- */
+  function ayna2Ciz(M) {
+    var eksik = M.kaynak.concat([{ id: M.y, q: M.yq }]).filter(function (k) { return !sayiAl(k.id); });
+    var ciziyor = function () {
+      var sec = function (x) { var p = x.split(':'), v = sayiAl(p[0]); return !!(v && Array.isArray(v.s) && v.s.indexOf(+p[1]) >= 0); };
+      var yv = sayiAl(M.y), yap = yv && Array.isArray(yv.s) ? yv.s : [], ger = 0, ikisi = 0, sat = '';
+      M.sec.forEach(function (ad, i) {
+        var g = (M.esle[i] || []).some(sec), y = yap.indexOf(i) >= 0; if (g) ger++; if (g && y) ikisi++;
+        if (g || y) sat += '<tr><td>' + esc(ad) + '</td><td style="text-align:center">' + (g ? '✓' : '') + '</td><td style="text-align:center;color:' + (y ? '#5fe0a8' : '#ff8a95') + '">' + (y ? '✓' : '✗') + '</td></tr>';
+      });
+      ekranAnahtar = 'ayna2:' + s.v;
+      kok.innerHTML = '<div class="et-bolum" style="text-align:center">Yalnız sizin telefonunuzda</div><div class="et-vurgu">GEREKLİ GÖRDÜKLERİM<br>VE YAPTIKLARIM</div>' +
+        '<div class="et-genel"><b>' + ikisi + ' / ' + ger + '</b><span>YAPILDI</span></div>' +
+        '<div class="et-not" style="text-align:center">Gerekli gördüğünüz ' + ger + ' aktiviteden ' + ikisi + ' tanesini geçen hafta yaptınız.</div>' +
+        (sat ? '<table class="et-karne"><tr><th>Aktivite</th><th style="text-align:center">Gerekli</th><th style="text-align:center">Yaptım</th></tr>' + sat + '</table>' : '') +
+        '<div class="et-vurgu" style="color:var(--alt)">Bunları size kimse söylemedi.<br>Siz seçtiniz.</div>';
+      ctx.goster('et'); scrollTo(0, 0);
+    };
+    if (!eksik.length || !window.YZ) return ciziyor();
+    ciz('ayna2-yuk:' + s.v, '<div class="et-orta"><h2>Hazırlanıyor…</h2></div>');
+    YZ.get({ yz: 'ebenim', o: ctx.oyun(), pid: ctx.pid, q: eksik.map(function (k) { return k.q; }).join(',') }).then(function (j) {
+      if (j && j.ok) eksik.forEach(function (k) { var v = j.c[String(k.q)]; if (v) try { yerelYaz(k.id, JSON.parse(v), true); } catch (e) {} });
+    }).catch(function () {}).then(ciziyor);
+  }
   /* ---------- söz kartı ---------- */
   function kartCiz(M, yerel) {
     var bugun = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -232,6 +284,7 @@
       var y = sayiAl(q.id); if (!y) return;
       if (q.tip === 'hedef' && y.g) { hedefler = y.g; ic += '<div class="m"><small>' + esc(q.kisa) + '</small><ul>' + y.g.map(function (g) { return '<li><b>' + esc(g.n) + ' ' + esc(g.a) + '</b> · ' + esc(g.gun) + ' ' + esc(g.saat) + '</li>'; }).join('') + '</ul></div>'; }
       else if (y.m && y.m[0]) ic += '<div class="m"><small>' + esc(q.kisa) + '</small><div>' + esc(y.m[0]) + '</div></div>';
+      else if (Array.isArray(y.s) && q.secenekler) ic += '<div class="m"><small>' + esc(q.kisa) + '</small><ul>' + y.s.map(function (i) { return '<li><b>' + esc(q.secenekler[i]) + '</b></li>'; }).join('') + '</ul></div>';
     });
     if (!ic) ic = '<div class="m"><div>Bu bölümde cevap vermediniz.</div></div>';
     var html = '<div id="etKart"><h2>KENDİME VERDİĞİM SÖZ</h2><div class="tar">' + bugun + ' · RE/MAX Doğuş</div>' + ic + '<div class="imza">Bu sözü kendime verdim.</div></div>' +
@@ -241,7 +294,8 @@
     $('etResim').onclick = function () {
       var sat = []; M.sorular.forEach(function (q) { var y = sayiAl(q.id); if (!y) return;
         if (y.g) y.g.forEach(function (g, i) { sat.push([i ? '' : q.kisa, g.n + ' ' + g.a + ' · ' + g.gun + ' ' + g.saat]); });
-        else if (y.m && y.m[0]) sat.push([q.kisa, y.m[0]]); });
+        else if (y.m && y.m[0]) sat.push([q.kisa, y.m[0]]);
+        else if (Array.isArray(y.s) && q.secenekler) y.s.forEach(function (i, j) { sat.push([j ? '' : q.kisa, q.secenekler[i]]); }); });
       resimYap('KENDİME VERDİĞİM SÖZ', bugun + ' · RE/MAX Doğuş', sat, null, 'Bu sözü kendime verdim.', 'soz-kartim');
     };
     $('etPdf').onclick = function () { print(); };
@@ -310,6 +364,7 @@
     if (s.f === 'soru') return soruCiz();
     if (s.f === 'duraklat') return ciz('duraklat', '<div class="et-orta"><div class="et-ikon">⏸</div><h2>Kısa bir ara</h2><p>Birazdan devam ediyoruz.</p></div>');
     if (s.f === 'karne') { meta('K', s.karne); if (ekranAnahtar.indexOf('karne') !== 0 || ekranAnahtar.indexOf(':' + s.v) < 0) karneCiz(s.karne); return; }
+    if (s.f === 'ayna2') { if (ekranAnahtar !== 'ayna2:' + s.v) ayna2Ciz(s.ayna); return; }
     if (s.f === 'kart') { meta('S', s.kart); if (ekranAnahtar !== 'kart:' + s.v) kartCiz(s.kart); return; }
     if (s.f === 'final') return ciz('final:' + s.v, '<div class="et-orta"><div class="et-final">' + esc(s.metin || '') + '</div>' + sonButonlar() + '</div>', sonBagla);
     if (s.f === 'bitti') return ciz('bitti', '<div class="et-orta"><div class="et-ikon">🙏</div><h2>Teşekkürler</h2><p>Katıldığınız için teşekkür ederiz.</p>' + sonButonlar() + '</div>', sonBagla);
