@@ -1,8 +1,8 @@
 /* Doğuş Arena — "Bilmek mi, Yapmak mı?" kısa atölye şablonu (Umut, 3 Aralık 2026): 10 soru, 30–40 dk, en az yazı.
-   İlk 5 soru: 20 sn anahtar kelime, sonra çoklu seçim. 6. soru (Ayna) seçenekleri ilk 5 sorudaki seçeneklere eşlenir (esle: 'soruId:şıkNo').
+   İlk 5 soru: yalnız çoklu seçim (Umut: yazma olmasın). 6. soru (Ayna) seçenekleri ilk 5 sorudaki seçeneklere eşlenir (esle: 'soruId:şıkNo').
    Aşama 2 sonunda "Gerekli görüyoruz. Peki yapıyor muyuz?" karşılaştırması (ayna2). 10. soru telefonda taahhüt kartına dönüşür. */
 (function () {
-  var cok = function (id, metin, kisa, sec) { return { id: id, tip: 'coklu', metin: metin, kisa: kisa, secenekler: sec, enFazla: sec.length, onKelime: 20 }; };
+  var cok = function (id, metin, kisa, sec) { return { id: id, tip: 'coklu', metin: metin, kisa: kisa, secenekler: sec, enFazla: sec.length, onKelime: 0 }; };
   var AKT = [ // [Ayna metni, taahhüt metni, ilk 5 sorudaki karşılıkları]
     ['Haftalık çalışma planı hazırladım', 'Haftalık çalışma planı hazırlamak', ['b1:7', 'b5:1']],
     ['FSBO aramaları yaptım', 'FSBO aramaları yapmak', ['b1:0', 'b3:0']],
@@ -27,7 +27,7 @@
     kategoriler: [],
     bolumler: [
       { id: 'dogrular', ad: 'Kendi Doğrularımız', tema: 'enerjik',
-        giris: 'Her soruda önce 20 saniye aklınıza gelen anahtar kelimeleri yazın, sonra gerekli gördüğünüz bütün seçenekleri işaretleyin.',
+        giris: 'Yazı yok. Her soruda gerekli gördüğünüz bütün seçenekleri işaretleyin.',
         not: 'Her sorudan sonra ekrandaki sonuç üzerine kısa bir tartışma açın (toplam yaklaşık 15 dk).', sonuc: { tip: 'yok', baslik: '', alt: '' },
         gecis: 'Bu beş soruyla mesleğin neredeyse bütün temel aktivitelerini siz ortaya çıkardınız. Şimdi yönü değiştiriyoruz.',
         sorular: [
