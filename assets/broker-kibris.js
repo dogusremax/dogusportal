@@ -9,6 +9,7 @@
   var API = 'https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec';
   var KIMLIK = {aysegul_alpay:'aysegul', ozlem_varol:'ozlem'};
   function ok(){
+    try{ if (sessionStorage.getItem('kibrisPartner') && !/kibris-sunum/.test(location.pathname)) return false; }catch(e){}
     try{ if (sessionStorage.getItem(K) === 'ok' || sessionStorage.getItem('kibrisAuth') === 'ok') return true; }catch(e){ return false; }
     /* Portalda broker girişi yapıldıysa (broker.js PIN'i hatırlar) tekrar sorma */
     if (window.brokerPinAl && brokerPinAl()) { try{ sessionStorage.setItem(K, 'ok'); sessionStorage.setItem('kibrisKim', /makbule/i.test(brokerAdAl()) ? 'makbule' : 'umut'); }catch(e){} return true; }
@@ -34,10 +35,10 @@
   /* Önce broker PIN'i (yerel), sonra danışman PIN'i; giren kişiyi kaydeder */
   function giris(pin){
     return (window.brokerKim ? window.brokerKim(pin) : Promise.resolve(null)).then(function(b){
-      if(b){ try{ sessionStorage.setItem(K, 'ok'); sessionStorage.setItem('kibrisKim', b); sessionStorage.setItem('kibrisPin', String(pin).trim()); }catch(e){} return true; }
+      if(b){ try{ sessionStorage.removeItem('kibrisPartner'); sessionStorage.setItem(K, 'ok'); sessionStorage.setItem('kibrisKim', b); sessionStorage.setItem('kibrisPin', String(pin).trim()); }catch(e){} return true; }
       return danismanKim(pin).then(function(id){
         if(!id) return false;
-        try{ sessionStorage.setItem('kibrisAuth', 'ok'); sessionStorage.setItem('kibrisKim', id); sessionStorage.setItem('kibrisPin', String(pin).trim()); }catch(e){}
+        try{ sessionStorage.removeItem('kibrisPartner'); sessionStorage.setItem('kibrisAuth', 'ok'); sessionStorage.setItem('kibrisKim', id); sessionStorage.setItem('kibrisPin', String(pin).trim()); }catch(e){}
         return true;
       });
     });
@@ -88,7 +89,30 @@
   }
   function ready(fn){ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn(); }
   var gelen = (location.hash.match(/(?:^#|&)g=(\d{4,6})/) || [])[1];
-  if (gelen) try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  var ptok = (location.hash.match(/(?:^#|&)p=([a-f0-9]{40})(?:&|$)/) || [])[1];
+  if (gelen || ptok) try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  /* Partner ofis: Kıbrıs Burda Partner uygulamasındaki belirteçle yalnız Kıbrıs sunumuna (partner modunda) girer */
+  var KATALOG = 'https://script.google.com/macros/s/AKfycbwnyN9V87vndjSd2KIohl2XO6h_gn72W8fGSvjHoaCjDETSbrAmOJQH3Dgx0OLrc8dO/exec';
+  function partnerDogrula(tok){
+    return fetch(KATALOG, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ac:'ben', token:tok})})
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        if(!r || !r.ok || !r.partner) return false;
+        try{ sessionStorage.setItem('kibrisAuth','ok'); sessionStorage.setItem('kibrisKim','partner'); sessionStorage.setItem('kibrisPartner', JSON.stringify(r.partner)); }catch(e){}
+        try{ window.dispatchEvent(new Event('kibrisPartner')); }catch(e){}
+        return true;
+      }).catch(function(){ return false; });
+  }
+  if (gate && ptok && /kibris-sunum/.test(location.pathname)) {
+    try{ sessionStorage.setItem('kibrisPartner', '{"ofis":"","yetkili":"","telefon":""}'); }catch(e){}   /* geçici: sunum doğrulanana kadar partner modunda açılır */
+    css();
+    partnerDogrula(ptok).then(function(x){
+      if(x){ var s = document.getElementById('brokerCss'); if(s) s.remove(); return; }
+      try{ sessionStorage.removeItem('kibrisPartner'); sessionStorage.removeItem('kibrisAuth'); sessionStorage.removeItem('kibrisKim'); }catch(e){}
+      ready(function(){ ask(function(){ var s = document.getElementById('brokerCss'); if(s) s.remove(); location.reload(); }, function(){ location.href = 'kibris.html'; }); });
+    });
+    return;
+  }
   if(gate){
     if(ok()) return;
     css();
