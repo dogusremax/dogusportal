@@ -1891,5 +1891,41 @@ span.cnt{display:inline!important;font:inherit!important;opacity:1!important;mar
 <style>.s .tlk-not{font-size:19px;line-height:1.5;padding:10px 14px}#s-plan .card b{font-family:Arial,Helvetica,sans-serif;font-weight:700;letter-spacing:0}</style>
 <script>/* £ fiyatların altına anlık TL karşılığı + uyarı (assets/kibris/tl-kur.js) */
 KTL.kur({sel:".foot .price,td.p,#s-plan .bar b,#s-plan .card b,.kpr b,#kcO b,.kpa-top b",not:["#s-plan .plan2","#s-cc .tb","#kcO"]});</script>
+
+<style>
+body.ptn #rh,body.ptn #bRh,body.ptn #bSun,body.ptn aside.nt,body.ptn .kth span,body.ptn .ktf{display:none!important}
+body.ptn.rh #wrap{right:0}body.ptn.rh #ui{right:0}
+</style>
+<script>
+/* Partner modu (Kıbrıs Burda Partner uygulamasından açılan alt acente ofisleri): inşaat firması adları, konuşmacı rehberi ve sunucu ekranı gizlenir,
+   son slaytta partner ofisin adı görünür. Broker/danışman girişlerinde etkisizdir. Statik sayfada hafif bir önlemdir; proje adları ve fotoğraflar değişmez. */
+(function(){
+  function pk(){try{return sessionStorage.getItem('kibrisKim')==='partner'?JSON.parse(sessionStorage.getItem('kibrisPartner')||'null'):null;}catch(e){return null;}}
+  var RE=/(Döveç İnşaat|Döveç|Dövec|Cyprus Constructions|Northernland|Noyanlar)(['’][\p{L}]+)?/giu;
+  function temiz(t){return t.replace(RE,'proje geliştiricisi');}
+  function tara(k){
+    var w=document.createTreeWalker(k,NodeFilter.SHOW_TEXT,null,false),n,l=[];
+    while(n=w.nextNode()){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))continue;if(RE.test(n.nodeValue)){RE.lastIndex=0;l.push(n);}RE.lastIndex=0;}
+    l.forEach(function(x){x.nodeValue=temiz(x.nodeValue);});
+    if(k.querySelectorAll)[].forEach.call(k.querySelectorAll('[alt],[title]'),function(e){['alt','title'].forEach(function(a){var v=e.getAttribute(a);if(v&&RE.test(v))e.setAttribute(a,temiz(v));RE.lastIndex=0;});});
+  }
+  var kuruldu=false;
+  function uygula(){
+    var p=pk();if(!p)return;
+    document.body.classList.add('ptn');document.body.classList.remove('rh');
+    if(/[?&](sunucu|rehber)\b/.test(location.search)){location.replace(location.pathname);return;}
+    var b=document.getElementById('sonKisi');
+    if(b&&p.ofis){b.className='adv a';b.innerHTML='<div><small>Danışmanınız</small><b>'+esc(p.yetkili)+'</b><span>'+esc(p.ofis)+' · RE/MAX Doğuş iş ortağı</span></div>';
+      var t=document.getElementById('sonTel');if(t&&p.telefon){t.innerHTML='<i></i>'+esc(String(p.telefon).replace(/^(\d{4})(\d{3})(\d{2})(\d{2})$/,'$1 $2 $3 $4'));t.classList.add('big');}}
+    tara(document.body);
+    if(!kuruldu){kuruldu=true;
+      window.addEventListener('keydown',function(e){if(pk()&&/^[rRsS]$/.test(e.key)){e.stopImmediatePropagation();e.preventDefault();}},true);
+      new MutationObserver(function(m){if(!pk())return;m.forEach(function(r){[].forEach.call(r.addedNodes,function(n){if(n.nodeType===1)tara(n);else if(n.nodeType===3&&n.parentNode)tara(n.parentNode);});if(r.type==='characterData')tara(r.target.parentNode);});}).observe(document.body,{childList:true,subtree:true,characterData:true});
+    }
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  uygula();window.addEventListener('kibrisPartner',uygula);
+})();
+</script>
 </body>
 </html>
