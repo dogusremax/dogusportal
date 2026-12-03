@@ -188,6 +188,11 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
 .mdl em{grid-column:1/-1;font-style:normal;font-size:18px;color:var(--soluk)}
 .mdl b.t{font-size:24px;font-weight:800;white-space:normal;max-width:430px;line-height:1.2}
 .din{display:flex;flex-direction:column;gap:22px}
+.hk{display:flex;flex-direction:column;justify-content:center;gap:26px;min-height:640px;max-width:1500px;margin:0 auto}
+.hk div{font-size:58px;font-weight:600;line-height:1.28;color:#e9ecf7;animation:sat .9s both;letter-spacing:-.3px}
+.hk div.s{font-weight:800;color:#fff;font-style:italic}
+.hk div.eski{opacity:.32;font-size:34px;animation:none;transition:all .6s}
+.hk .sh{font-size:20px;letter-spacing:4px;text-transform:uppercase;color:var(--tur);font-weight:800;opacity:.85;animation:none}
 .din div{font-size:52px;font-weight:700;line-height:1.2;animation:sat .7s both}
 .din div.eski{opacity:.55;font-size:40px}
 .din b{color:var(--tur);font-weight:900}
@@ -400,8 +405,9 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
     $('ortu').classList.toggle('on', !!H.ortu && (A.t === 'sonuc' || A.t === 'bolumSonu' || (A.t === 'slayt' && /model|dinamik|ayna|cevaplar/.test((soruBul(A.s) || {}).stil))));
     if (A.t !== 'video') vidDur();
     notGonder();
-    if (H.duraklat) { $('duraklat').classList.add('on'); yayinla({ f: 'duraklat' }); return; }
+    if (H.duraklat) { $('duraklat').classList.add('on'); yayinla({ f: 'duraklat' }); if (ses) ses.pause(); return; }
     $('duraklat').classList.remove('on');
+    sesKontrol(A, b);
     if (A.t === 'acilis') {
       tema('enerjik'); goster('acilis');
       $('acBas').innerHTML = ic.acilis.baslik ? esc(ic.acilis.baslik) : esc(ic.baslik).replace(/ (\S+)$/, '<br><em>$1</em>');
@@ -741,11 +747,17 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
   function sutunSay(n) { return n > 1 ? n : 1; }
   function slaytGoster(A, b, parca) {
     var q = soruBul(A.s), st = q.stil, el = $('slIc');
-    tema(b.tema, st === 'karanlik'); goster('slayt');
+    tema(b.tema, st === 'karanlik' || st === 'hikaye'); goster('slayt');
     if (!parca) { H.p = 0; H.pmax = 0; yayinla({ f: 'ara', tema: b.tema, slayt: 1 }); }
     var bas = q.etiket ? '<div class="et">' + esc(q.etiket) + '</div>' : '', bm = function (k) { return '<div class="bm"' + (k ? ' style="font-size:' + k + 'px"' : '') + '>' + esc(yer(q.metin)) + '</div>'; };
     var ak = q.alt ? '<div class="ak">' + esc(yer(q.alt)) + '</div>' : '';
     var buyuk = function () { var n = (q.metin || '').length; return n > 90 ? 76 : n > 60 ? 90 : 0; };
+    if (st === 'hikaye') { // hikâye anlatımı: cümleler tek tek, önceki iki cümle soluk
+      var C = (q.metin || '').split('\n').map(function (x) { return x.trim(); }).filter(String);
+      if (!parca) H.p = 0; H.pmax = Math.max(0, C.length - 1); if (H.p > H.pmax) H.p = H.pmax;
+      var g = C.slice(Math.max(0, H.p - 2), H.p + 1);
+      el.innerHTML = '<div class="sl kara"><div class="hk">' + (q.etiket ? '<div class="sh">' + esc(q.etiket) + '</div>' : '') + g.map(function (t, i) {
+        return '<div class="' + (/^[“"']/.test(t) ? 's' : '') + (i < g.length - 1 ? ' eski' : '') + '">' + esc(t) + '</div>'; }).join('') + '</div></div>'; return; }
     if (st === 'metin') { el.innerHTML = '<div class="sl">' + bas + bm(buyuk()) + ak + '</div>'; return; }
     if (st === 'karanlik' || st === 'bant') { el.innerHTML = '<div class="sl orta' + (st === 'karanlik' ? ' kara' : '') + '">' + bas + bm(buyuk()) + ak + '</div>'; return; }
     if (st === 'liste') {
@@ -901,15 +913,35 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
     if (!A || A.t !== 'soru') return; var n = H.adim[H.a + 1]; if (n && n.t === 'sonuc' && n.s === A.s) return;
     var q = soruBul(A.s); cevapAl(A).then(function () { kalici(A, q); }).catch(function () {});
   }
-  function parcali() { var A = H.adim[H.a]; return A.t === 'slayt' && /dinamik|cevaplar/.test((soruBul(A.s) || {}).stil); }
+  /* ---------- seslendirme: bölümün ses dosyası çalarken hikâye cümleleri zamanına göre kendiliğinden akar (q.zaman, saniye) ---------- */
+  var ses = null, sesB = -1, sesOto = false, sesBekle = false;
+  function sesSlayt(A) { if (!A || A.t !== 'slayt') return null; var b = H.ic.bolumler[A.b], q = soruBul(A.s); return b && b.ses && q && q.zaman && q.zaman.length ? q : null; }
+  function sesKontrol(A, b) {
+    var q = sesSlayt(A); if (!q) { if (ses && !ses.paused) ses.pause(); return; }
+    if (!ses || sesB !== A.b) { if (ses) ses.pause(); ses = new Audio(b.ses); sesB = A.b; ses.preload = 'auto'; ses.addEventListener('timeupdate', sesTakip); sesBekle = false; }
+    if (sesOto) { sesOto = false; return; }
+    var t = q.zaman[Math.min(H.p || 0, q.zaman.length - 1)]; if (Math.abs(ses.currentTime - t) > 0.6) try { ses.currentTime = t; } catch (e) {}
+    if (ses.paused && !sesBekle) ses.play().catch(function () {});
+  }
+  function sesTakip() {
+    if (!H || !ses || ses.paused) return; var A = H.adim[H.a]; if (!sesSlayt(A) || A.b !== sesB) return;
+    var t = ses.currentTime + 0.05, ba = -1, bp = 0;
+    H.adim.forEach(function (X, i) { if (X.b !== sesB) return; var q = sesSlayt(X); if (!q) return; q.zaman.forEach(function (z, p) { if (z <= t && (i > ba || (i === ba && p >= bp))) { ba = i; bp = p; } }); });
+    if (ba < 0 || (ba === H.a && bp === (H.p || 0))) return;
+    if (ba === H.a) { H.p = bp; kaydet(); slaytGoster(A, H.ic.bolumler[A.b], true); return; }
+    sesOto = true; H.a = ba; H.p = 0; kaydet(); adimGoster(); sesOto = false;
+    if (bp > 0) { H.p = bp; kaydet(); slaytGoster(H.adim[H.a], H.ic.bolumler[H.adim[H.a].b], true); }
+  }
+  function sesOynat() { if (!ses || !sesSlayt(H.adim[H.a])) return false; if (ses.paused) { sesBekle = false; ses.play().catch(function () {}); } else { sesBekle = true; ses.pause(); } return true; }
+  function parcali() { var A = H.adim[H.a]; return A.t === 'slayt' && /dinamik|cevaplar|hikaye/.test((soruBul(A.s) || {}).stil); }
   function ileri() {
     if (!H || $('panel').classList.contains('on')) return;
-    if (!H.duraklat && parcali() && H.p < (H.pmax || 0)) { H.p++; kaydet(); slaytGoster(H.adim[H.a], H.ic.bolumler[H.adim[H.a].b], true); return; }
+    if (!H.duraklat && parcali() && H.p < (H.pmax || 0)) { H.p++; kaydet(); slaytGoster(H.adim[H.a], H.ic.bolumler[H.adim[H.a].b], true); sesKontrol(H.adim[H.a], H.ic.bolumler[H.adim[H.a].b]); return; }
     if (H.a < H.adim.length - 1) { sorudanCik(H.adim[H.a]); H.a++; H.p = 0; hamAcik = false; kaydet(); adimGoster(); }
   }
   function geri() {
     if (!H) return;
-    if (!H.duraklat && parcali() && H.p > 0) { H.p--; kaydet(); slaytGoster(H.adim[H.a], H.ic.bolumler[H.adim[H.a].b], true); return; }
+    if (!H.duraklat && parcali() && H.p > 0) { H.p--; kaydet(); slaytGoster(H.adim[H.a], H.ic.bolumler[H.adim[H.a].b], true); sesKontrol(H.adim[H.a], H.ic.bolumler[H.adim[H.a].b]); return; }
     if (H.a <= 0) return; sorudanCik(H.adim[H.a]); H.a--; H.p = 0; hamAcik = false; kaydet(); adimGoster();
   }
   function atla() { // soru: bu soruyu ve sonucunu geç · slayt: sıradaki adıma
@@ -1087,7 +1119,7 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
     else if (k === 'arrowleft' || k === 'pageup') { e.preventDefault(); geri(); }
     else if (k === 'a') atla(); else if (k === 'p') duraklat(); else if (k === 'g') grupPanel(); else if (k === 'h') hamDegis();
     else if (k === 'n') notAc(); else if (k === 'f') tamEkran(); else if (k === 'k') csv(); else if (k === 'd' && e.shiftKey) demoCevap();
-    else if (k === 'b') bolumAtla(); else if (k === 's') ortuDegis(); else if (k === 'x') cevapGizle(); else if (k === 'r') rapor(); else if (k === 'v') vidOynat();
+    else if (k === 'b') bolumAtla(); else if (k === 's') ortuDegis(); else if (k === 'x') cevapGizle(); else if (k === 'r') rapor(); else if (k === 'v') { if (!sesOynat()) vidOynat(); }
     else if (k === 'escape') $('panel').classList.remove('on');
   });
 

@@ -239,6 +239,7 @@ details summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
       <label class="esp ekucuk" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" class="b-sgizle"> Soru sonuçlarını tek tek gösterme (sonuçlar bölüm sonunda topluca)</label>
       <div class="izgara3" style="margin-top:8px">
         <label class="alan">Video bağlantısı (YouTube, Vimeo, Drive, .mp4; boşsa slaytlar)<input type="text" class="b-video" maxlength="500" placeholder="https://…"></label>
+        <label class="alan">Seslendirme (.mp3; hikâye cümleleri sesle birlikte akar)<input type="text" class="b-ses" maxlength="500" placeholder="https://… ya da assets/…mp3"></label>
         <label class="alan">Tartışma süresi (dk, süre tahmini için)<input type="text" class="b-tar" maxlength="2"></label>
         <label class="alan" style="justify-content:flex-end"><span><input type="checkbox" class="b-vsl"> Video varken slaytları da göster</span></label>
       </div>
@@ -467,7 +468,7 @@ details summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
 
   /* ---------------- ETKİNLİK DÜZENLEYİCİ ---------------- */
   var TIP_AD = { acik: 'AÇIK UÇLU', sayi: 'SAYI', tek: 'TEK SEÇİM', coklu: 'ÇOKLU SEÇİM', kaydir: 'KAYDIRMA', cumle: 'CÜMLE', hedef: 'HEDEFLER', slayt: 'SLAYT' };
-  var STIL_AD = { metin: 'Metin', karanlik: 'Karanlık ekran', bant: 'Büyük yazı', liste: 'Liste / kartlar', pay: 'Gelir paylaşımı grafiği', marka: 'Logo ve mesaj', model: 'Çalışma modeli (canlı)', dinamik: 'Dinamik cümleler (canlı)', ayna: 'Ayna grafiği (canlı)', cevaplar: 'Anonim cevaplar tek tek' };
+  var STIL_AD = { hikaye: 'Hikâye anlatımı (cümle cümle)', metin: 'Metin', karanlik: 'Karanlık ekran', bant: 'Büyük yazı', liste: 'Liste / kartlar', pay: 'Gelir paylaşımı grafiği', marka: 'Logo ve mesaj', model: 'Çalışma modeli (canlı)', dinamik: 'Dinamik cümleler (canlı)', ayna: 'Ayna grafiği (canlı)', cevaplar: 'Anonim cevaplar tek tek' };
   var SURELER = [0, 30, 45, 60, 90, 120, 180, 300];
   function satirlar(t) { return String(t || '').split('\n').map(function (x) { return x.trim(); }).filter(String); }
   function etkGoster(x) {
@@ -488,7 +489,7 @@ details summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
     q('.b-giris').value = b.giris || ''; q('.b-not').value = b.not || ''; q('.b-gecis').value = b.gecis || '';
     q('.b-sbas').value = (b.sonuc || {}).baslik || ''; q('.b-salt').value = (b.sonuc || {}).alt || ''; q('.b-sgizle').checked = !!b.sonucGizle;
     q('.b-sbas').placeholder = 'Başlık'; q('.b-salt').placeholder = 'Alt yazı';
-    q('.b-video').value = b.video || ''; q('.b-tar').value = b.tartisma || ''; q('.b-vsl').checked = !!b.videoSlayt;
+    q('.b-video').value = b.video || ''; q('.b-ses').value = b.ses || ''; q('.b-tar').value = b.tartisma || ''; q('.b-vsl').checked = !!b.videoSlayt;
     (b.sorular || []).forEach(function (s) { q('.b-sorular').appendChild(esoruEl(s)); });
     q('.b-ad').addEventListener('input', function () { q('.bad').textContent = this.value; });
     q('.b-ekle').onclick = function () { var t = q('.b-yenitip').value; var e = esoruEl(yeniEsoru(t)); q('.b-sorular').appendChild(e); e.querySelector('.metin').focus(); etkSay(); kirliYap(true); };
@@ -512,7 +513,7 @@ details summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
       el.innerHTML = '<label class="ac"><input type="checkbox" class="q-ac"' + (s.kapali ? '' : ' checked') + '>Göster</label><div>' +
         '<div class="ust"><span class="tip" style="background:#e9f0fd;color:#2F6BEA">SLAYT · ' + esc(STIL_AD[s.stil] || s.stil) + '</span><span style="flex:1"></span><button class="kucuk" data-e="yukari">↑</button><button class="kucuk" data-e="asagi">↓</button><button class="kucuk sil" data-e="sil">Sil</button></div>' +
         '<div class="ayar" style="margin-top:6px"><input type="text" class="q-etiket" maxlength="80" placeholder="Üst etiket" value="' + esc(s.etiket) + '" style="min-width:220px">' + modSec + '</div>' +
-        '<textarea class="metin" maxlength="600" rows="2" placeholder="Büyük yazı (satır satır)" style="margin-top:6px">' + esc(s.metin === ' ' ? '' : s.metin) + '</textarea>' +
+        '<textarea class="metin" maxlength="1500" rows="' + (s.stil === 'hikaye' ? 8 : 2) + '" placeholder="' + (s.stil === 'hikaye' ? 'Hikâye: her satır ekrana tek tek gelen bir cümle' : 'Büyük yazı (satır satır)') + '" style="margin-top:6px">' + esc(s.metin === ' ' ? '' : s.metin) + '</textarea>' +
         '<textarea class="q-alt" maxlength="800" rows="2" placeholder="Alt metin (isteğe bağlı)" style="margin-top:6px">' + esc(s.alt) + '</textarea>' +
         ((s.liste || []).length || s.stil === 'liste' ? '<textarea class="q-liste" rows="3" placeholder="Liste (her satır bir madde; kart için Başlık|açıklama)" style="margin-top:6px">' + esc((s.liste || []).join('\n')) + '</textarea>' : '') +
         '<textarea class="q-snot" maxlength="6000" rows="2" placeholder="Konuşma notu (yalnız not ekranında)" style="margin-top:6px">' + esc(s.not) + '</textarea></div>';
@@ -566,7 +567,7 @@ details summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
       var g = function (c) { return bel.querySelector(c); }, b = JSON.parse(JSON.stringify(bel._b));
       b.ad = g('.b-ad').value.trim(); b.tema = g('.b-tema').value; b.giris = g('.b-giris').value.trim(); b.not = g('.b-not').value.trim(); b.gecis = g('.b-gecis').value.trim();
       b.sonucGizle = g('.b-sgizle').checked; b.sonuc = { tip: g('.b-stip').value, baslik: g('.b-sbas').value.trim(), alt: g('.b-salt').value.trim(), metin: (bel._b.sonuc || {}).metin || '' };
-      b.video = g('.b-video').value.trim(); b.tartisma = +g('.b-tar').value || 0; b.videoSlayt = g('.b-vsl').checked;
+      b.video = g('.b-video').value.trim(); b.ses = g('.b-ses').value.trim(); b.tartisma = +g('.b-tar').value || 0; b.videoSlayt = g('.b-vsl').checked;
       b.sorular = [].map.call(bel.querySelectorAll('.esoru'), function (el) {
         var q = JSON.parse(JSON.stringify(el._q)), v = function (c) { var i = el.querySelector(c); return i ? i.value.trim() : null; };
         q.metin = v('.metin'); q.kapali = !el.querySelector('.q-ac').checked; q.mod = v('.q-mod') || '';

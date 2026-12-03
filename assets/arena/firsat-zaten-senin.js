@@ -11,41 +11,19 @@
   var say = function (id, metin, kisa, birim, hizli, o) { o = o || {}; o.id = id; o.tip = 'sayi'; o.metin = metin; o.kisa = kisa; o.birim = birim; o.hizli = hizli; o.min = 0; o.max = o.max || 1000; o.donem = 'hafta'; return o; };
   var GUN = [0, 1, 2, 3, 4, 5, 6, 7];
 
-  var CEO = [
-    'Merhaba.',
-    'Ben uzun yıllardır iletişim ve müşteri ilişkileri sektöründe faaliyet gösteren bir şirketin yöneticisiyim.',
-    'Yıllar içerisinde güçlü bir marka, geniş bir müşteri ağı, önemli sektörel bağlantılar, ciddi bir bilgi birikimi ve çalışan bir iş sistemi oluşturduk.',
-    'Şimdi işimizi büyütmek istiyoruz.', 'Ancak yeni çalışanlar aramıyoruz.',
-    'Kendi işini kurmak, kendi ismini büyütmek ve kendi geleceğini oluşturmak isteyen iş ortakları arıyoruz.',
-    'Size de bir ortaklık teklifimiz var.', // 7
-    'Başlangıçta sizden çok büyük bir yatırım istemiyoruz.', 'En kolayından bir şahıs şirketi kurun ve pazartesi günü ofisimize gelin.',
-    'İşi bilmiyorsanız endişelenmeyin.', 'Oryantasyon eğitiminizi ücretsiz vereceğiz.',
-    'Bağlı olduğumuz uluslararası markanın genel merkezindeki ücretli eğitimlerinizi karşılayacağız.',
-    'İlk yıl için belirlenen yıllık sistem ödemelerinizi de sizin adınıza yapacağız.', // 13
-    'Bir iş kurmanın ne kadar maliyetli olduğunu biliyorsunuz.', 'Ofis kiralamak gerekir.', 'Mobilya almak gerekir.', 'Teknolojik altyapı oluşturmak gerekir.',
-    'Elektrik, su, doğal gaz, internet, aidat, temizlik, mutfak ve demirbaş giderleri vardır.',
-    'Ancak sizin bunların hiçbirini düşünmenize gerek olmayacak.', 'Ofis kiranız olmayacak.', 'Aidat ödemeyeceksiniz.', 'Elektrik, su ve doğal gaz gideriniz olmayacak.',
-    'İnternet gideriniz olmayacak.', 'Temizlik ve mutfak masrafınız olmayacak.', 'Mobilya ve demirbaş yatırımı yapmayacaksınız.',
-    'Teknolojik altyapı kurmak zorunda kalmayacaksınız.', 'Bütün bu ofis giderlerini biz karşılayacağız.', // 27
-    'Ancak size sadece bir masa ve çalışma ortamı sunmayacağız.', 'Yıllar içerisinde oluşturduğumuz tecrübeyi sizinle paylaşacağız.',
-    'Eğitimleriniz devam edecek.', 'Her sorunuzda danışabileceğiniz birileri olacak.', 'Sektörel bağlantılarımızı sizinle paylaşacağız.', // 32
-    'Kriz yaşadığınızda çözüm üretmenize yardımcı olacağız.', 'Zorlandığınızda size yol göstereceğiz.', // 34
-    'Teknoloji geliştikçe sistemimizi geliştireceğiz.', 'Yenilikçi bir vizyonla hareket edeceğiz.',
-    'Sizin için konforlu, profesyonel ve çalışmaya hazır bir iş sistemi oluşturacağız.', 'Siz işinize odaklanırken biz arka planda bütün bu sistemi ayakta tutacağız.', // 38
-    'Ancak bu ortaklığın en güzel tarafı başka.', 'Müşterilerimizin karşısında şirketimizin yöneticileri değil, siz olacaksınız.', 'Bu işin vitrin yüzü siz olacaksınız.',
-    'İnsanlar sizi tanıyacak.', 'Sizin telefonunuzu arayacak.', 'Sizin fikrinize danışacak.', 'Size güvenecek.', 'Size saygı duyacak.', 'Size önemli sorumluluklar verecek.',
-    'Hayatlarının önemli kararlarında yanlarında olmanızı isteyecek.', 'Zaman içerisinde sizi ailelerinden biri gibi görebilecekler.',
-    'Kendi müşteri çevrenizi oluşturacaksınız.', 'Kendi isminizi büyüteceksiniz.', 'Kendi itibarınızı oluşturacaksınız.', 'Kendi kişisel markanızı geliştireceksiniz.',
-    'Başarılı olduğunuzda insanlar sizin başarınızdan bahsedecek.', // 54
-    'Şimdi gelelim ortaklığımızın finansal tarafına.', 'Ürettiğiniz her işten elde edilen paylaşım esasına tabi gelirin;', 'Yüzde 48\'ini siz alacaksınız.',
-    'Yüzde 42\'sini şirketimiz alacak.', 'Kalan yüzde 10 ise bağlı olduğumuz uluslararası markanın Türkiye organizasyonuna aktarılacak.',
-    'Şirketimizin aldığı yüzde 42\'lik pay içerisinden size sunduğumuz ofis giderlerini, yatırımları, eğitimleri, teknolojik altyapıyı ve yönetim desteğini karşılayacağız.', // 60
-    'Size vaat ettiğimiz bütün bu sistemi hazır tutmak bizim sorumluluğumuzda olacak.',
-    'Sizin sorumluluğunuz ise oluşturduğumuz çalışma sistemini öğrenmek, istikrarlı şekilde uygulamak, müşteri ilişkileri geliştirmek ve iş üretmek olacak.',
-    'Size sabit bir maaş vaat etmiyorum.', 'Ancak kazancınıza bir üst sınır da koymuyorum.', 'Kendi işinizi ne kadar büyüteceğinizi büyük ölçüde kendi performansınız belirleyecek.', // 65
-    'Şimdi size soruyorum.', 'Böyle bir ortaklık teklifini kabul eder miydiniz?'
-  ];
-  var ceo = function (a, b) { return CEO.slice(a, b).join('\n'); };
+  var HIKAYE = [["Bir pazartesi sabahı düşünün.","Telefonunuza bir mesaj geliyor. Tanımadığınız bir numara.","\"Sizinle bir kahve içmek istiyoruz. Size bir teklifimiz var.\"","Merak ediyorsunuz… ve gidiyorsunuz.","Karşınızda, uzun yıllardır iletişim ve müşteri ilişkileri alanında çalışan bir şirketin yöneticisi oturuyor.","Güçlü bir markaları var. Geniş bir müşteri ağları var. Yılların birikimiyle kurulmuş, çalışan bir sistemleri var.","Kahvesinden bir yudum alıyor ve şöyle diyor:","\"Büyümek istiyoruz. Ama çalışan aramıyoruz. Kendi işini kurmak, kendi adını büyütmek isteyen iş ortakları arıyoruz.\"","Sonra gözlerinizin içine bakıyor:","\"Size bir ortaklık teklifim var.\""],["Büyük bir yatırım isteyeceğini düşünüyorsunuz. İstemiyor.","\"Bir şahıs şirketi kurun,\" diyor. \"Pazartesi ofisimize gelin.\"","İşi bilmediğinizi söylüyorsunuz. Gülümsüyor.","\"Eğitiminizi biz vereceğiz. Bağlı olduğumuz uluslararası markanın ücretli eğitimlerini biz karşılayacağız. İlk yılın sistem ödemelerini de sizin adınıza biz yapacağız.\""],["İçinizden hesap yapmaya başlıyorsunuz. Bir iş kurmak kolay değil.","Kira… aidat… elektrik, su, doğal gaz… internet… mobilya… temizlik, mutfak… teknoloji…","Sanki aklınızı okuyor.","\"Bunların hiçbirini düşünmeyeceksiniz. Ofisin bütün giderlerini biz karşılayacağız.\""],["\"Ama size sadece bir masa vermeyeceğiz,\" diyor. \"Yılların tecrübesini vereceğiz.","Eğitimleriniz hiç bitmeyecek. Her sorunuzda danışacağınız birileri olacak. Bağlantılarımızı sizinle paylaşacağız.","Zorlandığınızda yol göstereceğiz. Kriz anında yanınızda olacağız.","Siz işinize odaklanırken, arkadaki bütün sistemi biz ayakta tutacağız.\""],["Sonra sesini biraz alçaltıyor.","\"Ama bu işin en güzel tarafı başka.","Müşterinin karşısında biz olmayacağız. Siz olacaksınız.","İnsanlar sizi tanıyacak. Sizin telefonunuzu arayacak. Size danışacak, size güvenecek.","Hayatlarının en önemli kararlarında yanlarında sizi isteyecekler.","Bir gün sizi ailelerinden biri gibi görecekler.","Ve başarılı olduğunuzda… insanlar sizin adınızı konuşacak.\""],["Sonra masaya bir kâğıt koyuyor.","\"Gelelim kazanca. Ürettiğiniz her işten elde edilen gelirin yüzde kırk sekizi sizin.","Yüzde kırk ikisi şirketin. Ofisin, eğitimlerin, teknolojinin ve yönetimin bütün giderleri bu paydan karşılanacak.","Kalan yüzde on ise bağlı olduğumuz uluslararası markanın Türkiye organizasyonuna gidecek.\""],["\"Size sabit bir maaş vaat etmiyorum,\" diyor. \"Ama kazancınıza bir tavan da koymuyorum.","Sistemi hazır tutmak bizim işimiz. Sistemi öğrenmek, her gün uygulamak ve iş üretmek sizin işiniz.","Ne kadar büyüyeceğinize siz karar vereceksiniz.\""],["Kahvesini bitiriyor. Ayağa kalkıyor. Elini size uzatıyor.","Ve son sorusunu soruyor:","\"Böyle bir ortaklık teklifini… kabul eder miydiniz?\""]];
+  // Umut'un ElevenLabs kaydında her ekran cümlesinin başladığı saniye (assets/arena/ses/firsat-zaten-senin-hikaye.mp3, 181 sn)
+  var ZAMAN = [[0.0, 1.96, 5.63, 7.54, 9.38, 12.2, 18.91, 26.43, 29.44, 30.65, 32.51, 37.34, 39.67], [42.08, 45.71, 49.61, 52.8, 54.6, 59.39], [63.61, 67.82, 75.52, 77.35, 79.78], [83.02, 88.23, 90.25, 93.07, 95.59, 97.84, 100.12], [105.39, 107.82, 110.63, 113.12, 114.75, 116.5, 118.44, 121.14, 125.76, 129.23], [133.9, 136.1, 137.6, 141.95, 143.91, 149.87], [156.06, 161.32, 163.64, 168.06], [171.5, 175.7, 177.81]];
+  var hk = function (i) { return HIKAYE[i].join('\n'); };
+  var EKRAN = [["Bir pazartesi sabahı düşünün.", "Telefonunuza bir mesaj geliyor. Tanımadığınız bir numara.", "“Sizinle bir kahve içmek istiyoruz.”", "“Size bir teklifimiz var.”", "Merak ediyorsunuz… ve gidiyorsunuz.", "Karşınızda, uzun yıllardır iletişim ve müşteri ilişkileri alanında çalışan bir şirketin yöneticisi oturuyor.", "Güçlü bir markaları var. Geniş bir müşteri ağları var. Yılların birikimiyle kurulmuş, çalışan bir sistemleri var.", "Kahvesinden bir yudum alıyor ve şöyle diyor:", "“Büyümek istiyoruz.”", "“Ama çalışan aramıyoruz.”", "“Kendi işini kurmak, kendi adını büyütmek isteyen iş ortakları arıyoruz.”", "Sonra gözlerinizin içine bakıyor:", "“Size bir ortaklık teklifim var.”"],
+     ["Büyük bir yatırım isteyeceğini düşünüyorsunuz. İstemiyor.", "“Bir şahıs şirketi kurun,” diyor. “Pazartesi ofisimize gelin.”", "İşi bilmediğinizi söylüyorsunuz. Gülümsüyor.", "“Eğitiminizi biz vereceğiz.”", "“Bağlı olduğumuz uluslararası markanın ücretli eğitimlerini biz karşılayacağız.”", "“İlk yılın sistem ödemelerini de sizin adınıza biz yapacağız.”"],
+     ["İçinizden hesap yapmaya başlıyorsunuz. Bir iş kurmak kolay değil.", "Kira… aidat… elektrik, su, doğal gaz… internet… mobilya… temizlik, mutfak… teknoloji…", "Sanki aklınızı okuyor.", "“Bunların hiçbirini düşünmeyeceksiniz.”", "“Ofisin bütün giderlerini biz karşılayacağız.”"],
+     ["“Ama size sadece bir masa vermeyeceğiz,” diyor. “Yılların tecrübesini vereceğiz.”", "“Eğitimleriniz hiç bitmeyecek.”", "“Her sorunuzda danışacağınız birileri olacak.”", "“Bağlantılarımızı sizinle paylaşacağız.”", "“Zorlandığınızda yol göstereceğiz.”", "“Kriz anında yanınızda olacağız.”", "“Siz işinize odaklanırken, arkadaki bütün sistemi biz ayakta tutacağız.”"],
+     ["Sonra sesini biraz alçaltıyor.", "“Ama bu işin en güzel tarafı başka.”", "“Müşterinin karşısında biz olmayacağız.”", "“Siz olacaksınız.”", "“İnsanlar sizi tanıyacak.”", "“Sizin telefonunuzu arayacak.”", "“Size danışacak, size güvenecek.”", "“Hayatlarının en önemli kararlarında yanlarında sizi isteyecekler.”", "“Bir gün sizi ailelerinden biri gibi görecekler.”", "“Ve başarılı olduğunuzda… insanlar sizin adınızı konuşacak.”"],
+     ["Sonra masaya bir kâğıt koyuyor.", "“Gelelim kazanca.”", "“Ürettiğiniz her işten elde edilen gelirin %48'i sizin.”", "“%42'si şirketin.”", "“Ofisin, eğitimlerin, teknolojinin ve yönetimin bütün giderleri bu paydan karşılanacak.”", "“Kalan %10'u ise bağlı olduğumuz uluslararası markanın Türkiye organizasyonuna gidecek.”"],
+     ["“Size sabit bir maaş vaat etmiyorum,” diyor. “Ama kazancınıza bir tavan da koymuyorum.”", "“Sistemi hazır tutmak bizim işimiz.”", "“Sistemi öğrenmek, her gün uygulamak ve iş üretmek sizin işiniz.”", "“Ne kadar büyüyeceğinize siz karar vereceksiniz.”"],
+     ["Kahvesini bitiriyor. Ayağa kalkıyor. Elini size uzatıyor.", "Ve son sorusunu soruyor:", "“Böyle bir ortaklık teklifini… kabul eder miydiniz?”"]];
+
 
   var GECIS_KONUSMA = ['Az önce farklı bir sektörde faaliyet gösteren bir şirketten ortaklık teklifi aldığınızı hayal ettiniz.', 'Size sunulan fırsatları değerlendirdiniz.',
     'Böyle bir iş için haftanın kaç günü çalışacağınızı söylediniz.', 'Günde kaç saat çalışacağınızı söylediniz.',
@@ -130,32 +108,20 @@
     },
     kategoriler: [],
     bolumler: [
-      { id: 'hikaye', ad: 'Ortaklık Hikâyesi', tema: 'guclu', girisYok: true, gizliMarka: true, sonuc: { tip: 'yok' }, video: '', videoSlayt: false, tartisma: 0,
-        not: 'CEO KONUŞMASININ TAMAMI\n\n' + CEO.join('\n'),
+      { id: 'hikaye', ad: 'Ortaklık Hikâyesi', tema: 'guclu', girisYok: true, gizliMarka: true, sonuc: { tip: 'yok' }, video: '', videoSlayt: false, tartisma: 0, ses: 'assets/arena/ses/firsat-zaten-senin-hikaye.mp3',
+        not: 'HİKÂYE METNİNİN TAMAMI (seslendirme ya da canlı okuma için)\n\n' + HIKAYE.map(function (x) { return x.join('\n'); }).join('\n\n'),
         sorular: [
-          sl('h1', 'metin', { etiket: 'Beklenmedik bir iş teklifi', metin: 'Yeni çalışanlar aramıyoruz.\nİş ortakları arıyoruz.',
-            alt: 'Uzun yıllardır iletişim ve müşteri ilişkileri sektöründe faaliyet gösteren, uluslararası bir markayla çalışan bir şirket.\nGüçlü bir marka, geniş bir müşteri ağı, sektörel bağlantılar, bilgi birikimi ve çalışan bir iş sistemi.', not: ceo(0, 7), sure: 35 }),
-          sl('h2', 'liste', { etiket: 'Başlangıç koşulları', metin: 'Bir şahıs şirketi kurun.\nPazartesi ofisimize gelin.',
-            liste: ['Oryantasyon eğitimi|Ücretsiz', 'Uluslararası markanın ücretli eğitimleri|Şirket karşılar', 'İlk yılın sistem ödemeleri|Sizin adınıza ödenir'], not: ceo(7, 13), sure: 30 }),
-          sl('h3', 'liste', { etiket: 'Karşılanan ofis giderleri', metin: 'Bunların hiçbirini\nsiz düşünmeyeceksiniz.',
-            liste: ['Ofis kirası', 'Aidat', 'Elektrik, su, doğal gaz', 'İnternet', 'Temizlik ve mutfak', 'Mobilya ve demirbaş', 'Teknolojik altyapı'], alt: 'Bütün bu ofis giderlerini şirket karşılar.', not: ceo(13, 27), sure: 35 }),
-          sl('h4', 'liste', { etiket: 'Eğitim ve tecrübe', metin: 'Sadece bir masa değil.\nYılların tecrübesi.',
-            liste: ['Eğitimleriniz devam eder', 'Her sorunuzda danışabileceğiniz birileri olur', 'Sektörel bağlantılar sizinle paylaşılır'], not: ceo(27, 32), sure: 25 }),
-          sl('h5', 'liste', { etiket: 'Yönetim ve kriz desteği', metin: 'Zorlandığınızda\nyalnız değilsiniz.',
-            liste: ['Kriz yaşadığınızda çözüm üretmenize yardım', 'Zorlandığınızda yol gösterme'], not: ceo(32, 34), sure: 20 }),
-          sl('h6', 'metin', { etiket: 'Teknolojik altyapı', metin: 'Konforlu, profesyonel,\nçalışmaya hazır bir sistem.',
-            alt: 'Teknoloji geliştikçe sistem gelişir. Siz işinize odaklanırken arka planda bütün sistem ayakta tutulur.', not: ceo(34, 38), sure: 20 }),
-          sl('h7', 'liste', { etiket: 'Kişisel marka ve itibar', metin: 'Bu işin vitrin yüzü\nsiz olacaksınız.',
-            liste: ['İnsanlar sizi tanıyacak', 'Sizin telefonunuzu arayacak', 'Size güvenecek', 'Hayatlarının önemli kararlarında yanlarında olmanızı isteyecek', 'Kendi isminizi büyüteceksiniz', 'Kendi kişisel markanızı geliştireceksiniz'],
-            not: ceo(38, 54), sure: 35 }),
-          sl('h8', 'pay', { etiket: 'Kazanç modeli', metin: 'Gelir paylaşımı',
-            dilimler: [{ ad: 'İş ortağı', y: 48 }, { ad: 'Şirket', y: 42 }, { ad: 'Uluslararası markanın Türkiye organizasyonu', y: 10 }],
-            alt: 'Ürettiğiniz her işten elde edilen paylaşım esasına tabi gelirin dağılımı. Bu bir kâr garantisi değil, gelir paylaşım modelidir.\nŞirketin %42\'lik payının tamamı net kâr değildir: ofis giderleri, yatırımlar, eğitimler, teknolojik altyapı ve yönetim desteği bu paydan karşılanır.',
-            not: ceo(54, 60), sure: 45 }),
-          sl('h9', 'liste', { etiket: 'Ortaklık sorumlulukları', metin: 'Sabit maaş yok.\nKazancınıza üst sınır da yok.',
-            liste: ['Şirketin sorumluluğu|Vaat edilen bütün sistemi hazır tutmak', 'Sizin sorumluluğunuz|Çalışma sistemini öğrenmek, istikrarlı şekilde uygulamak, müşteri ilişkileri geliştirmek ve iş üretmek'],
-            alt: 'Kendi işinizi ne kadar büyüteceğinizi büyük ölçüde kendi performansınız belirler.', not: ceo(60, 65), sure: 30 }),
-          sl('h10', 'karanlik', { etiket: 'Karar anı', metin: 'Böyle bir ortaklık teklifini\nkabul eder miydiniz?', not: ceo(65), sure: 10 })
+          sl('h1', 'hikaye', { metin: EKRAN[0].join('\n'), zaman: ZAMAN[0], not: hk(0) }),
+          sl('h2', 'hikaye', { metin: EKRAN[1].join('\n'), zaman: ZAMAN[1], not: hk(1) }),
+          sl('h3', 'hikaye', { metin: EKRAN[2].join('\n'), zaman: ZAMAN[2], not: hk(2) }),
+          sl('h4', 'hikaye', { metin: EKRAN[3].join('\n'), zaman: ZAMAN[3], not: hk(3) }),
+          sl('h5', 'hikaye', { metin: EKRAN[4].join('\n'), zaman: ZAMAN[4], not: hk(4) }),
+          sl('h6', 'hikaye', { metin: EKRAN[5].slice(0, 2).join('\n'), zaman: ZAMAN[5].slice(0, 2), not: HIKAYE[5].slice(0, 2).join('\n') }),
+          sl('h6p', 'pay', { metin: 'Gelir paylaşımı', dilimler: [{ ad: 'İş ortağı', y: 48 }, { ad: 'Şirket', y: 42 }, { ad: 'Uluslararası markanın Türkiye organizasyonu', y: 10 }],
+            alt: 'Ürettiğiniz her işten elde edilen paylaşım esasına tabi gelirin dağılımı. Bu bir kâr garantisi değil, gelir paylaşım modelidir.\nŞirketin %42\'lik payının tamamı net kâr değildir: ofis giderleri, yatırımlar, eğitimler, teknolojik altyapı ve yönetim desteği bu paydan karşılanır.', zaman: [ZAMAN[5][2]], not: HIKAYE[5].slice(2).join('\n'), sure: 25 }),
+          sl('h7', 'hikaye', { metin: EKRAN[6].join('\n'), zaman: ZAMAN[6], not: hk(6) }),
+          sl('h8', 'hikaye', { metin: EKRAN[7].join('\n'), zaman: ZAMAN[7], not: hk(7) }),
+          sl('h10', 'karanlik', { metin: 'Böyle bir ortaklık teklifini\nkabul eder miydiniz?', not: 'Sessizlik bırakın. Sonra telefonlarda teklif sorularına geçin.', sure: 10 })
         ] },
       { id: 'teklif', ad: 'Ortaklık Teklifi', tema: 'guclu', gizliMarka: true, giris: 'Teklifi değerlendirin. Cevaplar isimsiz.', sonucGizle: true, tartisma: 2,
         not: 'Sonuçlar dört sorudan sonra topluca gösterilir. Her sorudan sonra tartışma açmayın.\n4. sorunun cevapları şimdi gösterilmez; etkinliğin sonunda anonim olarak geri gelir.',
