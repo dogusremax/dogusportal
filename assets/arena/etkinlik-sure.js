@@ -10,7 +10,7 @@ window.ARENA_SURE = function (ic, mod) {
     if (!b.girisYok && l.some(function (q) { return q.tip !== 'slayt'; })) t += 20;
     if (b.video) t += 240;
     l.forEach(function (q) {
-      if (q.tip === 'slayt') { if (!(b.video && !b.videoSlayt)) t += q.sure || SL[q.stil] || 30; return; }
+      if (q.tip === 'slayt') { if (!(b.video && !b.videoSlayt)) t += q.sure || (q.stil === 'hikaye' ? 6 * String(q.metin || '').split('\n').filter(String).length : SL[q.stil] || 30); return; }
       var n = (q.secenekler || []).length;
       t += q.tip === 'tek' ? (n > 5 ? 20 : 15) : q.tip === 'coklu' ? (q.hedefli ? 60 : n > 10 ? 35 : 25) : q.tip === 'sayi' ? ((q.hizli || []).length ? 12 : 25)
         : q.tip === 'acik' || q.tip === 'cumle' ? 45 : q.tip === 'hedef' ? 120 : 25;

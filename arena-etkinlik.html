@@ -188,6 +188,11 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
 .mdl em{grid-column:1/-1;font-style:normal;font-size:18px;color:var(--soluk)}
 .mdl b.t{font-size:24px;font-weight:800;white-space:normal;max-width:430px;line-height:1.2}
 .din{display:flex;flex-direction:column;gap:22px}
+.hk{display:flex;flex-direction:column;justify-content:center;gap:26px;min-height:640px;max-width:1500px;margin:0 auto}
+.hk div{font-size:58px;font-weight:600;line-height:1.28;color:#e9ecf7;animation:sat .9s both;letter-spacing:-.3px}
+.hk div.s{font-weight:800;color:#fff;font-style:italic}
+.hk div.eski{opacity:.32;font-size:34px;animation:none;transition:all .6s}
+.hk .sh{font-size:20px;letter-spacing:4px;text-transform:uppercase;color:var(--tur);font-weight:800;opacity:.85;animation:none}
 .din div{font-size:52px;font-weight:700;line-height:1.2;animation:sat .7s both}
 .din div.eski{opacity:.55;font-size:40px}
 .din b{color:var(--tur);font-weight:900}
@@ -741,11 +746,17 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
   function sutunSay(n) { return n > 1 ? n : 1; }
   function slaytGoster(A, b, parca) {
     var q = soruBul(A.s), st = q.stil, el = $('slIc');
-    tema(b.tema, st === 'karanlik'); goster('slayt');
+    tema(b.tema, st === 'karanlik' || st === 'hikaye'); goster('slayt');
     if (!parca) { H.p = 0; H.pmax = 0; yayinla({ f: 'ara', tema: b.tema, slayt: 1 }); }
     var bas = q.etiket ? '<div class="et">' + esc(q.etiket) + '</div>' : '', bm = function (k) { return '<div class="bm"' + (k ? ' style="font-size:' + k + 'px"' : '') + '>' + esc(yer(q.metin)) + '</div>'; };
     var ak = q.alt ? '<div class="ak">' + esc(yer(q.alt)) + '</div>' : '';
     var buyuk = function () { var n = (q.metin || '').length; return n > 90 ? 76 : n > 60 ? 90 : 0; };
+    if (st === 'hikaye') { // hikâye anlatımı: cümleler tek tek, önceki iki cümle soluk
+      var C = (q.metin || '').split('\n').map(function (x) { return x.trim(); }).filter(String);
+      if (!parca) H.p = 0; H.pmax = Math.max(0, C.length - 1); if (H.p > H.pmax) H.p = H.pmax;
+      var g = C.slice(Math.max(0, H.p - 2), H.p + 1);
+      el.innerHTML = '<div class="sl kara"><div class="hk">' + (q.etiket ? '<div class="sh">' + esc(q.etiket) + '</div>' : '') + g.map(function (t, i) {
+        return '<div class="' + (/^[“"']/.test(t) ? 's' : '') + (i < g.length - 1 ? ' eski' : '') + '">' + esc(t) + '</div>'; }).join('') + '</div></div>'; return; }
     if (st === 'metin') { el.innerHTML = '<div class="sl">' + bas + bm(buyuk()) + ak + '</div>'; return; }
     if (st === 'karanlik' || st === 'bant') { el.innerHTML = '<div class="sl orta' + (st === 'karanlik' ? ' kara' : '') + '">' + bas + bm(buyuk()) + ak + '</div>'; return; }
     if (st === 'liste') {
@@ -901,7 +912,7 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
     if (!A || A.t !== 'soru') return; var n = H.adim[H.a + 1]; if (n && n.t === 'sonuc' && n.s === A.s) return;
     var q = soruBul(A.s); cevapAl(A).then(function () { kalici(A, q); }).catch(function () {});
   }
-  function parcali() { var A = H.adim[H.a]; return A.t === 'slayt' && /dinamik|cevaplar/.test((soruBul(A.s) || {}).stil); }
+  function parcali() { var A = H.adim[H.a]; return A.t === 'slayt' && /dinamik|cevaplar|hikaye/.test((soruBul(A.s) || {}).stil); }
   function ileri() {
     if (!H || $('panel').classList.contains('on')) return;
     if (!H.duraklat && parcali() && H.p < (H.pmax || 0)) { H.p++; kaydet(); slaytGoster(H.adim[H.a], H.ic.bolumler[H.adim[H.a].b], true); return; }
