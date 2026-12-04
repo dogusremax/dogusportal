@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050A30">
+<title>İş ortaklığı taahhüdüm</title>
+<style>
+:root{--navy:#050A30;--red:#DC1C2E;--coral:#FB5160}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--navy);color:#fff;font-family:'Plus Jakarta Sans',-apple-system,'Segoe UI',Roboto,sans-serif}
+body{min-height:100vh;background:radial-gradient(600px 400px at 100% 0,rgba(220,28,46,.35),transparent 60%),linear-gradient(170deg,#0a1146,#050A30 55%);padding:calc(18px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+.w{max-width:520px;margin:0 auto}
+.logo{width:96px;display:block;margin:0 0 18px auto}
+h1{font-size:30px;line-height:1.15;margin:4px 0 8px;font-weight:800;letter-spacing:-.02em}
+p.s{color:#b8c1dc;font-size:15px;line-height:1.5;margin:0 0 22px}
+.k{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;margin-bottom:12px}
+.k h3{margin:0 0 12px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;gap:10px}
+.k h3 small{color:var(--coral);font-weight:800}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch button{flex:1 1 56px;min-width:56px;padding:14px 6px;border-radius:12px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#fff;font-size:18px;font-weight:700;font-family:inherit}
+.ch button.on{background:linear-gradient(180deg,#e8263a,#c8131f);border-color:var(--coral)}
+input[type=password],input[type=text]{width:100%;padding:16px;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font-size:20px;font-family:inherit;margin-bottom:12px}
+input::placeholder{color:#8e98b8}
+.btn{width:100%;padding:17px;border:0;border-radius:15px;background:linear-gradient(180deg,#e8263a,#c8131f);color:#fff;font-size:18px;font-weight:800;font-family:inherit;box-shadow:0 6px 18px rgba(200,19,31,.4)}
+.btn[disabled]{opacity:.45}
+.hata{color:#ff9aa2;font-size:14px;margin:8px 0;min-height:18px}
+.ozet{font-size:16px;line-height:1.9}.ozet div{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.1);padding:6px 0}.ozet b{color:var(--coral)}
+.say{text-align:center;color:#b8c1dc;font-size:13px;margin-top:10px}
+#demo{margin-top:20px;font-size:12px;color:#8e98b8;text-align:center}
+</style></head><body><div class="w">
+<img class="logo" src="assets/dogus-logo.png" alt="RE/MAX Doğuş">
+<div id="v"></div><div id="demo"></div></div>
+<script>
+var API='https://script.google.com/macros/s/AKfycbwqxxXftJ_b1TrF_GFYfus6dtBe6lp4gDWTZVl9QuXAjYxjHfSvl2Ni_X3mJKm6zAss_w/exec', ALAN=[{"k": "gun", "t": "Haftalık çalışma günü", "o": [3, 4, 5, 6, 7], "u": "gün"}, {"k": "saat", "t": "Günlük çalışma saati", "o": [2, 3, 4, 5, 6, 7, 8], "u": "saat"}, {"k": "arama", "t": "Haftalık yeni müşteri araması", "o": [10, 20, 30, 50, 75, 100], "u": "arama"}, {"k": "yuzyuze", "t": "Haftalık yüz yüze görüşme", "o": [1, 2, 3, 5, 8, 10], "u": "görüşme"}, {"k": "fsbo", "t": "Haftalık FSBO araması", "o": [5, 10, 15, 20, 30, 50], "u": "arama"}, {"k": "bolge", "t": "Haftalık uzmanlık bölgesi ziyareti", "o": [1, 2, 3, 5, 8], "u": "ziyaret"}, {"k": "portfoy", "t": "Aylık yeni portföy hedefi", "o": [1, 2, 3, 4, 5], "u": "portföy"}, {"k": "egitim", "t": "Haftalık eğitim / gelişim süresi", "o": [1, 2, 3, 4, 5], "u": "saat"}, {"k": "takip", "t": "Haftalık müşteri takip faaliyeti", "o": [10, 20, 30, 50, 75], "u": "takip"}], P=new URLSearchParams(location.search), DEMO=P.has('demo')||(false&&!P.has('canli'));
+var $=function(i){return document.getElementById(i)}, pin=(function(){try{return sessionStorage.getItem('ort_tpin')||''}catch(e){return ''}})(), ad='', deger={}, not='';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(b){b.action='ortaklik';if(DEMO)return Promise.resolve(demoApi(b));return fetch(API,{method:'POST',redirect:'follow',body:JSON.stringify(b)}).then(function(r){return r.text()}).then(function(t){try{return JSON.parse(t)}catch(e){return{ok:false,error:'Bağlanılamadı'}}}).catch(function(){return{ok:false,error:'Bağlantı hatası'}})}
+function demoApi(b){if(b.islem==='taahhutAl')return{ok:true,ad:'Örnek Danışman',ilkAd:'Örnek',kart:null};if(b.islem==='taahhutKaydet')return{ok:true,kart:Object.assign({ad:'Örnek Danışman'},b.deger)}}
+function giris(){$('v').innerHTML='<h1>İş ortaklığı<br>taahhüdüm</h1><p class="s">Hedefleri kimse dayatmıyor. Senin işin, senin hedefin. Danışman Takip PIN\'inle gir.</p><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" value="'+esc(pin)+'"><div class="hata" id="h"></div><button class="btn" id="g">Devam</button>';
+ $('g').onclick=function(){pin=$('pin').value.trim();if(!pin)return;$('g').disabled=true;api({islem:'taahhutAl',pin:pin}).then(function(r){$('g').disabled=false;if(!r.ok){$('h').textContent=r.error;return}try{sessionStorage.setItem('ort_tpin',pin)}catch(e){}ad=r.ilkAd;if(r.kart){ALAN.forEach(function(a){if(r.kart[a.k]!=null)deger[a.k]=r.kart[a.k]});not=r.kart.not||''}form()})};
+ if(pin&&!DEMO){$('g').click()}}
+function form(){var h='<h1>'+esc(ad)+', kendi iş ortaklığı<br>taahhüdünü oluştur.</h1><p class="s">Her birinde sana uygun olanı seç. Doğru ya da yanlış yok; bu senin sözün.</p>';
+ ALAN.forEach(function(a){h+='<div class="k"><h3>'+esc(a.t)+'<small id="u_'+a.k+'"></small></h3><div class="ch">'+a.o.map(function(v){return '<button data-k="'+a.k+'" data-v="'+v+'" class="'+(deger[a.k]===v?'on':'')+'">'+v+'</button>'}).join('')+'</div></div>'});
+ h+='<div class="k"><h3>Ortağıma sözüm <small>isteğe bağlı</small></h3><input type="text" id="not" maxlength="160" placeholder="Tek cümle" value="'+esc(not)+'"></div><div class="hata" id="h"></div><button class="btn" id="kay" disabled>Taahhüdümü kaydet</button><div class="say" id="say"></div>';
+ $('v').innerHTML=h;
+ function sync(){var n=Object.keys(deger).length;$('kay').disabled=n<ALAN.length;$('say').textContent=n<ALAN.length?(ALAN.length-n)+' hedef kaldı':'Hazır'}
+ Array.prototype.forEach.call(document.querySelectorAll('.ch button'),function(b){b.onclick=function(){var k=b.getAttribute('data-k'),v=+b.getAttribute('data-v');deger[k]=v;Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.remove('on')});b.classList.add('on');sync()}});
+ sync();
+ $('kay').onclick=function(){$('kay').disabled=true;not=$('not').value.trim();api({islem:'taahhutKaydet',pin:pin,deger:deger,not:not}).then(function(r){if(!r.ok){$('h').textContent=r.error||'Kaydedilemedi, tekrar dene.';$('kay').disabled=false;return}ozet()})}}
+function ozet(){var h='<h1>Taahhüdün kaydedildi.</h1><p class="s">Bu hedefler senin sözün. Haftalık takipte kendi hedefine göre ilerlemeni göreceksin.</p><div class="k ozet">'+ALAN.map(function(a){return '<div><span>'+esc(a.t)+'</span><b>'+deger[a.k]+' '+esc(a.u)+'</b></div>'}).join('')+'</div>'+(not?'<div class="k"><i>“'+esc(not)+'”</i></div>':'')+'<button class="btn" id="d">Değiştirmek istiyorum</button>';
+ $('v').innerHTML=h;$('d').onclick=form}
+if(DEMO)$('demo').textContent='DENEME: kayıt gönderilmez (PIN olarak herhangi bir sayı)';
+giris();
+</script></body></html>
