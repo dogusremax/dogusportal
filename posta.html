@@ -197,7 +197,7 @@
   <p class="durum">Doğuş Posta</p>
   <div class="kimler" id="kimler"></div>
   <p class="durum" id="pinEtiket">PIN'in</p>
-  <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+  <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="one-time-code" name="posta-pin" autocapitalize="off" spellcheck="false">
   <button id="girBtn">Giriş</button>
   <p id="girisHata" class="durum hata"></p>
 </div>
@@ -378,21 +378,21 @@ function bildir(m, sure) {
 
 // ── Giriş ────────────────────────────────────────────────
 // Kim giriyor: fotoğraflı kişi listesi (assets/imza.js), son seçilen hatırlanır
-let SECILEN_KIM = KIM || depo('posta_son_kim') || 'umut';
+let SECILEN_KIM = KIM || depo('posta_son_kim') || '';   // ilk açılışta kimse seçili değil (Umut'un PIN'ini sormasın)
 function kimlerCiz(acik) {
   // Açılır liste, alfabetik (Umut 18 Eki); fotoğraflar oranı bozulmadan yuvarlak
   const sirali = IMZA_KISILER.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-  const k = IMZA_KISILER.find(x => x.id === SECILEN_KIM) || sirali[0];
-  const foto = x => '<img src="assets/imza/' + x.id + '.png" alt="">';
+  const k = IMZA_KISILER.find(x => x.id === SECILEN_KIM) || { id: '', ad: 'Adını seç', unvan: '' };
+  const foto = x => x.id ? '<img src="assets/imza/' + x.id + '.png" alt="">' : '<img alt="" style="visibility:hidden">';
   $('kimler').innerHTML = '<button type="button" class="kimSec">' + foto(k) + '<span>' + kac(k.ad) + '</span><span class="ok">▾</span></button>' +
     (acik ? '<div class="kimListe">' + sirali.map(x => '<button type="button" data-id="' + x.id + '" class="' + (x.id === k.id ? 'on' : '') + '">' + foto(x) +
       '<span>' + kac(x.ad) + '<small>' + kac(x.unvan) + '</small></span></button>').join('') + '</div>' : '');
   $('kimler').querySelector('.kimSec').onclick = e => { e.stopPropagation(); kimlerCiz(!acik); };
   $('kimler').querySelectorAll('.kimListe button').forEach(b => b.onclick = () => { SECILEN_KIM = b.dataset.id; depo('posta_son_kim', SECILEN_KIM); kimlerCiz(); $('pin').focus(); });
-  $('pinEtiket').textContent = k.ad + ' · ' + (k.unvan === 'Broker' ? 'broker PIN\'in' : 'Danışman Takip PIN\'in');
+  $('pinEtiket').textContent = !k.id ? 'Önce yukarıdan adını seç, sonra PIN\'ini yaz' : k.ad + ' · ' + (k.unvan === 'Broker' ? 'broker PIN\'in' : 'Danışman Takip PIN\'in');
 }
 document.addEventListener('click', e => { if ($('kimler').querySelector('.kimListe') && !$('kimler').contains(e.target)) kimlerCiz(); });
-kimlerCiz();
+kimlerCiz(!SECILEN_KIM);
 
 function oturumAc(j) {
   OTURUM = j.oturum; KIM = j.kim; depo('posta_oturum', OTURUM); depo('posta_kim', KIM); depo('posta_pin', null);
@@ -413,7 +413,8 @@ async function giris(p, kim) {
   $('girisHata').textContent = 'Kontrol ediliyor…'; $('girBtn').disabled = true;
   const yavas = setTimeout(() => { $('girisHata').textContent = 'Kontrol ediliyor… sunucu bazen 20-30 sn sürebiliyor.'; }, 5000);
   try {
-    const j = await servis({ islem: 'giris', kim: kim || SECILEN_KIM, pin: p }, 60000);
+    if (!(kim || SECILEN_KIM)) { $('girisHata').textContent = 'Önce yukarıdan adını seç.'; return false; }
+    const j = await servis({ islem: 'giris', kim: kim || SECILEN_KIM, pin: p, ua: navigator.userAgent }, 60000);
     if (!j.ok) { $('girisHata').textContent = j.error || 'Giriş başarısız'; $('pin').value = ''; return false; }
     $('girisHata').textContent = ''; oturumAc(j); return true;
   } catch (e) { $('girisHata').textContent = 'Servise ulaşılamadı: ' + e.message; return false; }
