@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0e17">
+<title>Canlı anket</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#0b0e17;color:#f4efe8;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+body{padding:calc(24px + env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:#ffb067;font-weight:800}
+.anon{font-size:12px;color:#9aa3b8;letter-spacing:.04em;text-transform:none;font-weight:600}
+h1{font-family:Georgia,'Playfair Display',serif;font-style:italic;font-weight:600;font-size:28px;line-height:1.25;margin:26px 0 24px}
+.opt{display:block;width:100%;text-align:left;padding:20px 18px;margin-bottom:12px;border-radius:16px;border:1.5px solid rgba(255,176,103,.3);background:rgba(255,255,255,.05);color:#f4efe8;font-size:19px;font-weight:600;font-family:inherit}
+.opt:active{transform:scale(.99)}
+.opt.sel{background:linear-gradient(90deg,#d9701f,#ffb067);color:#1a1005;border-color:#ffb067}
+.bekle{margin:auto 0;text-align:center}
+.bekle .pulse{width:16px;height:16px;border-radius:50%;background:#ffb067;margin:0 auto 22px;animation:p 1.6s ease-in-out infinite;box-shadow:0 0 30px 6px rgba(255,150,60,.5)}
+@keyframes p{0%,100%{transform:scale(.8);opacity:.6}50%{transform:scale(1.25);opacity:1}}
+.bekle b{display:block;font-size:22px;margin-bottom:8px}.bekle span{color:#9aa3b8;font-size:15px}
+.ok{margin-top:6px;color:#9aa3b8;font-size:14px}
+#demobar{margin-top:auto;padding-top:24px;font-size:12px;color:#9aa3b8;text-align:center}
+#demobar button{margin:3px;padding:8px 12px;border-radius:8px;border:1px solid #444;background:#151a26;color:#ddd}
+</style></head><body>
+<div class="top"><span>Canlı anket</span><span class="anon">anonim · kimliğin tutulmaz</span></div>
+<div id="v"></div>
+<div id="demobar" style="display:none"></div>
+<script>
+var API='https://script.google.com/macros/s/AKfycbwqxxXftJ_b1TrF_GFYfus6dtBe6lp4gDWTZVl9QuXAjYxjHfSvl2Ni_X3mJKm6zAss_w/exec', POLLS=[{"q": "Böyle bir ortaklık teklifi alsaydın cevabın ne olurdu?", "o": ["Hemen kabul ederdim", "Detayları öğrenmek isterdim", "Düşünmek için süre isterdim", "Kabul etmezdim"]}, {"q": "Bu yatırımcının senden sistemli çalışmanı istemesi sence makul mü?", "o": ["Kesinlikle makul", "Makul", "Kısmen makul", "Makul değil"]}, {"q": "Bu ortaklığın başarılı olması için haftada kaç gün çalışmayı taahhüt ederdin?", "o": ["3 gün veya daha az", "4 gün", "5 gün", "6 gün veya daha fazla"]}, {"q": "Günde kaç saatini kendi işini büyütmeye ayırırdın?", "o": ["2-3 saat", "4-5 saat", "6-7 saat", "8 saat ve üzeri"]}, {"q": "Ortağının sana sunduğu çalışma sistemine sadık kalır mıydın?", "o": ["Evet, aksatmadan", "Büyük ölçüde", "Zaman zaman aksatırdım", "Zor olurdu"]}, {"q": "Böyle bir yatırım yapan ortağın, senden düzenli faaliyet ve performans beklemeye hakkı var mı?", "o": ["Kesinlikle var", "Var, makul ölçüde", "Kısmen var", "Yok"]}], P=new URLSearchParams(location.search), DEMO=P.has('demo')||(false&&!P.has('canli'));
+var $=function(i){return document.getElementById(i)};
+var cihaz='';try{cihaz=localStorage.getItem('ort_cihaz')||''}catch(e){}if(!cihaz){cihaz='c'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{localStorage.setItem('ort_cihaz',cihaz)}catch(e){}}
+var state={aktif:0,acik:false,oturum:''}, secim={};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(b){b.action='ortaklik';return fetch(API,{method:'POST',redirect:'follow',body:JSON.stringify(b)}).then(function(r){return r.text()}).then(function(t){try{return JSON.parse(t)}catch(e){return{ok:false}}}).catch(function(){return{ok:false}})}
+function render(){var v=$('v'),q=state.aktif;
+ if(!q){v.innerHTML='<div class="bekle" style="padding-top:35vh"><div class="pulse"></div><b>Hazır ol</b><span>Soru ekranda açılınca burada belirecek.</span></div>';return}
+ var P=POLLS[q-1],key=state.oturum+'|'+q,s=secim[key];
+ if(!state.acik){v.innerHTML='<h1>'+esc(P.q)+'</h1><div class="bekle"><b>'+(s!=null?'Cevabın alındı.':'Oylama kapandı.')+'</b><span>Sonuçlar ekranda.</span></div>';return}
+ v.innerHTML='<div style="margin-top:22px;font-size:13px;color:#9aa3b8;font-weight:700">SORU '+q+' / 6</div><h1 style="margin-top:8px">'+esc(P.q)+'</h1>'+P.o.map(function(o,k){return '<button class="opt'+(s===k?' sel':'')+'" data-k="'+k+'">'+esc(o)+'</button>'}).join('')+'<div class="ok">'+(s!=null?'Cevabın alındı. İstersen değiştirebilirsin.':'Bir seçenek dokun.')+'</div>';
+ Array.prototype.forEach.call(v.querySelectorAll('.opt'),function(b){b.onclick=function(){var k=+b.getAttribute('data-k');secim[key]=k;render();
+  if(!DEMO)api({islem:'oy',soru:q,secenek:k,cihaz:cihaz}).then(function(r){if(!r.ok){delete secim[key];render();var e=document.createElement('div');e.className='ok';e.style.color='#ff8a8a';e.textContent=r.error||'Gönderilemedi, tekrar dokun.';v.appendChild(e)}})}})}
+function poll(){api({islem:'durum',cihaz:cihaz}).then(function(r){if(!r.ok)return;var d=r.aktif!==state.aktif||r.acik!==state.acik||r.oturum!==state.oturum;state={aktif:r.aktif,acik:r.acik,oturum:r.oturum};if(d)render()})}
+render();
+if(DEMO){var d=$('demobar');d.style.display='block';d.innerHTML='DENEME: sunumdaki ekranı taklit eder<br>'+[0,1,2,3,4,5,6].map(function(k){return '<button data-k="'+k+'">'+(k?'Soru '+k:'Kapalı')+'</button>'}).join('')+'<button data-c="1">Oylamayı kapat</button>';
+ d.onclick=function(e){var b=e.target;if(b.getAttribute('data-k')!=null){state={aktif:+b.getAttribute('data-k'),acik:true,oturum:'demo'};render()}if(b.getAttribute('data-c')){state.acik=false;render()}}}
+else{poll();setInterval(function(){if(!document.hidden)poll()},2500)}
+</script></body></html>
