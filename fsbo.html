@@ -279,6 +279,7 @@ function sayfaHtml(x, mesajlar) {
       <input id="fSonraki" type="date" value="${esc((x['Sonraki'] || '').slice(0, 10))}" title="Sonraki mesaj tarihi">
       <textarea id="fNot" class="tam" rows="2" placeholder="Not ekle (geçmişe yazılır)"></textarea>
       <button class="tam" onclick="kaydet('${esc(x.ID)}')">Kaydet</button>
+      <button class="tam" style="margin-top:8px;background:#15171b;color:#fff" onclick="pdAc('${esc(x.ID)}')">${x.bayrak&&x.bayrak.pd?'Portföy dosyasını aç ('+esc(x.bayrak.pd)+')':'Portföy oldu · Portföy dosyası aç'}</button>
     </div></div>
   <div class="blok"><label>Geçmiş</label><div class="gecmis">${(x['Geçmiş'] || []).slice().reverse().map(g => `<div><b>${esc(g.t.slice(5))}</b>${esc(g.o)}</div>`).join('') || '—'}</div></div>`;
 }
@@ -293,6 +294,12 @@ async function onizle(id) {
       ${VERI.mod === 'onayli' ? `<button class="y" onclick="onayla('${esc(id)}')">Onayla (mesai içinde gider)</button>` : ''}
       ${deneme ? '<div class="alt">Deneme modunda gerçek mülk sahibine gönderilmez.</div>' : `<button onclick="simdiGonder('${esc(id)}')">Şimdi gönder</button>`}
     </div></div>`;
+}
+async function pdAc(id) {
+  const x = VERI.kayitlar.find(k => k.ID === id);
+  if (!(x.bayrak && x.bayrak.pd) && !confirm('Bu FSBO kaydı için Portföy Dosyası açılsın mı? Kayıt "Yetki" durumuna geçer, FSBO mesajları durur.')) return;
+  const j = await api('portfoyAc', { id }); if (!j.ok) return toast(j.hata || 'Açılamadı');
+  toast(j.vardi ? 'Dosya zaten açık: ' + j.dosya : 'Dosya açıldı: ' + j.dosya); window.open('portfoy-dosyasi.html#' + encodeURIComponent(j.dosya), '_blank'); await yukle(); ac(id);
 }
 async function onayla(id) { const j = await api('guncelle', { id, onay: true }); toast(j.ok ? 'Onaylandı' : j.hata); yukle(); }
 async function simdiGonder(id) {
