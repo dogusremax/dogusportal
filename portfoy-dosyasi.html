@@ -212,6 +212,7 @@ a.btn{color:var(--ink)}a.btn.k{color:#fff}
 
 <main class="home hide" id="home"></main>
 <main class="home hide" id="tview"></main>
+<main class="home hide" id="uview"></main>
 
 <div class="wrap hide" id="wrap">
   <aside class="cab">
@@ -682,8 +683,8 @@ document.addEventListener('click',e=>{const t=e.target;
   const al=t.closest('[data-alt]');if(al){alt=al.dataset.alt;return yenile()}
   const ga=t.closest('[data-git-alt]');if(ga){tab='pazar';alt=ga.dataset.gitAlt;yenile();$('pane').scrollIntoView({behavior:'smooth',block:'start'});return}
   const gt=t.closest('[data-git-tab]');if(gt){tab=gt.dataset.gitTab;yenile();$('pane').scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(t.closest('[data-foto]')){window.open('foto-duzenle.html','_blank');return}
-  if(t.closest('[data-ses]')){window.open('umut-asistan.html','_blank');return}
+  if(t.closest('[data-foto]')){location.hash='foto';return}
+  if(t.closest('[data-ses]')){location.hash='ses';return}
   const yk=t.closest('[data-yakinda]');if(yk)return toast(yk.dataset.yakinda+' sıradaki adımda geliyor');
   if(t.closest('[data-degai]'))return degAi();
   if(t.closest('#yeniBtn'))return yeniPortfoy();
@@ -896,9 +897,12 @@ function kart(d){const k=ykal(d);return `<button class="ic2" data-id="${esc(d.id
 function navOn(k){document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===k))}
 function yol(){
   if(!L)return;const h=decodeURIComponent(location.hash.slice(1));
-  if(h.indexOf('talepler')===0){const s=h.split('/')[1];if(s&&SITE[s])tsite=s;$('home').classList.add('hide');$('wrap').classList.add('hide');$('fab').classList.add('hide');$('tview').classList.remove('hide');navOn('talepler');scrollTo(0,0);
+  if(h.indexOf('talepler')===0){const s=h.split('/')[1];if(s&&SITE[s])tsite=s;$('home').classList.add('hide');$('wrap').classList.add('hide');$('fab').classList.add('hide');$('uview').classList.add('hide');$('tview').classList.remove('hide');navOn('talepler');scrollTo(0,0);
     if(!T){$('tview').innerHTML='<div class="load">Talepler yükleniyor…</div>';talepYukle().then(talepSayfa)}else talepSayfa();return}
   $('tview').classList.add('hide');
+  if(h==='fsbo'||h==='ses'||h==='foto'){$('home').classList.add('hide');$('wrap').classList.add('hide');$('fab').classList.add('hide');$('uview').classList.remove('hide');navOn('');scrollTo(0,0);
+    const kl=(h==='foto'&&D&&D.dosya&&CUR)?D.dosya.Baslik:'';return h==='fsbo'?fsboAc():h==='ses'?sesAc():fotoAc(kl)}
+  $('uview').classList.add('hide');
   if(!h||h==='uygulamalar'||h==='takvim'){$('wrap').classList.add('hide');$('home').classList.remove('hide');$('fab').classList.add('hide');anaSayfa();navOn(h==='uygulamalar'?'apps':h==='takvim'?'takvim':'home');
     if(h==='uygulamalar')$('uygulamalar').scrollIntoView();else scrollTo(0,0);if(h==='takvim')takvimOfis();return}
   $('home').classList.add('hide');$('wrap').classList.remove('hide');navOn('ilanlar');
@@ -921,13 +925,199 @@ async function git(id,k){kapat();const t=APP_TAB[k];if(id!==CUR||!D)await ac(id)
 document.addEventListener('click',e=>{const t=e.target;
   const ap=t.closest('[data-app]');if(ap){e.stopImmediatePropagation();const k=ap.dataset.app;
     e.preventDefault();if(k==='rapor-bu'){kapat();return rapor()}if(k==='ilanlar'){location.hash='ilanlar';return}if(k==='takvim')return takvimOfis();if(k==='yeni')return yeniPortfoy();if(k==='takvim')return takvimOfis();
-    if(k==='foto')return window.open('foto-duzenle.html','_blank');if(k==='ses')return window.open('umut-asistan.html','_blank');if(k==='fsbo')return window.open('fsbo.html','_blank');
+    if(k==='foto'||k==='ses'||k==='fsbo'){location.hash=k;return}
     if(k==='wa')return sheet(`<h3>WhatsApp asistanı</h3><p>Cebinizden (0532 472 41 48) şirket hattınıza <b>0533 038 74 85</b> yazın; cevap 0533’ten gelir. Ofis hattı 0216 karışmaz.</p><div class="box" style="display:grid;gap:8px"><div><b>portföy</b> <span class="mut">açık ilanların listesi</span></div><div><b>dosya 1</b> <span class="mut">DGŞ-2026-001’in özeti, rapor ve dosya linki</span></div><div><b>DGŞ-2026-003</b> <span class="mut">numarayla da olur</span></div></div><a class="btn k w" href="https://wa.me/905330387485?text=portf%C3%B6y" target="_blank" rel="noopener" style="margin-top:12px;display:flex;justify-content:center;text-decoration:none">WhatsApp’ta dene</a><button class="btn w" data-x style="margin-top:8px">Kapat</button>`);
     e.preventDefault();const ad={deger:'Değerleme yap',emsal:'Emsaller',ilangir:'İlan gir',reklam:'Reklam ver',rapor:'Mal sahibine rapor',ilerleme:'İlerleme raporu hazırla'}[k];return ilanSec(k,ad)}
   const ag=t.closest('[data-appgit]');if(ag){e.stopImmediatePropagation();return git(ag.dataset.appgit,ag.dataset.appk)}
   const kc=t.closest('.ic2[data-id],.tk[data-id]');if(kc){e.stopImmediatePropagation();location.hash=encodeURIComponent(kc.dataset.id);return}
 },true);
 if(PIN){$('login').classList.add('hide');giris().then(()=>{if(!L){$('login').classList.remove('hide')}})}
+/* ===== PORTFÖYÜM İÇİNDE UYGULAMALAR (Umut, 5 Ara 2026: "kapanış formuna yönlendirme dışında hiçbir özellik yönlendirme olmasın, hepsi yeni olsun")
+   FSBO, Sesli kayıt ve Fotoğraf düzenle bu sayfanın içinde çalışır; arka uçlar aynı (dogus-whatsapp-service fsbo / umutAsistan, danisman-takip fd*). */
+const WA_URL='https://script.google.com/macros/s/AKfycbwqxxXftJ_b1TrF_GFYfus6dtBe6lp4gDWTZVl9QuXAjYxjHfSvl2Ni_X3mJKm6zAss_w/exec';
+async function waApi(govde,deneme){
+  try{const r=await fetch(WA_URL+'?cb='+Date.now(),{method:'POST',redirect:'follow',body:JSON.stringify(govde)});return JSON.parse(await r.text())}
+  catch(e){if(!deneme){await new Promise(o=>setTimeout(o,800));return waApi(govde,1)}return {ok:false,error:'Bağlantı hatası, tekrar deneyin.'}}}
+function uGoster(baslik,alt,html){$('uview').innerHTML=`<div class="thd"><div><div class="mut" style="font-size:13px;letter-spacing:.06em;text-transform:uppercase">${alt}</div><h1>${baslik}</h1></div><div id="uSag"></div></div>${html}`}
+
+/* ---------- FSBO ---------- */
+const FG={aktif:['İş bekleyen',['sicak','cevap','hazir','telefon_bekliyor','telefonsuz','kayitli']],sicak:['Sıcak',['sicak']],cevap:['Konuşulan',['cevap']],takip:['Takipte',['yazildi','red']],
+  kapali:['Kapalı',['cevapsiz','durdur','emlakci','satildi','kalkti','whatsappsiz','yetki','kapandi']],hepsi:['Hepsi',null],sss:['Soru-cevap',undefined],sablon:['Mesajlar',undefined]};
+const F_MOD={deneme:'Deneme modu: mal sahiplerine mesaj gitmez, ilanlar toplanır.',onayli:'Onaylı mod: mesai içinde yalnız onayladığınız ilanlara mesaj gider.',otomatik:'Otomatik mod: Pzt–Cmt 10:00–19:30 ilk mesajlar ve takipler kendiliğinden gider.'};
+const F_IS={ilk:'İlk mesaj sırada',takip:'Takip mesajı sırada',fiyat:'Fiyat mesajı sırada',kalkti:'“İlan kalktı” mesajı sırada'};
+let FV=null,FS='aktif',FSSS=null;
+const fApi=(islem,ek)=>waApi(Object.assign({action:'fsbo',pin:PIN,islem},ek||{}));
+async function fsboAc(){uGoster('FSBO','Sahibinden mal sahipleri','<div class="load">Yükleniyor…</div>');try{FV=await fApi('liste');if(!FV.ok)throw new Error(FV.hata||'Okunamadı');fsboCiz()}catch(e){$('uview').querySelector('.load').textContent=e.message}}
+function fSay(d){return FV.kayitlar.filter(x=>!d||d.includes(x['Durum'])).length}
+function fsboCiz(){const v=FV,s=v.sayac||{},n=a=>a.reduce((t,k)=>t+(s[k]||0),0);
+  uGoster('FSBO',`Bugün ${v.bugun}/${v.gunluk} ilk mesaj · ${v.mesai?'mesai içi':'mesai dışı'}`,`
+  <div class="hk" style="background:var(--ln);border-color:var(--ln);margin:0 0 18px;grid-template-columns:repeat(5,minmax(0,1fr))">${[['Yakalanan',v.kayitlar.length],['Yazılan',n(['yazildi','cevap','sicak','red','cevapsiz','durdur','satildi','yetki','emlakci'])],['Cevap',n(['cevap','sicak','red','durdur','satildi','yetki','emlakci'])],['Sıcak',n(['sicak'])],['Yetki',n(['yetki'])]].map(x=>`<div style="background:var(--card);padding:14px 10px"><b class="num" style="color:var(--ink);font-size:clamp(20px,5vw,28px)">${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>
+  <div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px"><div class="dsec" style="margin:0">${['deneme','onayli','otomatik'].map(m=>`<button class="${v.mod===m?'on':''}" data-fmod="${m}">${{deneme:'Deneme',onayli:'Onaylı',otomatik:'Otomatik'}[m]}</button>`).join('')}</div><span class="note" style="margin:0;flex:1;min-width:220px">${F_MOD[v.mod]||''}</span>${v.mod==='deneme'?'<button class="btn sm" data-fdeneme>Deneme ilanı ekle</button>':''}</div>
+  <nav class="stab">${Object.keys(FG).map(g=>`<button class="${FS===g?'on':''}" data-fsek="${g}">${FG[g][0]}${FG[g][1]!==undefined?` <span class="mut num">${fSay(FG[g][1])}</span>`:''}</button>`).join('')}</nav><div id="fListe"></div>`);
+  if(FS==='sss')return fSss();if(FS==='sablon')return fSablon();
+  const d=FG[FS][1],sira={sicak:0,cevap:1,hazir:2,kayitli:3,telefon_bekliyor:4,telefonsuz:5};
+  const l=v.kayitlar.filter(x=>!d||d.includes(x['Durum'])).sort((a,b)=>(sira[a['Durum']]??9)-(sira[b['Durum']]??9));
+  $('fListe').innerHTML=l.length?`<div class="tl">${l.map(x=>{const yer=[x['Site'],x['Oda'],x['m²']?x['m²']+' m²':'',x['Fiyat']].filter(Boolean).join(' · ');
+    return `<button class="tr" data-fid="${esc(x.ID)}"><span><b>${esc(x['Başlık']||x['Site']||x.ID)}</b><small>${esc([x['Ad'],x['Telefon']].filter(Boolean).join(' · ')||x['Kaynak'])}</small></span><span class="tm">${esc(yer)}${x.is?' · '+F_IS[x.is]:''}</span><span class="dr ${x['Durum']==='sicak'?'Yeni':''}">${esc(x.durumAd)}</span></button>`}).join('')}</div>`:`<div class="empty">${FS==='aktif'?'Bekleyen iş yok.':'Bu grupta ilan yok.'}</div>`}
+async function fKayit(id){const x=FV.kayitlar.find(k=>k.ID===id);if(!x)return;sheet(fHtml(x,null));try{const j=await fApi('sohbet',{id});if(j.ok)sheet(fHtml(j.kayit,j.mesajlar))}catch(e){}}
+const waL=t=>{const d=String(t||'').replace(/\D/g,'').replace(/^0/,'');return d?'https://wa.me/90'+d.slice(-10):''};
+function fHtml(x,m){const yer=[x['Site'],x['Oda'],x['m²']?x['m²']+' m²':'',x['Fiyat'],x['İlk fiyat']&&x['İlk fiyat']!==x['Fiyat']?'ilk '+x['İlk fiyat']:''].filter(Boolean).join(' · ');
+  const soh=m==null?'<p class="note">Yazışma yükleniyor…</p>':m.length?m.map(y=>`<div style="max-width:85%;${y.kim==='asistan'?'margin-left:auto;background:var(--gr);color:#fff':'background:var(--pl)'};border-radius:12px;padding:8px 11px;font-size:14px;white-space:pre-wrap">${esc(String(y.m).replace(/^\[(Button|Reply|List): (.*)\]$/,'🔘 $2'))}<small style="display:block;opacity:.6;font-size:11px;margin-top:3px">${esc(y.t.slice(5))}</small></div>`).join(''):'<p class="note">Henüz yazışma yok.</p>';
+  const pd=x.bayrak&&x.bayrak.pd;
+  return `<h3>${esc(x['Başlık']||x.ID)}</h3><p class="note" style="margin-top:-6px">${esc(yer)}<br>${esc([x['Ad'],x['Telefon']].filter(Boolean).join(' · ')||'Telefon henüz okunmadı')} · <b>${esc(x.durumAd)}</b></p>
+  ${x['Özet']?`<div class="box" style="font-size:14px">${esc(x['Özet'])}</div>`:''}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${x['Telefon']?`<a class="btn k" href="tel:${esc(x['Telefon'])}" style="text-decoration:none">Ara</a><a class="btn" href="${waL(x['Telefon'])}" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>`:''}${x['Link']?`<a class="btn" href="${esc(x['Link'])}" target="_blank" rel="noopener" style="text-decoration:none">İlan</a>`:''}${(x.is||x['Durum']==='hazir')?`<button class="btn" data-fonz="${esc(x.ID)}">${FV.mod==='onayli'?'Önizle / onayla':'Önizle / gönder'}</button>`:''}</div>
+  <div id="fOnz"></div>
+  <button class="btn w ${pd?'':'k'}" data-fpd="${esc(x.ID)}" style="margin-top:12px">${pd?'Portföy dosyasını aç ('+esc(pd)+')':'Portföy oldu · Portföy dosyası aç'}</button>
+  <h4 style="margin:18px 0 8px">Yazışma</h4><div style="display:grid;gap:6px">${soh}</div>
+  <h4 style="margin:18px 0 8px">Düzenle</h4><div class="frm">
+   <label class="fld"><span>Durum</span><select id="fDurum">${Object.keys(FV.durumAd).map(d=>`<option value="${d}" ${d===x['Durum']?'selected':''}>${FV.durumAd[d]}</option>`).join('')}</select></label>
+   <label class="fld"><span>Hitap</span><input id="fHitap" value="${esc((x.bayrak&&x.bayrak.hitap)||'')}" placeholder="${esc(x.hitap||'boşsa isimsiz')}"></label>
+   <label class="fld"><span>Telefon</span><input id="fTel" inputmode="tel" value="${esc(x['Telefon']||'')}"></label>
+   <label class="fld"><span>Sonraki mesaj</span><input id="fSonraki" type="date" value="${esc((x['Sonraki']||'').slice(0,10))}"></label>
+   <label class="fld f"><span>Not</span><textarea id="fNot" rows="2"></textarea></label></div>
+  <button class="btn w" data-fkaydet="${esc(x.ID)}" style="margin-top:10px">Kaydet</button>
+  <h4 style="margin:18px 0 8px">Geçmiş</h4><div class="gs">${(x['Geçmiş']||[]).slice().reverse().map(g=>`<div>${esc(g.o)}<small>${esc(g.t)}</small></div>`).join('')||'<div>—</div>'}</div>
+  <button class="btn w" data-x style="margin-top:14px">Kapat</button>`}
+async function fOnizle(id){const j=await fApi('onizle',{id});if(!j.ok)return toast(j.hata||'Olmadı');const x=FV.kayitlar.find(k=>k.ID===id);
+  const deneme=FV.mod==='deneme'&&!/5324724148/.test(String(x['Telefon']).replace(/\D/g,''));
+  $('fOnz').innerHTML=`<div class="box" style="margin-top:12px;white-space:pre-wrap;font-size:14px"><span class="mut" style="font-size:12px">${esc(F_IS[j.is]||j.is)}</span><br>${esc(j.metin)}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${j.butonlar.map(b=>`<span class="pill">${esc(b)}</span>`).join('')}</div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${FV.mod==='onayli'?`<button class="btn k" data-fonay="${esc(id)}">Onayla</button>`:''}${deneme?'<span class="note">Deneme modunda gerçek mal sahibine gitmez.</span>':`<button class="btn" data-fgonder="${esc(id)}">Şimdi gönder</button>`}</div>`}
+async function fKaydet(id){const x=FV.kayitlar.find(k=>k.ID===id),ek={id};const d=$('fDurum').value;if(d!==x['Durum'])ek.durum=d;
+  const h=$('fHitap').value.trim();if(h!==((x.bayrak&&x.bayrak.hitap)||''))ek.hitap=h;const t=$('fTel').value.trim();if(t&&t!==x['Telefon'])ek.tel=t;
+  const s=$('fSonraki').value;if(s&&s!==(x['Sonraki']||'').slice(0,10))ek.sonraki=s;const n=$('fNot').value.trim();if(n)ek.not=n;
+  if(Object.keys(ek).length===1)return toast('Değişiklik yok');const j=await fApi('guncelle',ek);toast(j.ok?'Kaydedildi':j.hata);FV=await fApi('liste');fsboCiz();fKayit(id)}
+async function fSss(){const L=$('fListe');if(!FSSS){L.innerHTML='<div class="load">Yükleniyor…</div>';FSSS=(await fApi('sss_liste')).sss||[]}
+  L.innerHTML=`<p class="note">Asistan mal sahibiyle konuşurken bu cevap yönergelerini kullanır. Değişiklik 10 dakika içinde geçerli olur.</p><div style="display:grid;gap:10px">${FSSS.map((s,i)=>`<div class="box" style="display:grid;gap:8px"><input class="srch" data-sss="${i}.s" value="${esc(s.s)}" placeholder="Soru / durum"><textarea class="srch" data-sss="${i}.c" rows="3" placeholder="Asistan nasıl cevaplasın">${esc(s.c)}</textarea><div style="display:flex;align-items:center;gap:8px"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" data-sss="${i}.aktif" ${s.aktif?'checked':''}> Aktif</label><span style="flex:1"></span><button class="btn sm" data-ssssil="${i}">Sil</button></div></div>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-sssekle>+ Soru ekle</button><button class="btn k" data-ssskaydet>Kaydet</button></div>`}
+async function fSablon(){const L=$('fListe');L.innerHTML='<div class="load">Yükleniyor…</div>';const j=await fApi('sablon_durum');
+  const ad={fsbo_ilk:'İlk mesaj',fsbo_takip:'Takip mesajı',fsbo_fiyat:'Fiyat düştüğünde',fsbo_kalkti:'İlan kalktığında'},dur=s=>/^APPROVED/.test(s)?'Onaylı':/^PENDING/.test(s)?'Meta incelemesinde':/^REJECTED/.test(s)?'Reddedildi':s==='YOK'?'Onaya gönderilmedi':s;
+  const ornek="sahibinden.com'daki Akasya Göl Etabı 3+1 satılık daire";
+  L.innerHTML=`<div style="display:grid;gap:10px">${Object.keys(j.metin).map(k=>`<div class="box"><div style="display:flex;justify-content:space-between;gap:8px"><b>${ad[k.replace(/_x$/,'')]||k}${/_x$/.test(k)?' (isimsiz)':''}</b><span class="pill">${dur(j.sablonlar[k])}</span></div><p style="white-space:pre-wrap;font-size:14px;margin:8px 0 0">${esc(/_x$/.test(k)?j.metin[k].replace('{{1}}',ornek):j.metin[k].replace('{{1}}','Ahmet Bey').replace('{{2}}',ornek))}</p></div>`).join('')}</div>
+  ${Object.values(j.sablonlar).some(s=>s==='YOK')?'<button class="btn k" data-fsablonkur style="margin-top:12px">Mesajları Meta onayına gönder</button>':''}`}
+
+/* ---------- SESLİ KAYIT ---------- */
+const S_TUR=[['randevu','Randevu'],['hatirlatma','Hatırlatma'],['gorev','Görev'],['musteri','Müşteri'],['not','Not']];
+const S_MUD=['','Genel Müdür','Yönetici Asistanı','Satış','Finans','Recruitment','Pazarlama','Operasyon','Eğitim','Teknoloji','İş Geliştirme','Müşteri İlişkileri'];
+const S_ALAN=['baslik','tarih','saat','kisi','sure_dk','telefon','yer','konu','mudur','son_tarih','hatirlat'];
+let SO=null,SA='bugun',SOL=[],smic=null,skay=null,spar=[],sbas=0,ssay=null,smes=false;
+const sApi=(islem,ek)=>waApi(Object.assign({action:'umutAsistan',pin:PIN,islem},ek||{}));
+function sesAc(){uGoster('Sesli kayıt','Konuşun, kart olsun, onaylayınca kaydedilsin',`
+  <div style="display:grid;place-items:center;gap:14px;padding:18px 0 8px">
+   <button id="sMik" aria-label="Basılı tutup konuşun" style="width:148px;height:148px;border-radius:50%;border:0;background:var(--gr);color:#fff;display:grid;place-items:center;box-shadow:0 14px 40px #0003;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s,background .15s"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+   <div class="num" id="sSure" style="font-weight:600;min-height:20px"></div><div id="sDurum" class="note" style="margin:0;text-align:center">Basılı tutun, konuşun, bırakın. “Yarın 3'te Ahmet Bey'le Akasya Göl gösterimi” gibi.</div>
+   <button class="btn sm" id="sYazAc">Yazarak gir</button>
+   <div id="sYaz" class="hide" style="width:min(560px,100%);display:grid;gap:8px"><textarea id="sMetin" class="srch" rows="3" placeholder="Ne kaydedeyim?"></textarea><button class="btn k" id="sYazGonder">Anla</button></div></div>
+  <section class="bl" style="margin-top:20px"><header><h2>Ajandam</h2></header><div class="chips">${[['bugun','Bugün'],['yarin','Yarın'],['hafta','Bu hafta']].map(([k,a])=>`<button class="${SA===k?'on':''}" data-sa="${k}">${a}</button>`).join('')}</div><div id="sAjanda" class="gl"><div style="display:block;padding:16px" class="mut">Yükleniyor…</div></div></section>
+  <section class="bl"><header><h2>Son kayıtlar</h2></header><div id="sGecmis" class="gs"></div></section>`);
+  const m=$('sMik');m.addEventListener('pointerdown',sBasla);['pointerup','pointercancel','pointerleave'].forEach(t=>m.addEventListener(t,sBitir));m.addEventListener('contextmenu',e=>e.preventDefault());
+  $('sYazAc').onclick=()=>{$('sYaz').classList.toggle('hide');$('sMetin').focus()};$('sYazGonder').onclick=()=>{const t=$('sMetin').value.trim();if(t)sAnla({metin:t})};
+  sAjanda();sGecmis()}
+const sYaz=(t,h)=>{const d=$('sDurum');if(d){d.textContent=t;d.style.color=h?'var(--red)':''}};
+function sMime(){for(const m of ['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
+async function sBasla(e){e.preventDefault();if(smes||skay)return;try{if(!smic)smic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}catch(x){return sYaz('Mikrofon izni verilmedi.',1)}
+  const mime=sMime(),o={audioBitsPerSecond:32000};if(mime)o.mimeType=mime;spar=[];skay=new MediaRecorder(smic,o);skay.ondataavailable=v=>{if(v.data&&v.data.size)spar.push(v.data)};skay.onstop=sGonder;skay.start();sbas=Date.now();
+  $('sMik').style.background='var(--red)';$('sMik').style.transform='scale(1.06)';sYaz('Dinliyorum… bırakınca gönderirim.');if(navigator.vibrate)navigator.vibrate(30);
+  ssay=setInterval(()=>{const s=Math.floor((Date.now()-sbas)/1000);$('sSure').textContent='0:'+String(s).padStart(2,'0');if(s>=120)sBitir()},250)}
+function sBitir(e){if(e)e.preventDefault();if(!skay)return;clearInterval(ssay);$('sSure').textContent='';$('sMik').style.background='';$('sMik').style.transform='';const k=skay;skay=null;
+  if(Date.now()-sbas<700){k.onstop=null;k.stop();return sYaz('Basılı tutarak konuşun.',1)}k.stop()}
+const sB64=b=>new Promise((o,r)=>{const f=new FileReader();f.onload=()=>o(String(f.result).split(',')[1]);f.onerror=r;f.readAsDataURL(b)});
+async function sGonder(){const t=(spar[0]&&spar[0].type)||sMime()||'audio/mp4';await sAnla({ses:await sB64(new Blob(spar,{type:t})),mime:t.split(';')[0]})}
+async function sAnla(g){smes=true;sYaz('Anlıyorum…');const j=await sApi('anla',g);smes=false;if(!j.ok)return sYaz((j.error||'Anlaşılamadı.')+(j.dokum?' Duyduğum: “'+j.dokum+'”':''),1);sYaz('');sKart(j)}
+function sKart(j){SO=j.oge;SO._dokum=j.dokum;SO._cak=j.cakisma||[];sKartCiz()}
+function sKartCiz(){const o=SO,t=o.tur,tk=t==='randevu'||t==='hatirlatma',f=(k,l,ek)=>`<label class="fld${ek&&ek.f?' f':''}"><span>${l}</span><input id="s_${k}" ${ek&&ek.type?'type="'+ek.type+'"':''} value="${esc(o[k]||'')}"></label>`;
+  const hedef={randevu:'Google Takvim · Umut Randevular',hatirlatma:'Google Takvim · Umut Randevular',gorev:o.mudur&&o.mudur!=='Yönetici Asistanı'?o.mudur+' görevi':'Yönetici Asistanı takip listesi',musteri:'Müşterilerim listesi',not:'Yönetici Asistanı takip listesi (not)'}[t]||'';
+  sheet(`<h3>Kaydetmeden önce kontrol edin</h3><div class="box" style="font-size:14px"><span class="mut">Duyduğum</span><br>“${esc(o._dokum)}”</div>
+  <div class="dsec">${S_TUR.map(([k,a])=>`<button class="${t===k?'on':''}" data-stur="${k}">${a}</button>`).join('')}</div>
+  ${o._cak.length?`<p class="note" style="color:var(--amb)">Aynı saatte: ${o._cak.map(x=>esc(x.saat+' '+x.baslik)).join(' · ')}</p>`:''}${o.ek_is?`<p class="note">Bir iş daha duydum: ${esc(o.ek_is)} — kaydettikten sonra ayrıca söyleyin.</p>`:''}
+  <div class="frm" style="margin-top:12px">${f('baslik','Başlık',{f:1})}${tk||t==='not'?f('tarih','Tarih',{type:'date'})+f('saat','Saat',{type:'time'}):''}${t==='randevu'?f('sure_dk','Süre (dk)'):''}
+   ${t==='randevu'||t==='musteri'?f('kisi','Kişi')+f('telefon','Telefon')+f('yer','Yer'):''}${f('konu','Konu',{f:1})}
+   ${t==='gorev'?`<label class="fld"><span>Kim takip etsin</span><select id="s_mudur">${S_MUD.map(m=>`<option value="${esc(m)}" ${m===(o.mudur||'')?'selected':''}>${m||'Yönetici Asistanı'}</option>`).join('')}</select></label>`:''}
+   ${t==='gorev'||t==='musteri'?f('son_tarih','Son tarih',{type:'date'}):''}
+   ${tk?`<label class="fld"><span>Hatırlat</span><select id="s_hatirlat">${[['60','1 saat önce'],['30','30 dk önce'],['15','15 dk önce'],['0','Tam saatinde'],['yok','Hatırlatma yok']].map(([v,a])=>`<option value="${v}" ${String(o.hatirlat||(t==='hatirlatma'?'0':'60'))===v?'selected':''}>${a}</option>`).join('')}</select></label>`:''}</div>
+  <p class="note">Nereye: ${esc(hedef)}</p><div id="sKDurum" class="err"></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn k" data-skaydet>Kaydet</button><button class="btn" data-x>Vazgeç</button></div>`)}
+function sTopla(){S_ALAN.forEach(k=>{const el=$('s_'+k);if(el)SO[k]=el.value.trim()})}
+async function sKaydet(){sTopla();if((SO.tur==='randevu'||SO.tur==='hatirlatma')&&(!SO.tarih||!SO.saat)){$('sKDurum').textContent='Takvime yazmak için tarih ve saat gerekli.';return}
+  $('sKDurum').textContent='Kaydediyorum…';const o=Object.assign({},SO);delete o._dokum;delete o._cak;const j=await sApi('kaydet',{oge:o});
+  if(!j.ok){$('sKDurum').textContent=j.error||'Kaydedilemedi.';return}kapat();toast('✓ '+j.sonuc);if(navigator.vibrate)navigator.vibrate([20,40,20]);sAjanda();sGecmis()}
+const sIst=d=>new Date(d.getTime()+3*3600e3).toISOString().slice(0,10),sEkle=(y,n)=>{const d=new Date(y+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+function sAralik(){const b=sIst(new Date());return SA==='yarin'?[sEkle(b,1),sEkle(b,1)]:SA==='hafta'?[b,sEkle(b,6)]:[b,b]}
+async function sAjanda(){const[bas,bit]=sAralik(),A=$('sAjanda');if(!A)return;const j=await sApi('ajanda',{bas,bit});if(!$('sAjanda'))return;
+  if(!j.ok){A.innerHTML=`<div style="display:block;padding:16px" class="mut">${esc(j.error||'Ajanda açılamadı.')}</div>`;return}SOL=j.olaylar||[];
+  A.innerHTML=SOL.length?SOL.map((o,i)=>`<div ${o.kaynak==='umut'?`data-sol="${i}" style="cursor:pointer"`:''}><div class="gt">${o.tumGun?'Gün boyu':esc(o.bas)}<small>${SA==='hafta'?esc(kisa(o.tarih)):esc(o.bit||'')}</small></div><div><b style="${o.iptal?'text-decoration:line-through;color:var(--mut)':''}">${esc(o.baslik)}</b><div class="mut" style="font-size:13px">${esc([o.yer,o.kaynak==='ofis'?'Ofis takvimi':''].filter(Boolean).join(' · '))}</div></div></div>`).join(''):`<div style="display:block;padding:16px" class="mut">${SA==='hafta'?'Bu hafta':SA==='yarin'?'Yarın':'Bugün'} takvim boş.</div>`}
+function sOlay(o){const dk=s=>s?Number(s.slice(0,2))*60+Number(s.slice(3)):0;
+  sheet(`<h3>Takvim kaydı</h3><div class="frm"><label class="fld f"><span>Başlık</span><input id="d_baslik" value="${esc(o.baslik.replace(/^İPTAL:\s*/,''))}"></label><label class="fld"><span>Tarih</span><input id="d_tarih" type="date" value="${esc(o.tarih)}"></label><label class="fld"><span>Saat</span><input id="d_saat" type="time" value="${esc(o.bas||'')}"></label><label class="fld"><span>Süre (dk)</span><input id="d_sure" inputmode="numeric" value="${o.bas&&o.bit?Math.max(dk(o.bit)-dk(o.bas),5):60}"></label><label class="fld"><span>Yer</span><input id="d_yer" value="${esc(o.yer||'')}"></label></div>
+  ${o.aciklama?`<p class="note">${esc(o.aciklama)}</p>`:''}<div id="dDurum" class="err"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn k" data-dkaydet="${esc(o.id)}">Kaydet</button>${o.iptal?'':`<button class="btn" data-diptal="${esc(o.id)}">Sil</button>`}<button class="btn" data-x>Kapat</button></div>`)}
+async function sGecmis(){const j=await sApi('son');const G=$('sGecmis');if(G)G.innerHTML=((j.ok&&j.kayitlar)||[]).slice(0,6).map(x=>`<div>${esc(x.sonuc)}<small>${esc(x.z)}</small></div>`).join('')||'<div class="mut">Henüz kayıt yok.</div>'}
+
+/* ---------- FOTOĞRAF DÜZENLE ---------- */
+let FO=[],FIS='',FSAY=0,FAKT=0,FILK=false,FGON=false,FTIM=null;
+const fdApi=v=>fetch(API+'?cb='+Date.now(),{method:'POST',redirect:'follow',body:JSON.stringify(Object.assign({pin:PIN},v))}).then(r=>r.text()).then(t=>JSON.parse(t));
+function fotoAc(klasor){uGoster('Fotoğraf düzenle','ChatGPT ile profesyonel görünüm · 1600×1200 · Mac masaüstüne iner',`
+  <div class="frm" style="margin-bottom:14px"><label class="fld"><span>Düzenleme türü</span><select id="fdTur"><option value="profesyonel">Profesyonel çekim</option></select></label><label class="fld"><span>Klasör adı</span><input id="fdKlasor" maxlength="80" value="${esc(klasor||'')}" placeholder="Fikirtepe 3+1 Daire 12"></label></div>
+  <label id="fdBirak" class="box" style="display:grid;place-items:center;gap:6px;padding:34px 16px;border-style:dashed;cursor:pointer;text-align:center"><b>Fotoğrafları seçin ya da buraya bırakın</b><span class="note" style="margin:0">JPG, PNG, HEIC · en fazla 40 fotoğraf · seçtiğiniz anda yüklenmeye başlar</span><input id="fdDosya" type="file" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0"></label>
+  <div id="fdIzgara" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px"></div>
+  <div id="fdOzet" class="note"></div>
+  <button class="btn k w" id="fdGonder" disabled style="margin-top:8px">Gönder</button><div id="fdDurum" class="note"></div>
+  <section class="bl"><header><h2>İşler</h2><a href="#" data-fdyenile>Yenile</a></header><div id="fdIsler" class="gl"><div style="display:block;padding:16px" class="mut">Yükleniyor…</div></div><p id="fdSaglik" class="note"></p></section>`);
+  const b=$('fdBirak');['dragenter','dragover'].forEach(t=>b.addEventListener(t,e=>{e.preventDefault();b.style.borderColor='var(--gr)'}));['dragleave','drop'].forEach(t=>b.addEventListener(t,e=>{e.preventDefault();b.style.borderColor=''}));
+  b.addEventListener('drop',e=>fdEkle(e.dataTransfer.files));$('fdDosya').onchange=e=>{fdEkle(Array.from(e.target.files||[]));setTimeout(()=>e.target.value='',0)};
+  $('fdKlasor').oninput=fdGuncelle;$('fdGonder').onclick=fdGonder;fdCiz();fdPrompt();fdIsler()}
+async function fdPrompt(){try{const j=await fdApi({action:'fdPromptlar'});if(j.success&&(j.liste||[]).some(p=>p.id)&&$('fdTur'))$('fdTur').innerHTML=j.liste.map(p=>`<option value="${esc(p.id)}" ${p.hazir?'':'disabled'}>${esc(p.ad)}${p.hazir?'':' (hazır değil)'}</option>`).join('')}catch(e){}}
+async function fdKucult(f,uz,q){const img=await createImageBitmap(f),o=Math.min(1,uz/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*o);c.height=Math.round(img.height*o);
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);if(img.close)img.close();return new Promise(ok=>c.toBlob(ok,'image/jpeg',q))}
+function fdEkle(l){if(FGON)return;for(const f of Array.from(l||[])){if(!/^image\//.test(f.type)&&!/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name))continue;if(FO.length>=40)break;if(FO.some(x=>x.d.name===f.name&&x.d.size===f.size))continue;
+  const x={d:f,u:'',no:++FSAY,s:'bekliyor'};FO.push(x);fdKucult(f,240,.8).then(b=>{x.u=URL.createObjectURL(b);fdCiz()}).catch(()=>{x.u=URL.createObjectURL(f);fdCiz()})}fdCiz();fdKuyruk()}
+function fdKuyruk(){for(const x of FO){if(FAKT>=(FILK?6:1))break;if(x.s==='bekliyor')fdYukle(x)}}
+async function fdYukle(x){if(!FIS)FIS=(Date.now().toString(36)+Math.random().toString(36).slice(2,8)).toLowerCase();const is=FIS;x.s='yukleniyor';FAKT++;
+  try{let b;try{b=await fdKucult(x.d,2048,.85)}catch(e){b=x.d}const j=await fdApi({action:'fdYukle',is,no:x.no,ad:x.d.name.replace(/\.(heic|heif|png|webp)$/i,'.jpg'),mime:b.type||'image/jpeg',veri:await sB64(b)});if(!j.success)throw new Error(j.error||'yükleme');if(is===FIS){x.s='tamam';FILK=true}}
+  catch(e){if(is===FIS){x.s='hata';x.h=e.message}}finally{FAKT--;if(is===FIS){fdCiz();fdKuyruk()}}}
+function fdCiz(){const I=$('fdIzgara');if(!I)return;I.innerHTML=FO.map((x,i)=>`<div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--pl)">${x.u?`<img src="${x.u}" style="width:100%;height:100%;object-fit:cover">`:''}<span style="position:absolute;left:5px;top:5px;background:#000a;color:#fff;font-size:11px;border-radius:5px;padding:1px 5px">${String(i+1).padStart(2,'0')}</span><span style="position:absolute;right:5px;bottom:5px;font-size:12px;color:#fff;background:${x.s==='tamam'?'var(--grn)':x.s==='hata'?'var(--red)':'#0008'};border-radius:10px;padding:1px 6px">${x.s==='tamam'?'✓':x.s==='hata'?'!':'…'}</span>${FGON?'':`<button data-fdsil="${i}" style="position:absolute;right:4px;top:4px;border:0;background:#000a;color:#fff;border-radius:50%;width:22px;height:22px">×</button>`}</div>`).join('');
+  const t=FO.filter(x=>x.s==='tamam').length;$('fdOzet').textContent=FO.length?`${FO.length} fotoğraf · ${t===FO.length?'hepsi yüklendi':t+' / '+FO.length+' yüklendi'}`:'';fdGuncelle()}
+function fdGuncelle(){const g=$('fdGonder');if(g)g.disabled=FGON||!FO.length||!$('fdKlasor').value.trim()}
+async function fdGonder(){if(FGON||!FO.length)return;const k=$('fdKlasor').value.trim();if(!k)return;FGON=true;fdCiz();const D=$('fdDurum');
+  try{FO.forEach(x=>{if(x.s==='hata')x.s='bekliyor'});fdKuyruk();
+    for(;;){const t=FO.filter(x=>x.s==='tamam').length,h=FO.filter(x=>x.s==='hata');D.textContent=`Yükleniyor: ${t} / ${FO.length}`;if(t===FO.length)break;
+      if(h.length&&!FO.some(x=>x.s==='yukleniyor'||x.s==='bekliyor'))throw new Error(h.length+' fotoğraf yüklenemedi');await new Promise(o=>setTimeout(o,400))}
+    D.textContent='Sıraya alınıyor…';const j=await fdApi({action:'fdBaslat',is:FIS,klasor:k,adet:FO.length,nolar:FO.map(x=>x.no),tur:$('fdTur').value});if(!j.success)throw new Error(j.error||'başlatılamadı');
+    D.textContent=`✓ “${j.durum.ad}” sıraya alındı. Mac birkaç dakika içinde başlar; bitince bildirim gelir, klasör masaüstüne iner.`;FO.forEach(x=>x.u&&URL.revokeObjectURL(x.u));FO=[];FIS='';FSAY=0;FILK=false;$('fdKlasor').value='';fdIsler()}
+  catch(e){D.textContent='Gönderilemedi: '+e.message+'. Tekrar deneyin.'}finally{FGON=false;fdCiz()}}
+const fdOnce=t=>{if(!t)return'—';const s=Math.round((Date.now()-t)/1000);return s<60?'az önce':s<3600?Math.round(s/60)+' dk önce':s<86400?Math.round(s/3600)+' saat önce':new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})};
+async function fdIsler(){clearTimeout(FTIM);const L=$('fdIsler');if(!L)return;try{const j=await fdApi({action:'fdDurum'});if(!j.success)throw new Error(j.error);const l=j.liste||[];
+  const E={sirada:'Sırada',isleniyor:'ChatGPT’de',bitti:'Mac’e iniyor',teslim:'Masaüstünde',hata:'Durdu'};
+  L.innerHTML=l.length?l.map(d=>`<div><div class="gt">${d.adet}<small>foto</small></div><div><b>${esc(d.ad)}</b><div class="mut" style="font-size:13px">${esc([d.turAd,fdOnce(d.olusturma),d.mesaj].filter(Boolean).join(' · '))}</div><span class="dr ${d.durum==='teslim'?'Kapandı':d.durum==='hata'?'Olumsuz':'Randevu'}" style="display:inline-block;margin-top:6px">${E[d.durum]||d.durum}${d.durum==='isleniyor'?' '+d.islenen+'/'+d.adet:''}</span></div></div>`).join(''):'<div style="display:block;padding:16px" class="mut">Henüz iş yok.</div>';
+  const c=x=>x&&Date.now()-x<3e5;$('fdSaglik').textContent=`Mac · ChatGPT: ${c(j.isciSon)?'hazır':j.isciSon?'kapalı ('+fdOnce(j.isciSon)+')':'bağlanmadı'} · Mac · Masaüstü: ${c(j.macSon)?'hazır':j.macSon?'kapalı ('+fdOnce(j.macSon)+')':'bağlanmadı'}`;
+  if(l.some(d=>/sirada|isleniyor|bitti/.test(d.durum)))FTIM=setTimeout(fdIsler,15000)}catch(e){L.innerHTML=`<div style="display:block;padding:16px" class="mut">İşler okunamadı: ${esc(e.message)}</div>`}}
+
+document.addEventListener('click',async e=>{const t=e.target;let b;
+  if(b=t.closest('[data-fmod]')){const m=b.dataset.fmod;if(m===FV.mod)return;if(!confirm({deneme:'Deneme moduna geçilsin mi? Mal sahiplerine mesaj gitmez.',onayli:'Onaylı moda geçilsin mi?',otomatik:'OTOMATİK moda geçilsin mi? Mesai içinde mal sahiplerine mesaj kendiliğinden gider.'}[m]))return;const j=await fApi('mod',{mod:m});if(!j.ok)return toast(j.hata);FV=await fApi('liste');return fsboCiz()}
+  if(t.closest('[data-fdeneme]')){const j=await fApi('deneme_ekle');if(!j.ok)return toast(j.hata||'Olmadı');FV=await fApi('liste');fsboCiz();return fKayit(j.id)}
+  if(b=t.closest('[data-fsek]')){FS=b.dataset.fsek;return fsboCiz()}
+  if(b=t.closest('[data-fid]'))return fKayit(b.dataset.fid);
+  if(b=t.closest('[data-fonz]'))return fOnizle(b.dataset.fonz);
+  if(b=t.closest('[data-fonay]')){const j=await fApi('guncelle',{id:b.dataset.fonay,onay:true});toast(j.ok?'Onaylandı':j.hata);FV=await fApi('liste');return fsboCiz()}
+  if(b=t.closest('[data-fgonder]')){if(!confirm('Mesaj şimdi 0216 315 15 15’ten gönderilsin mi?'))return;const j=await fApi('simdi_gonder',{id:b.dataset.fgonder});toast(j.ok?'Gönderildi':'Gönderilemedi: '+(j.hata||''));FV=await fApi('liste');fsboCiz();return fKayit(b.dataset.fgonder)}
+  if(b=t.closest('[data-fkaydet]'))return fKaydet(b.dataset.fkaydet);
+  if(b=t.closest('[data-fpd]')){const id=b.dataset.fpd,x=FV.kayitlar.find(k=>k.ID===id);if(!(x.bayrak&&x.bayrak.pd)&&!confirm('Bu FSBO kaydı için Portföy Dosyası açılsın mı? Kayıt “Yetki” durumuna geçer, FSBO mesajları durur.'))return;
+    const j=await fApi('portfoyAc',{id});if(!j.ok)return toast(j.hata||'Açılamadı');kapat();await yenileListe();location.hash=encodeURIComponent(j.dosya);return}
+  if(b=t.closest('[data-sss]')){return}
+  if(t.closest('[data-sssekle]')){FSSS.push({s:'',c:'',aktif:true});return fSss()}
+  if(b=t.closest('[data-ssssil]')){FSSS.splice(+b.dataset.ssssil,1);return fSss()}
+  if(t.closest('[data-ssskaydet]')){const j=await fApi('sss_kaydet',{sss:FSSS});return toast(j.ok?j.sayi+' soru kaydedildi':j.hata)}
+  if(t.closest('[data-fsablonkur]')){if(!confirm('Eksik mesaj şablonları Meta onayına gönderilsin mi?'))return;const j=await fApi('sablon_kur');toast(j.ok?'Onaya gönderildi':j.hata);return fSablon()}
+  if(b=t.closest('[data-stur]')){sTopla();SO.tur=b.dataset.stur;return sKartCiz()}
+  if(t.closest('[data-skaydet]'))return sKaydet();
+  if(b=t.closest('[data-sa]')){SA=b.dataset.sa;document.querySelectorAll('[data-sa]').forEach(x=>x.classList.toggle('on',x===b));return sAjanda()}
+  if(b=t.closest('[data-sol]'))return sOlay(SOL[+b.dataset.sol]);
+  if(b=t.closest('[data-dkaydet]')){const j=await sApi('duzelt',{id:b.dataset.dkaydet,baslik:$('d_baslik').value.trim(),tarih:$('d_tarih').value,saat:$('d_saat').value,sure_dk:$('d_sure').value,yer:$('d_yer').value.trim()});if(!j.ok){$('dDurum').textContent=j.error||'Kaydedilemedi.';return}kapat();sAjanda();return sGecmis()}
+  if(b=t.closest('[data-diptal]')){if(!confirm('Silinsin mi? Google Takvim’den de silinir.'))return;const j=await sApi('iptal',{id:b.dataset.diptal});if(!j.ok){$('dDurum').textContent=j.error||'Olmadı.';return}kapat();sAjanda();return sGecmis()}
+  if(t.closest('[data-fdyenile]')){e.preventDefault();return fdIsler()}
+  if(b=t.closest('[data-fdsil]')){const i=+b.dataset.fdsil;FO[i]&&FO[i].u&&URL.revokeObjectURL(FO[i].u);FO.splice(i,1);return fdCiz()}
+});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-sss]');if(!el||!FSSS)return;const[i,k]=el.dataset.sss.split('.');FSSS[+i][k]=el.type==='checkbox'?el.checked:el.value});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-sss]');if(el&&el.type==='checkbox'){const[i,k]=el.dataset.sss.split('.');FSSS[+i][k]=el.checked}});
+
 }
 </script>
 </body>
