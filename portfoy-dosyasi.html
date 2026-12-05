@@ -73,6 +73,8 @@ h1,h2,h3,h4,.price,.stats b,.cd span,.hr,.big{font-family:"Schibsted Grotesk","O
 .cov .meta{color:#9ea2aa}
 .pic{background:#1c1f24;border:1px solid #2c3037;border-radius:12px;overflow:hidden;aspect-ratio:4/3;position:relative}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.emb{position:absolute;right:10px;bottom:10px;background:#fff;color:#15171b;border:0;border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px;min-height:36px}
+.ems{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.ems a{display:block;border:1px solid var(--ln);border-radius:12px;padding:14px;background:var(--card);color:inherit;text-decoration:none}.ems a:hover{border-color:var(--gr)}.ems b{display:block;font-size:16px}.ems small{color:var(--mut);font-size:13px}
 .pic a{position:absolute;left:10px;bottom:10px;background:#15171bdd;color:#e7e9ec;text-decoration:none;font-size:13px;padding:6px 10px;border-radius:6px}
 .yk{margin-top:16px;background:#1c1f24;border:1px solid #2c3037;border-radius:12px;padding:12px 14px}
 .yk>b{font-weight:500;font-size:14px;color:#c4c8cf}
@@ -231,9 +233,9 @@ function goster(){
     <div class="meta" style="margin-top:8px"><span>Sorumlu: ${esc(d.Danisman)}</span>${d.MalSahibi?`<span>Mal sahibi: ${esc(d.MalSahibi)}</span>`:''}</div>
     ${d.Durum!=='Kapandı'?yetkiKutu(d):''}
   </div>
-  <div class="pic">${d.Img?`<img src="${esc(img(d.Img,1))}" alt="" onerror="if(!this.dataset.e){this.dataset.e=1;this.src='${esc(img(d.Img))}'}else this.remove()">`:''}${ilanUrl?`<a href="${ilanUrl}" target="_blank" rel="noopener">sahibinden ilanını aç ↗</a>`:''}</div></section>
+  <div class="pic">${d.Img?`<img src="${esc(img(d.Img,1))}" alt="" onerror="if(!this.dataset.e){this.dataset.e=1;this.src='${esc(img(d.Img))}'}else this.remove()">`:''}${ilanUrl?`<a href="${ilanUrl}" target="_blank" rel="noopener">sahibinden ilanını aç ↗</a>`:''}<button class="emb" data-emsal>Emsaller</button></div></section>
   <div class="stats"><div><b class="num">${yayin??'—'}</b><span>Gün</span></div><div><b class="num">${top(1).toLocaleString('tr-TR')}</b><span>İzlenme</span></div><div><b class="num">${top(2)}</b><span>Favori</span></div><div><b class="num">${top(3)}</b><span>Mesaj</span></div><div><b class="num">${gez}</b><span>Gösterim</span></div></div>
-  <nav class="tabs">${[['akis','Akış'],['gidisat','Gidişat'],['takvim','Gösterimler'],['bilgi','Bilgiler ve mal sahibi'],['gorev','Görevler']].map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</nav>
+  <nav class="tabs">${[['akis','Akış'],['emsal','Emsaller'],['gidisat','Gidişat'],['takvim','Gösterimler'],['bilgi','Bilgiler ve mal sahibi'],['gorev','Görevler']].map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</nav>
   <div class="pane" id="pane">${pane()}</div>`;
   $('fab').classList.remove('hide');
   if(tab==='gidisat')ciz();tick();
@@ -249,6 +251,7 @@ cdT=setInterval(tick,1000);
 function pane(){
   const d=D.dosya;
   if(tab==='akis'){if(!D.akis.length)return '<div class="empty">Henüz kayıt yok.</div>';let last='';return D.akis.map(a=>{const g=gunAd(a.z);const h=g!==last?`<div class="day">${g}</div>`:'';last=g;return h+`<div class="ev">${ic(a.tip)}<div><b>${esc(a.b)}</b>${a.d?`<p>${esc(a.d)}</p>`:''}<div class="meta"><span class="num">${esc(a.z.slice(11,16))}</span><span>${esc(a.kim)}</span><span class="src">${esc(a.kay)}</span></div></div></div>`}).join('')}
+  if(tab==='emsal')return emsalPane();
   if(tab==='gidisat'){
     if(!D.gunluk.length)return '<div class="empty">Bu dosyada sahibinden verisi yok. İlan numarası eşleşince sabah senkronuyla gelir.</div>';
     const H=hafta();const n=H.length,son=H[n-1],onc=H[n-2];const dg=onc&&onc.v?Math.round((son.v-onc.v)/onc.v*100):null;
@@ -279,6 +282,29 @@ function pane(){
   return '';
 }
 
+/* emsaller: sahibinden'de canlı arama (ilanlar o an sahibinden'de ne varsa) */
+function emsalGruplar(){
+  const d=D.dosya,t=(d.Baslik+' '+d.Konum).toLocaleLowerCase('tr');
+  const oda=(d.Oda||(d.Baslik.match(/\d(?:[.,]5)?\s*\+\s*\d/)||[''])[0]).replace(/\s/g,'').replace(',','.');
+  const yol=(d.Tur==='Kiralık'?'kiralik':'satilik')+'-daire';
+  const ilce=/kad[ıi]k[öo]y|fikirtepe|caddebostan|dumlup[ıi]nar|merdivenk[öo]y/.test(t)?'istanbul-kadikoy':'istanbul-uskudar';
+  const u=q=>`https://www.sahibinden.com/${yol}/${ilce}?query_text=${encodeURIComponent(q)}`;
+  let g;
+  if(/akasya/.test(t)){
+    const bu=/g[öo]l/.test(t)?'Göl':/koru/.test(t)?'Koru':/kent/.test(t)?'Kent':'';
+    g=[['Akasya Göl','akasya göl'],['Akasya Koru','akasya koru'],['Akasya Kent','akasya kent'],['Tüm Akasya','akasya acıbadem']].map(([n,q])=>({n,q,bu:n.endsWith(bu)&&bu}));
+  }else if(/fikirtepe|dumlup/.test(t)){g=[{n:'Fikirtepe',q:'fikirtepe'},{n:'Dumlupınar',q:'dumlupınar'}]}
+  else{const m=(d.Konum.split('/')[1]||d.Konum).replace(/mh\.?|mah\.?/i,'').trim();g=[{n:m||'Bölge',q:m||d.Konum}]}
+  return {g:g.sort((a,b)=>(b.bu?1:0)-(a.bu?1:0)),oda,u,yol};
+}
+function emsalPane(){
+  const {g,oda,u,yol}=emsalGruplar(),d=D.dosya;
+  return `<div class="sec"><h4>Emsaller <small>sahibinden’de şu anki ${yol.startsWith('kiralik')?'kiralık':'satılık'} ilanlar · canlı</small></h4>
+  <p class="note" style="margin:-4px 0 14px">Dokununca sahibinden’de anlık arama açılır; liste o an yayında olan ilanlardır.</p>
+  <div class="ems">${g.map(x=>`<a href="${u(x.q)}" target="_blank" rel="noopener"><b>${esc(x.n)}${x.bu?' · bu dosyanın etabı':''}</b><small>Tüm ${yol.startsWith('kiralik')?'kiralıklar':'satılıklar'} ↗</small></a>${oda?`<a href="${u(x.q+' '+oda)}" target="_blank" rel="noopener"><b>${esc(x.n)} · ${esc(oda)}</b><small>Aynı oda sayısı ↗</small></a>`:''}`).join('')}</div>
+  <p class="note" style="margin-top:14px">Bu dosya: ${tl(d.Fiyat)}${d.M2?` · ${esc(d.M2)} m² · ${Math.round(sayi(d.Fiyat)/sayi(d.M2)).toLocaleString('tr-TR')} ₺/m²`:' · m² girilirse m² fiyatı burada görünür'}</p></div>`;
+}
+function emsalSheet(){const {g,oda,u}=emsalGruplar();sheet(`<h3>Emsaller · canlı</h3><p class="note" style="margin-top:-6px">sahibinden’de anlık arama açılır.</p><div class="ems">${g.map(x=>`<a href="${u(oda?x.q+' '+oda:x.q)}" target="_blank" rel="noopener"><b>${esc(x.n)}${oda?' · '+esc(oda):''}</b><small>${x.bu?'Bu dosyanın etabı ↗':'Aç ↗'}</small></a>`).join('')}</div><button class="btn w" data-x style="margin-top:12px">Kapat</button>`)}
 /* haftalık toplama: son 13 hafta, haftalar bugünden geriye 7'şer gün */
 function hafta(){
   const g=D.gunluk,b=bugun(),H=[];
@@ -349,6 +375,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const f=t.closest('[data-f]');if(f){flt=f.dataset.f;return liste()}
   const tb=t.closest('[data-t]');if(tb){tab=tb.dataset.t;$('pane').innerHTML=pane();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(tab==='gidisat')ciz();return}
   if(t.closest('#bk')){$('wrap').classList.remove('open');$('fab').classList.add('hide');location.hash='';return}
+  if(t.closest('[data-emsal]'))return emsalSheet();
   if(t.closest('#fab'))return ekle();
   if(t.closest('#takvimBtn'))return takvimOfis();
   const git=t.closest('[data-git]');if(git){kapat();return ac(git.dataset.git)}
