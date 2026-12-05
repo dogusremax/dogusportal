@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#15171b">
 <title>Umut Tokkuş · Portföyüm</title>
 <meta name="robots" content="noindex">
+<meta http-equiv="Cache-Control" content="no-cache">
+<script src="assets/broker.js"></script>
 <link rel="icon" href="app-ikon-192.png">
 <link rel="apple-touch-icon" href="app-ikon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -182,7 +184,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;padding:10px 0}
 <header class="top">
   <a class="mark" href="#">  <b>Umut Tokkuş</b><small>Portföyüm</small></a>
   <nav class="nav hide" id="nav"><a href="#" data-nav="home">Ana sayfa</a><a href="#ilanlar" data-nav="ilanlar">İlanlarım</a><a href="#" data-app="deger" data-nav="deger">Değerleme</a><a href="#" data-app="ilangir" data-nav="ilangir">İlan gir</a><a href="#" data-app="reklam" data-nav="reklam">Reklam</a><a href="#" data-app="ilerleme" class="masa">İlerleme raporu</a><a href="#" data-app="rapor" data-nav="rapor">Rapor gönder</a><a href="#" data-app="ses" class="masa">Sesli kayıt</a></nav>
-  <div class="who hide" id="who"><button id="cik">Çıkış</button></div>
+  <div class="who hide" id="who"></div>
 </header>
 
 <section class="login" id="login">
@@ -233,7 +235,8 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clear
 const img=(u,b)=>u?'https://'+(b?u.replace('/thmb_','/x5_'):u):'';
 
 let PIN='',KIM=null,L=null,CUR=null,D=null,flt='Aktif',tab='akis',alt='deger',cdT,DEG=null;
-try{PIN=localStorage.getItem('pd_pin')||''}catch(e){}
+/* Şifre sorulmaz: portalda broker girişi yapılmış cihazda kayıtlı broker PIN'i kullanılır (Umut 5 Ara: "şifreyi kaldır, broker tarafında duruyor") */
+try{PIN=(window.brokerPinAl&&brokerPinAl())||localStorage.getItem('pd_pin')||''}catch(e){}
 
 async function api(islem,ek){
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pd',islem,pin:PIN,...(ek||{})})});
@@ -244,13 +247,13 @@ async function api(islem,ek){
 $('lform').onsubmit=async e=>{e.preventDefault();PIN=$('pin').value.trim();await giris()};
 async function giris(){
   $('lerr').textContent='';$('lbtn').disabled=true;$('lbtn').textContent='Giriş yapılıyor…';
-  try{L=await api('liste');KIM=L.kim;try{localStorage.setItem('pd_pin',PIN)}catch(e){}L.dosyalar=benim(L.dosyalar);L.randevular=(L.randevular||[]).filter(r=>L.dosyalar.some(d=>d.id===r.dosya));
+  try{L=await api('liste');KIM=L.kim;try{localStorage.setItem('pd_pin',PIN)}catch(e){}L.dosyalar=benim(L.dosyalar);if(window.brokerDogrula)brokerDogrula(PIN);L.randevular=(L.randevular||[]).filter(r=>L.dosyalar.some(d=>d.id===r.dosya));
     $('login').classList.add('hide');$('who').classList.remove('hide');$('nav').classList.remove('hide');document.body.classList.add('in');
     yol();
   }catch(err){$('lerr').textContent=/PIN|broker/.test(err.message)?err.message:'Bağlanılamadı: '+err.message;try{localStorage.removeItem('pd_pin')}catch(e){}}
   $('lbtn').disabled=false;$('lbtn').textContent='Giriş';
 }
-$('cik').onclick=()=>{try{localStorage.removeItem('pd_pin')}catch(e){}location.hash='';location.reload()};
+if($('cik'))$('cik').onclick=()=>{try{localStorage.removeItem('pd_pin')}catch(e){}location.hash='';location.reload()};
 
 /* ---- liste ---- */
 const ykal=d=>d.yetkiBit?gunFark(bugun(),d.yetkiBit):null;
@@ -778,7 +781,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const ag=t.closest('[data-appgit]');if(ag){e.stopImmediatePropagation();return git(ag.dataset.appgit,ag.dataset.appk)}
   const kc=t.closest('.ic2[data-id],.tk[data-id]');if(kc){e.stopImmediatePropagation();location.hash=encodeURIComponent(kc.dataset.id);return}
 },true);
-if(PIN)giris();
+if(PIN){$('login').classList.add('hide');giris().then(()=>{if(!L){$('login').classList.remove('hide')}})}
 }
 </script>
 </body>
