@@ -83,7 +83,7 @@ h1,h2,h3,h4,.price,.stats b,.kpi b,.cd span,.hr,.big{font-family:"Schibsted Grot
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-bottom:1px solid var(--ln)}
 .stats div{padding:14px max(1.6vw,10px);border-right:1px solid var(--ln)}.stats div:last-child{border:0}
 .stats b{font-size:26px;display:block;line-height:1.1;font-weight:600}.stats span{font-size:12.5px;color:var(--mut)}
-@media(max-width:520px){.stats b{font-size:21px}.stats span{font-size:11.5px}}
+@media(max-width:520px){.stats div{padding:12px 6px}.stats b{font-size:19px}.stats span{font-size:11px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 .tabs{display:flex;gap:2px;overflow-x:auto;padding:0 max(3vw,16px);border-bottom:1px solid var(--ln);position:sticky;top:64px;background:var(--card);z-index:5}
 .tabs button{flex:none;border:0;background:none;padding:13px 12px;font-size:15px;color:var(--mut);border-bottom:2px solid transparent;min-height:46px;font-weight:500}
 .tabs button.on{color:var(--ink);border-color:var(--red);font-weight:600}
@@ -231,7 +231,7 @@ function goster(){
     ${d.Durum!=='Kapandı'?yetkiKutu(d):''}
   </div>
   <div class="pic">${d.Img?`<img src="${esc(img(d.Img,1))}" alt="" onerror="if(!this.dataset.e){this.dataset.e=1;this.src='${esc(img(d.Img))}'}else this.remove()">`:''}${ilanUrl?`<a href="${ilanUrl}" target="_blank" rel="noopener">sahibinden ilanını aç ↗</a>`:''}</div></section>
-  <div class="stats"><div><b class="num">${yayin??'—'}</b><span>Gün yayında</span></div><div><b class="num">${top(1).toLocaleString('tr-TR')}</b><span>Görüntülenme</span></div><div><b class="num">${top(2)}</b><span>Favori</span></div><div><b class="num">${top(3)}</b><span>Mesaj</span></div><div><b class="num">${gez}</b><span>Gösterim</span></div></div>
+  <div class="stats"><div><b class="num">${yayin??'—'}</b><span>Gün</span></div><div><b class="num">${top(1).toLocaleString('tr-TR')}</b><span>İzlenme</span></div><div><b class="num">${top(2)}</b><span>Favori</span></div><div><b class="num">${top(3)}</b><span>Mesaj</span></div><div><b class="num">${gez}</b><span>Gösterim</span></div></div>
   <nav class="tabs">${[['akis','Akış'],['gidisat','Gidişat'],['takvim','Gösterimler'],['bilgi','Bilgiler ve mal sahibi'],['gorev','Görevler']].map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</nav>
   <div class="pane" id="pane">${pane()}</div>`;
   $('fab').classList.remove('hide');
