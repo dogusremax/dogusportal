@@ -255,9 +255,9 @@ function goster(){
     ['foto','Fotoğrafları düzenle',I.foto,'data-foto'],
     ...(akasyaPlanlar()?[['plan',d.KatPlani?'Kat planı':'Kat planı seç',I.evrak,d.KatPlani?'data-plan':'data-git-tab="bilgi"']]:[]),
     ['ilan','İlan gir',I.not,'data-git-tab="ilan"'],
-    ['reklam','Reklam ver',I.wa,'data-yakinda="Reklam ver"']
+    ['reklam','Reklam ver',I.wa,'data-git-tab="reklam"']
   ].map(([k,n,ik,at])=>`<button ${at}><span class="ic"><svg viewBox="0 0 24 24">${ik}</svg></span>${n}</button>`).join('')}</div>
-  <nav class="tabs">${[['akis','Akış'],['pazar','Pazar ve değerleme'],['takvim','Gösterimler'],['bilgi','Dosya bilgileri'],['ilan','İlan'],['gorev','Görevler']].map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</nav>
+  <nav class="tabs">${[['akis','Akış'],['pazar','Pazar ve değerleme'],['takvim','Gösterimler'],['bilgi','Dosya bilgileri'],['ilan','İlan'],['reklam','Reklam'],['gorev','Görevler']].map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</nav>
   <div class="pane" id="pane">${pane()}</div>`;
   $('fab').classList.remove('hide');
   cizgiler();tick();
@@ -293,6 +293,7 @@ function gidisatPane(){{
   }
 function pane2(){const d=D.dosya;
   if(tab==='ilan')return ilanPane();
+  if(tab==='reklam')return reklamPane();
   if(tab==='takvim'){
     const r=D.randevu,b=bugun(),gel=r.filter(x=>x.zaman.slice(0,10)>=b&&x.durum==='Planlandı'),gec=r.filter(x=>!gel.includes(x)).reverse();
     const row=(x,ac)=>`<div class="ap ${ac?'':'past'}"><div><div class="hr num">${esc(x.zaman.slice(11,16))}</div><div class="meta">${kisa(x.zaman)}</div></div><div><b>${esc(x.musteri)}</b><div class="meta">${x.not?`<span>${esc(x.not)}</span>`:''}<span>${esc(x.kim)}</span></div>${ac?`<div class="acts"><button class="btn sm" data-rd="${esc(x.id)}|Gezildi">Gezildi</button><button class="btn sm" data-rd="${esc(x.id)}|İptal">İptal</button></div>`:''}</div><span class="pill ${x.durum==='Gezildi'?'g':x.durum==='İptal'?'r':'a'}">${esc(x.durum)}</span></div>`;
@@ -382,6 +383,54 @@ async function ilanYaz(){const btn=$('ilYaz');btn.disabled=true;btn.textContent=
   try{const r=await fetch(SERVIS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ilanMetni',pin:PIN,bilgi:Object.assign(ilanTopla(),{danisman:D.dosya.Danisman})})}).then(r=>r.json());
     if(!r.ok)throw new Error(r.error||'Yazılamadı');const T=taslak();T.bilgi=ilanTopla();T.baslik=r.baslik;T.aciklama=r.aciklama;T.alternatifler=r.alternatifler||[];
     await yap('kaydet',{alan:{IlanTaslak:JSON.stringify(T)}},'Başlık ve açıklama hazır')}catch(e){toast(e.message);btn.disabled=false;btn.textContent='Tekrar dene'}}
+/* ---- REKLAM VER (Umut 5 Ara: "doğru senin dediğin gibi kur")
+   Hedef, bölge, bütçe, görsel ve Claude'un yazdığı metin dosyada (ReklamTaslak) hazırlanır. "Hazır" olunca Claude
+   Meta Reklam Yöneticisi'ne Chrome'dan girer; YAYINLA / ödeme adımından önce durup onay ister. Konut reklamında
+   Meta "Özel reklam kategorisi: Konut" zorunlu: yaş/cinsiyet/posta kodu hedeflemesi yok, konum en az 15 km yarıçap. */
+function rTaslak(){try{return JSON.parse(D.dosya.ReklamTaslak||'{}')}catch(e){return {}}}
+function reklamPane(){
+  const d=D.dosya,R=rTaslak(),A=R.ayar||{},v=(k,x)=>A[k]??x;
+  const semt=(d.Konum||'').split('/').pop().replace(/Mh\.|Mah\./,'').trim()||'Kadıköy';
+  const sel=(k,l,o,x)=>`<label class="fld"><span>${l}</span><select data-rk="${k}">${o.map(y=>`<option ${v(k,x)===y?'selected':''}>${y}</option>`).join('')}</select></label>`;
+  const inp=(k,l,x,ek)=>`<label class="fld${ek&&ek.f?' f':''}"><span>${l}</span><input data-rk="${k}" ${ek&&ek.n?'inputmode="numeric"':''} value="${esc(v(k,x))}"></label>`;
+  const gun=+v('gun','7')||0,bt=sayi(v('butce','500'))||0;
+  const V=R.varyasyonlar||[],sec=+(R.sec??0);
+  const foto=[...new Set([d.Img,...(R.gorsel||[])].filter(Boolean))];
+  const durum=R.durum||'Taslak';
+  return `<div class="sec"><h4>Reklam ayarları <small>${durum==='Hazır'?'<span class="pill a">Reklam Yöneticisi’ne girilmeye hazır</span>':durum==='Yayında'?'<span class="pill g">Yayında</span>':'Taslak'}</small></h4>
+   <div class="frm">${sel('platform','Nerede',['Instagram + Facebook','Yalnız Instagram','Yalnız Facebook'],'Instagram + Facebook')}
+   ${sel('amac','Amaç',['WhatsApp’tan mesaj','Instagram DM','Web sitesine trafik','Erişim / bilinirlik'],'WhatsApp’tan mesaj')}
+   ${sel('bicim','Biçim',['Karusel (çok fotoğraf)','Tek görsel','Reels / video'],'Karusel (çok fotoğraf)')}
+   ${inp('konum','Konum merkezi',semt+', İstanbul')}
+   ${sel('yaricap','Yarıçap (konutta en az 15 km)',['15 km','20 km','25 km','30 km','40 km'],'15 km')}
+   ${inp('butce','Günlük bütçe (₺)','500',{n:1})}${inp('gun','Süre (gün)','7',{n:1})}
+   ${inp('hesap','Sayfa / reklam hesabı','RE/MAX Doğuş')}
+   ${inp('link','Hedef bağlantı (trafik için)',d.IlanNo?'https://www.sahibinden.com/ilan/'+d.IlanNo:'',{f:1})}</div>
+   <p class="note" style="margin-top:10px">Toplam bütçe: <b class="num">${(bt*gun).toLocaleString('tr-TR')} ₺</b> · Meta, konut ilanlarında “Özel reklam kategorisi: Konut” ister; yaş ve cinsiyet seçilemez, bu yüzden formda yok.</p></div>
+   <div class="sec"><h4>Görseller <small>${foto.length} görsel</small></h4>
+   <div style="display:flex;gap:8px;overflow-x:auto">${foto.map(u=>`<img src="${esc(/^https?:/.test(u)?u:img(u,1))}" alt="" style="height:110px;border-radius:8px;flex:none">`).join('')||'<p class="note">Henüz görsel yok.</p>'}</div>
+   <label class="fld f" style="margin-top:10px"><span>Fotoğraflar nerede (ilan fotoğrafları, Mac klasörü ya da Drive bağlantısı)</span><input data-rk="fotoYer" value="${esc(v('fotoYer',d.IlanNo?'sahibinden ilanındaki fotoğraflar':''))}"></label>
+   <p class="note">Düzenlenmiş fotoğraf istiyorsanız önce <a href="foto-duzenle.html" target="_blank" style="color:var(--ink,inherit);font-weight:600">Fotoğrafları düzenle</a>.</p></div>
+   <div class="sec"><h4>Reklam metni ${V.length?'<small>kullanılacak olanı seçin</small>':''}</h4>
+   ${V.map((x,i)=>`<div class="box" style="margin-bottom:10px;${i===sec?'border-color:var(--gr);box-shadow:0 0 0 1px var(--gr)':''}">
+     <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(x.aci||'Varyasyon '+(i+1))}</b><button class="btn sm${i===sec?' k':''}" data-rsec="${i}">${i===sec?'Seçili':'Bunu kullan'}</button></div>
+     <label class="fld f" style="margin-top:8px"><span>Ana metin</span><textarea data-rv="${i}.ana" rows="4">${esc(x.ana||'')}</textarea></label>
+     <div class="frm" style="margin-top:6px"><label class="fld"><span>Başlık (≤40)</span><input data-rv="${i}.baslik" maxlength="40" value="${esc(x.baslik||'')}"></label><label class="fld"><span>Açıklama (≤30)</span><input data-rv="${i}.aciklama" maxlength="30" value="${esc(x.aciklama||'')}"></label></div></div>`).join('')}
+   ${R.ilgi&&R.ilgi.length?`<p class="note">İlgi alanı önerileri: ${R.ilgi.map(esc).join(' · ')}</p>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="rkYaz">${V.length?'Yeniden yaz':'Claude reklam metni yazsın'}</button><button class="btn" id="rkKaydet">Kaydet</button><button class="btn k" id="rkHazir">Reklam Yöneticisi’ne girilmeye hazır</button></div></div>
+   <div class="sec"><div class="box"><b>Meta’ya giriş</b><p class="note" style="margin:6px 0 0">“Hazır” dedikten sonra bana sohbette <b>“${esc(d.Id)} reklamını gir”</b> yazın. Mac’teki Chrome’dan Meta Reklam Yöneticisi’nde kampanyayı bu ayarlarla kurarım, görselleri yükler, seçili metni yazarım ve <b>Yayınla’ya ve ödemeye basmadan</b> son ekranı size gösteririm. Onayınızla yayınlanır; sonuçlar (erişim, tıklama, mesaj, harcama) dosyanın akışına yazılır.</p>
+   ${durum==='Hazır'||durum==='Yayında'?`<button class="btn sm" id="rkYayin" style="margin-top:10px">${durum==='Yayında'?'Reklam bitti olarak işaretle':'Yayına girdi olarak işaretle'}</button>`:''}</div></div>`;
+}
+function reklamTopla(){const R=rTaslak();R.ayar=R.ayar||{};document.querySelectorAll('[data-rk]').forEach(x=>R.ayar[x.dataset.rk]=x.value.trim());
+  document.querySelectorAll('[data-rv]').forEach(x=>{const [i,k]=x.dataset.rv.split('.');if(R.varyasyonlar&&R.varyasyonlar[i])R.varyasyonlar[i][k]=x.value.trim()});return R}
+async function reklamKaydet(durum,mesaj,akis){const R=reklamTopla();if(durum)R.durum=durum;await yap('kaydet',{alan:{ReklamTaslak:JSON.stringify(R)}},mesaj);
+  if(akis){const V=(R.varyasyonlar||[])[R.sec||0]||{},a=R.ayar;api('akisEkle',{id:CUR,tip:'evrak',baslik:akis,detay:[a.platform,a.amac,a.konum+' '+a.yaricap,(sayi(a.butce)*(+a.gun||0)).toLocaleString('tr-TR')+' ₺ / '+a.gun+' gün',V.baslik].filter(Boolean).join(' · '),kaynak:'Reklam'}).then(x=>{D=x;goster()}).catch(()=>{})}}
+async function reklamYaz(){const btn=$('rkYaz');btn.disabled=true;btn.textContent='Claude yazıyor…';
+  try{const d=D.dosya,T=taslak(),R=reklamTopla();
+    const bilgi=Object.assign({},T.bilgi||{},{baslik:d.Baslik,konum:d.Konum,oda:d.Oda,m2:d.M2,kat:d.Kat,fiyat:d.Fiyat,tur:d.Tur,ilanAciklama:(T.aciklama||'').slice(0,1500),danisman:d.Danisman,platform:R.ayar.platform,bicim:R.ayar.bicim});
+    const r=await fetch(SERVIS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'reklamMetni',pin:PIN,bilgi,amac:R.ayar.amac})}).then(r=>r.json());
+    if(!r.ok)throw new Error(r.error||'Yazılamadı');R.varyasyonlar=r.varyasyonlar||[];R.ilgi=r.ilgi||[];R.sec=0;
+    await yap('kaydet',{alan:{ReklamTaslak:JSON.stringify(R)}},'Reklam metinleri hazır')}catch(e){toast(e.message);btn.disabled=false;btn.textContent='Tekrar dene'}}
 function yeniPortfoy(){sheet(`<h3>Yeni portföy</h3><form id="yp"><div class="frm">
   <label class="fld f"><span>Kısa ad</span><input id="ypB" placeholder="Akasya Göl · 3+1 göl cepheli" required></label>
   <label class="fld"><span>İşlem</span><select id="ypT"><option>Satılık</option><option>Kiralık</option></select></label>
@@ -563,6 +612,11 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-degai]'))return degAi();
   if(t.closest('#yeniBtn'))return yeniPortfoy();
   if(t.closest('#ilYaz'))return ilanYaz();
+  if(t.closest('#rkYaz'))return reklamYaz();
+  if(t.closest('#rkKaydet'))return reklamKaydet('','Reklam taslağı kaydedildi');
+  if(t.closest('#rkHazir')){const R=reklamTopla();if(!(R.varyasyonlar||[]).length)return toast('Önce reklam metni yazdırın');return reklamKaydet('Hazır','Reklam girilmeye hazır','Reklam Meta’ya girilmeye hazır')}
+  if(t.closest('#rkYayin')){const y=rTaslak().durum==='Yayında';return reklamKaydet(y?'Bitti':'Yayında',y?'Reklam bitti':'Reklam yayında',y?'Reklam bitti':'Reklam yayına girdi')}
+  const rs=t.closest('[data-rsec]');if(rs){const R=reklamTopla();R.sec=+rs.dataset.rsec;return yap('kaydet',{alan:{ReklamTaslak:JSON.stringify(R)}},'Metin seçildi')}
   if(t.closest('#ilKaydet'))return ilanKaydet('','Taslak kaydedildi');
   if(t.closest('#ilHazir'))return ilanKaydet('Hazır','İlan girilmeye hazır');
   if(t.closest('#ilNoKaydet')){const n=$('ilNo').value.replace(/\D/g,'');const T=taslak();if(n)T.durum='Girildi';return yap('kaydet',{alan:{IlanNo:n,IlanTaslak:JSON.stringify(T),Durum:n&&D.dosya.Durum==='Hazırlık'?'Aktif':D.dosya.Durum}},n?'İlan no bağlandı; senkron başlayacak':'Kaydedildi')}
