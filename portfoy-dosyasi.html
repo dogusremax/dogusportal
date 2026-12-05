@@ -317,7 +317,8 @@ function goster(){
     ['foto','Fotoğrafları düzenle',I.foto,'data-foto'],
     ...(akasyaPlanlar()?[['plan',d.KatPlani?'Kat planı':'Kat planı seç',I.evrak,d.KatPlani?'data-plan':'data-git-tab="bilgi"']]:[]),
     ['ilan','İlan gir',I.not,'data-git-tab="ilan"'],
-    ['reklam','Reklam ver',I.wa,'data-git-tab="reklam"']
+    ['reklam','Reklam ver',I.wa,'data-git-tab="reklam"'],
+    ...(d.Durum==='Kapandı'?(/Satıldı|Kiralandı/.test(d.KapanisTuru||'')?[['kp','Kapanış işlemleri',I.teklif,'data-kpanel']]:[]):[['kapat','Portföyü kapat',I.teklif,'data-kapat']])
   ].map(([k,n,ik,at])=>`<button ${at}><span class="ic"><svg viewBox="0 0 24 24">${ik}</svg></span>${n}</button>`).join('')}</div>
   <nav class="tabs">${[['akis','Akış'],['pazar','Pazar ve değerleme'],['takvim','Gösterimler'],['bilgi','Dosya bilgileri'],['ilan','İlan'],['reklam','Reklam'],['gorev','Görevler']].map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</nav>
   <div class="pane" id="pane">${pane()}</div>`;
@@ -765,6 +766,103 @@ document.addEventListener('click',e=>{const t=e.target;
   const c=t.closest('[data-tid]');if(c)return talepAc(c.dataset.tid);
   const d=t.closest('[data-tdur]');if(d)return talepGun(d.dataset.tid2,{durum:d.dataset.tdur},'Durum: '+d.dataset.tdur);
   const n=t.closest('[data-tnot]');if(n){const v=$('tNot').value.trim();if(!v)return toast('Not boş');return talepGun(n.dataset.tnot,{not:v},'Not kaydedildi')}
+});
+/* ---- PORTFÖYÜ KAPAT (Umut 5 Ara: "satıldı, kiralandı, geri çekildi, süresi bitti; satıldı/kiralandı çıkınca bana özel kapanış formu,
+   RE/MAX'e gönder, yorum iste") — Satıldı/Kiralandı ofisin Kapanış Formu'na (Sayfa1) aynı kurallarla yazılır ("oraya tekrar girmeme gerek kalmasın"). */
+const KAP_URL='https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec';
+const YORUM_LINK='https://dogusportal.com/yorum';
+const K_ADLAR=['ayşe','fatma','emine','hatice','zeynep','elif','meryem','şerife','zehra','sultan','hanife','merve','havva','esra','fadime','özlem','yasemin','büşra','kübra','sevim','şenay','gamze','gizem','irem','aysun','evşen','ayşegül','derya','nazlı','ebru','selin','seda','sibel','serap','nurcan','nuray','gül','gülay','gülsüm','gülten','hülya','tuğba','pınar','burcu','deniz','dilek','filiz','sevgi','sevil','nesrin','neslihan','nilgün','nihal','nurten','ayla','aylin','aynur','aysel','ayten','belgin','berna','betül','canan','ceren','cansu','çiğdem','damla','demet','ece','eda','ela','emel','esin','feride','ferda','figen','funda','gonca','gökçe','gülbahar','hale','handan','hande','hilal','ipek','jale','kader','leyla','melek','melike','melis','meltem','mine','mukaddes','nalan','nihan','nur','nurgül','oya','öznur','perihan','rabia','reyhan','rukiye','saadet','sabiha','safiye','selma','semra','sena','serpil','sevda','sevinç','songül','suna','şebnem','şükran','tülay','tülin','ümmü','yeliz','yeşim','yıldız','yonca','zuhal','zübeyde','ayça','ayşenur','beyza','dilara','duygu','ezgi','feyza','gülçin','hazal','ilayda','kıymet','latife','mihriban','naciye','nazan','nebahat','remziye','sabriye','şule','tuba','ümmügülsüm','zeliha','makbule','hira','tannaz'];
+const E_ADLAR=['mehmet','ahmet','mustafa','ali','hüseyin','hasan','ibrahim','ismail','osman','yusuf','murat','ömer','ramazan','halil','süleyman','abdullah','mahmut','recep','salih','fatih','kadir','emre','hakan','adem','kemal','yaşar','bayram','metin','orhan','erhan','ayhan','serkan','volkan','burak','onur','umut','uğur','cem','can','kaan','kerem','berk','arda','emir','eren','efe','barış','tolga','tuncay','olcay','kutay','altay','alper','alp','sinan','selim','serdar','sedat','sefa','cengiz','cemal','celal','cihan','coşkun','doğan','engin','enes','erdem','erkan','ersin','ertuğrul','fikret','gökhan','güven','hamza','hayati','ilker','ilhan','kamil','kenan','levent','mert','necati','nihat','oğuz','okan','orçun','ozan','özgür','ömür','rıza','sami','sezer','şahin','şükrü','taner','tarık','tayfun','turgay','turan','tuncer','ufuk','veli','yavuz','yasin','yiğit','yılmaz','zafer','zeki','erol','erdal','ercan','ender','bülent','cahit','cüneyt','emin','fuat','haluk','harun','idris','kazım','kubilay','mesut','muhammet','muhammed','nail','nuri','orhun','rafet','rahmi','reşat','sabri','sadık','selçuk','tahsin','tekin','tuğrul','vedat','yalçın','yunus','zülfikar','batuhan','oğuzhan','furkan','anıl','berkay','çağrı','doruk','ege','görkem','ilkay','koray','mertcan','ogün','semih','sercan','taylan','ulaş','yağız'];
+
+function kapatSec(){sheet(`<h3>Portföyü kapat</h3><p class="note" style="margin-top:-6px">${esc(D.dosya.Id)} · ${esc(D.dosya.Baslik)}</p><div class="opts">
+  <button data-kpt="Satıldı"><b>Satıldı</b><small>Kapanış Formu açılır</small></button><button data-kpt="Kiralandı"><b>Kiralandı</b><small>Kapanış Formu açılır</small></button>
+  <button data-kpt="Geri çekildi"><b>Geri çekildi</b><small>Mal sahibi vazgeçti</small></button><button data-kpt="Süresi bitti"><b>Süresi bitti</b><small>Yetki yenilenmedi</small></button></div>
+  <button class="btn w" data-x style="margin-top:12px">Vazgeç</button>`)}
+function kapatBasit(tur){sheet(`<h3>${esc(tur)}</h3><p class="note" style="margin-top:-6px">Dosya kapanır, yetki geri sayımı durur. Kapanış Formu’na yazılmaz.</p>
+  <label class="fld f"><span>Not (neden, kim, ne zaman)</span><textarea id="kpNot" rows="3"></textarea></label>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn k" data-kpbasit="${esc(tur)}">Dosyayı kapat</button><button class="btn" data-x>Vazgeç</button></div>`)}
+async function kapatBasitKaydet(tur){const not=$('kpNot').value.trim();
+  try{await api('akisEkle',{id:CUR,tip:'evrak',baslik:'Portföy kapandı · '+tur,detay:not,kaynak:'Portföyü kapat'});
+    await yap('kaydet',{alan:{Durum:'Kapandı',KapanisTuru:tur,KapanisTarih:bugun()}},'Dosya kapandı: '+tur)}catch(e){toast(e.message)}}
+function kapForm(tur){const d=D.dosya,kira=tur==='Kiralandı',f=(id,l,v,ek)=>`<label class="fld${ek&&ek.f?' f':''}"><span>${l}${ek&&ek.z?' *':''}</span><input id="${id}" ${ek&&ek.n?'inputmode="numeric"':''} ${ek&&ek.t?'inputmode="tel"':''} ${ek&&ek.type?'type="'+ek.type+'"':''} value="${esc(v||'')}"></label>`;
+  const dosya=(id,l,z)=>`<label class="fld f"><span>${l}${z?' *':''}</span><input id="${id}" type="file" accept="image/*,application/pdf"></label>`;
+  sheet(`<h3>Kapanış formu · ${esc(tur)}</h3><p class="note" style="margin-top:-6px">Kaydedince ofisin Kapanış Formu’na Umut Tokkuş adına yazılır: fatura, skorbord ve RE/MAX ciro raporu eskisi gibi çalışır.</p>
+  <div class="frm">${f('kfTarih','İşlem tarihi',bugun(),{type:'date',z:1})}${f('kfTutar',kira?'Aylık kira (₺)':'Satış bedeli (₺)',d.Fiyat,{n:1,z:1})}
+  ${f('kfAdres','Adres',(d.Konum?d.Konum+' · ':'')+d.Baslik,{f:1,z:1})}
+  ${f('kfHbS','Hizmet bedeli · mal sahibinden (₺)','',{n:1})}${f('kfHbA',kira?'Hizmet bedeli · kiracıdan (₺)':'Hizmet bedeli · alıcıdan (₺)','',{n:1})}${f('kfKapora','Kapora (₺)','',{n:1})}
+  <label class="fld"><span>Ortak işlem</span><select id="kfOrtak"><option value="Yok">Yok</option><option value="Var">Var (başka danışman / firma)</option></select></label></div>
+  <h4 style="margin:16px 0 6px">Mal sahibi</h4><div class="frm">${f('kfSAd','Ad soyad',d.MalSahibi,{z:1})}${f('kfSTc','T.C. kimlik no','',{n:1,z:1})}${f('kfSTel','Telefon',d.MalSahibiTel,{t:1,z:1})}${f('kfSMail','E-posta','')}</div>
+  <h4 style="margin:16px 0 6px">${kira?'Kiracı':'Alıcı'}</h4><div class="frm">${f('kfAAd','Ad soyad','',{z:1})}${f('kfATc','T.C. kimlik no','',{n:1,z:1})}${f('kfATel','Telefon','',{t:1,z:1})}${f('kfAMail','E-posta','')}</div>
+  <h4 style="margin:16px 0 6px">Belgeler</h4><div class="frm">${kira?dosya('kfKontrat','İmzalı kira kontratı',1)+dosya('kfTahliye','Tahliye taahhütnamesi'):dosya('kfTapu','Tapu',1)}${dosya('kfFatura','Ofise kesilen fatura',1)}
+  <label class="fld f"><span>Not</span><textarea id="kfNot" rows="2"></textarea></label></div>
+  <div id="kfHata" class="err" style="margin-top:10px"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn k" id="kfKaydet" data-kftur="${esc(tur)}">Kapanışı kaydet</button><button class="btn" data-x>Vazgeç</button></div>`);
+  $('kfOrtak').onchange=e=>{if(e.target.value==='Var'){$('kfHata').innerHTML='Ortak işlemde pay bölüşümü ve ortağın kaydı Kapanış Formu’nun kendi kurallarıyla yapılır. <a href="https://dogusremax.github.io/kapanis/" target="_blank" rel="noopener">Kapanış Formu’nda girin</a>. Girdikten sonra bu dosyayı kapatın: <button class="btn sm" data-kpgirdim="${esc(tur)}" style="margin-top:6px">Kapanış Formu’na girdim · dosyayı kapat</button>';}else $('kfHata').textContent=''}}
+async function kapYukle(file,belge,ad){const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(file)});
+  const ps=new URLSearchParams({action:'uploadKapanisBelge',danisman:'Umut Tokkuş',belge,fileName:ad,mimeType:file.type||'application/octet-stream',fileData:b64,pin:PIN});
+  const j=await fetch(KAP_URL,{method:'POST',body:ps,redirect:'follow'}).then(r=>r.json()).catch(()=>({}));return j.url||j.fileUrl||j.link||(j.id?'https://drive.google.com/file/d/'+j.id+'/view':null)}
+async function kapKaydet(tur){const v=id=>($(id)?$(id).value.trim():''),kira=tur==='Kiralandı',btn=$('kfKaydet');
+  if(v('kfOrtak')==='Var')return toast('Ortak işlemi Kapanış Formu’nda girin');
+  const zor=[['kfTarih','İşlem tarihi'],['kfTutar','Bedel'],['kfAdres','Adres'],['kfSAd','Mal sahibi adı'],['kfSTc','Mal sahibi T.C.'],['kfSTel','Mal sahibi telefonu'],['kfAAd',kira?'Kiracı adı':'Alıcı adı'],['kfATc',kira?'Kiracı T.C.':'Alıcı T.C.'],['kfATel',kira?'Kiracı telefonu':'Alıcı telefonu']].filter(([i])=>!v(i)).map(x=>x[1]);
+  const dz=kira?[['kfKontrat','Kontrat']]:[['kfTapu','Tapu']];dz.push(['kfFatura','Ofise kesilen fatura']);dz.forEach(([i,l])=>{if(!$(i).files[0])zor.push(l)});
+  if(zor.length){$('kfHata').textContent='Eksik: '+zor.join(', ');return}
+  btn.disabled=true;btn.textContent='Belgeler yükleniyor…';$('kfHata').textContent='';
+  try{const temiz=(v('kfAAd')||'musteri').replace(/[\\\/:*?"<>|]/g,'-'),uz=f=>(f.name.match(/\.[a-z0-9]+$/i)||['.pdf'])[0];
+    const L={};const isler=[['kfTapu','tapu','Tapu'],['kfKontrat','kontrat','Kontrat'],['kfFatura','fatura','Ofise Kesilen Fatura'],['kfTahliye','tahliye','Tahliye Taahhütnamesi']].filter(([i])=>$(i)&&$(i).files[0]);
+    await Promise.all(isler.map(async([i,k,klasor])=>{const f=$(i).files[0];L[k]=await kapYukle(f,klasor,temiz+' - '+klasor+uz(f))}));
+    const yok=isler.filter(([,k])=>!L[k]).map(x=>x[2]);if(yok.length)throw new Error('Yüklenemedi: '+yok.join(', ')+'. Tekrar deneyin.');
+    btn.textContent='Kapanış kaydediliyor…';
+    const hs=sayi(v('kfHbS')),ha=sayi(v('kfHbA')),id=Date.now()*1000+Math.floor(Math.random()*1000);
+    const rec={id,advisor:'Umut Tokkuş',type:kira?'Kiralık':'Satılık',date:v('kfTarih'),amount:sayi(v('kfTutar')),hbOwner:hs,hbBuyer:ha,totalHB:hs+ha,address:v('kfAdres'),deposit:sayi(v('kfKapora')),ref:'Yok',karsiDanisman:'',
+      ownerName:v('kfSAd'),ownerTc:v('kfSTc'),ownerPhone:v('kfSTel'),ownerEmail:v('kfSMail'),buyerName:v('kfAAd'),buyerTc:v('kfATc'),buyerPhone:v('kfATel'),buyerEmail:v('kfAMail'),
+      notes:[v('kfNot'),'Portföy Dosyası '+D.dosya.Id].filter(Boolean).join(' · '),satisfaction:'',review:'Bekliyor',tapuLink:L.tapu||'',kontratLink:L.kontrat||'',faturaLink:L.fatura||'',tahliyeLink:L.tahliye||''};
+    const ps=new URLSearchParams({action:'saveRecord',ilk:'1',pin:PIN,record:JSON.stringify(rec)});
+    const j=await fetch(KAP_URL,{method:'POST',body:ps,redirect:'follow'}).then(r=>r.json());
+    if(j.status==='red')throw new Error('Kapanış Formu kabul etmedi · eksik: '+(j.eksikler||[]).join(', '));
+    if(j.status!=='ok')throw new Error(j.message||'Kaydedilemedi');
+    await api('akisEkle',{id:CUR,tip:'teklif',baslik:'Portföy kapandı · '+tur,detay:(kira?'Kiracı ':'Alıcı ')+rec.buyerName+' · '+tl(rec.amount)+' · HB '+tl(rec.totalHB)+' · Kapanış Formu’na yazıldı',kaynak:'Kapanış formu'});
+    await yap('kaydet',{alan:{Durum:'Kapandı',KapanisTuru:tur,KapanisTarih:rec.date,KapanisId:String(id)}},'Kapanış kaydedildi');kapPanel();
+  }catch(e){$('kfHata').textContent=e.message;btn.disabled=false;btn.textContent='Kapanışı kaydet'}}
+/* Umut 5 Ara: "aynı kurallar olsun ... ya da oraya bağla, tıklayınca orayı açsın" → Satıldı/Kiralandı ofisin Kapanış Formu'nu
+   bu dosyanın bilgileriyle doldurulmuş açar; kayıt orada, aynı kurallarla yapılır. Kaydedilince dosya kendiliğinden kapanır. */
+function kapAc(tur){const d=D.dosya,v={dosya:d.Id,tur:tur==='Kiralandı'?'Kiralık':'Satılık',tutar:sayi(d.Fiyat),sahip:d.MalSahibi||'',sahipTel:d.MalSahibiTel||'',pin:PIN};
+  const u='https://dogusremax.github.io/kapanis/?pd=1#'+btoa(unescape(encodeURIComponent(JSON.stringify(v))));
+  const w=window.open(u,'_blank');
+  sheet(`<h3>Kapanış Formu açıldı</h3><p class="note" style="margin-top:-6px">${esc(d.Id)} · ${esc(tur)}</p><div class="box"><p style="margin:0">Kapanışı açılan Kapanış Formu’nda her zamanki gibi tamamlayın. Bedel, mal sahibi ve dosya numarası dolu gelir. Kaydedince bu dosya kendiliğinden kapanır.</p></div>
+  ${w?'':'<p class="note" style="color:var(--amb)">Tarayıcı yeni sekmeyi engelledi. <a href="'+esc(u)+'" target="_blank" rel="noopener">Kapanış Formu’nu aç</a></p>'}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn k" data-kpkontrol>Kaydettim · kontrol et</button><button class="btn" data-x>Kapat</button></div>`)}
+async function kapBagla(kid,tur,tarih){const tr=/Kiral/.test(tur)?'Kiralandı':'Satıldı';
+  await api('akisEkle',{id:CUR,tip:'teklif',baslik:'Portföy kapandı · '+tr,detay:'Kapanış Formu’na kaydedildi · no '+kid,kaynak:'Kapanış Formu'});
+  await yap('kaydet',{alan:{Durum:'Kapandı',KapanisTuru:tr,KapanisTarih:tarih||bugun(),KapanisId:String(kid)}},'Kapanış bağlandı, dosya kapandı');kapPanel()}
+async function kapKontrol(){try{const r=await api('kapanisBul',{id:CUR});if(!r.kid)return toast('Kapanış Formu’nda bu dosyanın kaydı henüz yok');await kapBagla(r.kid,r.tur,r.tarih)}catch(e){toast(e.message)}}
+addEventListener('message',e=>{if(e.origin!=='https://dogusremax.github.io')return;const m=e.data||{};if(m.tip==='pdKapanis'&&D&&m.dosya===D.dosya.Id&&D.dosya.Durum!=='Kapandı')kapBagla(m.id,m.tur).catch(()=>{})});
+function yAd(ad){return String(ad||'').replace(/\b(bey|hanım|hanim|sn\.?|sayın)\b/gi,'').replace(/\s+/g,' ').trim().split(' ')[0]||''}
+function yHitap(ad){const a=yAd(ad).toLocaleLowerCase('tr');return K_ADLAR.includes(a)?'Hanım':E_ADLAR.includes(a)?'Bey':''}
+function yMesaj(ad,taraf,kira){const ilk=yAd(ad),ek=yHitap(ad);
+  const acilis=taraf==='sahip'?(kira?'Kiralamanız tekrar hayırlı olsun.':'Satışınız tekrar hayırlı olsun.'):'Yeni yuvanız tekrar hayırlı olsun.';
+  const son=taraf==='sahip'?'Nice güzel işlere birlikte imza atmak dileğiyle.':'Yeni eviniz size ve tüm sevdiklerinize hayırlı olsun.';
+  return `Merhaba${ilk?' '+ilk+(ek?' '+ek:''):''},\n${acilis} Süreci birlikte tamamlamak bizim için çok keyifliydi.\nŞimdi sizden küçük bir ricamız olacak: deneyiminizi Google'da yorumlamanız için 30 saniyenizi ayırırsanız bizi çok mutlu edersiniz.\n${YORUM_LINK}\nŞimdiden çok teşekkür ederiz. ${son}\nRE/MAX Doğuş · Umut Tokkuş`}
+const waNo=t=>{let x=String(t||'').replace(/\D/g,'');if(x.startsWith('0'))x=x.slice(1);if(x.length===10)x='90'+x;return x};
+async function kapPanel(){const d=D.dosya;sheet('<h3>Kapanış işlemleri</h3><p class="note">Kapanış kaydı okunuyor…</p>');
+  let k=null;try{k=d.KapanisId?(await api('kapanisDurum',{kid:d.KapanisId})).kayit:null}catch(e){}
+  const kira=/Kiral/.test(d.KapanisTuru||'');
+  const yb=(ad,tel,taraf,et)=>tel?`<a class="btn" href="https://wa.me/${waNo(tel)}?text=${encodeURIComponent(yMesaj(ad,taraf,kira))}" target="_blank" rel="noopener" data-yorumist="${et}" style="text-decoration:none">${et} · ${esc(yAd(ad)||'')}</a>`:'';
+  sheet(`<h3>Kapanış işlemleri</h3><p class="note" style="margin-top:-6px">${esc(d.Id)} · ${esc(d.KapanisTuru||'')} · ${d.KapanisTarih?gunAd(d.KapanisTarih):''}</p>
+  ${k?`<div class="box" style="display:grid;gap:6px"><div><span class="mut">Bedel</span> <b class="num">${tl(k.tutar)}</b> · <span class="mut">Hizmet bedeli</span> <b class="num">${tl(k.hb)}</b></div><div><span class="mut">${kira?'Kiracı':'Alıcı'}</span> ${esc(k.alici)} · <span class="mut">Mal sahibi</span> ${esc(k.sahip)}</div>
+   <div><span class="mut">Belgeler</span> ${k.tapu?'Tapu ✓ ':''}${k.kontrat?'Kontrat ✓ ':''}${k.fatura?'Fatura ✓':'<span style="color:var(--amb)">Fatura eksik</span>'}</div></div>
+  <div class="sec" style="padding:0;margin-top:14px"><h4>RE/MAX’e gönder</h4><p class="note" style="margin:0">${k.rt?`<span class="pill g">Girildi · ${esc(k.rt)}</span> MyRE/MAX ciro raporuna işlendi.`:'<span class="pill a">Sırada</span> Her perşembeyi cumaya bağlayan gece MyRE/MAX ciro raporuna girilir; gönderim sizin onayınızla yapılır. Hemen istiyorsanız bana “RE/MAX’e gir” yazın.'}</p></div>
+  <div class="sec" style="padding:0;margin-top:14px"><h4>Yorum iste</h4><p class="note" style="margin:0 0 8px">${esc(k.yorum||'Bekliyor')} · WhatsApp’ta hazır mesajla açılır, gönder’e siz basarsınız.</p><div style="display:flex;gap:8px;flex-wrap:wrap">${yb(k.alici,k.aliciTel,'alici',kira?'Kiracıdan iste':'Alıcıdan iste')}${yb(k.sahip,k.sahipTel,'sahip','Mal sahibinden iste')}</div></div>`
+  :`<p class="note">Bu dosya Kapanış Formu kaydına bağlı değil${d.KapanisId?' (kayıt bulunamadı)':''}.</p>`}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><a class="btn" href="https://dogusremax.github.io/kapanis/" target="_blank" rel="noopener" style="text-decoration:none">Kapanış Formu’nda aç</a><button class="btn" data-x>Kapat</button></div>`)}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-kapat]'))return kapatSec();
+  if(t.closest('[data-kpanel]'))return kapPanel();
+  const a=t.closest('[data-kpt]');if(a){const k=a.dataset.kpt;return /Satıldı|Kiralandı/.test(k)?kapAc(k):kapatBasit(k)}
+  if(t.closest('[data-kpkontrol]'))return kapKontrol();
+  const g=t.closest('[data-kpgirdim]');if(g){const tr=g.dataset.kpgirdim;return api('akisEkle',{id:CUR,tip:'teklif',baslik:'Portföy kapandı · '+tr,detay:'Ortak işlem · Kapanış Formu’nda girildi',kaynak:'Portföyü kapat'}).then(()=>yap('kaydet',{alan:{Durum:'Kapandı',KapanisTuru:tr,KapanisTarih:bugun()}},'Dosya kapandı: '+tr)).catch(x=>toast(x.message))}
+  const b=t.closest('[data-kpbasit]');if(b)return kapatBasitKaydet(b.dataset.kpbasit);
+  const c=t.closest('[data-kftur]');if(c)return kapKaydet(c.dataset.kftur);
+  const y=t.closest('[data-yorumist]');if(y)api('akisEkle',{id:CUR,tip:'wa',baslik:'Google yorumu istendi',detay:y.textContent,kaynak:'Kapanış'}).catch(()=>{});
 });
 function selam(){const s=new Date().getHours();return s<6?'İyi geceler':s<12?'Günaydın':s<18?'İyi günler':'İyi akşamlar'}
 function anaSayfa(){
