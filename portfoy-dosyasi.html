@@ -74,6 +74,10 @@ h1,h2,h3,h4,.price,.stats b,.cd span,.hr,.big{font-family:"Schibsted Grotesk","O
 .pic{background:#1c1f24;border:1px solid #2c3037;border-radius:12px;overflow:hidden;aspect-ratio:4/3;position:relative}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .emb{position:absolute;right:10px;bottom:10px;background:#fff;color:#15171b;border:0;border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px;min-height:36px}
+.et{width:100%;border-collapse:collapse;font-size:14px}.et th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:8px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}.et td{padding:10px 8px;white-space:normal;border-bottom:1px solid var(--ln);vertical-align:top}.et td.num{text-align:right;white-space:nowrap}.et td:nth-child(3){white-space:nowrap}.et a{color:var(--ink);text-decoration:none;font-weight:500}.et a:hover{text-decoration:underline}.et tr.biz td{background:#fff6dc}.scroll{overflow-x:auto}
+.eoz{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.eoz div{border:1px solid var(--ln);border-radius:10px;padding:8px 12px;background:var(--card)}.eoz b{display:block;font-size:19px;font-weight:600}.eoz span{font-size:12px;color:var(--mut)}
+details summary{cursor:pointer;font-weight:600;font-size:14px;padding:10px 0}
+@media(max-width:700px){.et{min-width:720px}}
 .ems{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.ems a{display:block;border:1px solid var(--ln);border-radius:12px;padding:14px;background:var(--card);color:inherit;text-decoration:none}.ems a:hover{border-color:var(--gr)}.ems b{display:block;font-size:16px}.ems small{color:var(--mut);font-size:13px}
 .pic a{position:absolute;left:10px;bottom:10px;background:#15171bdd;color:#e7e9ec;text-decoration:none;font-size:13px;padding:6px 10px;border-radius:6px}
 .yk{margin-top:16px;background:#1c1f24;border:1px solid #2c3037;border-radius:12px;padding:12px 14px}
@@ -301,13 +305,26 @@ function emsalLinkleri(){
   return {L,m2,oda};
 }
 function emsalPane(){
-  const {L,m2,oda}=emsalLinkleri(),d=D.dosya;
-  return `<div class="sec"><h4>Emsaller <small>sahibinden · canlı</small></h4>
-  <p class="note" style="margin:-4px 0 14px">sahibinden’in kendi filtreleriyle arar: aynı mahalle, aynı oda sayısı${/akasya|site|etab/i.test(d.Baslik)?', site içi':''}${m2?', ±%20 m²':''}. Kelime araması yapılmaz. Liste ucuzdan pahalıya, o an yayında olan ilanlardır.</p>
-  <div class="ems">${L.map(x=>`<a href="${x.u}" target="_blank" rel="noopener" ${x.ana?'style="border-color:var(--gr)"':''}><b>${esc(x.n)}</b><small>${x.s} ↗</small></a>`).join('')}</div>
-  <p class="note" style="margin-top:14px">sahibinden’de etap/site adı filtresi yok; Göl, Koru, Kent ayrımı ilan başlığından okunur.${m2?'':' Bilgiler sekmesinde m² girilirse arama benzer büyüklüğe daralır.'}${!oda?' Oda sayısı girilirse aynı oda sayısına göre de arar.':''}</p>
-  <p class="note">Bu dosya: ${tl(d.Fiyat)}${m2?` · ${m2} m² · ${Math.round(sayi(d.Fiyat)/m2).toLocaleString('tr-TR')} ₺/m²`:''}</p></div>`;
+  const {L,m2:m2d,oda}=emsalLinkleri(),d=D.dosya,E=D.emsal||[],b=bugun();
+  const m2=sayi(d.M2)||m2d,biz=m2?Math.round(sayi(d.Fiyat)/m2):0;
+  const tbl=(rows,kalkan)=>`<div class="scroll"><table class="et"><thead><tr><th>İlan</th><th>m²</th><th>Kat</th><th>Fiyat</th><th>₺/m²</th><th>${kalkan?'Satışta kaldı':'Satışta'}</th><th>Fiyat değişimi</th><th>Kimden</th></tr></thead><tbody>${rows.map(x=>x.biz?`<tr class="biz"><td><b>Bu dosya</b></td><td class="num">${m2||'—'}</td><td>${esc(d.Kat||'')}</td><td class="num">${tl(d.Fiyat)}</td><td class="num"><b>${biz?biz.toLocaleString('tr-TR'):'—'}</b></td><td class="num">${D.gunluk.length?gunFark(D.gunluk[0][0],b)+' gün':'—'}</td><td></td><td>Biz</td></tr>`:`<tr><td><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.b)}</a>${x.etapNot?`<div class="note">${esc(x.etapNot)}</div>`:''}</td><td class="num">${x.m2||'—'}</td><td>${esc(x.kat)}</td><td class="num">${tl(x.fiyat)}</td><td class="num">${x.m2?Math.round(x.fiyat/x.m2).toLocaleString('tr-TR'):'—'}</td><td class="num">${x.bas?(kalkan&&x.bit?gunFark(x.bas,x.bit):gunFark(x.bas,b))+' gün':'—'}${kalkan&&x.bit?`<div class="note">${kisa(x.bit)} kalktı</div>`:''}</td><td>${fgYaz(x.fg)}</td><td>${esc(x.sah==='Sahibinden'||x.sah==='Mal Sahibi'?'Sahibinden':x.ofis||x.sah)}</td></tr>`).join('')}</tbody></table></div>`;
+  const grup=x=>(x.etap||'').split(' (')[0]||'Diğer';
+  const bizEtap=(()=>{const t=(d.Baslik).toLocaleLowerCase('tr');return /akasya/.test(t)?(/g[öo]l/.test(t)?'Göl':/koru/.test(t)?'Koru':/kent|avm/.test(t)?'Kent':'Akasya'):''})();
+  const akt=E.filter(x=>x.durum==='Aktif'),kal=E.filter(x=>x.durum!=='Aktif');
+  const sira=['Göl','Koru','Kent','Akasya','Diğer site','Diğer',''];
+  const gruplar=[...new Set(E.map(grup))].sort((a,b)=>(a===bizEtap?-1:b===bizEtap?1:sira.indexOf(a)-sira.indexOf(b)));
+  const ad=g=>g==='Akasya'?'Akasya · etap belirtilmemiş':g==='Diğer site'?'Diğer siteler':g==='Diğer'||!g?'Site adı yok':'Akasya '+g+' Etabı';
+  const med=a=>{a=a.filter(Boolean).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0};
+  const ozet=(g)=>{const a=akt.filter(x=>grup(x)===g),k=kal.filter(x=>grup(x)===g);const pm=med(a.map(x=>x.m2?x.fiyat/x.m2:0)),gun=med(a.map(x=>x.bas?gunFark(x.bas,b):0)),kg=med(k.map(x=>x.bas&&x.bit?gunFark(x.bas,x.bit):0));
+    return `<div class="eoz"><div><b class="num">${a.length}</b><span>satışta</span></div><div><b class="num">${pm?Math.round(pm).toLocaleString('tr-TR'):'—'}</b><span>ortanca ₺/m²</span></div><div><b class="num">${gun||'—'}</b><span>ortanca gün</span></div><div><b class="num">${k.length}</b><span>kalkan · 120 g${kg?` · ${kg} günde`:''}</span></div>${biz&&pm&&g===bizEtap?`<div><b class="num" style="color:${biz>pm?'var(--red)':'var(--grn)'}">${biz>pm?'+':'−'}%${Math.abs(Math.round((biz-pm)/pm*100))}</b><span>bizim ₺/m² ortancaya göre</span></div>`:''}</div>`};
+  const sat=g=>{let r=akt.filter(x=>grup(x)===g).sort((x,y)=>(x.m2?x.fiyat/x.m2:9e9)-(y.m2?y.fiyat/y.m2:9e9));if(g===bizEtap||(!bizEtap&&g===gruplar[0])){const i=r.findIndex(x=>x.m2&&biz&&x.fiyat/x.m2>biz);r.splice(i<0?r.length:i,0,{biz:1})}return r};
+  return `<div class="sec"><h4>Emsaller <small>${D.emsalSon?'Revy · '+esc(D.emsalSon.split(' · ').slice(0,1)+' güncellendi'):'Revy'}</small></h4>
+  ${E.length?`<p class="note" style="margin:-4px 0 12px">Aynı mahalle, aynı oda sayısı${/akasya|site/i.test(d.Baslik)?', site içi':''}. Etap, Revy’nin site adı alanından; yoksa ilan başlığından okunur. “Satışta” = ilk yayın tarihinden bugüne. Ucuzdan pahalıya ₺/m².</p>
+  ${gruplar.map(g=>`<div class="sec"><h4>${esc(ad(g))}${g===bizEtap?' <small>bu dosyanın etabı</small>':''}</h4>${ozet(g)}${akt.some(x=>grup(x)===g)?tbl(sat(g),0):'<p class="note">Şu an satışta ilan yok.</p>'}${kal.some(x=>grup(x)===g)?`<details><summary>Son 120 günde yayından kalkanlar (${kal.filter(x=>grup(x)===g).length})</summary>${tbl(kal.filter(x=>grup(x)===g).sort((x,y)=>(y.bit||'')>(x.bit||'')?1:-1),1)}</details>`:''}</div>`).join('')}`
+  :'<p class="mut">Emsal verisi henüz gelmedi. Revy senkronu günde dört kez (09:00, 13:30, 19:00, 22:00) çalışır.</p>'}
+  <h4 style="margin-top:8px">sahibinden’de canlı aç</h4><div class="ems">${L.map(x=>`<a href="${x.u}" target="_blank" rel="noopener"><b>${esc(x.n)}</b><small>${x.s} ↗</small></a>`).join('')}</div></div>`;
 }
+function fgYaz(fg){if(!fg)return '';const p=fg.split(' ').pop().match(/^(\d{4}-\d{2}-\d{2}):(\d+)>(\d+)$/);if(!p)return '';const o=+p[2],n=+p[3],y=Math.round((n-o)/o*1000)/10;return `<span class="pill ${y<0?'r':'g'}">${y<0?'−':'+'}%${Math.abs(y).toLocaleString('tr-TR')}</span><div class="note">${kisa(p[1])}</div>`}
 function emsalSheet(){const {L}=emsalLinkleri();sheet(`<h3>Emsaller · canlı</h3><p class="note" style="margin-top:-6px">sahibinden filtreleriyle açılır (kelime araması yok).</p><div class="ems">${L.map(x=>`<a href="${x.u}" target="_blank" rel="noopener" ${x.ana?'style="border-color:var(--gr)"':''}><b>${esc(x.n)}</b><small>${x.s} ↗</small></a>`).join('')}</div><button class="btn w" data-x style="margin-top:12px">Kapat</button>`)}
 /* haftalık toplama: son 13 hafta, haftalar bugünden geriye 7'şer gün */
 function hafta(){
