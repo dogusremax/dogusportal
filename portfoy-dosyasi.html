@@ -16,7 +16,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Onest",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
-h1,h2,h3,h4,.price,.stats b,.kpi b,.cd span,.hr,.big{font-family:"Schibsted Grotesk","Onest",sans-serif;letter-spacing:-.01em}
+h1,h2,h3,h4,.price,.stats b,.cd span,.hr,.big{font-family:"Schibsted Grotesk","Onest",sans-serif;letter-spacing:-.01em}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}.mut{color:var(--mut)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -43,7 +43,7 @@ h1,h2,h3,h4,.price,.stats b,.kpi b,.cd span,.hr,.big{font-family:"Schibsted Grot
 .cab{padding:20px max(3vw,16px) 100px;background:var(--card)}
 .cab h1{font-size:26px;margin:0 0 2px;font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
-.kpi{border:1px solid var(--ln);border-radius:10px;padding:10px 12px}.kpi b{display:block;font-size:22px;font-weight:600;line-height:1.15}.kpi span{font-size:12.5px;color:var(--mut)}
+.kpi{position:relative;border:1px solid var(--ln);border-radius:10px;padding:12px 12px 11px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:84px}.kpi b{font:600 24px/1.05 "Onest",sans-serif;letter-spacing:-.02em}.kpi i{font-style:normal;font-size:11px;font-weight:600;padding:0 4px;border-radius:4px;background:var(--pl);margin-left:3px}.kpi span{font-size:12.5px;line-height:1.3;color:var(--mut)}
 .srch{width:100%;border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:11px 14px;font-size:16px;min-height:46px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 14px;padding-bottom:2px}
 .chips button{flex:none;border:1px solid var(--ln);background:var(--card);border-radius:8px;padding:7px 13px;font-size:14px;min-height:38px;font-weight:500}
@@ -203,7 +203,8 @@ function liste(){
   const b7=acik.reduce((s,d)=>s+(d.st?d.st.b7:0),0),o7=acik.reduce((s,d)=>s+(d.st?d.st.o7:0),0);
   $('cabT').textContent=KIM.broker?'Ofis dosya dolabı':'Dosyalarım';
   $('cabS').textContent=KIM.broker?'Tüm danışmanların portföyleri':'Sorumlu olduğunuz portföyler';
-  $('kpis').innerHTML=`<div class="kpi"><b class="num">${acik.length}</b><span>Açık dosya</span></div><div class="kpi"><b class="num">${b7.toLocaleString('tr-TR')}</b><span>Görüntülenme · 7 gün${o7?` <span style="color:${b7>=o7?'var(--grn)':'var(--red)'}">${b7>=o7?'+':''}${Math.round((b7-o7)/o7*100)}%</span>`:''}</span></div><div class="kpi"><b class="num">${L.randevular.length}</b><span>Planlı gösterim</span></div>`;
+  const dg=o7?Math.round((b7-o7)/o7*100):null;
+  $('kpis').innerHTML=`<div class="kpi"><b class="num">${acik.length}</b><span>Açık<br>dosya</span></div><div class="kpi"><b class="num">${b7.toLocaleString('tr-TR')}</b><span>İzlenme<br><span style="white-space:nowrap">7 gün${dg!=null?`<i style="color:${dg>=0?'var(--grn)':'var(--red)'}">${dg>=0?'+':'−'}%${Math.abs(dg)}</i>`:''}</span></span></div><div class="kpi"><b class="num">${L.randevular.length}</b><span>Planlı<br>gösterim</span></div>`;
   $('flt').innerHTML=['Aktif','Kapora','Kapandı','Tümü'].map(f=>`<button class="${f===flt?'on':''}" data-f="${f}">${f}</button>`).join('');
   const li=ds.filter(d=>(flt==='Tümü'||d.durum===flt)&&(d.id+' '+d.ilan+' '+d.baslik+' '+d.mal+' '+d.dan).toLocaleLowerCase('tr').includes(q));
   $('dl').innerHTML=li.length?li.map(d=>{const k=ykal(d);return `<button class="dc ${d.id===CUR?'sel':''}" data-id="${esc(d.id)}"><div class="th">${d.img?`<img src="${esc(img(d.img))}" alt="" loading="lazy" onerror="this.remove()">`:''}</div><div><div class="no">${esc(d.id)} · ${esc(d.tur||'')}</div><h3>${esc(d.baslik)}</h3><div class="ln"><span class="num">${tl(d.fiyat)}${d.tur==='Kiralık'?'/ay':''}</span>${d.st?`<span>${d.st.b7.toLocaleString('tr-TR')} görüntülenme · 7 g</span>`:''}${k!=null&&d.durum!=='Kapandı'?`<span style="color:${yrenk(k)};font-weight:600">Yetki ${k<0?'bitti':k+' gün'}</span>`:''}${KIM.broker?`<span>${esc(d.dan)}</span>`:''}</div></div></button>`}).join(''):`<div class="empty">${ds.length?'Bu filtrede dosya yok.':'Henüz dosya yok. sahibinden senkronu ve yetki sözleşmeleri dosyaları otomatik açar.'}</div>`;
