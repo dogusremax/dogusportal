@@ -397,7 +397,7 @@ function reklamPane(){
   const V=R.varyasyonlar||[],sec=+(R.sec??0);
   const foto=[...new Set([d.Img,...(R.gorsel||[])].filter(Boolean))];
   const durum=R.durum||'Taslak';
-  return `<div class="sec"><h4>Reklam ayarları <small>${durum==='Hazır'?'<span class="pill a">Reklam Yöneticisi’ne girilmeye hazır</span>':durum==='Yayında'?'<span class="pill g">Yayında</span>':'Taslak'}</small></h4>
+  return `<div class="sec"><h4>Reklam ayarları <small>${/Kurulsun|Kuruluyor/.test(durum)?'<span class="pill a">Kurulum sırada</span>':durum==='Onay bekliyor'?'<span class="pill a">Onayınızı bekliyor</span>':durum==='Yayında'?'<span class="pill g">Yayında</span>':'Taslak'}</small></h4>
    <div class="frm">${sel('platform','Nerede',['Instagram + Facebook','Yalnız Instagram','Yalnız Facebook'],'Instagram + Facebook')}
    ${sel('amac','Amaç',['WhatsApp’tan mesaj','Instagram DM','Web sitesine trafik','Erişim / bilinirlik'],'WhatsApp’tan mesaj')}
    ${sel('bicim','Biçim',['Karusel (çok fotoğraf)','Tek görsel','Reels / video'],'Karusel (çok fotoğraf)')}
@@ -417,7 +417,7 @@ function reklamPane(){
      <label class="fld f" style="margin-top:8px"><span>Ana metin</span><textarea data-rv="${i}.ana" rows="4">${esc(x.ana||'')}</textarea></label>
      <div class="frm" style="margin-top:6px"><label class="fld"><span>Başlık (≤40)</span><input data-rv="${i}.baslik" maxlength="40" value="${esc(x.baslik||'')}"></label><label class="fld"><span>Açıklama (≤30)</span><input data-rv="${i}.aciklama" maxlength="30" value="${esc(x.aciklama||'')}"></label></div></div>`).join('')}
    ${R.ilgi&&R.ilgi.length?`<p class="note">İlgi alanı önerileri: ${R.ilgi.map(esc).join(' · ')}</p>`:''}
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="rkYaz">${V.length?'Yeniden yaz':'Claude reklam metni yazsın'}</button><button class="btn" id="rkKaydet">Kaydet</button><button class="btn k" id="rkHazir">Reklam Yöneticisi’ne girilmeye hazır</button></div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="rkYaz">${V.length?'Yeniden yaz':'Claude reklam metni yazsın'}</button><button class="btn" id="rkKaydet">Kaydet</button></div></div>
    ${(()=>{const a=Object.assign({platform:'Instagram + Facebook',amac:'WhatsApp’tan mesaj',bicim:'Karusel (çok fotoğraf)',konum:semt+', İstanbul',yaricap:'15 km',butce:'500',gun:'7',hesap:'Umut Tokkuş · act 112812405528961 · IG umuttokkus'},A);
      const V=(R.varyasyonlar||[])[sec]||{},kisa=(d.Baslik||'').slice(0,40),cta={'WhatsApp’tan mesaj':'WhatsApp mesajı gönder','Instagram DM':'Mesaj gönder','Web sitesine trafik':'Daha fazla bilgi al','Erişim / bilinirlik':'Daha fazla bilgi al'}[a.amac]||'Mesaj gönder';
      const hedef={'WhatsApp’tan mesaj':'Etkileşim → Mesajlaşma uygulaması (WhatsApp)','Instagram DM':'Etkileşim → Instagram mesajları','Web sitesine trafik':'Trafik → İnternet sitesi','Erişim / bilinirlik':'Bilinirlik → Erişim'}[a.amac];
@@ -427,8 +427,12 @@ function reklamPane(){
      <b style="display:block;margin-top:12px">2 · Reklam seti</b>${sat('Konum',esc(a.konum)+' · '+esc(a.yaricap))}${sat('Bütçe',sayi(a.butce).toLocaleString('tr-TR')+' ₺ / gün · '+esc(a.gun)+' gün · toplam '+(sayi(a.butce)*(+a.gun||0)).toLocaleString('tr-TR')+' ₺')}${sat('Yerleşim',esc(a.platform)+' · otomatik yerleşimler')}${sat('Kitle','Yaş/cinsiyet yok (Konut kuralı)'+(R.ilgi&&R.ilgi.length?' · ilgi: '+R.ilgi.slice(0,4).map(esc).join(', '):''))}
      <b style="display:block;margin-top:12px">3 · Reklam</b>${sat('Kimlik','Facebook sayfası Umut Tokkuş · Instagram @umuttokkus')}${sat('Biçim',esc(a.bicim))}${sat('Metin',V.ana?esc(V.ana).replace(/\n/g,'<br>'):'<span class="note" style="margin:0">Claude metni yazınca dolar</span>')}${sat('Başlık',esc(V.baslik||'—'))}${sat('Düğme',cta)}${a.amac==='Web sitesine trafik'?sat('Bağlantı',esc(a.link||'—')):''}
      <p class="note" style="margin:12px 0 0">Kayıtlı ayar yoksa varsayılanlar gösterilir: WhatsApp mesajı, günlük 500 ₺, 7 gün, 15 km.</p></div></div>`})()}
-   <div class="sec"><div class="box"><b>Meta’ya giriş</b><p class="note" style="margin:6px 0 0">“Hazır” dedikten sonra bana sohbette <b>“${esc(d.Id)} reklamını kur”</b> yazın. Mac’teki Chrome’dan Meta Reklam Yöneticisi’nde (Umut Tokkuş hesabı, Instagram @umuttokkus) yukarıdaki yapıyı kurarım, görselleri yükler, seçili metni yazarım ve <b>Yayınla’ya ve ödemeye basmadan</b> son ekranı size gösteririm. Onayınızla yayınlanır; sonuçlar (erişim, tıklama, mesaj, harcama) dosyanın akışına yazılır.</p>
-   ${durum==='Hazır'||durum==='Yayında'?`<button class="btn sm" id="rkYayin" style="margin-top:10px">${durum==='Yayında'?'Reklam bitti olarak işaretle':'Yayına girdi olarak işaretle'}</button>`:''}</div></div>`;
+   <div class="sec"><div class="box"><b>Meta’ya kurulum</b>${(()=>{const dur=durum;
+     if(dur==='Kurulsun'||dur==='Kuruluyor')return `<p style="margin:8px 0 0"><span class="pill a">${dur==='Kuruluyor'?'Kuruluyor':'Sırada'}</span></p><p class="note" style="margin:6px 0 0">Claude bir sonraki saat başı Mac’teki Chrome’dan Meta Reklam Yöneticisi’ne (Umut Tokkuş · @umuttokkus) yukarıdaki yapıyı kuracak ve <b>yayınlamadan</b> bırakacak. Hazır olunca telefonunuza bildirim gelir.</p><button class="btn sm" id="rkIptal" style="margin-top:10px">Kurulumu iptal et</button>`;
+     if(dur==='Onay bekliyor')return `<p style="margin:8px 0 0"><span class="pill a">Onayınızı bekliyor</span></p><p class="note" style="margin:6px 0 0">Kampanya Meta’da taslak olarak kuruldu. Kontrol edip <b>Yayınla</b>’ya siz basın; ödeme sizin onayınızla başlar.${R.not?'<br>'+esc(R.not):''}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${R.metaLink?`<a class="btn k" href="${esc(R.metaLink)}" target="_blank" rel="noopener" style="text-decoration:none">Meta’da aç ve yayınla</a>`:''}<button class="btn" id="rkYayin">Yayınladım</button></div>`;
+     if(dur==='Yayında')return `<p style="margin:8px 0 0"><span class="pill g">Yayında</span></p>${R.metaLink?`<a class="btn sm" href="${esc(R.metaLink)}" target="_blank" rel="noopener" style="text-decoration:none;margin-top:10px;display:inline-flex">Meta’da aç</a> `:''}<button class="btn sm" id="rkYayin" style="margin-top:10px">Reklam bitti</button>`;
+     if(dur==='Hata')return `<p style="margin:8px 0 0"><span class="pill r">Kurulamadı</span></p><p class="note" style="margin:6px 0 0">${esc(R.not||'')}</p><button class="btn k" id="rkKur" style="margin-top:10px">Tekrar dene</button>`;
+     return `<p class="note" style="margin:6px 0 0">Ayarları ve metni seçin, <b>Reklamı kur</b>’a basın. Claude saat başı Mac’teki Chrome’dan Meta’da (Umut Tokkuş · @umuttokkus) kampanyayı kurar ve <b>yayınlamadan</b> bırakır; hazır olunca bildirim gelir, son kontrol ve <b>Yayınla</b> sizde.</p><button class="btn k" id="rkKur" style="margin-top:10px">Reklamı kur</button>`})()}</div></div>`;
 }
 function reklamTopla(){const R=rTaslak();R.ayar=R.ayar||{};document.querySelectorAll('[data-rk]').forEach(x=>R.ayar[x.dataset.rk]=x.value.trim());
   document.querySelectorAll('[data-rv]').forEach(x=>{const [i,k]=x.dataset.rv.split('.');if(R.varyasyonlar&&R.varyasyonlar[i])R.varyasyonlar[i][k]=x.value.trim()});return R}
@@ -623,7 +627,8 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('#ilYaz'))return ilanYaz();
   if(t.closest('#rkYaz'))return reklamYaz();
   if(t.closest('#rkKaydet'))return reklamKaydet('','Reklam taslağı kaydedildi');
-  if(t.closest('#rkHazir')){const R=reklamTopla();if(!(R.varyasyonlar||[]).length)return toast('Önce reklam metni yazdırın');return reklamKaydet('Hazır','Reklam girilmeye hazır','Reklam Meta’ya girilmeye hazır')}
+  if(t.closest('#rkKur')){const R=reklamTopla();if(!(R.varyasyonlar||[]).length)return toast('Önce Claude reklam metni yazsın');if(!confirm('Reklam Meta’da Umut Tokkuş hesabına taslak olarak kurulsun mu? Yayınlamaz, ödeme başlatmaz.'))return;return reklamKaydet('Kurulsun','Kurulum sıraya alındı','Reklam kurulumu istendi')}
+  if(t.closest('#rkIptal'))return reklamKaydet('Taslak','Kurulum iptal edildi','Reklam kurulumu iptal edildi');
   if(t.closest('#rkYayin')){const y=rTaslak().durum==='Yayında';return reklamKaydet(y?'Bitti':'Yayında',y?'Reklam bitti':'Reklam yayında',y?'Reklam bitti':'Reklam yayına girdi')}
   const rs=t.closest('[data-rsec]');if(rs){const R=reklamTopla();R.sec=+rs.dataset.rsec;return yap('kaydet',{alan:{ReklamTaslak:JSON.stringify(R)}},'Metin seçildi')}
   if(t.closest('#ilKaydet'))return ilanKaydet('','Taslak kaydedildi');
