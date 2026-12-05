@@ -169,6 +169,12 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;padding:10px 0}
 .ic2 .bd{padding:14px 16px 16px}.ic2 .no{font-size:12px;color:var(--mut)}.ic2 h3{margin:3px 0 8px;font:600 16px/1.3 "Schibsted Grotesk",sans-serif}
 .ic2 .pr{font:600 20px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.01em}.ic2 .mt{display:flex;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ln);font-size:13px;color:var(--mut)}.ic2 .mt b{color:var(--ink);font-weight:600}
 .gl{background:var(--card);border:1px solid var(--ln);border-radius:14px}.gl>div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;padding:14px 16px;border-top:1px solid var(--ln)}.gl>div:first-child{border-top:0}.gl .gt{font:600 15px/1.2 "Schibsted Grotesk",sans-serif}.gl .gt small{display:block;color:var(--mut);font:500 12.5px "Onest",sans-serif;margin-top:3px}
+.hafta{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.gun{background:var(--card);min-height:150px;padding:12px 10px;display:flex;flex-direction:column;gap:8px}.gun.bu{background:#fbfaf7;box-shadow:inset 0 3px 0 var(--red)}
+.gb{display:flex;align-items:baseline;justify-content:space-between}.gb span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}.gb b{font:600 20px/1 "Schibsted Grotesk",sans-serif}
+.tk{display:grid;gap:2px;text-align:left;border:0;border-left:3px solid var(--gr);background:var(--pl);border-radius:6px;padding:7px 8px;font-size:13px;width:100%}.tk>span:first-child{font-weight:600}.tk b{display:block;font-weight:600}.tk small{display:block;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bos{color:var(--ln);font-size:13px}
+@media(max-width:760px){.hafta{grid-template-columns:minmax(0,1fr)}.gun{min-height:0;flex-direction:row;align-items:flex-start;padding:10px 12px}.gb{flex-direction:column;align-items:flex-start;width:52px;flex:none;gap:2px}.gun .tk{flex:1}.gun .bos{padding-top:6px}}
 .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--ln);color:var(--mut);font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 </style>
 </head>
@@ -724,11 +730,20 @@ function anaSayfa(){
   $('home').innerHTML=`<section class="hero"><div class="tar">${esc(tar)}</div><h1>${selam()}, ${esc((KIM.ad||'').split(' ')[0])}</h1><p><span>${acik.length} açık portföyünüz var${plan.length?`, ${plan.length} planlı gösterim`:''}. Her şey tek yerde.</span></p>
    <div class="hk"><div><b class="num">${acik.length}</b><span>Açık portföy</span></div><div><b class="num">${b7.toLocaleString('tr-TR')}${dg!=null?`<i style="color:${dg>=0?'#7fd1a1':'#ff8f9e'}">${dg>=0?'+':'−'}%${Math.abs(dg)}</i>`:''}</b><span>İzlenme · 7 gün</span></div><div><b class="num">${msj}</b><span>Mesaj · 90 gün</span></div><div><b class="num">${yk!=null?yk+' gün':'—'}</b><span>En yakın yetki bitişi</span></div></div></section>
    <section class="bl"><header><h2>Ana menü</h2></header><div class="ana">${ANA.map(([k,n,a,ik])=>`<button class="app" data-app="${k}"><span class="ai"><svg viewBox="0 0 24 24">${ik}</svg></span><span><b>${n}</b><small>${a}</small></span><span class="ok">Başla</span></button>`).join('')}</div></section>
+   ${takvimBl()}
    <section class="bl"><header><h2>İlanlarım</h2><a href="#ilanlar">Tümü (${ds.length})</a></header><div class="ilc">${acik.slice(0,6).map(kart).join('')||'<p class="mut">Açık portföy yok.</p>'}</div></section>
    <section class="bl" id="uygulamalar"><header><h2>Diğer uygulamalar</h2></header><div class="apps">${APPS.map(([k,n,a,ik,c])=>`<button class="app ${c||''}" data-app="${k}"><span class="ai"><svg viewBox="0 0 24 24">${ik}</svg></span><span><b>${n}</b><small>${a}</small></span></button>`).join('')}</div></section>
-   ${plan.length?`<section class="bl"><header><h2>Yaklaşan gösterimler</h2><a href="#takvim">Takvim</a></header><div class="gl">${plan.map(r=>{const d=ds.find(x=>x.id===r.dosya)||{};return `<div><div class="gt">${kisa(r.zaman)}<small>${esc(r.zaman.slice(11,16))}</small></div><div><b>${esc(r.musteri)}</b><div class="mut" style="font-size:13.5px">${esc(d.baslik||r.dosya)}</div></div></div>`}).join('')}</div></section>`:''}
+   
    <footer class="foot"><span>Umut Tokkuş · RE/MAX Doğuş</span><span>Veriler günde 4 kez güncellenir · 09:00 · 13:30 · 19:00 · 22:00</span></footer>`;
 }
+function takvimBl(){
+  const ds=L.dosyalar,R=(L.randevular||[]).slice().sort((a,b)=>a.zaman<b.zaman?-1:1),bg=bugun();
+  const gunler=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);const p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`});
+  const GN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+  const sat=r=>{const d=ds.find(x=>x.id===r.dosya)||{};return `<button class="tk" data-id="${esc(r.dosya)}"><span class="num">${esc(r.zaman.slice(11,16))}</span><span><b>${esc(r.musteri)}</b><small>${esc(d.baslik||r.dosya)}</small></span></button>`};
+  return `<section class="bl" id="takvimim"><header><h2>Gösterim takvimim</h2><a href="#" data-app="takvim">Tüm takvim</a></header>
+  <div class="hafta">${gunler.map(g=>{const rs=R.filter(r=>r.zaman.slice(0,10)===g),dt=new Date(g+'T12:00');return `<div class="gun${g===bg?' bu':''}"><div class="gb"><span>${g===bg?'Bugün':GN[dt.getDay()]}</span><b class="num">${dt.getDate()}</b></div>${rs.length?rs.map(sat).join(''):'<div class="bos">—</div>'}</div>`}).join('')}</div>
+  ${R.filter(r=>r.zaman.slice(0,10)>gunler[6]).length?`<p class="note" style="margin-top:10px">Sonraki günlerde ${R.filter(r=>r.zaman.slice(0,10)>gunler[6]).length} gösterim daha var.</p>`:''}</section>`}
 function kart(d){const k=ykal(d);return `<button class="ic2" data-id="${esc(d.id)}"><div class="ph">${d.img?`<img src="${esc(img(d.img,1))}" alt="" loading="lazy" onerror="if(!this.dataset.e){this.dataset.e=1;this.src='${esc(img(d.img))}'}else this.remove()">`:''}<span class="tg">${esc(d.tur||'')}</span>${k!=null?`<span class="yk">Yetki ${k<0?'bitti':k+' gün'}</span>`:''}</div>
   <div class="bd"><div class="no">${esc(d.id)}${d.ilan?' · İlan '+esc(d.ilan):''}</div><h3>${esc(d.baslik)}</h3><div class="pr num">${tl(d.fiyat)}${d.tur==='Kiralık'?' / ay':''}</div>
   <div class="mt"><span><b class="num">${d.st?d.st.b7.toLocaleString('tr-TR'):'—'}</b> izlenme · 7 g</span><span><b class="num">${d.st?d.st.fav:'—'}</b> favori</span><span><b class="num">${d.gos||0}</b> gösterim</span></div></div></button>`}
@@ -756,12 +771,12 @@ async function git(id,k){kapat();const t=APP_TAB[k];if(id!==CUR||!D)await ac(id)
   if(k==='rapor')return rapor();if(k==='ilerleme')return ilerleme();if(t){tab=t[0];if(t[1])alt=t[1];yenile();$('pane').scrollIntoView({behavior:'smooth',block:'start'})}}
 document.addEventListener('click',e=>{const t=e.target;
   const ap=t.closest('[data-app]');if(ap){e.stopImmediatePropagation();const k=ap.dataset.app;
-    e.preventDefault();if(k==='rapor-bu'){kapat();return rapor()}if(k==='ilanlar'){location.hash='ilanlar';return}if(k==='yeni')return yeniPortfoy();if(k==='takvim')return takvimOfis();
+    e.preventDefault();if(k==='rapor-bu'){kapat();return rapor()}if(k==='ilanlar'){location.hash='ilanlar';return}if(k==='takvim')return takvimOfis();if(k==='yeni')return yeniPortfoy();if(k==='takvim')return takvimOfis();
     if(k==='foto')return window.open('foto-duzenle.html','_blank');if(k==='ses')return window.open('umut-asistan.html','_blank');if(k==='fsbo')return window.open('fsbo.html','_blank');
     if(k==='wa')return sheet(`<h3>WhatsApp asistanı</h3><p>Kendi numaranızdan (0532 472 41 48) ofisin WhatsApp hattına (0216 315 15 15) yazın:</p><div class="box" style="display:grid;gap:8px"><div><b>portföy</b> <span class="mut">açık ilanların listesi</span></div><div><b>dosya 1</b> <span class="mut">DGŞ-2026-001’in özeti, rapor ve dosya linki</span></div><div><b>DGŞ-2026-003</b> <span class="mut">numarayla da olur</span></div></div><a class="btn k w" href="https://wa.me/902163151515?text=portf%C3%B6y" target="_blank" rel="noopener" style="margin-top:12px;display:flex;justify-content:center;text-decoration:none">WhatsApp’ta dene</a><button class="btn w" data-x style="margin-top:8px">Kapat</button>`);
     e.preventDefault();const ad={deger:'Değerleme yap',emsal:'Emsaller',ilangir:'İlan gir',reklam:'Reklam ver',rapor:'Mal sahibine rapor',ilerleme:'İlerleme raporu hazırla'}[k];return ilanSec(k,ad)}
   const ag=t.closest('[data-appgit]');if(ag){e.stopImmediatePropagation();return git(ag.dataset.appgit,ag.dataset.appk)}
-  const kc=t.closest('.ic2[data-id]');if(kc){e.stopImmediatePropagation();location.hash=encodeURIComponent(kc.dataset.id);return}
+  const kc=t.closest('.ic2[data-id],.tk[data-id]');if(kc){e.stopImmediatePropagation();location.hash=encodeURIComponent(kc.dataset.id);return}
 },true);
 if(PIN)giris();
 }
