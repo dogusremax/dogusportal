@@ -5,7 +5,7 @@
   var KOK = 'https://dogusportal.com/assets/';
   // [id, ad, cep, e-posta] — cep ve e-posta: apps-script dijital-kart PREFILL / Kod.js danışman numaraları
   var KISILER = [
-    ['umut', 'Umut Tokkuş', '0532 472 41 48', 'umut'], ['makbule', 'Makbule Tokkuş', '0532 478 13 31', 'makbule'],
+    ['umut', 'Umut Tokkuş', '0533 038 74 85', 'umut'], ['makbule', 'Makbule Tokkuş', '0532 478 13 31', 'makbule'],
     ['aysegul_alpay', 'Ayşegül Alpay', '0532 456 79 56', 'aysegul'], ['aysun', 'Aysun Yılmaz', '0532 363 35 54', 'aysun'],
     ['evsen', 'Evşen Özazman', '0532 518 11 67', 'evsen'], ['gamze', 'Gamze Yetkin', '0538 354 41 65', 'gamze'],
     ['gizem', 'Gizem Gök', '0507 097 74 31', 'gizem'], ['irem', 'İrem Aleyna Tetik', '0546 281 91 77', 'irem'],

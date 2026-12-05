@@ -980,7 +980,7 @@ function fHtml(x,m){const yer=[x['Site'],x['Oda'],x['m²']?x['m²']+' m²':'',x[
   <h4 style="margin:18px 0 8px">Geçmiş</h4><div class="gs">${(x['Geçmiş']||[]).slice().reverse().map(g=>`<div>${esc(g.o)}<small>${esc(g.t)}</small></div>`).join('')||'<div>—</div>'}</div>
   <button class="btn w" data-x style="margin-top:14px">Kapat</button>`}
 async function fOnizle(id){const j=await fApi('onizle',{id});if(!j.ok)return toast(j.hata||'Olmadı');const x=FV.kayitlar.find(k=>k.ID===id);
-  const deneme=FV.mod==='deneme'&&!/5324724148/.test(String(x['Telefon']).replace(/\D/g,''));
+  const deneme=FV.mod==='deneme'&&!/5324724148|5330387485/.test(String(x['Telefon']).replace(/\D/g,''));
   $('fOnz').innerHTML=`<div class="box" style="margin-top:12px;white-space:pre-wrap;font-size:14px"><span class="mut" style="font-size:12px">${esc(F_IS[j.is]||j.is)}</span><br>${esc(j.metin)}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${j.butonlar.map(b=>`<span class="pill">${esc(b)}</span>`).join('')}</div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${FV.mod==='onayli'?`<button class="btn k" data-fonay="${esc(id)}">Onayla</button>`:''}${deneme?'<span class="note">Deneme modunda gerçek mal sahibine gitmez.</span>':`<button class="btn" data-fgonder="${esc(id)}">Şimdi gönder</button>`}</div>`}
 async function fKaydet(id){const x=FV.kayitlar.find(k=>k.ID===id),ek={id};const d=$('fDurum').value;if(d!==x['Durum'])ek.durum=d;
