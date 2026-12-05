@@ -7,13 +7,11 @@
 <meta name="theme-color" content="#15171b">
 <title>Portföy Raporu · RE/MAX Doğuş</title>
 <link rel="icon" href="app-ikon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Schibsted+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f6f4;--card:#fff;--ink:#16181c;--mut:#6c6f76;--ln:#e4e4e0;--pl:#f0f0ed;--gr:#15171b;--red:#c8102e;--grn:#1f6b45;--amb:#9a6200}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Onest",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-h1,h2,h3,.big{font-family:"Schibsted Grotesk","Onest",sans-serif;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,.big{font-family:Arial,Helvetica,sans-serif;letter-spacing:-.01em}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}.mut{color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .top{background:var(--gr);color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(5vw,18px) 18px;display:flex;align-items:center;gap:14px}
@@ -23,12 +21,12 @@ h1,h2,h3,.big{font-family:"Schibsted Grotesk","Onest",sans-serif;letter-spacing:
 .hero .lbl{color:#9ea2aa;font-size:14px}
 .hero h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:10px 0 8px;font-weight:600;text-wrap:balance}
 .hero .sub{color:#9ea2aa}
-.hero .price{font:600 30px/1.2 "Schibsted Grotesk",sans-serif;margin-top:14px}
-.hero .price small{font:500 14px "Onest",sans-serif;color:#9ea2aa;margin-left:8px}
+.hero .price{font:600 30px/1.2 Arial,Helvetica,sans-serif;margin-top:14px}
+.hero .price small{font:500 14px Arial,Helvetica,sans-serif;color:#9ea2aa;margin-left:8px}
 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ln);border-bottom:1px solid var(--ln)}
 @media(max-width:640px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi div{background:var(--card);padding:18px max(3vw,16px)}
-.kpi b{display:block;font:600 30px/1.1 "Onest",sans-serif;letter-spacing:-.02em}.kpi span{font-size:13px;color:var(--mut)}
+.kpi b{display:block;font:600 30px/1.1 Arial,Helvetica,sans-serif;letter-spacing:-.02em}.kpi span{font-size:13px;color:var(--mut)}
 main{padding:28px max(5vw,18px) 60px}
 section{margin:0 0 34px}
 section h2{font-size:21px;margin:0 0 6px;font-weight:600}
@@ -44,6 +42,8 @@ section .lead{color:var(--mut);margin:0 0 14px;font-size:15px}
 .foot{text-align:center;color:var(--mut);font-size:13px;padding:24px 18px 40px}
 .load{padding:80px 20px;text-align:center;color:var(--mut)}
 .plan{background:#fff;border-radius:12px;border:1px solid var(--ln);padding:8px}.plan img{width:100%;display:block}
+
+body,button,input,select,textarea,h1,h2,h3,h4,.num{font-family:Arial,Helvetica,sans-serif!important}
 </style>
 </head>
 <body>
@@ -55,7 +55,7 @@ const API='https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sayi=v=>Number(String(v??'').replace(/[^\d]/g,''))||0;
-const tl=v=>{const n=sayi(v);return n?n.toLocaleString('tr-TR')+' ₺':'—'};
+const tl=v=>{const n=sayi(v);return n?n.toLocaleString('tr-TR')+' TL':'—'};
 const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const gun=d=>{const[y,m,g]=d.slice(0,10).split('-');return `${+g} ${AY[m-1]}`};
 const fark=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
@@ -92,9 +92,9 @@ const t=new URLSearchParams(location.search).get('t')||location.hash.slice(1);
      ${!gez.length&&!plan.length?'<div><span class="mut">Henüz gösterim kaydı yok.</span><span></span></div>':''}</div></section>
     <section><h2>Fiyat geçmişi</h2><p class="lead">İlanın yayındaki fiyat değişiklikleri.</p><div class="box rows">${R.fiyat.slice().reverse().map(f=>`<div><span>${gun(f[0])}</span><b class="num">${tl(f[1])}</b></div>`).join('')||'<div><span class="mut">Değişiklik yok.</span><span></span></div>'}</div></section>
    </div>
-   ${A.length?`<section><h2>Piyasadaki yeriniz</h2><p class="lead">${et?'Akasya '+et+' Etabı':esc(d.konum.split('/').pop())}’nda aynı oda sayısında şu an <b>${A.length}</b> ilan satışta; ortanca fiyat <b class="num">${Math.round(mA).toLocaleString('tr-TR')} ₺/m²</b>. Bu ilanlar ortalama <b>${gA}</b> gündür yayında${gK?`; son 120 günde yayından kalkan ${K.length} ilan ortalama <b>${gK}</b> günde kalktı`:''}.</p>
-    <div class="box"><div class="bar">${A.map(x=>`<i style="left:${pos(pm(x))}%;background:#9ea2aa;width:3px;height:18px;top:-3px"></i>`).join('')}${biz?`<i style="left:${pos(biz)}%;background:var(--red)"></i><span style="left:${pos(biz)}%;color:var(--red);transform:translateX(${pos(biz)>65?'-100%':pos(biz)<35?'0':'-50%'})">Sizin daireniz · ${Math.round(biz).toLocaleString('tr-TR')} ₺/m²</span>`:''}</div>
-    <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)"><span class="num">${Math.round(lo).toLocaleString('tr-TR')} ₺/m²</span><span class="num">${Math.round(hi).toLocaleString('tr-TR')} ₺/m²</span></div>
+   ${A.length?`<section><h2>Piyasadaki yeriniz</h2><p class="lead">${et?'Akasya '+et+' Etabı':esc(d.konum.split('/').pop())}’nda aynı oda sayısında şu an <b>${A.length}</b> ilan satışta; ortanca fiyat <b class="num">${Math.round(mA).toLocaleString('tr-TR')} TL/m²</b>. Bu ilanlar ortalama <b>${gA}</b> gündür yayında${gK?`; son 120 günde yayından kalkan ${K.length} ilan ortalama <b>${gK}</b> günde kalktı`:''}.</p>
+    <div class="box"><div class="bar">${A.map(x=>`<i style="left:${pos(pm(x))}%;background:#9ea2aa;width:3px;height:18px;top:-3px"></i>`).join('')}${biz?`<i style="left:${pos(biz)}%;background:var(--red)"></i><span style="left:${pos(biz)}%;color:var(--red);transform:translateX(${pos(biz)>65?'-100%':pos(biz)<35?'0':'-50%'})">Sizin daireniz · ${Math.round(biz).toLocaleString('tr-TR')} TL/m²</span>`:''}</div>
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)"><span class="num">${Math.round(lo).toLocaleString('tr-TR')} TL/m²</span><span class="num">${Math.round(hi).toLocaleString('tr-TR')} TL/m²</span></div>
     ${biz&&mA?`<p style="margin:14px 0 0">Daireniz ortancanın <b style="color:${biz>mA?'var(--red)':'var(--grn)'}">%${Math.abs(Math.round((biz-mA)/mA*100))} ${biz>mA?'üstünde':'altında'}</b> fiyatlanmış.</p>`:''}</div></section>`:''}
    ${d.katPlani?`<section><h2>Kat planı</h2><div class="plan"><img src="${esc(d.katPlani)}" alt="Kat planı"></div></section>`:''}
    <section><div class="box"><b>Danışmanınız: ${esc(d.danisman)}</b><div class="mut">RE/MAX Doğuş · 0216 315 15 15</div>${d.ilan?`<p style="margin:10px 0 0"><a href="https://www.sahibinden.com/ilan/${esc(d.ilan)}/detay" target="_blank" rel="noopener" style="color:var(--ink)">İlanı sahibinden.com’da görüntüle ↗</a></p>`:''}</div></section>
