@@ -156,6 +156,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;padding:10px 0}
     <h1 id="cabT">Dosyalarım</h1>
     <div class="mut" id="cabS" style="font-size:14px"></div>
     <div class="kpis" id="kpis"></div>
+    <button class="btn k w" id="yeniBtn" style="margin-bottom:8px">+ Yeni portföy</button>
     <button class="btn w" id="takvimBtn" style="text-align:left;margin-bottom:10px;background:var(--bg)">Gösterim takvimi · tüm dosyalar</button>
     <input class="srch" id="q" placeholder="Dosya no, ilan no, başlık ara" aria-label="Ara">
     <div class="chips" id="flt"></div>
@@ -217,7 +218,7 @@ function liste(){
   $('cabS').textContent=KIM.broker?'Tüm danışmanların portföyleri':'Sorumlu olduğunuz portföyler';
   const dg=o7?Math.round((b7-o7)/o7*100):null;
   $('kpis').innerHTML=`<div class="kpi"><b class="num">${acik.length}</b><span>Açık<br>dosya</span></div><div class="kpi"><b class="num">${b7.toLocaleString('tr-TR')}</b><span>İzlenme<br><span style="white-space:nowrap">7 gün${dg!=null?`<i style="color:${dg>=0?'var(--grn)':'var(--red)'}">${dg>=0?'+':'−'}%${Math.abs(dg)}</i>`:''}</span></span></div><div class="kpi"><b class="num">${L.randevular.length}</b><span>Planlı<br>gösterim</span></div>`;
-  $('flt').innerHTML=['Aktif','Kapora','Kapandı','Tümü'].map(f=>`<button class="${f===flt?'on':''}" data-f="${f}">${f}</button>`).join('');
+  $('flt').innerHTML=['Aktif','Hazırlık','Kapora','Kapandı','Tümü'].map(f=>`<button class="${f===flt?'on':''}" data-f="${f}">${f}</button>`).join('');
   const li=ds.filter(d=>(flt==='Tümü'||d.durum===flt)&&(d.id+' '+d.ilan+' '+d.baslik+' '+d.mal+' '+d.dan).toLocaleLowerCase('tr').includes(q));
   $('dl').innerHTML=li.length?li.map(d=>{const k=ykal(d);return `<button class="dc ${d.id===CUR?'sel':''}" data-id="${esc(d.id)}"><div class="th">${d.img?`<img src="${esc(img(d.img))}" alt="" loading="lazy" onerror="this.remove()">`:''}</div><div><div class="no">${esc(d.id)} · ${esc(d.tur||'')}</div><h3>${esc(d.baslik)}</h3><div class="ln"><span class="num">${tl(d.fiyat)}${d.tur==='Kiralık'?'/ay':''}</span>${d.st?`<span>${d.st.b7.toLocaleString('tr-TR')} görüntülenme · 7 g</span>`:''}${k!=null&&d.durum!=='Kapandı'?`<span style="color:${yrenk(k)};font-weight:600">Yetki ${k<0?'bitti':k+' gün'}</span>`:''}${KIM.broker?`<span>${esc(d.dan)}</span>`:''}</div></div></button>`}).join(''):`<div class="empty">${ds.length?'Bu filtrede dosya yok.':'Henüz dosya yok. sahibinden senkronu ve yetki sözleşmeleri dosyaları otomatik açar.'}</div>`;
 }
@@ -253,10 +254,10 @@ function goster(){
     ['ses','Sesli kayıt',I.ara,'data-ses'],
     ['foto','Fotoğrafları düzenle',I.foto,'data-foto'],
     ...(akasyaPlanlar()?[['plan',d.KatPlani?'Kat planı':'Kat planı seç',I.evrak,d.KatPlani?'data-plan':'data-git-tab="bilgi"']]:[]),
-    ['ilan','İlan gir',I.not,'data-yakinda="İlan gir"'],
+    ['ilan','İlan gir',I.not,'data-git-tab="ilan"'],
     ['reklam','Reklam ver',I.wa,'data-yakinda="Reklam ver"']
   ].map(([k,n,ik,at])=>`<button ${at}><span class="ic"><svg viewBox="0 0 24 24">${ik}</svg></span>${n}</button>`).join('')}</div>
-  <nav class="tabs">${[['akis','Akış'],['pazar','Pazar ve değerleme'],['takvim','Gösterimler'],['bilgi','Dosya bilgileri'],['gorev','Görevler']].map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</nav>
+  <nav class="tabs">${[['akis','Akış'],['pazar','Pazar ve değerleme'],['takvim','Gösterimler'],['bilgi','Dosya bilgileri'],['ilan','İlan'],['gorev','Görevler']].map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</nav>
   <div class="pane" id="pane">${pane()}</div>`;
   $('fab').classList.remove('hide');
   cizgiler();tick();
@@ -291,6 +292,7 @@ function gidisatPane(){{
     <div class="sec"><h4>Fiyat geçmişi <small>sahibinden</small></h4>${D.fiyat.length?D.fiyat.slice().reverse().map((f,i,a)=>{const o=a[i+1];return `<div class="row"><div><b class="num">${tl(f[1])}</b><div class="meta"><span>${gunAd(f[0])}</span></div></div>${o?`<span class="pill ${f[1]<o[1]?'r':'g'}">${f[1]<o[1]?'−':'+'}%${Math.abs(Math.round((f[1]-o[1])/o[1]*1000)/10).toLocaleString('tr-TR')}</span>`:'<span class="pill">İlk fiyat</span>'}</div>`}).join(''):'<p class="mut">Fiyat geçmişi yok.</p>'}</div></div>`}
   }
 function pane2(){const d=D.dosya;
+  if(tab==='ilan')return ilanPane();
   if(tab==='takvim'){
     const r=D.randevu,b=bugun(),gel=r.filter(x=>x.zaman.slice(0,10)>=b&&x.durum==='Planlandı'),gec=r.filter(x=>!gel.includes(x)).reverse();
     const row=(x,ac)=>`<div class="ap ${ac?'':'past'}"><div><div class="hr num">${esc(x.zaman.slice(11,16))}</div><div class="meta">${kisa(x.zaman)}</div></div><div><b>${esc(x.musteri)}</b><div class="meta">${x.not?`<span>${esc(x.not)}</span>`:''}<span>${esc(x.kim)}</span></div>${ac?`<div class="acts"><button class="btn sm" data-rd="${esc(x.id)}|Gezildi">Gezildi</button><button class="btn sm" data-rd="${esc(x.id)}|İptal">İptal</button></div>`:''}</div><span class="pill ${x.durum==='Gezildi'?'g':x.durum==='İptal'?'r':'a'}">${esc(x.durum)}</span></div>`;
@@ -299,7 +301,7 @@ function pane2(){const d=D.dosya;
   if(tab==='bilgi'){
     const f=(k,l,t,full)=>`<label class="fld${full?' f':''}"><span>${l}</span><input data-al="${k}" type="${t||'text'}" value="${esc(d[k])}"${t==='tel'?' inputmode="tel"':''}></label>`;
     return `<div class="g2"><div class="sec"><h4>Dosya bilgileri</h4><div class="frm">
-      ${f('Fiyat','Fiyat (₺)','text')}<label class="fld"><span>Durum</span><select data-al="Durum">${['Aktif','Kapora','Kapandı'].map(x=>`<option ${x===d.Durum?'selected':''}>${x}</option>`).join('')}</select></label>
+      ${f('Fiyat','Fiyat (₺)','text')}<label class="fld"><span>Durum</span><select data-al="Durum">${['Hazırlık','Aktif','Kapora','Kapandı'].map(x=>`<option ${x===d.Durum?'selected':''}>${x}</option>`).join('')}</select></label>
       ${f('M2','m²')}${f('Oda','Oda')}${f('Kat','Kat')}${f('Anahtar','Anahtar nerede')}
       ${f('YetkiBas','Yetki başlangıcı','date')}${f('YetkiBit','Yetki bitişi','date')}
       ${f('MalSahibi','Mal sahibi',null)}${f('MalSahibiTel','Mal sahibi telefonu','tel')}
@@ -351,6 +353,46 @@ function emsalPane(){
 }
 function fgYaz(fg){if(!fg)return '';const p=fg.split(' ').pop().match(/^(\d{4}-\d{2}-\d{2}):(\d+)>(\d+)$/);if(!p)return '';const o=+p[2],n=+p[3],y=Math.round((n-o)/o*1000)/10;return `<span class="pill ${y<0?'r':'g'}">${y<0?'−':'+'}%${Math.abs(y).toLocaleString('tr-TR')}</span><div class="note">${kisa(p[1])}</div>`}
 function emsalSheet(){const {L}=emsalLinkleri();sheet(`<h3>Emsaller · canlı</h3><p class="note" style="margin-top:-6px">sahibinden filtreleriyle açılır (kelime araması yok).</p><div class="ems">${L.map(x=>`<a href="${x.u}" target="_blank" rel="noopener" ${x.ana?'style="border-color:var(--gr)"':''}><b>${esc(x.n)}</b><small>${x.s} ↗</small></a>`).join('')}</div><button class="btn w" data-x style="margin-top:12px">Kapat</button>`)}
+/* ---- İLAN GİR ----
+   Bilgiler + Claude'un yazdığı başlık/açıklama dosyada (IlanTaslak) saklanır. "Hazır" olunca Claude, Chrome'dan
+   sahibinden'e girer ve YAYINLAMADAN önce son ekranı onaya sunar. */
+const ILAN_ALAN=[['tur','İşlem','sel',['Satılık','Kiralık']],['emlak','Emlak tipi','sel',['Daire','Residence','Villa','Müstakil Ev','Dükkan & Mağaza','Ofis']],['konum','Konum (İlçe / Mahalle)'],['site','Site / etap / blok'],['oda','Oda sayısı'],['m2brut','m² (brüt)','num'],['m2net','m² (net)','num'],['kat','Bulunduğu kat'],['toplamKat','Bina kat sayısı','num'],['binaYasi','Bina yaşı','num'],['isitma','Isıtma','sel',['Kombi (Doğalgaz)','Merkezi (Pay Ölçer)','Merkezi','Yerden Isıtma','Klima','Yok']],['banyo','Banyo sayısı','num'],['balkon','Balkon','sel',['Var','Yok']],['esyali','Eşyalı','sel',['Hayır','Evet']],['kullanim','Kullanım durumu','sel',['Boş','Kiracılı','Mülk Sahibi']],['aidat','Aidat (₺)','num'],['krediye','Krediye uygun','sel',['Evet','Hayır','Bilinmiyor']],['tapu','Tapu durumu','sel',['Kat Mülkiyetli','Kat İrtifaklı','Hisseli Tapulu','Müstakil Tapulu']],['cephe','Cephe / manzara'],['fiyat','Fiyat (₺)','num'],['ozellik','Öne çıkan özellikler','txt'],['foto','Fotoğraflar nerede (Mac klasörü ya da Drive bağlantısı)']];
+function taslak(){try{return JSON.parse(D.dosya.IlanTaslak||'{}')}catch(e){return {}}}
+function ilanPane(){
+  const d=D.dosya,T=taslak(),B=T.bilgi||{};
+  const vars={tur:d.Tur,konum:d.Konum,oda:d.Oda,m2brut:d.M2,kat:d.Kat,fiyat:d.Fiyat,site:(()=>{const t=d.Baslik.toLocaleLowerCase('tr');return /akasya/.test(t)?'Akasya Acıbadem '+(/g[öo]l/.test(t)?'Göl Etabı':/koru/.test(t)?'Koru Etabı':/kent|avm/.test(t)?'Kent Etabı':''):''})()};
+  const v=k=>B[k]??vars[k]??'';
+  const alan=([k,l,t,o])=>t==='sel'?`<label class="fld"><span>${l}</span><select data-il="${k}"><option value=""></option>${o.map(x=>`<option ${v(k)===x?'selected':''}>${x}</option>`).join('')}</select></label>`:t==='txt'?`<label class="fld f"><span>${l}</span><textarea data-il="${k}" rows="3" placeholder="Göl manzarası, yeni mutfak, ebeveyn banyosu, kapalı otopark…">${esc(v(k))}</textarea></label>`:`<label class="fld${k==='foto'?' f':''}"><span>${l}</span><input data-il="${k}" ${t==='num'?'inputmode="numeric"':''} value="${esc(v(k))}"></label>`;
+  const durum=T.durum||'Taslak';
+  return `<div class="sec"><h4>İlan bilgileri <small>${durum==='Hazır'?'<span class="pill a">Sahibinden’e girilmeye hazır</span>':durum==='Girildi'?'<span class="pill g">Girildi</span>':'Taslak'}</small></h4>
+   <div class="frm">${ILAN_ALAN.map(alan).join('')}</div></div>
+   <div class="sec"><h4>Başlık ve açıklama <small>sahibinden başlığı en fazla 60 karakter</small></h4>
+   <div class="frm"><label class="fld f"><span>Başlık <b id="bsay" class="num" style="float:right;font-weight:500">${(T.baslik||'').length}/60</b></span><input id="ilBaslik" maxlength="60" value="${esc(T.baslik||'')}"></label>
+   <label class="fld f"><span>Açıklama</span><textarea id="ilAciklama" rows="14">${esc(T.aciklama||'')}</textarea></label></div>
+   ${T.alternatifler&&T.alternatifler.length?`<p class="note">Başlık önerileri: ${T.alternatifler.map(a=>`<button class="btn sm" data-altbas="${esc(a)}" style="margin:4px 4px 0 0">${esc(a)}</button>`).join('')}</p>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="ilYaz">${T.aciklama?'Yeniden yaz':'Claude başlık ve açıklama yazsın'}</button><button class="btn" id="ilKaydet">Taslağı kaydet</button><button class="btn k" id="ilHazir">Sahibinden’e girilmeye hazır</button></div></div>
+   <div class="sec"><div class="box"><b>Sahibinden’e giriş</b><p class="note" style="margin:6px 0 0">“Hazır” dedikten sonra bana sohbette <b>“${esc(d.Id)} ilanını sahibinden’e gir”</b> yazın. Mac’teki Chrome’dan ofis hesabıyla ilanı adım adım doldururum, fotoğrafları yüklerim ve <b>yayınla düğmesine basmadan</b> son ekranı size gösteririm. Onayınızla yayınlanır; ilan numarası dosyaya bağlanır ve günlük senkron başlar.</p>
+   <label class="fld" style="margin-top:12px;max-width:260px"><span>Yayınlandıysa ilan no</span><input id="ilNo" inputmode="numeric" value="${esc(d.IlanNo||'')}"></label><button class="btn sm" id="ilNoKaydet" style="margin-top:8px">İlan noyu bağla</button></div></div>`;
+}
+function ilanTopla(){const b={};document.querySelectorAll('[data-il]').forEach(x=>b[x.dataset.il]=x.value.trim());return b}
+async function ilanKaydet(durum,mesaj){const T=taslak();T.bilgi=ilanTopla();T.baslik=$('ilBaslik').value.trim();T.aciklama=$('ilAciklama').value.trim();if(durum)T.durum=durum;
+  const al={IlanTaslak:JSON.stringify(T)};const b=T.bilgi;if(b.fiyat)al.Fiyat=String(sayi(b.fiyat));if(b.m2brut&&!D.dosya.M2)al.M2=b.m2brut;if(b.oda&&!D.dosya.Oda)al.Oda=b.oda;if(b.kat&&!D.dosya.Kat)al.Kat=b.kat;if(T.baslik&&(D.dosya.Durum==='Hazırlık'||!D.dosya.Baslik))al.Baslik=T.baslik;
+  await yap('kaydet',{alan:al},mesaj);if(durum==='Hazır')api('akisEkle',{id:CUR,tip:'evrak',baslik:'İlan sahibinden’e girilmeye hazır',detay:T.baslik,kaynak:'İlan gir'}).then(x=>{D=x;goster()}).catch(()=>{})}
+async function ilanYaz(){const btn=$('ilYaz');btn.disabled=true;btn.textContent='Claude yazıyor…';
+  try{const r=await fetch(SERVIS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ilanMetni',pin:PIN,bilgi:Object.assign(ilanTopla(),{danisman:D.dosya.Danisman})})}).then(r=>r.json());
+    if(!r.ok)throw new Error(r.error||'Yazılamadı');const T=taslak();T.bilgi=ilanTopla();T.baslik=r.baslik;T.aciklama=r.aciklama;T.alternatifler=r.alternatifler||[];
+    await yap('kaydet',{alan:{IlanTaslak:JSON.stringify(T)}},'Başlık ve açıklama hazır')}catch(e){toast(e.message);btn.disabled=false;btn.textContent='Tekrar dene'}}
+function yeniPortfoy(){sheet(`<h3>Yeni portföy</h3><form id="yp"><div class="frm">
+  <label class="fld f"><span>Kısa ad</span><input id="ypB" placeholder="Akasya Göl · 3+1 göl cepheli" required></label>
+  <label class="fld"><span>İşlem</span><select id="ypT"><option>Satılık</option><option>Kiralık</option></select></label>
+  <label class="fld"><span>Konum (İlçe / Mahalle)</span><input id="ypK" placeholder="Üsküdar / Acıbadem Mh."></label>
+  <label class="fld"><span>Oda</span><input id="ypO" placeholder="3+1"></label><label class="fld"><span>m² (brüt)</span><input id="ypM" inputmode="numeric"></label>
+  <label class="fld"><span>Kat</span><input id="ypKat"></label><label class="fld"><span>Fiyat (₺)</span><input id="ypF" inputmode="numeric"></label>
+  <label class="fld"><span>Mal sahibi</span><input id="ypS"></label><label class="fld"><span>Mal sahibi telefonu</span><input id="ypST" inputmode="tel"></label></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn k" type="submit">Dosyayı aç</button><button class="btn" type="button" data-x>Vazgeç</button></div></form>`);
+  $('yp').onsubmit=async e=>{e.preventDefault();const v=id=>$(id).value.trim();
+    try{D=await api('yeniDosya',{alan:{Baslik:v('ypB'),Tur:v('ypT'),Konum:v('ypK'),Oda:v('ypO'),M2:v('ypM'),Kat:v('ypKat'),Fiyat:String(sayi(v('ypF'))||''),MalSahibi:v('ypS'),MalSahibiTel:v('ypST')}});
+      kapat();CUR=D.dosya.Id;tab='ilan';flt='Hazırlık';$('wrap').classList.add('open');location.hash=encodeURIComponent(CUR);goster();yenileListe();toast('Dosya açıldı: '+CUR)}catch(err){toast(err.message)}}}
 /* ---- DEĞERLEME ----
    Sayılar Revy emsallerinden burada hesaplanır (aynı mahalle, aynı oda; mümkünse aynı etap).
    Hızlı satış: piyasanın alt çeyreği ile yayından kalkanların (büyük ihtimalle satılan) ortancasının düşüğü.
@@ -519,6 +561,12 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-ses]')){window.open('umut-asistan.html','_blank');return}
   const yk=t.closest('[data-yakinda]');if(yk)return toast(yk.dataset.yakinda+' sıradaki adımda geliyor');
   if(t.closest('[data-degai]'))return degAi();
+  if(t.closest('#yeniBtn'))return yeniPortfoy();
+  if(t.closest('#ilYaz'))return ilanYaz();
+  if(t.closest('#ilKaydet'))return ilanKaydet('','Taslak kaydedildi');
+  if(t.closest('#ilHazir'))return ilanKaydet('Hazır','İlan girilmeye hazır');
+  if(t.closest('#ilNoKaydet')){const n=$('ilNo').value.replace(/\D/g,'');const T=taslak();if(n)T.durum='Girildi';return yap('kaydet',{alan:{IlanNo:n,IlanTaslak:JSON.stringify(T),Durum:n&&D.dosya.Durum==='Hazırlık'?'Aktif':D.dosya.Durum}},n?'İlan no bağlandı; senkron başlayacak':'Kaydedildi')}
+  const ab=t.closest('[data-altbas]');if(ab){$('ilBaslik').value=ab.dataset.altbas;$('bsay').textContent=ab.dataset.altbas.length+'/60';return}
   if(t.closest('#bk')){$('wrap').classList.remove('open');$('fab').classList.add('hide');location.hash='';return}
   if(t.closest('[data-emsal]'))return emsalSheet();
   if(t.closest('[data-plan]'))return sheet(`<h3>Kat planı</h3><img src="${esc(D.dosya.KatPlani)}" alt="Kat planı" style="width:100%;background:#fff;border-radius:10px"><a class="btn w" href="${esc(D.dosya.KatPlani)}" target="_blank" rel="noopener" style="margin-top:10px;display:flex;justify-content:center;text-decoration:none">Büyük aç</a><button class="btn w" data-x style="margin-top:8px">Kapat</button>`);
@@ -539,6 +587,7 @@ document.addEventListener('click',e=>{const t=e.target;
 document.addEventListener('change',e=>{const g=e.target.dataset?.g;if(g)yap('gorevDurum',{gid:g,bitti:e.target.checked})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')kapat()});
 $('q').addEventListener('input',liste);
+document.addEventListener('input',e=>{if(e.target.id==='ilBaslik')$('bsay').textContent=e.target.value.length+'/60'});
 if(PIN)giris();
 }
 </script>
