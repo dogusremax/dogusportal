@@ -721,7 +721,7 @@ const APPS=[
  ['emsal','Emsaller','Canlı emsaller, kaç gündür satışta',AI.emsal],
  ['takvim','Gösterim takvimi','Geçmiş ve planlı gösterimler',AI.takvim],
  ['foto','Fotoğraf düzenle','İlan fotoğraflarını iyileştir',AI.foto],
- ['wa','WhatsApp asistanı','“dosya 1” yazın, özet gelsin',AI.wa]];
+ ['wa','WhatsApp asistanı','0533’e “dosya 1” yazın, özet gelsin',AI.wa]];
 function selam(){const s=new Date().getHours();return s<6?'İyi geceler':s<12?'Günaydın':s<18?'İyi günler':'İyi akşamlar'}
 function anaSayfa(){
   const ds=L.dosyalar,acik=ds.filter(d=>d.durum!=='Kapandı');
@@ -776,7 +776,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const ap=t.closest('[data-app]');if(ap){e.stopImmediatePropagation();const k=ap.dataset.app;
     e.preventDefault();if(k==='rapor-bu'){kapat();return rapor()}if(k==='ilanlar'){location.hash='ilanlar';return}if(k==='takvim')return takvimOfis();if(k==='yeni')return yeniPortfoy();if(k==='takvim')return takvimOfis();
     if(k==='foto')return window.open('foto-duzenle.html','_blank');if(k==='ses')return window.open('umut-asistan.html','_blank');if(k==='fsbo')return window.open('fsbo.html','_blank');
-    if(k==='wa')return sheet(`<h3>WhatsApp asistanı</h3><p>Şirket hattınızdan (0533 038 74 85) ya da cebinizden (0532 472 41 48) ofisin WhatsApp hattına (0216 315 15 15) yazın:</p><div class="box" style="display:grid;gap:8px"><div><b>portföy</b> <span class="mut">açık ilanların listesi</span></div><div><b>dosya 1</b> <span class="mut">DGŞ-2026-001’in özeti, rapor ve dosya linki</span></div><div><b>DGŞ-2026-003</b> <span class="mut">numarayla da olur</span></div></div><a class="btn k w" href="https://wa.me/902163151515?text=portf%C3%B6y" target="_blank" rel="noopener" style="margin-top:12px;display:flex;justify-content:center;text-decoration:none">WhatsApp’ta dene</a><button class="btn w" data-x style="margin-top:8px">Kapat</button>`);
+    if(k==='wa')return sheet(`<h3>WhatsApp asistanı</h3><p>Cebinizden (0532 472 41 48) şirket hattınıza <b>0533 038 74 85</b> yazın; cevap 0533’ten gelir. Ofis hattı 0216 karışmaz.</p><div class="box" style="display:grid;gap:8px"><div><b>portföy</b> <span class="mut">açık ilanların listesi</span></div><div><b>dosya 1</b> <span class="mut">DGŞ-2026-001’in özeti, rapor ve dosya linki</span></div><div><b>DGŞ-2026-003</b> <span class="mut">numarayla da olur</span></div></div><a class="btn k w" href="https://wa.me/905330387485?text=portf%C3%B6y" target="_blank" rel="noopener" style="margin-top:12px;display:flex;justify-content:center;text-decoration:none">WhatsApp’ta dene</a><button class="btn w" data-x style="margin-top:8px">Kapat</button>`);
     e.preventDefault();const ad={deger:'Değerleme yap',emsal:'Emsaller',ilangir:'İlan gir',reklam:'Reklam ver',rapor:'Mal sahibine rapor',ilerleme:'İlerleme raporu hazırla'}[k];return ilanSec(k,ad)}
   const ag=t.closest('[data-appgit]');if(ag){e.stopImmediatePropagation();return git(ag.dataset.appgit,ag.dataset.appk)}
   const kc=t.closest('.ic2[data-id],.tk[data-id]');if(kc){e.stopImmediatePropagation();location.hash=encodeURIComponent(kc.dataset.id);return}
