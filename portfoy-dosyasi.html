@@ -74,6 +74,10 @@ h1,h2,h3,h4,.price,.stats b,.cd span,.hr,.big{font-family:"Schibsted Grotesk","O
 .cov .meta{color:#9ea2aa}
 .pic{background:#1c1f24;border:1px solid #2c3037;border-radius:12px;overflow:hidden;aspect-ratio:4/3;position:relative}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.arac{display:flex;gap:8px;overflow-x:auto;padding:12px max(3vw,16px);background:var(--card);border-bottom:1px solid var(--ln)}@media(min-width:760px){.arac{padding:14px 40px;flex-wrap:wrap}}.arac button{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:7px 12px 7px 8px;font-size:14px;font-weight:600;min-height:42px}.arac button:hover{border-color:var(--gr)}.arac .ic{width:28px;height:28px;border-radius:7px}.arac button[data-yakinda]{color:var(--mut)}
+.seg{display:inline-flex;background:var(--pl);border-radius:10px;padding:3px;margin-bottom:18px;max-width:100%;overflow-x:auto}.seg button{border:0;background:none;padding:8px 14px;border-radius:8px;font-size:14px;color:var(--mut);font-weight:500;min-height:38px;flex:none}.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0002}
+.bant{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}@media(max-width:640px){.bant{grid-template-columns:minmax(0,1fr)}}.bant div{border:1px solid var(--ln);border-radius:12px;padding:14px 16px;background:var(--card)}.bant small{display:block;font-size:12.5px;color:var(--mut);font-weight:600;letter-spacing:.02em}.bant b{display:block;font-size:26px;font-weight:600;margin:4px 0 2px}.bant span{display:block;font-size:13px;color:var(--mut);line-height:1.4}.bant div.orta{border-color:var(--gr);box-shadow:0 0 0 1px var(--gr)}
+.ai{border:1px solid var(--ln);border-radius:12px;padding:16px;background:var(--card)}.ai ul{margin:6px 0 10px;padding-left:18px}.ai li{margin:3px 0}
 .pbt{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}.pbt button,.pbt a{position:static;background:#fff;color:#15171b;border:0;border-radius:8px;padding:8px 12px;font-weight:600;font-size:13.5px;min-height:36px;text-decoration:none;display:inline-flex;align-items:center}
 .kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.kp button{border:1px solid var(--ln);background:var(--card);border-radius:10px;padding:8px;text-align:left}.kp button.on{border-color:var(--gr);box-shadow:0 0 0 1px var(--gr)}.kp img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:6px;display:block}.kp small{display:block;font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.3}
 .et{width:100%;border-collapse:collapse;font-size:14px}.et th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:8px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}.et td{padding:10px 8px;white-space:normal;border-bottom:1px solid var(--ln);vertical-align:top}.et td.num{text-align:right;white-space:nowrap}.et td:nth-child(3){white-space:nowrap}.et a{color:var(--ink);text-decoration:none;font-weight:500}.et a:hover{text-decoration:underline}.et tr.biz td{background:#fff6dc}.scroll{overflow-x:auto}
@@ -182,7 +186,7 @@ const ic=t=>`<span class="ic" style="color:${REN[t]||'inherit'}"><svg viewBox="0
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)};
 const img=(u,b)=>u?'https://'+(b?u.replace('/thmb_','/x5_'):u):'';
 
-let PIN='',KIM=null,L=null,CUR=null,D=null,flt='Aktif',tab='akis',cdT;
+let PIN='',KIM=null,L=null,CUR=null,D=null,flt='Aktif',tab='akis',alt='deger',cdT,DEG=null;
 try{PIN=localStorage.getItem('pd_pin')||(window.brokerPinAl?brokerPinAl():'')||''}catch(e){}
 
 async function api(islem,ek){
@@ -239,13 +243,26 @@ function goster(){
     <div class="meta" style="margin-top:8px"><span>Sorumlu: ${esc(d.Danisman)}</span>${d.MalSahibi?`<span>Mal sahibi: ${esc(d.MalSahibi)}</span>`:''}</div>
     ${d.Durum!=='Kapandı'?yetkiKutu(d):''}
   </div>
-  <div class="pic">${d.Img?`<img src="${esc(img(d.Img,1))}" alt="" onerror="if(!this.dataset.e){this.dataset.e=1;this.src='${esc(img(d.Img))}'}else this.remove()">`:''}${ilanUrl?`<a href="${ilanUrl}" target="_blank" rel="noopener">sahibinden ilanını aç ↗</a>`:''}<div class="pbt"><button data-emsal>Emsaller</button>${d.KatPlani?'<button data-plan>Kat planı</button>':''}<a href="foto-duzenle.html" target="_blank" rel="noopener">Fotoğrafları düzenle</a></div></div></section>
+  <div class="pic">${d.Img?`<img src="${esc(img(d.Img,1))}" alt="" onerror="if(!this.dataset.e){this.dataset.e=1;this.src='${esc(img(d.Img))}'}else this.remove()">`:''}${ilanUrl?`<a href="${ilanUrl}" target="_blank" rel="noopener">sahibinden ilanını aç ↗</a>`:''}</div></section>
   <div class="stats"><div><b class="num">${yayin??'—'}</b><span>Gün</span></div><div><b class="num">${top(1).toLocaleString('tr-TR')}</b><span>İzlenme</span></div><div><b class="num">${top(2)}</b><span>Favori</span></div><div><b class="num">${top(3)}</b><span>Mesaj</span></div><div><b class="num">${gez}</b><span>Gösterim</span></div></div>
-  <nav class="tabs">${[['akis','Akış'],['emsal','Emsaller'],['gidisat','Gidişat'],['takvim','Gösterimler'],['bilgi','Bilgiler ve mal sahibi'],['gorev','Görevler']].map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</nav>
+  <div class="arac">${[
+    ['deger','Değerleme yap',I.fiyat,'data-git-alt="deger"'],
+    ['emsal','Emsaller',I.gos,'data-git-alt="emsal"'],
+    ['rapor','Mal sahibine rapor',I.sun,'data-rapor'],
+    ['randevu','Gösterim planla',I.gor,'data-ek="randevu"'],
+    ['ses','Sesli kayıt',I.ara,'data-ses'],
+    ['foto','Fotoğrafları düzenle',I.foto,'data-foto'],
+    ...(akasyaPlanlar()?[['plan',d.KatPlani?'Kat planı':'Kat planı seç',I.evrak,d.KatPlani?'data-plan':'data-git-tab="bilgi"']]:[]),
+    ['ilan','İlan gir',I.not,'data-yakinda="İlan gir"'],
+    ['reklam','Reklam ver',I.wa,'data-yakinda="Reklam ver"']
+  ].map(([k,n,ik,at])=>`<button ${at}><span class="ic"><svg viewBox="0 0 24 24">${ik}</svg></span>${n}</button>`).join('')}</div>
+  <nav class="tabs">${[['akis','Akış'],['pazar','Pazar ve değerleme'],['takvim','Gösterimler'],['bilgi','Dosya bilgileri'],['gorev','Görevler']].map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</nav>
   <div class="pane" id="pane">${pane()}</div>`;
   $('fab').classList.remove('hide');
-  if(tab==='gidisat')ciz();tick();
+  cizgiler();tick();
 }
+function yenile(){$('pane').innerHTML=pane();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));cizgiler()}
+function cizgiler(){if(tab==='pazar'&&alt==='gidisat'&&D.gunluk.length)ciz();if(tab==='pazar'&&alt==='deger')degCiz()}
 function yetkiKutu(d){
   if(!d.YetkiBit)return `<div class="yk"><b>Yetki tarihleri girilmedi</b><div class="cd" style="opacity:.35">${['Gün','Saat','Dakika','Saniye'].map(x=>`<div><span>–</span><small>${x}</small></div>`).join('')}</div><button class="btn sm" data-yetki>Yetki tarihlerini gir</button></div>`;
   const k=gunFark(bugun(),d.YetkiBit),bas=d.YetkiBas||d.YetkiBit,topg=Math.max(1,gunFark(bas,d.YetkiBit)),c=k<=15?'#f05468':k<=30?'var(--amb2)':'#5cc48b';
@@ -257,8 +274,11 @@ cdT=setInterval(tick,1000);
 function pane(){
   const d=D.dosya;
   if(tab==='akis'){if(!D.akis.length)return '<div class="empty">Henüz kayıt yok.</div>';let last='';return D.akis.map(a=>{const g=gunAd(a.z);const h=g!==last?`<div class="day">${g}</div>`:'';last=g;return h+`<div class="ev">${ic(a.tip)}<div><b>${esc(a.b)}</b>${a.d?`<p>${esc(a.d)}</p>`:''}<div class="meta"><span class="num">${esc(a.z.slice(11,16))}</span><span>${esc(a.kim)}</span><span class="src">${esc(a.kay)}</span></div></div></div>`}).join('')}
+  if(tab==='pazar')return `<div class="seg">${[['deger','Değerleme'],['emsal','Emsaller'],['gidisat','İlan performansı']].map(([k,n])=>`<button class="${k===alt?'on':''}" data-alt="${k}">${n}</button>`).join('')}</div>`+(alt==='deger'?degerPane():alt==='emsal'?emsalPane():gidisatPane());
   if(tab==='emsal')return emsalPane();
-  if(tab==='gidisat'){
+  if(tab==='gidisat')return gidisatPane();
+  return pane2();}
+function gidisatPane(){{
     if(!D.gunluk.length)return '<div class="empty">Bu dosyada sahibinden verisi yok. İlan numarası eşleşince sabah senkronuyla gelir.</div>';
     const H=hafta();const n=H.length,son=H[n-1],onc=H[n-2];const dg=onc&&onc.v?Math.round((son.v-onc.v)/onc.v*100):null;
     const g=D.gunluk,s7=g.slice(-7).reduce((s,r)=>s+r[1],0),p7=g.slice(-14,-7).reduce((s,r)=>s+r[1],0);
@@ -269,6 +289,8 @@ function pane(){
     <div class="sec"><h4>Favori ve mesaj <small>haftalık</small></h4><div class="fig" style="height:170px"><svg id="f2"></svg></div><div class="meta" style="margin-top:6px"><span><i class="dot" style="background:var(--grn)"></i>Favori</span><span><i class="dot" style="background:var(--red)"></i>Mesaj</span></div></div>
     <div class="g2"><div class="sec"><h4>Huni <small>son 90 gün</small></h4>${[['Görüntülenme',tg],['Favori',tf],['Mesaj',tm],['Gösterim',gez]].map(([k,v],i,a)=>`<div class="row" style="grid-template-columns:120px minmax(0,1fr) 60px"><span>${k}</span><span style="background:var(--pl);border-radius:5px;height:10px"><i style="display:block;height:10px;border-radius:5px;width:${Math.max(2,Math.sqrt(v/(a[0][1]||1))*100)}%;background:${i?'var(--red)':'var(--gr)'}"></i></span><span class="num" style="text-align:right">${v.toLocaleString('tr-TR')}</span></div>`).join('')}</div>
     <div class="sec"><h4>Fiyat geçmişi <small>sahibinden</small></h4>${D.fiyat.length?D.fiyat.slice().reverse().map((f,i,a)=>{const o=a[i+1];return `<div class="row"><div><b class="num">${tl(f[1])}</b><div class="meta"><span>${gunAd(f[0])}</span></div></div>${o?`<span class="pill ${f[1]<o[1]?'r':'g'}">${f[1]<o[1]?'−':'+'}%${Math.abs(Math.round((f[1]-o[1])/o[1]*1000)/10).toLocaleString('tr-TR')}</span>`:'<span class="pill">İlk fiyat</span>'}</div>`}).join(''):'<p class="mut">Fiyat geçmişi yok.</p>'}</div></div>`}
+  }
+function pane2(){const d=D.dosya;
   if(tab==='takvim'){
     const r=D.randevu,b=bugun(),gel=r.filter(x=>x.zaman.slice(0,10)>=b&&x.durum==='Planlandı'),gec=r.filter(x=>!gel.includes(x)).reverse();
     const row=(x,ac)=>`<div class="ap ${ac?'':'past'}"><div><div class="hr num">${esc(x.zaman.slice(11,16))}</div><div class="meta">${kisa(x.zaman)}</div></div><div><b>${esc(x.musteri)}</b><div class="meta">${x.not?`<span>${esc(x.not)}</span>`:''}<span>${esc(x.kim)}</span></div>${ac?`<div class="acts"><button class="btn sm" data-rd="${esc(x.id)}|Gezildi">Gezildi</button><button class="btn sm" data-rd="${esc(x.id)}|İptal">İptal</button></div>`:''}</div><span class="pill ${x.durum==='Gezildi'?'g':x.durum==='İptal'?'r':'a'}">${esc(x.durum)}</span></div>`;
@@ -329,6 +351,79 @@ function emsalPane(){
 }
 function fgYaz(fg){if(!fg)return '';const p=fg.split(' ').pop().match(/^(\d{4}-\d{2}-\d{2}):(\d+)>(\d+)$/);if(!p)return '';const o=+p[2],n=+p[3],y=Math.round((n-o)/o*1000)/10;return `<span class="pill ${y<0?'r':'g'}">${y<0?'−':'+'}%${Math.abs(y).toLocaleString('tr-TR')}</span><div class="note">${kisa(p[1])}</div>`}
 function emsalSheet(){const {L}=emsalLinkleri();sheet(`<h3>Emsaller · canlı</h3><p class="note" style="margin-top:-6px">sahibinden filtreleriyle açılır (kelime araması yok).</p><div class="ems">${L.map(x=>`<a href="${x.u}" target="_blank" rel="noopener" ${x.ana?'style="border-color:var(--gr)"':''}><b>${esc(x.n)}</b><small>${x.s} ↗</small></a>`).join('')}</div><button class="btn w" data-x style="margin-top:12px">Kapat</button>`)}
+/* ---- DEĞERLEME ----
+   Sayılar Revy emsallerinden burada hesaplanır (aynı mahalle, aynı oda; mümkünse aynı etap).
+   Hızlı satış: piyasanın alt çeyreği ile yayından kalkanların (büyük ihtimalle satılan) ortancasının düşüğü.
+   Orta vade: aktif + kalkan ortanca ₺/m².  Tok satış: aktiflerin üst çeyreği. Claude yorumu isteğe bağlı (web araması). */
+const yuz=(a,q)=>{a=a.filter(x=>x>0).sort((x,y)=>x-y);if(!a.length)return 0;const i=(a.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo)};
+const yuvarla=v=>Math.round(v/50000)*50000;
+function degIstat(){
+  const d=D.dosya,E=(D.emsal||[]).filter(x=>x.m2&&x.fiyat),b=bugun(),m2=sayi(d.M2);
+  const t=d.Baslik.toLocaleLowerCase('tr'),et=/akasya/.test(t)?(/g[öo]l/.test(t)?'Göl':/koru/.test(t)?'Koru':/kent|avm/.test(t)?'Kent':''):'';
+  const ayniEtap=x=>(x.etap||'').startsWith(et);
+  let H=et?E.filter(ayniEtap):E,kapsam=et?'Akasya '+et+' Etabı':'mahalle geneli';
+  if(H.filter(x=>x.durum==='Aktif').length<4){H=E;kapsam='mahalle geneli (etapta emsal az)'}
+  const A=H.filter(x=>x.durum==='Aktif'),K=H.filter(x=>x.durum!=='Aktif');
+  const pm=x=>x.fiyat/x.m2,gA=x=>x.bas?gunFark(x.bas,b):null,gK=x=>x.bas&&x.bit?gunFark(x.bas,x.bit):null;
+  const Ka=K.filter(x=>gK(x)!=null&&gK(x)<=60);
+  const q1=yuz(A.map(pm),.25),med=yuz(A.concat(K).map(pm),.5),q3=yuz(A.map(pm),.75),kMed=yuz(Ka.map(pm),.5);
+  const hz=Math.min(q1||med,kMed||q1||med);
+  return {d,m2,et,kapsam,A,K,pm,gA,gK,
+    bant:{hizli:hz,orta:med,tok:q3},
+    gun:{hizli:yuz(Ka.map(gK),.5),orta:yuz(K.map(gK),.5),aktif:yuz(A.map(gA),.5)},
+    biz:m2?sayi(d.Fiyat)/m2:0};
+}
+function degerPane(){
+  const S=degIstat();
+  if(!S.A.length&&!S.K.length)return '<p class="mut">Değerleme için Revy emsal verisi gerekiyor; senkron günde dört kez gelir.</p>';
+  if(!S.m2)return `<div class="box"><b>Dairenin m²'si eksik.</b><p class="note">Dosya bilgileri sekmesinden brüt m² girilince değerleme hesaplanır.</p><button class="btn" data-git-tab="bilgi">Dosya bilgilerine git</button></div>`;
+  const kart=(k,ad,alt2)=>{const v=S.bant[k];return v?`<div class="${k}"><small>${ad}</small><b class="num">${tl(yuvarla(v*S.m2))}</b><span class="num">${Math.round(v).toLocaleString('tr-TR')} ₺/m² · ${alt2}</span></div>`:''};
+  const fy=sayi(S.d.Fiyat),konum=fy?(fy<=S.bant.hizli*S.m2?'hızlı satış bandının altında':fy<=S.bant.orta*S.m2?'hızlı ile orta vade arasında':fy<=S.bant.tok*S.m2?'orta vade ile tok satış arasında':'tok satış fiyatının da üstünde'):'';
+  return `<div class="sec"><h4>Fiyat önerisi <small>${esc(S.kapsam)} · ${S.A.length} satışta, ${S.K.length} yayından kalkan · ${S.m2} m²</small></h4>
+   <div class="bant">${kart('hizli','HIZLI SATIŞ',S.gun.hizli?`kalkanların ortancası ${Math.round(S.gun.hizli)} günde`:'~30 gün')}${kart('orta','ORTA VADE',S.gun.orta?`ortanca ${Math.round(S.gun.orta)} günde kalkıyor`:'60–90 gün')}${kart('tok','TOK SATIŞ','120+ gün, pazarlığa açık')}</div>
+   ${fy?`<p style="margin:-6px 0 18px">Şu anki fiyat <b class="num">${tl(fy)}</b> (${Math.round(S.biz).toLocaleString('tr-TR')} ₺/m²): <b>${konum}</b>. Satıştaki emsaller ortalama <b>${Math.round(S.gun.aktif||0)} gündür</b> yayında.</p>`:''}</div>
+   <div class="g2"><div class="sec"><h4>m² ve ₺/m² <small>her nokta bir emsal</small></h4><div class="fig" style="height:260px"><svg id="dg1"></svg></div><div class="meta"><span><i class="dot" style="background:var(--gr)"></i>Satışta</span><span><i class="dot" style="background:#fff;border:2px solid var(--mut)"></i>Yayından kalkan</span><span><i class="dot" style="background:var(--red)"></i>Bu daire</span></div></div>
+   <div class="sec"><h4>Kaç gündür satışta <small>emsal sayısı</small></h4><div class="fig" style="height:260px"><svg id="dg2"></svg></div><div class="meta"><span><i class="dot" style="background:var(--gr)"></i>Hâlâ satışta (bugüne kadar)</span><span><i class="dot" style="background:var(--amb)"></i>Kalkana kadar geçen süre</span></div></div></div>
+   <div class="sec"><div class="ai" id="aiKutu">${DEG&&DEG.id===S.d.Id?aiYaz(DEG.s):`<b>Claude piyasa yorumu</b><p class="note" style="margin:6px 0 12px">Bu rakamlara ek olarak Claude web’de bölgenin son fiyat eğilimini, kredi faizlerini ve önemli gelişmeleri araştırır; üç fiyatı gerekçelendirir, artıları ve riskleri yazar. 30–90 sn sürebilir.</p><button class="btn k" data-degai>Claude ile yorumla</button>`}</div></div>
+   <p class="note">Hesap: hızlı satış = satıştakilerin alt çeyreği ile son 60 günde kalkanların ortancasının düşüğü; orta vade = tüm emsallerin ortanca ₺/m²’si; tok satış = satıştakilerin üst çeyreği. Kaynak: Revy (${esc(D.emsalSon||'')}).</p>`;
+}
+function degCiz(){
+  const s1=$('dg1'),s2=$('dg2');if(!s1)return;const S=degIstat();
+  const draw=()=>{if(!s1.isConnected)return;
+    let W=s1.clientWidth,H=s1.clientHeight;const P=S.A.concat(S.K),xs=P.map(x=>x.m2).concat(S.m2),ys=P.map(S.pm).concat(S.biz||[]).filter(Boolean);
+    const x0=Math.min(...xs)*.97,x1=Math.max(...xs)*1.03,y0=Math.min(...ys)*.95,y1=Math.max(...ys)*1.03;
+    const X=v=>40+(v-x0)/(x1-x0||1)*(W-56),Y=v=>H-28-(v-y0)/(y1-y0||1)*(H-44);
+    const cizgi=(v,c,n)=>v?`<line x1="40" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="4 4"/><text x="${W-12}" y="${Y(v)-4}" text-anchor="end" font-size="11" fill="${c}">${n} ${Math.round(v/1000)}b</text>`:'';
+    s1.innerHTML=[y0,(y0+y1)/2,y1].map(v=>`<text x="0" y="${Y(v)+4}" font-size="11" fill="var(--mut)">${Math.round(v/1000)}b</text>`).join('')+
+      cizgi(S.bant.hizli,'var(--grn)','Hızlı')+cizgi(S.bant.orta,'var(--gr)','Orta')+cizgi(S.bant.tok,'var(--amb)','Tok')+
+      S.K.map(x=>`<circle cx="${X(x.m2)}" cy="${Y(S.pm(x))}" r="4.5" fill="var(--card)" stroke="var(--mut)" stroke-width="1.6"><title>${esc(x.b)} · ${tl(x.fiyat)}</title></circle>`).join('')+
+      S.A.map(x=>`<circle cx="${X(x.m2)}" cy="${Y(S.pm(x))}" r="4.5" fill="var(--gr)" opacity=".8"><title>${esc(x.b)} · ${tl(x.fiyat)}</title></circle>`).join('')+
+      (S.biz?`<circle cx="${X(S.m2)}" cy="${Y(S.biz)}" r="7" fill="var(--red)" stroke="#fff" stroke-width="2"/>`:'')+
+      `<text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">m² (brüt)</text>`;
+    W=s2.clientWidth;H=s2.clientHeight;const kova=[[0,30,'0–30'],[31,60,'31–60'],[61,90,'61–90'],[91,120,'91–120'],[121,9999,'120+']];
+    const say=(L,f)=>kova.map(([a,b])=>L.filter(x=>{const g=f(x);return g!=null&&g>=a&&g<=b}).length);
+    const a=say(S.A,S.gA),k=say(S.K,S.gK),mx=Math.max(1,...a,...k),bw=(W-40)/kova.length,Yb=v=>H-28-v/mx*(H-48);
+    s2.innerHTML=kova.map(([,,n],i)=>{const x=30+i*bw;return `<rect x="${x+bw*.12}" y="${Yb(a[i])}" width="${bw*.36}" height="${H-28-Yb(a[i])}" rx="3" fill="var(--gr)"/><rect x="${x+bw*.52}" y="${Yb(k[i])}" width="${bw*.36}" height="${H-28-Yb(k[i])}" rx="3" fill="var(--amb)"/>${a[i]?`<text x="${x+bw*.3}" y="${Yb(a[i])-4}" text-anchor="middle" font-size="11">${a[i]}</text>`:''}${k[i]?`<text x="${x+bw*.7}" y="${Yb(k[i])-4}" text-anchor="middle" font-size="11">${k[i]}</text>`:''}<text x="${x+bw/2}" y="${H-10}" text-anchor="middle" font-size="11.5" fill="var(--mut)">${n} gün</text>`}).join('');
+  };draw();const ro=new ResizeObserver(draw);ro.observe(s1);
+}
+const SERVIS='https://script.google.com/macros/s/AKfycbwqxxXftJ_b1TrF_GFYfus6dtBe6lp4gDWTZVl9QuXAjYxjHfSvl2Ni_X3mJKm6zAss_w/exec';
+async function degAi(){
+  const S=degIstat(),k=$('aiKutu');k.innerHTML='<b>Claude araştırıyor…</b><p class="note">Emsaller ve web’deki güncel piyasa bilgisi birlikte değerlendiriliyor. Bu 30–90 saniye sürebilir, sayfadan ayrılmayın.</p>';
+  const ozet=a=>a.map(x=>({b:x.b.slice(0,60),etap:x.etap,m2:x.m2,kat:x.kat,fiyat:x.fiyat,tlm2:Math.round(S.pm(x)),gun:x.durum==='Aktif'?S.gA(x):S.gK(x),durum:x.durum,fiyatDegisimi:x.fg||''}));
+  const ist={kapsam:S.kapsam,satista:S.A.length,kalkan120g:S.K.length,bantTLm2:{hizli:Math.round(S.bant.hizli),orta:Math.round(S.bant.orta),tok:Math.round(S.bant.tok)},gun:S.gun,emsaller:ozet(S.A).slice(0,30),kalkanlar:ozet(S.K).slice(0,25)};
+  const g=D.gunluk,s7=g.slice(-7).reduce((s,r)=>s+r[1],0),top=g.reduce((s,r)=>s+r[1],0),fav=g.reduce((s,r)=>s+r[2],0),msj=g.reduce((s,r)=>s+r[3],0);
+  const dos={id:S.d.Id,baslik:S.d.Baslik,konum:S.d.Konum,tur:S.d.Tur,m2:S.m2,oda:S.d.Oda,kat:S.d.Kat,fiyat:sayi(S.d.Fiyat),ilkFiyat:sayi(S.d.IlkFiyat),etap:S.et,yayinGun:g.length?gunFark(g[0][0],bugun()):null,sahibinden90g:{goruntulenme:top,son7gun:s7,favori:fav,mesaj:msj}};
+  try{
+    const r=await fetch(SERVIS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'degerleme',pin:PIN,dosya:dos,istatistik:ist})}).then(r=>r.json());
+    if(!r.ok)throw new Error(r.error||'Yorum alınamadı');
+    DEG={id:S.d.Id,s:r.sonuc};k.innerHTML=aiYaz(r.sonuc);
+    api('akisEkle',{id:CUR,tip:'sun',baslik:'Değerleme yapıldı',detay:`Hızlı ${tl(r.sonuc.hizli&&r.sonuc.hizli.fiyat)} · Orta ${tl(r.sonuc.orta&&r.sonuc.orta.fiyat)} · Tok ${tl(r.sonuc.tok&&r.sonuc.tok.fiyat)}`,kaynak:'Değerleme'}).then(x=>{D=x}).catch(()=>{});
+  }catch(e){k.innerHTML=`<b>Yorum alınamadı</b><p class="note">${esc(e.message)}</p><button class="btn" data-degai>Tekrar dene</button>`}
+}
+function aiYaz(s){const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');const f=(k,n)=>s[k]?`<div class="${k}"><small>${n}</small><b class="num">${tl(s[k].fiyat)}</b><span>${esc(s[k].gun||'')}${s[k].gerekce?' · '+esc(s[k].gerekce):''}</span></div>`:'';
+  return `<b>Claude piyasa yorumu</b><p style="margin:6px 0 14px">${esc(s.ozet||'')}</p><div class="bant">${f('hizli','HIZLI SATIŞ')}${f('orta','ORTA VADE')}${f('tok','TOK SATIŞ')}</div>
+  <div class="g2"><div>${s.piyasa&&s.piyasa.length?`<b>Piyasa</b><ul>${li(s.piyasa)}</ul>`:''}${s.oneri?`<b>Öneri</b><p style="margin:4px 0 10px">${esc(s.oneri)}</p>`:''}</div><div>${s.guclu&&s.guclu.length?`<b>Artılar</b><ul>${li(s.guclu)}</ul>`:''}${s.zayif&&s.zayif.length?`<b>Riskler</b><ul>${li(s.zayif)}</ul>`:''}</div></div>
+  ${s.kaynaklar&&s.kaynaklar.length?`<p class="note">Kaynaklar: ${s.kaynaklar.map(k=>`<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc((k.baslik||k.url).slice(0,60))}</a>`).join(' · ')}</p>`:''}<p class="note">${esc(s.model||'')}${s.sure?' · '+s.sure+' sn':''}</p><button class="btn sm" data-degai>Yeniden yorumla</button>`}
 /* Akasya kat planları (akasyaburada.com · kat-planlari.html ile aynı liste) */
 const AKP=[["gol",1,"1+1","70–84","A03 Kule · 31 ve 32. katlar",""],["gol",2,"1+1","91–115","A03 Kule · 33 ve 43. katlar",""],["gol",3,"1,5+1","86","A03 Kule · 1–11. ve 13–30. katlar",""],["gol",4,"2,5+1","119","A03 Kule · 1–30. katlar",""],["gol",5,"3+1","133–158","A01 Blok · 1–7. katlar",""],["gol",6,"3+1","124–147","A01 Blok · bahçe ve giriş katı",""],["gol",7,"3+1","133–146","A01 Blok · 1, 2, 3, 5, 6, 7 ve 8. katlar",""],["gol",8,"3+1","136–153","A01 Blok · 1, 2, 3, 4, 6, 7 ve 8. katlar",""],["gol",9,"3+1","120–147","A02 Blok · bahçe ve giriş katı",""],["gol",10,"3+1","123–147","A02 Blok · 1–8. katlar",""],["gol",11,"3+1","131–160","A02 Blok · 1–8. katlar",""],["gol",12,"3+1","132–154","A02 Blok · 1, 2, 4, 5, 6 ve 7. katlar",""],["gol",13,"3,5+1","155–173","A03 Kule · 1–11. ve 13–34. katlar",""],["gol",14,"3,5+1","310","A03 Kule · 35. kat",""],["gol",15,"3,5+1","283","A03 Kule · 36. kat",""],["gol",16,"4+2","382","A05 Blok · 2 ve 3. katlar","Alt kat"],["gol",17,"4+2","382","A05 Blok · 2 ve 3. katlar","Üst kat"],["gol",18,"4+2","302–321","A01 Blok · 8 ve 9. katlar","Alt kat"],["gol",19,"4+2","302–321","A01 Blok · 8 ve 9. katlar","Üst kat"],["gol",20,"4+2","321","A02 Blok · 5–9. katlar","Alt kat"],["gol",21,"4+2","321","A02 Blok · 5–9. katlar","Üst kat"],["gol",22,"4+2","306","A01 Blok · 5–10. katlar","Alt kat"],["gol",23,"4+2","306","A01 Blok · 5–10. katlar","Üst kat"],["ortak",1,"1+1","71","Koru B01 Blok · 1–7. katlar",""],["ortak",2,"2+1","107–116","Koru B01 Blok · 1–7. katlar",""],["ortak",3,"2+1","131–155","Koru B01 Blok · 8 ve 9. katlar","Alt kat"],["ortak",4,"2+1","131–155","Koru B01 Blok · 8 ve 9. katlar","Üst kat"],["ortak",5,"3+1","145–179","Koru B01-B02 Blok · bahçe ve giriş katı",""],["ortak",6,"3,5+1","144–194","Koru B01 Blok · bahçe ve giriş katı",""],["ortak",7,"3,5+1","156–170","Koru B01 Blok · 1–7. katlar",""],["ortak",8,"3,5+1","188–221","Koru B01 Blok · 8 ve 9. katlar","Alt kat"],["ortak",9,"3,5+1","188–221","Koru B01 Blok · 8 ve 9. katlar","Üst kat"],["ortak",10,"4,5+1","306–327","Göl A01 Blok · 7 ve 8. katlar","Alt kat"],["ortak",11,"4,5+1","306–327","Göl A01 Blok · 7 ve 8. katlar","Üst kat"],["ortak",12,"4,5+2","260–286","Koru B01 Blok · 8 ve 9. katlar","Alt kat"],["ortak",13,"4,5+2","260–286","Koru B01 Blok · 8 ve 9. katlar","Üst kat"],["koru",1,"2+1","183","B03 Kule · 22 ve 23. katlar","Alt kat"],["koru",2,"2+1","183","B03 Kule · 22 ve 23. katlar","Üst kat"],["koru",3,"2,5+1","242","B03 Kule · 39. kat",""],["koru",4,"3,5+1","312","B03 Kule · 38. kat",""],["koru",5,"3,5+1","292","B03 Kule · 37 ve 38. katlar","Alt kat"],["koru",6,"3,5+1","292","B03 Kule · 37 ve 38. katlar","Üst kat"],["koru",7,"4,5+1","313","B03 Kule · 36 ve 37. katlar","Alt kat"],["koru",8,"4,5+1","313","B03 Kule · 36 ve 37. katlar","Üst kat"],["koru",9,"2,5+1","121","B03 Kule · giriş, 1, 3, 4, 7, 10 ve 14. katlar",""],["koru",10,"2,5+1","120","B03 Kule · 2, 5, 6, 8, 9, 11–13, 16–21. katlar",""],["koru",11,"2,5+1","127","B03 Kule · bahçe, giriş ve 1–23. katlar",""],["koru",12,"2,5+1","251","B03 Kule · 38 ve 39. katlar","Alt kat"],["koru",13,"2,5+1","251","B03 Kule · 38 ve 39. katlar","Üst kat"],["koru",14,"3+1","144–164","B01 Blok · 1, 2, 3, 5, 6, 7 ve 8. katlar",""],["koru",15,"3+1","147–168","B01 Blok · 1, 2, 3, 5, 6, 7 ve 8. katlar",""],["koru",16,"3+1","138","B01 Blok · 1, 2, 5, 6, 7 ve 8. katlar",""],["koru",17,"3+1","138–155","B01 Blok · 1, 2, 3, 5, 6 ve 7. katlar",""],["koru",18,"3+1","160–204","B03 Blok · bahçe ve giriş katı",""],["koru",19,"3+1","145–162","B03 Blok · 1–14. katlar",""],["koru",20,"3+1","151–208","B03 Blok · 1–14. katlar",""],["koru",21,"3+1","179–195","B03 Kule · 1–35. katlar",""],["koru",22,"3+1","150","B03 Kule · 2–23. katlar",""],["koru",23,"3,5+1","214–255","B03 Blok · bahçe ve giriş katı",""],["koru",24,"3,5+1","230–238","B03 Blok · 3, 4, 10 ve 11. katlar","Alt kat"],["koru",25,"3,5+1","230–238","B03 Blok · 3, 4, 10 ve 11. katlar","Üst kat"],["koru",26,"4,5+1","240–257","B03 Kule · 1–14. ve 16–35. katlar",""],["koru",27,"4,5+1","316","B01 Blok · 9 ve 10. katlar","Alt kat"],["koru",28,"4,5+1","316","B01 Blok · 9 ve 10. katlar","Üst kat"],["koru",29,"4,5+1","275","B01 Blok · 9 ve 10. katlar","Alt kat"],["koru",30,"4,5+1","275","B01 Blok · 9 ve 10. katlar","Üst kat"],["kent",1,"1+1","65","Residence Tower · Home Office",""],["kent",2,"1+1","71","Residence Tower · Home Office",""],["kent",3,"1+1","73","Residence Tower · Home Office",""],["kent",4,"1+1","79","Residence Tower · Home Office",""],["kent",5,"1+1","81","Residence Tower · Home Office",""],["kent",6,"1+1","84","Residence Tower · Home Office",""],["kent",7,"1+1","85","Residence Tower · Home Office",""],["kent",8,"2+1","98","Residence Tower · Home Office",""],["kent",9,"2+1","108","Residence Tower · Home Office",""],["kent",10,"2+1","111","Residence Tower · Home Office",""],["kent",11,"2+1","124","Residence Tower · Penthouse",""],["kent",12,"3+1","196","Residence Tower · Penthouse",""],["kent",13,"3,5+1","180","Residence Tower · Penthouse",""],["kent",14,"3,5+1","182","Residence Tower · Penthouse",""],["kent",15,"3,5+1","194","Residence Tower · Penthouse",""],["kent",16,"3,5+1","277","Residence Tower · Penthouse",""],["kent",17,"3,5+1","278","Residence Tower · Penthouse",""],["kent",18,"4,5+1","243","Residence Tower · Penthouse",""],["kent",19,"4,5+1","257","Residence Tower · Penthouse",""],["kent",20,"4,5+1","285","Residence Tower · Penthouse",""],["kent",21,"4,5+1","286","Residence Tower · Penthouse",""],["kent",22,"4,5+2","440","Residence Tower · Penthouse","Alt kat"],["kent",23,"4,5+2","440","Residence Tower · Penthouse","Üst kat"],["kent",24,"4,5+2","442","Residence Tower · Penthouse","Alt kat"],["kent",25,"4,5+2","442","Residence Tower · Penthouse","Üst kat"],["kent",26,"2+1","112","Terrace Evler",""],["kent",27,"2+1","113","Terrace Evler",""],["kent",28,"2+1","115","Terrace Evler · 1. tip",""],["kent",29,"2+1","115","Terrace Evler · 2. tip",""],["kent",30,"2+1","118","Terrace Evler",""],["kent",31,"2+1","162","Terrace Evler",""],["kent",32,"2+1","163","Terrace Evler",""],["kent",33,"2+1","184","Terrace Evler",""],["kent",34,"2+1","189","Terrace Evler",""],["kent",35,"3+1","161","Terrace Evler",""],["kent",36,"3+1","168","Terrace Evler",""],["kent",37,"3+1","182","Terrace Evler",""],["kent",38,"3+1","185","Terrace Evler",""],["kent",39,"3+1","187","Terrace Evler",""],["kent",40,"3+1","189","Terrace Evler",""],["kent",41,"3+1","194","Terrace Evler",""],["kent",42,"3+1","198","Terrace Evler",""],["kent",43,"3+1","203","Terrace Evler",""],["kent",44,"3+1","204","Terrace Evler",""],["kent",45,"3+1","208","Terrace Evler",""],["kent",46,"3+1","210","Terrace Evler",""],["kent",47,"3+1","262","Terrace Evler",""],["kent",48,"3,5+1","153","Terrace Evler",""],["kent",49,"3,5+1","161","Terrace Evler",""],["kent",50,"3,5+1","168","Terrace Evler · 1. tip",""],["kent",51,"3,5+1","168","Terrace Evler · 2. tip",""],["kent",52,"3,5+1","274","Terrace Evler",""],["kent",53,"2,5+1","274","Terrace Evler · Dubleks","Alt kat"],["kent",54,"2,5+1","274","Terrace Evler · Dubleks","Üst kat"],["kent",55,"2,5+1","276","Terrace Evler · Dubleks","Alt kat"],["kent",56,"2,5+1","276","Terrace Evler · Dubleks","Üst kat"],["kent",57,"3,5+1","225","Terrace Evler · Dubleks","Alt kat"],["kent",58,"3,5+1","225","Terrace Evler · Dubleks","Üst kat"],["kent",59,"3,5+1","231","Terrace Evler · Dubleks","Alt kat"],["kent",60,"3,5+1","231","Terrace Evler · Dubleks","Üst kat"],["kent",61,"3,5+1","237","Terrace Evler · Dubleks · 1. tip","Alt kat"],["kent",62,"3,5+1","237","Terrace Evler · Dubleks · 2. tip","Alt kat"],["kent",63,"3,5+1","237","Terrace Evler · Dubleks · 1. tip","Üst kat"],["kent",64,"3,5+1","237","Terrace Evler · Dubleks · 2. tip","Üst kat"],["kent",65,"4,5+1","310","Terrace Evler · Dubleks","Alt kat"],["kent",66,"4,5+1","310","Terrace Evler · Dubleks","Üst kat"],["kent",67,"4,5+1","325","Terrace Evler · Dubleks","Alt kat"],["kent",68,"4,5+1","325","Terrace Evler · Dubleks","Üst kat"],["kent",69,"5,5+1","372","Terrace Evler · Dubleks","Alt kat"],["kent",70,"5,5+1","372","Terrace Evler · Dubleks","Üst kat"],["kent",71,"5,5+1","375","Terrace Evler · Dubleks","Alt kat"],["kent",72,"5,5+1","375","Terrace Evler · Dubleks","Üst kat"]];
 function akasyaPlanlar(){
@@ -415,7 +510,14 @@ function rapor(){
 document.addEventListener('click',e=>{const t=e.target;
   const dc=t.closest('.dc');if(dc)return ac(dc.dataset.id);
   const f=t.closest('[data-f]');if(f){flt=f.dataset.f;return liste()}
-  const tb=t.closest('[data-t]');if(tb){tab=tb.dataset.t;$('pane').innerHTML=pane();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(tab==='gidisat')ciz();return}
+  const tb=t.closest('[data-t]');if(tb){tab=tb.dataset.t;return yenile()}
+  const al=t.closest('[data-alt]');if(al){alt=al.dataset.alt;return yenile()}
+  const ga=t.closest('[data-git-alt]');if(ga){tab='pazar';alt=ga.dataset.gitAlt;yenile();$('pane').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const gt=t.closest('[data-git-tab]');if(gt){tab=gt.dataset.gitTab;yenile();$('pane').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.closest('[data-foto]')){window.open('foto-duzenle.html','_blank');return}
+  if(t.closest('[data-ses]')){window.open('umut-asistan.html','_blank');return}
+  const yk=t.closest('[data-yakinda]');if(yk)return toast(yk.dataset.yakinda+' sıradaki adımda geliyor');
+  if(t.closest('[data-degai]'))return degAi();
   if(t.closest('#bk')){$('wrap').classList.remove('open');$('fab').classList.add('hide');location.hash='';return}
   if(t.closest('[data-emsal]'))return emsalSheet();
   if(t.closest('[data-plan]'))return sheet(`<h3>Kat planı</h3><img src="${esc(D.dosya.KatPlani)}" alt="Kat planı" style="width:100%;background:#fff;border-radius:10px"><a class="btn w" href="${esc(D.dosya.KatPlani)}" target="_blank" rel="noopener" style="margin-top:10px;display:flex;justify-content:center;text-decoration:none">Büyük aç</a><button class="btn w" data-x style="margin-top:8px">Kapat</button>`);
