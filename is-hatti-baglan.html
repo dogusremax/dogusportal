@@ -73,7 +73,7 @@ async function sunucuyaGonder(pin){
     var zaman = new AbortController(); setTimeout(function(){ zaman.abort(); }, 90000);
     var r = await fetch(WA_SERVICE_URL + '?cb=' + Date.now(), {
       method: 'POST', redirect: 'follow', signal: zaman.signal,
-      body: JSON.stringify({action:'anahtarKaydet', tur:'isHattiBaglan', pin:pin, islem:'baglan',
+      body: JSON.stringify({action:'anahtarKaydet', tur:'isHattiBaglan', pin:pin, islem:'baglan', redirect_uri: DONUS,
         code: oturum.code, waba_id: oturum.waba_id || '', phone_number_id: oturum.phone_number_id || '',
         olaylar: oturum.event || '', mesaj_sayisi: hamMesajlar.length, sayfa: location.href})
     });
@@ -84,7 +84,31 @@ async function sunucuyaGonder(pin){
   oturum.code = null;
 }
 
+/* 5 Ara 2026: açılır pencere (FB.login) kodu Facebook'un kendi gizli adresiyle verdiği için sunucu anahtarı alamıyordu
+   ("redirect_uri is identical"). Artık sayfa doğrudan Facebook'a gider ve aynı adrese geri döner; sunucu bu adresle anahtarı alır. */
+var DONUS = 'https://dogusportal.com/is-hatti-baglan.html';
+(function donusKontrol(){
+  var q = new URLSearchParams(location.search), kod = q.get('code'), pin = '';
+  try { pin = sessionStorage.getItem('ihb_pin') || ''; sessionStorage.removeItem('ihb_pin'); } catch(e) {}
+  if (q.get('error')) { history.replaceState(null, '', DONUS); log('Facebook: ' + (q.get('error_description') || q.get('error'))); return; }
+  if (!kod) return;
+  history.replaceState(null, '', DONUS);
+  if (!pin) { log('PIN bulunamadi. PIN yazip tekrar basin.'); return; }
+  oturum = { code: kod };
+  log('Facebook onayi alindi, sunucuya gonderiliyor...');
+  sunucuyaGonder(pin);
+})();
+function yonlendirmeyleBagla(pin){
+  try { sessionStorage.setItem('ihb_pin', pin); } catch(e) {}
+  var ek = JSON.stringify({ setup: {}, featureType: 'whatsapp_business_app_onboarding', sessionInfoVersion: '3' });
+  location.href = 'https://www.facebook.com/' + API_VERSION + '/dialog/oauth?client_id=' + APP_ID + '&config_id=' + CONFIG_ID +
+    '&response_type=code&override_default_response_type=true&redirect_uri=' + encodeURIComponent(DONUS) + '&extras=' + encodeURIComponent(ek);
+}
 document.getElementById('btn').addEventListener('click', function(){
+  var pin0 = document.getElementById('pin').value.trim();
+  if (pin0) { log('Facebook sayfasina gidiliyor...'); yonlendirmeyleBagla(pin0); return; }
+});
+document.getElementById('btn-eski') && document.getElementById('btn-eski').addEventListener('click', function(){
   var pin = document.getElementById('pin').value.trim();
   if (!pin) { log('Once PIN yaz.'); return; }
   document.getElementById('btn').disabled = true;
