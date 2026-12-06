@@ -116,6 +116,12 @@ html,body{margin:0;height:100%;background:#02041a;overflow:hidden;font-family:'I
 /* kontrol */
 .kontrol{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(10,14,50,.94);border:1px solid rgba(255,255,255,.15);padding:7px;border-radius:14px;z-index:20;opacity:0;transition:opacity .3s;font-size:13.5px;flex-wrap:wrap;justify-content:center;max-width:96vw}
 body.fare .kontrol,.kontrol:hover{opacity:1}
+.tutamac{display:none;position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:21;border:0;background:rgba(255,255,255,.14);color:#fff;font:700 16px system-ui;padding:2px 34px 3px;border-radius:12px 12px 0 0;cursor:pointer;opacity:.45}
+.tutamac:hover{opacity:1}
+body.tam .tutamac{display:block}
+body.tam .kontrol{opacity:1;transform:translate(-50%,130%);pointer-events:none;transition:transform .25s}
+body.tam.menuAc .kontrol{transform:translate(-50%,-26px);pointer-events:auto}
+body.tam.fare:not(.menuAc) .kontrol{opacity:1}
 .kontrol button{font:inherit;font-weight:600;background:rgba(255,255,255,.08);color:#fff;border:0;border-radius:9px;padding:8px 11px;cursor:pointer;white-space:nowrap}
 .kontrol button:hover{background:rgba(255,255,255,.18)}
 .kontrol .ana{background:var(--kir)}
@@ -264,6 +270,7 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
   <div class="duraklat" id="duraklat"><b>Kısa bir ara</b><span>Birazdan devam ediyoruz</span></div>
 </div>
 
+<button class="tutamac" id="tutamac" title="Menü">▲</button>
 <div class="kontrol" id="kontrol">
   <button id="kGeri">◀ Geri (←)</button>
   <button class="ana" id="kIleri">İleri ▶ (Boşluk)</button>
@@ -993,6 +1000,11 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
   }
   function ortuDegis() { if (!H) return; H.ortu = !H.ortu; kaydet(); var A = H.adim[H.a]; $('ortu').classList.toggle('on', !!H.ortu && (A.t === 'sonuc' || A.t === 'bolumSonu' || (A.t === 'slayt' && /model|dinamik|ayna|cevaplar/.test((soruBul(A.s) || {}).stil)))); }
   function duraklat() { if (!H) return; H.duraklat = !H.duraklat; $('kDur').textContent = H.duraklat ? 'Devam et (P)' : 'Duraklat (P)'; kaydet(); adimGoster(); }
+  (function () {
+    var mz; function ac(v) { document.body.classList.toggle('menuAc', v); $('tutamac').textContent = v ? '▼' : '▲'; clearTimeout(mz); if (v) mz = setTimeout(function () { if (!$('kontrol').matches(':hover')) ac(false); }, 8000); }
+    $('tutamac').onclick = function () { ac(!document.body.classList.contains('menuAc')); };
+    document.addEventListener('fullscreenchange', function () { var t = !!document.fullscreenElement; document.body.classList.toggle('tam', t); if (!t) ac(false); });
+  })();
   function tamEkran() { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
   function hamDegis() { var A = H && H.adim[H.a]; if (!A || A.t !== 'sonuc') return; hamAcik = !hamAcik; sonucGoster(A, H.ic.bolumler[A.b], true); }
 
