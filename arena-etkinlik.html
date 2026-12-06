@@ -779,6 +779,7 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
     if (st === 'model') return modelSlayt(A, q, el);
     if (st === 'dinamik') return dinamikSlayt(A, q, el, parca);
     if (st === 'ayna') return aynaSlayt(A, q, el, b);
+    if (st === 'gercek') return gercekSlayt(A, q, el, b);
     if (st === 'cevaplar') return cevaplarSlayt(A, q, el, parca);
   }
   function satirAktif(r) { return ids(r.i).concat(ids(r.g)).every(idAktif); }
@@ -823,6 +824,42 @@ body.fare .kontrol,.kontrol:hover{opacity:1}
     tazeleIds(l).then(function () { if (H.adim[H.a] === A) hazir(); });
   }
   // Ayna: hedef (lacivert) ↔ geçtiğimiz hafta (turuncu). Her satırda yalnız iki tarafta da geçerli cevabı olanlar; genel puan yok, oran sınırsız.
+
+  // Gerçek Danışman Takip verisi ↔ ekibin belirlediği ideal (Soru 2 medyanları). Yalnız ekip medyanı, isim yok; ölçülmeyen aktivite "veri yok" (sıfır sayılmaz).
+  var DT_API = 'https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec';
+  function gunStr(d) { return new Date(d).toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }); }
+  function gercekSlayt(A, q, el, b) {
+    var rows = q.satirlar.filter(function (r) { return idAktif(r.i); }), gun = q.gun || 28, hafta = gun / 7;
+    var son = new Date(Date.now() - 86400000), bas = new Date(son.getTime() - (gun - 1) * 86400000), bS = gunStr(bas), sS = gunStr(son);
+    var aylar = {}; aylar[bS.slice(0, 7)] = 1; aylar[sS.slice(0, 7)] = 1;
+    var tum = rows.map(function (r) { return r.i; }).concat(q.gunId ? [q.gunId] : []);
+    el.innerHTML = '<div class="sl"><div class="yuk">Danışman Takip verisi çekiliyor…</div></div>';
+    tazeleIds(tum).then(function () {
+      return Promise.all(Object.keys(aylar).map(function (a) { return fetch(DT_API + '?action=toplanti&k=dogus-performans&ay=' + a).then(function (r) { return r.json(); }); }));
+    }).then(function (ds) {
+      if (H.adim[H.a] !== A) return;
+      var cons = {}, acts = [], seen = {};
+      ds.forEach(function (d) { (d.consultants || []).forEach(function (c) { if (!c.isAdmin && !c.hiddenFromRanking) cons[c.id] = 1; }); (d.activities || []).forEach(function (a) { if (!seen[a.id]) { seen[a.id] = 1; acts.push(a); } }); });
+      acts = acts.filter(function (a) { var g = a.timestamp && gunStr(a.timestamp); return g && g >= bS && g <= sS && cons[a.consultantId]; });
+      var ids3 = Object.keys(cons), gunMed = q.gunId ? medyan(sayilar(H.cev[q.gunId])) : null;
+      var h = '<div class="rbas" style="font-size:44px;font-weight:900;margin-bottom:6px">' + esc(q.metin) + '</div><div style="font-size:22px;color:var(--soluk);margin-bottom:12px">Danışman Takip kayıtları · ' + bS.split('-').reverse().join('.') + ' – ' + sS.split('-').reverse().join('.') + ' · ' + ids3.length + ' danışman · haftalık ortalama, isim yok</div>';
+      h += '<table class="ay"><tr><th>Aktivite</th><th>Ekip ideali (hafta)</th><th>Kayıtlı gerçek (hafta)</th><th></th><th>Oran</th></tr>';
+      rows.forEach(function (r) {
+        var x = sayilar(H.cev[r.i]); h += '<tr><td>' + esc(r.ad) + '</td>';
+        if (x.length < ENAZ) { h += '<td colspan="4" class="y">yeterli cevap yok</td></tr>'; return; }
+        var m = medyan(x), ideal = r.per === 'gun' ? m * (gunMed || 5) : r.per === 'ay' ? m / 4.345 : m;
+        if (!r.dt) { h += '<td class="i">' + yuvarla(ideal) + '</td><td colspan="3" class="y">veri yok (uygulamada ölçülmüyor)</td></tr>'; return; }
+        var per = ids3.map(function (id) {
+          var mine = acts.filter(function (a) { return a.consultantId === id; });
+          if (r.dt === 'GUN') { var d = {}; mine.forEach(function (a) { d[gunStr(a.timestamp)] = 1; }); return Object.keys(d).length / hafta; }
+          return mine.filter(function (a) { return r.dt.indexOf(a.type) >= 0; }).length / hafta; }).sort(function (a, b2) { return a - b2; });
+        var g = medyan(per), olc = Math.max(ideal, g) || 1;
+        h += '<td class="i">' + yuvarla(ideal) + '</td><td class="g">' + yuvarla(g) + '</td><td><div class="cift"><i class="id" style="width:' + (100 * ideal / olc) + '%"></i><i class="gr" style="width:' + (100 * g / olc) + '%"></i></div></td><td>' + (ideal > 0 ? '%' + Math.min(100, Math.round(100 * g / ideal)) : '') + '</td></tr>';
+      });
+      h += '</table><div style="font-size:20px;color:var(--soluk);margin-top:10px">“Veri yok”, yapılmadı demek değildir; o aktivite uygulamada kaydedilmiyor. Oran %100 ile sınırlı.</div>';
+      el.innerHTML = '<div class="sl">' + h + '</div>';
+    }).catch(function () { if (H.adim[H.a] === A) el.innerHTML = '<div class="sl"><div class="yuk">Danışman Takip verisi alınamadı. Boşlukla geçebilirsiniz.</div></div>'; });
+  }
   function aynaSlayt(A, q, el, b) {
     var rows = q.satirlar.filter(satirAktif), l = [];
     rows.forEach(function (r) { l = l.concat(ids(r.i), ids(r.g)); }); if (q.kaynak && idAktif(q.kaynak)) l.push(q.kaynak);
