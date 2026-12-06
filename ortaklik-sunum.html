@@ -258,6 +258,7 @@ addEventListener('keydown',function(e){if($('#pinmod').style.display==='grid')re
  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next()}
  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+ else if(e.key==='r'||e.key==='R'){if(!DEMO)askPin().then(function(){return api({islem:'yeniOturum',pin:PIN})}).then(function(r){status(r&&r.ok?'✓ Anket sıfırlandı (eski oylar silinmedi, yeni oturum başladı)':'⚠ '+((r&&r.error)||'Sıfırlanamadı'),!(r&&r.ok));setTimeout(function(){status('')},4000)})}
  else if(e.key==='n'||e.key==='N'){var n=$('#notes');n.style.display=n.style.display==='block'?'none':'block';notesUpdate()}
  else if(e.key==='Home')go(0,0);else if(e.key==='End')go(slides.length-1,0)});
 $('#deck').addEventListener('click',function(e){if(SRV)return;next()});
