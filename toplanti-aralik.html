@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aralık Ofis Toplantısı · RE/MAX Doğuş</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}#b{display:none}</style></head><body>
+<!-- Tek sunum: 1) Farkındalık hikâyesi + canlı anket + taahhüt (ortaklik-sunum.html)  2) Aralık verileri (toplanti-aralik-veri.html).
+     Canlı anket için bu sayfayı ?canli=1 ile aç. F = tam ekran. -->
+<iframe id="a" allow="fullscreen"></iframe><iframe id="b" allow="fullscreen"></iframe>
+<script>
+var A=document.getElementById('a'),B=document.getElementById('b'),q=location.search||'';
+var cb='cb='+Date.now();
+A.src='ortaklik-sunum.html'+(q?q+'&':'?')+cb; B.src='toplanti-aralik-veri.html?'+cb;
+function foc(f){try{f.contentWindow.focus()}catch(e){}}
+A.onload=function(){foc(A)};
+addEventListener('message',function(e){
+  if(e.data==='ort-next'){A.style.display='none';B.style.display='block';foc(B)}
+  else if(e.data==='dek-prev'){B.style.display='none';A.style.display='block';foc(A)}
+});
+addEventListener('click',function(){foc(B.style.display==='block'?B:A)});
+</script></body></html>
