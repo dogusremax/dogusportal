@@ -1,0 +1,16 @@
+name: Hafta sıralama oku (geçici)
+on:
+  push:
+    branches: [claude/project-thread-2ynw1r]
+    paths: [".github/workflows/hafta-siralama.yml"]
+permissions:
+  contents: read
+jobs:
+  oku:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sL "https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec?action=haftalik&hafta=2026-11-30&k=dogus-performans" | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)
+          for r in d['siralama']: print('SIRA',r['id'],r['puan'])"
