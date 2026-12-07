@@ -28,6 +28,37 @@ nav.mn a{text-decoration:none;color:var(--ant)}nav.mn a:hover{color:var(--ink)}
 @media(min-width:980px){nav.mn{display:flex}}
 .hdr-cta{margin-left:auto;font:600 14px Archivo,sans-serif;text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:8px 16px}
 @media(min-width:980px){.hdr-cta{margin-left:10px}}
+.hp2{position:relative;background:var(--ink);color:#fff;overflow:hidden}
+.hp2 .in{display:grid;gap:10px;align-items:end;padding-top:26px}
+@media(min-width:900px){.hp2 .in{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;min-height:min(86vh,780px);padding-top:40px}}
+.hp2 .tx{padding:0 0 44px;order:2}@media(min-width:900px){.hp2 .tx{order:1;padding:0 0 72px}}
+.hp2 .pt{order:1;position:relative;display:flex;justify-content:center;align-items:flex-end;height:min(64vh,520px)}
+@media(min-width:900px){.hp2 .pt{order:2;height:auto;align-self:stretch}}
+.hp2 .arch{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(86%,440px);height:88%;border-radius:240px 240px 0 0;background:linear-gradient(180deg,#183a66 0%,#10294a 100%);border:1px solid rgba(255,255,255,.10)}
+.hp2 .arch::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--acc)}
+.hp2 .pt img{position:relative;height:100%;max-height:640px;width:auto;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 24px 40px rgba(0,0,0,.35))}
+.hp2 .plate{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#fff;color:var(--ink);font:700 12px/1 Archivo,sans-serif;letter-spacing:.18em;padding:10px 14px;white-space:nowrap;border-left:3px solid var(--acc)}
+.hp2 h1{font-size:clamp(48px,9vw,104px);line-height:.92;letter-spacing:-.025em;font-weight:800;margin:14px 0 14px}
+.hp2 .slg{font:600 clamp(18px,2.4vw,25px)/1.25 Archivo,sans-serif;margin:0 0 8px}
+.hp2 .alt{color:#cfd7e4;max-width:560px;margin:0 0 26px;font-size:17px}
+.cred{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 0;color:#aebbd0;font-size:13.5px}
+.cred span::before{content:"";display:inline-block;width:6px;height:6px;background:var(--acc);margin-right:8px;vertical-align:2px}
+.strip{position:relative;z-index:2;margin-top:-1px;background:#fff}
+.strip .box{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ln);border-top:0;background:#fff}
+@media(min-width:900px){.strip .box{grid-template-columns:repeat(4,1fr)}}
+.strip .box div{padding:22px 20px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.strip b{display:block;font:800 clamp(30px,4.4vw,44px)/1 Archivo,sans-serif;letter-spacing:-.03em}
+.strip span{font-size:14px;color:var(--mut)}
+.sv{display:grid;gap:1px;background:var(--ln);border:1px solid var(--ln)}@media(min-width:860px){.sv{grid-template-columns:repeat(2,1fr)}}
+.sv div{background:#fff;padding:26px 24px;display:flex;flex-direction:column}
+.sv i{font:700 13px Archivo,sans-serif;font-style:normal;color:var(--acc);letter-spacing:.12em}
+.sv b{font:800 23px/1.15 Archivo,sans-serif;letter-spacing:-.01em;margin:8px 0 8px}.sv p{margin:0 0 16px;color:var(--ant);flex:1}
+.sv button{align-self:flex-start;font:600 14px Archivo,sans-serif;background:none;border:0;border-bottom:1px solid var(--ink);padding:0 0 2px;cursor:pointer;color:var(--ink)}
+.of{display:grid;gap:0;border:1px solid var(--ln)}@media(min-width:860px){.of{grid-template-columns:1fr 1fr}}
+.of .ph{min-height:260px;background:var(--soft)}.of .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.of .c{padding:28px 26px}.of b{font:800 26px/1.1 Archivo,sans-serif;display:block;margin:6px 0 10px}
+.fwa{position:fixed;right:22px;bottom:22px;z-index:25;width:56px;height:56px;border-radius:50%;background:#1f9e57;display:none;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+@media(min-width:980px){.fwa{display:grid}}
 .hero{position:relative;background:var(--ink);color:#fff;overflow:hidden}
 .hero .med{position:absolute;inset:0}
 .hero .med img,.hero .med video{width:100%;height:100%;object-fit:cover;object-position:center 22%;filter:saturate(.9)}
@@ -160,7 +191,7 @@ function ciz(){
   const deg=(S.bolgeler||[]).find(b=>b.degerleme);
   const tel=String(il.telefon||'').replace(/\D/g,''),telH=tel?'tel:+'+(tel.startsWith('0')?'9'+tel:tel):'',wa=String(il.whatsapp||'').replace(/\D/g,'');
   const sosyal=[['Instagram',so.instagram],['Facebook',so.facebook],['LinkedIn',so.linkedin],['YouTube',so.youtube],['TikTok',so.tiktok]].filter(x=>ok(x[1]));
-  const menu=[[S.hakkimda.length,'#hakkimda','Hakkımda'],[S.ekip.length,'#ekip','Ekibim'],[S.basarilar.length,'#basarilar','Başarılar'],[S.galeri.length,'#galeri','Galeri'],[S.bolgeler.length,'#bolgeler','Bölgeler'],[S.yatirim.length,'#yatirim','Yatırım'],[1,'#iletisim','İletişim']].filter(x=>x[0]);
+  const menu=[[S.hakkimda.length,'#hakkimda','Hakkımda'],[(S.hizmetler||[]).length,'#hizmetler','Hizmetler'],[S.ekip.length,'#ekip','Ekibim'],[S.basarilar.length,'#basarilar','Başarılar'],[S.galeri.length,'#galeri','Galeri'],[S.bolgeler.length,'#bolgeler','Bölgeler'],[S.yatirim.length,'#yatirim','Yatırım'],[1,'#iletisim','İletişim']].filter(x=>x[0]);
   const qk=[deg?`<a class="p" href="${esc(deg.degerleme)}${UTM?'?'+new URLSearchParams({utm_source:Q.get('utm_source')||'umuttokkus',utm_medium:Q.get('utm_medium')||'site'}):''}">Dairemin Değerini Öğren<span class="ar">→</span></a>`:`<button class="p" data-konu="deger">Dairemin Değerini Öğren<span class="ar">→</span></button>`,
     `<button data-konu="satmak">Gayrimenkulümü Satmak İstiyorum<span class="ar">→</span></button>`,`<button data-konu="kiralamak">Gayrimenkulümü Kiraya Vermek İstiyorum<span class="ar">→</span></button>`,
     `<button data-konu="yatirim">Yatırım Yapmak İstiyorum<span class="ar">→</span></button>`,`<button data-konu="gorusme">Benimle Görüşün<span class="ar">→</span></button>`,
@@ -170,12 +201,19 @@ function ciz(){
   <header class="top"><div class="in"><a class="wm" href="#">${esc(g.ad)}<small>${esc(g.unvan)}</small></a>
    <nav class="mn">${menu.map(m=>`<a href="${m[1]}">${m[2]}</a>`).join('')}</nav><a class="hdr-cta" href="#iletisim" data-konu="gorusme">Randevu</a></div></header>
   <div class="pg on" id="pg-ana">
-  <section class="hero"><div class="med">${ok(g.heroVideo)&&/\.(mp4|webm)(\?|$)/i.test(g.heroVideo)?`<video src="${esc(g.heroVideo)}" ${ok(g.heroFoto)?`poster="${esc(g.heroFoto)}"`:''} autoplay muted loop playsinline></video>`:ok(g.heroFoto)?`<img src="${esc(g.heroFoto)}" alt="" onerror="this.remove()">`:''}</div>
+  ${g.heroTip!=='kapak'?`<section class="hp2"><div class="in">
+   <div class="tx"><div class="kicker">${esc(g.unvan)}</div><h1>${esc(g.ad).replace(' ','<br>')}</h1><p class="slg">${esc(g.slogan)}</p><p class="alt">${esc(g.alt)}</p>
+    <div class="qk">${qk}</div>${(S.uzmanlik||[]).length?`<div class="cred">${S.uzmanlik.map(u=>`<span>${esc(u)}</span>`).join('')}</div>`:''}${sosyal.length?`<div class="soc">${sosyal.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join('')}</div>`:''}</div>
+   <div class="pt"><div class="arch"></div>${ok(g.heroFoto)?`<img src="${esc(g.heroFoto)}" alt="${esc(g.ad)}" onerror="this.remove()">`:''}<div class="plate">RE/MAX DOĞUŞ</div></div></div></section>`
+  :`<section class="hero"><div class="med">${ok(g.heroVideo)&&/\.(mp4|webm)(\?|$)/i.test(g.heroVideo)?`<video src="${esc(g.heroVideo)}" ${ok(g.heroFoto)?`poster="${esc(g.heroFoto)}"`:''} autoplay muted loop playsinline></video>`:ok(g.heroFoto)?`<img src="${esc(g.heroFoto)}" alt="" onerror="this.remove()">`:''}</div>
    <div class="in">${ok(g.heroFoto)||ok(g.heroVideo)?'':'<div class="mono">UT</div>'}
     <div class="kicker">${esc(g.unvan)}</div><h1>${esc(g.ad).replace(' ','<br>')}</h1><p class="slg">${esc(g.slogan)}</p><p class="alt">${esc(g.alt)}</p>
-    <div class="qk">${qk}</div>${sosyal.length?`<div class="soc">${sosyal.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join('')}</div>`:''}</div></section>
+    <div class="qk">${qk}</div>${sosyal.length?`<div class="soc">${sosyal.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join('')}</div>`:''}</div></section>`}
 
-  ${S.rakamlar.length?`<section class="s dk"><div class="in"><div class="nums">${S.rakamlar.map(r=>`<div><b>${esc(r.deger)}</b><span>${esc(r.etiket)}</span></div>`).join('')}</div></div></section>`:''}
+  ${S.rakamlar.length?`<div class="strip"><div class="in"><div class="box">${S.rakamlar.map(r=>`<div><b>${esc(r.deger)}</b><span>${esc(r.etiket)}</span></div>`).join('')}</div></div></div>`:''}
+
+  ${(S.hizmetler||[]).length?`<section class="s" id="hizmetler"><div class="in"><div class="sh"><div><div class="kicker">Hizmetler</div><h2>Ne yapıyoruz?</h2></div></div>
+   <div class="sv">${S.hizmetler.map((h,i)=>`<div><i>${String(i+1).padStart(2,'0')}</i><b>${esc(h.baslik)}</b><p>${esc(h.metin)}</p>${h.konu?`<button data-konu="${esc(h.konu)}">${esc(h.buton||'Bilgi al')} →</button>`:''}</div>`).join('')}</div></div></section>`:''}
 
   ${S.hakkimda.length?`<section class="s" id="hakkimda"><div class="in ab">
    <div>${ok(S.hakkimdaFoto||g.heroFoto)?`<div class="ph"><img src="${esc(S.hakkimdaFoto||g.heroFoto)}" alt="Umut Tokkuş" loading="lazy"></div>`:''}</div>
@@ -183,7 +221,7 @@ function ciz(){
     <div class="ch">${S.hakkimda.map((h,i)=>`<details ${i===0?'open':''}><summary>${esc(h.baslik)}</summary><div class="tx">${esc(h.metin)}${ok(h.foto)?`<img src="${esc(h.foto)}" alt="" loading="lazy">`:''}</div></details>`).join('')}</div></div></div></section>`:''}
 
   ${S.bolgeler.length?`<section class="s" id="bolgeler"><div class="in"><div class="sh"><div><div class="kicker">Bölgesel uzmanlık</div><h2>Bildiğimiz sokaklar.</h2></div></div>
-   <div class="rg">${S.bolgeler.map(b=>`<a href="${esc(b.degerleme||b.alan)}" ${ok(b.alan)?'':''}>${ok(b.foto)?`<img src="${esc(b.foto)}" alt="" loading="lazy">`:''}<div class="c"><b>${esc(b.ad)}</b><p>${esc(b.aciklama)}</p><u>${b.degerleme?'Ücretsiz değerleme':'Siteye git'} →</u></div></a>`).join('')}</div></div></section>`:''}
+   <div class="rg" ${S.bolgeler.length===1?'style="grid-template-columns:1fr"':''}>${S.bolgeler.map(b=>`<a href="${esc(b.degerleme||b.alan)}" ${ok(b.alan)?'':''}>${ok(b.foto)?`<img src="${esc(b.foto)}" alt="" loading="lazy">`:''}<div class="c"><b>${esc(b.ad)}</b><p>${esc(b.aciklama)}</p><u>${b.degerleme?'Ücretsiz değerleme':'Siteye git'} →</u></div></a>`).join('')}</div></div></section>`:''}
 
   ${S.ekip.length?`<section class="s" id="ekip"><div class="in"><div class="sh"><div><div class="kicker">RE/MAX Doğuş</div><h2>Ekibim</h2></div></div>
    <div class="tm">${S.ekip.map(d=>`<a href="#ekip/${esc(d.id)}"><div class="ph">${ok(d.foto)?`<img src="${esc(d.foto)}" alt="${esc(d.ad)}" loading="lazy">`:''}</div><b>${esc(d.ad)}</b><span>${esc([d.unvan,d.bolge].filter(Boolean).join(' · '))}</span></a>`).join('')}</div>
@@ -201,6 +239,12 @@ function ciz(){
 
   ${S.yorumlar.length?`<section class="s"><div class="in"><div class="sh"><div><div class="kicker">Müşterilerimiz</div><h2>Bizim için söyledikleri</h2></div></div>
    <div class="rv">${S.yorumlar.map(r=>`<blockquote>${esc(r.metin)}<cite>${esc(r.ad)}${r.kaynak?' · '+esc(r.kaynak):''}</cite></blockquote>`).join('')}</div></div></section>`:''}
+
+  ${S.ofisGoster!==false?`<section class="s" id="ofis"><div class="in"><div class="of"><div class="ph">${ok(g.ofisFoto)?`<img src="${esc(g.ofisFoto)}" alt="RE/MAX Doğuş ofisi" loading="lazy" onerror="this.remove()">`:''}</div>
+   <div class="c"><div class="kicker" style="color:var(--mut)">Ofisimiz</div><b>RE/MAX Doğuş</b><p style="color:var(--ant);margin:0 0 16px">${esc(il.adres||'')}</p>
+    ${S.ofisMetin?`<p style="color:var(--ant);white-space:pre-line">${esc(S.ofisMetin)}</p>`:''}
+    <a class="btn l" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('RE/MAX Doğuş '+(il.adres||''))}" target="_blank" rel="noopener">Yol tarifi</a>
+    ${ok(S.yorumLink)?` <a class="btn l" href="${esc(S.yorumLink)}" target="_blank" rel="noopener" style="margin-left:6px">Google yorumları</a>`:''}</div></div></div></section>`:''}
 
   <section class="s" id="iletisim"><div class="in ct">
    <div><div class="kicker">İletişim</div><h2 style="margin-bottom:22px">Konuşalım.</h2>
@@ -226,6 +270,7 @@ function ciz(){
   </div>
   <div class="pg" id="pg-alt"></div>
   <footer><div class="in"><div class="wm">${esc(g.ad)}<small style="color:#8c9ab0">${esc(g.unvan)}</small></div><p style="margin-top:14px">RE/MAX Doğuş · UMT GROUP Gayrimenkul Yatırım Danışmanlık · ${esc(il.adres||'')}<br>Her RE/MAX ofisi bağımsız olarak sahiplenilir ve işletilir.</p></div></footer>
+  ${wa?`<a class="fwa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.1.3.6 1.1 1.4 1.8 1 .9 1.8 1.1 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>`:''}
   <div class="bar">${telH?`<a href="${telH}">Ara</a>`:'<span></span>'}${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:'<span></span>'}<a class="p" href="#iletisim" data-konu="gorusme">Randevu</a></div>`;
 }
 
