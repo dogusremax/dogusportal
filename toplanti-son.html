@@ -231,7 +231,7 @@ body.editing [data-k] { outline: 2px dashed rgba(232,194,110,.6); outline-offset
   <div class="foot"><span>RE/MAX Doğuş · 2026 son toplantı</span><span class="pg"></span></div>
 </section>
 
-<section class="slide" data-title="Sosyal Medya Birincileri" data-notes="<b>Sosyal medya:</b> @remaxdogus etiketinden otomatik sayılan içerik ve story/post paylaşımları, Danışman Takip puanıyla. Ofis paylaşımlarını tekrar paylaşmak puan getirmez.">
+<section class="slide" data-title="Sosyal Medya Birincileri" data-notes="<b>Sosyal medya:</b> Kasım ayının sosyal medya birincileri broker seçimidir.">
   <div class="grid-bg"></div>
   <div class="logo" data-logo></div>
   <div class="pad">
@@ -239,7 +239,7 @@ body.editing [data-k] { outline: 2px dashed rgba(232,194,110,.6); outline-offset
     <h2 class="title a" style="--d:.15"><span data-month-label>Kasım</span> ayının <em>sosyal medya</em> birincileri</h2>
     <div class="podium" id="podSosyal"></div>
   </div>
-  <div class="foot"><span>Kaynak: Danışman Takip · @remaxdogus etiketi (içerik 6 p, story/post 1 p)</span><span class="pg"></span></div>
+  <div class="foot"><span></span><span class="pg"></span></div>
 </section>
 
 <section class="slide" data-title="Müşteri Memnuniyeti Birincileri" data-notes="<b>Müşteri memnuniyeti:</b> Ay içinde danışmanın adıyla gelen Google yorumları.">
@@ -642,7 +642,8 @@ function renderData() {
   kursu('podMemnun', ilk3(yor, C).filter(function(x, i, a) { return x.n === a[0].n; }), function(t) { var o = yN[t.c.id] ? yild[t.c.id] / yN[t.c.id] : 0; return B(t.n) + ' yorum' + (o ? ' · ' + o.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' ★' : ''); }, monthName + ' ayında danışmanla eşleşen Google yorumu yok.');
   var SMP = { sosyal_medya: 6, sosyal_medya_ortak: 3, story: 1, story_ortak: 0.5 }, sm = {}, smAdet = {};
   acts.forEach(function(a) { if (SMP[a.type] == null) return; sm[a.consultantId] = (sm[a.consultantId] || 0) + SMP[a.type]; smAdet[a.consultantId] = (smAdet[a.consultantId] || 0) + 1; });
-  kursu('podSosyal', ilk3(sm, C), function(t) { return B(Math.round(t.n * 10) / 10) + ' puan · ' + smAdet[t.c.id] + ' paylaşım'; }, monthName + ' ayında sosyal medya kaydı yok.');
+  var smTop = Object.keys(C).map(function(id) { return C[id]; }).filter(function(c) { return /^(Gamze Yetkin|İrem Aleyna Tetik)/i.test(String(c.name).trim()) && !c.isAdmin; }).map(function(c) { return { c: c, n: 1 }; }); /* Umut'un takdiri: İrem ve Gamze birlikte 1. */
+  kursu('podSosyal', smTop, function() { return ''; }, monthName + ' ayında sosyal medya birincisi belirlenmedi.');
 
 
   /* --- Tekil birinciler + yıl özeti (son toplantı) --- */
