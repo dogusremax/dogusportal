@@ -343,6 +343,17 @@ body.editing [data-k] { outline: 2px dashed rgba(232,194,110,.6); outline-offset
   <div class="foot"><span>RE/MAX Doğuş · 2026 son toplantı</span><span class="pg"></span></div>
 </section>
 
+<section class="slide" data-title="Danışman Takip Ortalamaları" data-notes="<b>Ortalamalar:</b> Kasım ayında Danışman Takip'e girilen aktivitelerin danışman başına ortalaması. Hepimiz aynı ölçüyle bakıyoruz.">
+  <div class="grid-bg"></div>
+  <div class="logo" data-logo></div>
+  <div class="pad">
+    <div class="kicker a">Danışman Takip · <span data-month-label>Kasım</span></div>
+    <h2 class="title a" style="--d:.15;font-size:58px;max-width:1400px">Biz <em>neredeyiz?</em> Danışman başına ortalama</h2>
+    <div id="avgSub" class="sub a" style="--d:.3;margin-top:10px;font-size:20px"></div>
+    <div id="avgChart" style="margin-top:22px;display:flex;flex-direction:column;gap:9px"></div>
+  </div>
+  <div class="foot"><span>Kaynak: Danışman Takip · aktivite sayısı ÷ danışman sayısı</span><span class="pg"></span></div>
+</section>
 <section class="slide" data-title="Biz Neredeyiz" data-notes="<b>Biz neredeyiz:</b> 2026 yılı kapanışları, aylara göre. Rakamlar Kapanış Formundan canlı geliyor.">
   <div class="grid-bg"></div>
   <div class="logo" data-logo></div>
@@ -383,7 +394,7 @@ body.editing [data-k] { outline: 2px dashed rgba(232,194,110,.6); outline-offset
 
 </div></div>
 
-<div id="nav"><button onclick="go(-1)">‹</button><span id="pn">1 / 16</span><button onclick="go(1)">›</button><button onclick="toggleNotes()" title="Notlar (N)">Notlar</button><button onclick="toggleFs()" title="Tam ekran (F)">⛶</button></div>
+<div id="nav"><button onclick="go(-1)">‹</button><span id="pn">1 / 17</span><button onclick="go(1)">›</button><button onclick="toggleNotes()" title="Notlar (N)">Notlar</button><button onclick="toggleFs()" title="Tam ekran (F)">⛶</button></div>
 <div id="notes"></div>
 <div id="status">Veriler yükleniyor…</div>
 <div id="hint"></div>
@@ -667,6 +678,22 @@ function renderData() {
   var yl = list.filter(function(c) { return String(c.date || '').slice(0, 4) === MONTH.slice(0, 4) && String(c.date || '').slice(0, 7) <= MONTH; });
   setCount('y_total', yl.length); setCount('y_sat', yl.filter(function(c) { return c.tur === 'Satılık'; }).length); setCount('y_kir', yl.filter(function(c) { return c.tur === 'Kiralık'; }).length);
   setCount('y_hb', yl.reduce(function(s2, c) { return s2 + (+c.toplamHB || 0); }, 0), 'tl');
+
+  /* --- Danışman başına aylık ortalamalar --- */
+  (function() {
+    var LB = { fzbo: 'FSBO araması', etki: 'Etki çevresi araması', sunum1: '1. sunum', sunum2: '2. sunum', yetki: 'Alınan yetki', gosterim: 'Yer gösterme', gosterim_imza: 'Yer gösterme imzası', kapora: 'Kapora', sosyal_medya: 'Sosyal medya içeriği', story: 'Story', egitim: 'Eğitim', brosur: 'Broşür', emlak_nobet: 'Emlak Konut nöbeti', musteri_kayit: 'Yeni müşteri kaydı', musteri_not: 'Müşteri takip notu' };
+    var act = {}; acts.forEach(function(a) { act[a.consultantId] = 1; }); var kat = people.filter(function(c) { return act[c.id]; }), n = kat.length || 1, tot = {};
+    acts.forEach(function(a) { if (LB[a.type] && kat.some(function(c) { return c.id === a.consultantId; })) tot[a.type] = (tot[a.type] || 0) + 1; });
+    var rows = Object.keys(tot).map(function(t) { return { t: t, v: tot[t] / n, all: tot[t] }; }).sort(function(a, b) { return b.v - a.v; }).slice(0, 10);
+    var mx = Math.max.apply(null, rows.map(function(r) { return r.v; }).concat([1]));
+    document.getElementById('avgSub').textContent = n + ' danışmanın ' + monthName + ' ayı ortalaması: Danışman Takip\'e girilen aktivite sayısı ÷ kaydı olan danışman';
+    document.getElementById('avgChart').innerHTML = rows.length ? rows.map(function(r, i) {
+      return '<div class="a l" style="--d:' + (0.35 + i * 0.07).toFixed(2) + ';display:flex;align-items:center;gap:18px">' +
+        '<div style="width:300px;font-size:21px;font-weight:700">' + esc(LB[r.t]) + '</div>' +
+        '<div style="flex:1;height:30px;background:rgba(255,255,255,.06);border-radius:9px;overflow:hidden"><div class="bar-fill" style="--w:' + Math.max(2, r.v / mx * 100).toFixed(1) + '%;--d:' + (0.5 + i * 0.07).toFixed(2) + ';height:100%;background:' + (i === 0 ? 'linear-gradient(90deg,#e8c26e,#f5dc9c)' : i < 3 ? 'linear-gradient(90deg,#e11b22,#ff6a6f)' : 'linear-gradient(90deg,#1a5bd6,#5b8cff)') + '"></div></div>' +
+        '<div style="width:230px;font-size:34px;font-weight:900;font-variant-numeric:tabular-nums"><span data-count="' + (Math.round(r.v * 10) / 10) + '" data-fmt="m1">0</span><span style="font-size:14px;color:var(--mute);font-weight:600"> / kişi · toplam ' + r.all + '</span></div></div>';
+    }).join('') : '<div class="empty">' + (DATA ? monthName + ' ayında aktivite kaydı yok.' : 'Veri bekleniyor…') + '</div>';
+  })();
   /* --- 2026 aylık satılık / kiralık --- */
   var year = MONTH.slice(0, 4), lastM = +MONTH.slice(5, 7), series = [];
   for (var m = 1; m <= lastM; m++) {
