@@ -275,16 +275,6 @@ body.editing [data-k] { outline: 2px dashed rgba(232,194,110,.6); outline-offset
   <div class="foot"><span>Kaynak: Kapanış Formu · satılık + kiralık kapanış sayısı</span><span class="pg"></span></div>
 </section>
 
-<section class="slide" data-title="Ciro Birincileri" data-notes="<b>Ciro:</b> Ayın brüt hizmet bedeli. Ortak işlemlerde bedel ortaklar arasında eşit bölünür.">
-  <div class="grid-bg"></div>
-  <div class="logo" data-logo></div>
-  <div class="pad">
-    <div class="kicker a">Ciro</div>
-    <h2 class="title a" style="--d:.15"><span data-month-label>Kasım</span> ayının <em>ciro</em> 1., 2. ve 3.'sü</h2>
-    <div class="podium" id="podCiro"></div>
-  </div>
-  <div class="foot"><span>Kaynak: Kapanış Formu · brüt hizmet bedeli, ortak işlemde eşit pay</span><span class="pg"></span></div>
-</section>
 <section class="slide" data-title="Ciro 3" data-konfeti="1" data-notes="<b>Ciro 3.sü:</b> Alkışla, sahneye davet et.">
   <div class="grid-bg"></div>
   <div class="orb" style="width:600px;height:600px;background:#e8c26e;left:50%;top:50%;margin:-300px 0 0 -300px;opacity:.12"></div>
@@ -393,7 +383,7 @@ body.editing [data-k] { outline: 2px dashed rgba(232,194,110,.6); outline-offset
 
 </div></div>
 
-<div id="nav"><button onclick="go(-1)">‹</button><span id="pn">1 / 17</span><button onclick="go(1)">›</button><button onclick="toggleNotes()" title="Notlar (N)">Notlar</button><button onclick="toggleFs()" title="Tam ekran (F)">⛶</button></div>
+<div id="nav"><button onclick="go(-1)">‹</button><span id="pn">1 / 16</span><button onclick="go(1)">›</button><button onclick="toggleNotes()" title="Notlar (N)">Notlar</button><button onclick="toggleFs()" title="Tam ekran (F)">⛶</button></div>
 <div id="notes"></div>
 <div id="status">Veriler yükleniyor…</div>
 <div id="hint"></div>
@@ -619,7 +609,7 @@ function renderData() {
   var ortakSay = {}; ayKap.forEach(function(c) { var o = c.originalId || c.id; ortakSay[o] = (ortakSay[o] || 0) + 1; });
   var ciro = {}, islem = {};
   ayKap.forEach(function(c) { var o = c.originalId || c.id; ciro[c.consultantId] = (ciro[c.consultantId] || 0) + (+c.toplamHB || 0) / ortakSay[o]; islem[c.consultantId] = (islem[c.consultantId] || 0) + 1; });
-  kursu('podCiro', ilk3(ciro, C), function(t) { return B(fmtTL(t.n)); }, monthName + ' ayında kapanış bulunamadı.');
+  kursu('podCiro', ilk3(ciro, C), function(t) { return ''; }, monthName + ' ayında kapanış bulunamadı.');
   kursu('podIslem', ilk3(islem, C), function(t) { return B(t.n) + ' işlem'; }, monthName + ' ayında kapanış bulunamadı.');
 
   /* --- Ciro 3. / 2. / 1. kutlama sayfaları (eşitlik aynı sayfada) --- */
@@ -633,8 +623,7 @@ function renderData() {
       el.innerHTML = '<div class="a z" style="--d:.3;display:flex;align-items:center;gap:' + (g.length > 1 ? 50 : 80) + 'px">' +
         '<div style="display:flex;gap:30px">' + g.map(function(x) { return av(x.c, sz, 'border:9px solid var(--gold);box-shadow:0 0 0 20px rgba(232,194,110,.12),0 30px 80px rgba(0,0,0,.5);'); }).join('') + '</div>' +
         '<div><div style="font-size:' + (g.length > 1 ? 56 : 80) + 'px;font-weight:900;line-height:1.1">' + g.map(function(x) { return esc(x.c.name); }).join('<br>') + '</div>' +
-        '<div style="margin-top:20px"><b class="gold" style="font-size:96px;font-weight:900" data-count="' + g[0].n + '" data-fmt="tl">₺0</b></div>' +
-        '<div style="margin-top:6px;font-size:28px;color:var(--mute)">' + g.map(function(x) { return x.k + ' işlem'; }).join(' · ') + (g.length > 1 ? ' · berabere' : '') + '</div></div></div>';
+        '</div></div>';
     });
   })();
   var yor = {}, yild = {};
