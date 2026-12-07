@@ -984,9 +984,21 @@ function fkCiz(){const L=$('fListe');if(!FK){L.innerHTML='<div class="load">Yük
      <label class="fld"><span>A şablonu %</span><input type="number" min="0" max="100" id="fkAb" value="${a.ab}"></label>
      <label class="fld f"><span>Şablon A ({hitap}, {link})</span><textarea id="fkSA" rows="7">${esc(a.sablon.A)}</textarea></label>
      <label class="fld f"><span>Şablon B ({proje}, {link})</span><textarea id="fkSB" rows="6">${esc(a.sablon.B)}</textarea></label></div>
-    <button class="btn k" data-fkayarkaydet style="margin-top:8px">Kaydet</button></details></div>
+    <button class="btn k" data-fkayarkaydet style="margin-top:8px">Kaydet</button></details>
+   <details data-fkprojeac><summary style="cursor:pointer;font-weight:600">Yeni Fikirtepe Burada · projeler${p.hizli&&p.hizli.toplam!=null?` <span class="mut" style="font-weight:500">(hızlı analiz: bugün ${p.hizli.bugun}, toplam ${p.hizli.toplam}, yetersiz veri ${p.hizli.yetersiz})</span>`:''}</summary><div id="fkProjeler" style="margin-top:10px"><div class="load">Yükleniyor…</div></div></details></div>
   ${FK.sayfalar.length?`<div class="tl">${FK.sayfalar.map(x=>`<button class="tr" data-fkkart="${esc(x.id)}"><span><b>${esc(x.site||x.baslik)}</b><small>${esc([x.kaynak==='Başvuru'?'Başvuru':'FSBO',x.hitap,x.oda,x.fiyat?x.fiyat.toLocaleString('tr-TR')+' TL':'',x.niyet].filter(Boolean).join(' · '))}</small></span><span class="tm">${esc(FK_IZIN[x.izin]||x.izin)} · ${x.ziyaret} görüntülenme · ilgi ${x.puan} (${FK_KAT(x.puan)})</span><span class="dr ${x.puan>=70?'Yeni':''}">${esc(x.durum==='Aktif'?x.kazanim:x.durum)}</span></button>`).join('')}</div>`
    :'<div class="empty">Henüz satış takip sayfası yok. Bir FSBO kaydını açıp “Satış takip sayfası hazırla”ya basın.</div>'}`}
+let FKP=null;
+async function fkProjeCiz(){const L=$('fkProjeler');if(!L)return;const j=await fkApi('fkProjeListe');if(!j.ok){L.innerHTML=esc(j.hata);return}FKP=j;
+  L.innerHTML=`<p class="note" style="margin:0 0 8px">Yalnız aktif projeler değerleme sayfasında görünür. Takma adlar ilan başlıklarında projeyi tanımak için kullanılır.</p><div style="display:grid;gap:8px">${j.projeler.map(x=>`<div class="box" style="display:grid;gap:8px;padding:12px">
+   <div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${esc(x.Ad)}</b><span class="mut" style="font-size:13px">${j.kullanim[x.Id]||0} kayıt</span><button class="btn sm ${x.Aktif==='evet'?'k':''}" data-fkpaktif="${esc(x.Id)}">${x.Aktif==='evet'?'Aktif':'Pasif'}</button></div>
+   <div class="frm"><label class="fld"><span>Ad</span><input data-fkp="${esc(x.Id)}.ad" value="${esc(x.Ad)}"></label><label class="fld"><span>Takma adlar</span><input data-fkp="${esc(x.Id)}.takma" value="${esc(x.Takma)}"></label>
+    <label class="fld"><span>m² aralığı</span><input data-fkp="${esc(x.Id)}.m2Min" value="${esc(x.M2Min)}" placeholder="en az" style="width:48%"> <input data-fkp="${esc(x.Id)}.m2Max" value="${esc(x.M2Max)}" placeholder="en çok" style="width:48%"></label>
+    <label class="fld"><span>Daire tipleri</span><input data-fkp="${esc(x.Id)}.tipler" value="${esc(x.Tipler)}"></label><label class="fld"><span>Bloklar</span><input data-fkp="${esc(x.Id)}.bloklar" value="${esc(x.Bloklar)}"></label>
+    <label class="fld"><span>Fotoğraf (https bağlantısı)</span><input data-fkp="${esc(x.Id)}.foto" value="${esc(x.Foto)}"></label></div>
+   <button class="btn sm" data-fkpkaydet="${esc(x.Id)}">Kaydet</button></div>`).join('')}</div>
+   <button class="btn" data-fkpyeni style="margin-top:10px">+ Proje ekle</button>`}
+async function fkProjeKaydet(id,ek){const o=Object.assign({id},ek||{});document.querySelectorAll(`[data-fkp^="${id}."]`).forEach(i=>o[i.dataset.fkp.split('.')[1]]=i.value);const j=await fkApi('fkProjeKaydet',{proje:o});toast(j.ok?'Kaydedildi':j.hata);if(j.ok)fkProjeCiz()}
 async function fkKart(id){sheet('<div class="load">Yükleniyor…</div>');const j=await fkApi('fkKayit',{id});if(!j.ok)return sheet(`<p>${esc(j.hata)}</p><button class="btn w" data-x>Kapat</button>`);FKA=j.sayfa;fkKartCiz()}
 function fkKartCiz(){const x=FKA,a=x.analiz||{},tl=n=>n?Number(n).toLocaleString('tr-TR')+' TL':'—';
   sheet(`<h3>${esc(x.site||x.baslik)}</h3><p class="note" style="margin-top:-6px">${esc([x.hitap,x.oda,x.m2?x.m2+' m²':'',tl(x.fiyat)].filter(Boolean).join(' · '))}<br>
@@ -1175,6 +1187,10 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
   if(b=t.closest('[data-fkizin]')){const id=b.dataset.fkizin;const j=await fApi('kazanim_izin_onizle',{id});if(!j.ok)return toast(j.hata);const deneme=FV.mod==='deneme';
     $('fkIzinOnz').innerHTML=`<div class="box" style="margin-top:10px;white-space:pre-wrap;font-size:14px">${esc(j.metin)}<div style="display:flex;gap:6px;margin-top:8px">${j.butonlar.map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div></div><p class="note">${deneme?'Deneme modu: mesaj sizin numaranıza gider.':'Mesaj 0216 315 15 15’ten mülk sahibine gider.'} Cevapsız kalırsa takip mesajı gitmez.</p><button class="btn k" data-fkizingonder="${esc(id)}">Gönder</button>`;return}
   if(b=t.closest('[data-fkizingonder]')){const id=b.dataset.fkizingonder;if(!confirm(FV.mod==='deneme'?'Deneme: izin mesajı sizin numaranıza gönderilsin mi?':'İzin soran mesaj mülk sahibine şimdi gönderilsin mi?'))return;const j=await fApi('kazanim_izin_gonder',{id});toast(j.ok?(j.deneme?'Deneme mesajı size gönderildi':'Gönderildi'):j.hata);FV=await fApi('liste');fsboCiz();return fKayit(id)}
+  if(b=t.closest('[data-fkprojeac]')&&!FKP&&t.tagName==='SUMMARY'){setTimeout(fkProjeCiz,0)}
+  if(b=t.closest('[data-fkpaktif]')){const id=b.dataset.fkpaktif,x=FKP.projeler.find(p=>p.Id===id);if(x.Aktif!=='evet'&&!confirm(x.Ad+' değerleme sayfasında görünsün mü? Güvenilir veri olduğundan emin olun.'))return;return fkProjeKaydet(id,{aktif:x.Aktif!=='evet'})}
+  if(b=t.closest('[data-fkpkaydet]'))return fkProjeKaydet(b.dataset.fkpkaydet);
+  if(t.closest('[data-fkpyeni]')){const ad=prompt('Proje adı');if(!ad)return;const j=await fkApi('fkProjeKaydet',{proje:{ad,aktif:false}});toast(j.ok?'Eklendi (pasif)':j.hata);if(j.ok)fkProjeCiz();return}
   if(b=t.closest('[data-fkkart]'))return fkKart(b.dataset.fkkart);
   if(b=t.closest('[data-fkkopya]')){try{await navigator.clipboard.writeText(b.dataset.fkkopya);toast('Kopyalandı')}catch(e){prompt('Kopyalayın:',b.dataset.fkkopya)}return}
   if(b=t.closest('[data-fksablon]')){const j=await fkApi('fkKayit',{id:FKA.id,sablon:b.dataset.fksablon});if(j.ok){FKA=j.sayfa;fkKartCiz()}return}
