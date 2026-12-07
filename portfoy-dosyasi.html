@@ -953,21 +953,81 @@ async function waApi(govde,deneme){
   catch(e){if(!deneme){await new Promise(o=>setTimeout(o,800));return waApi(govde,1)}return {ok:false,error:'Bağlantı hatası, tekrar deneyin.'}}}
 function uGoster(baslik,alt,html){$('uview').innerHTML=`<div class="thd"><div><div class="mut" style="font-size:13px;letter-spacing:.06em;text-transform:uppercase">${alt}</div><h1>${baslik}</h1></div><div id="uSag"></div></div>${html}`}
 
+/* ---------- FSBO Portföy Kazanım Motoru · satış takip sayfaları (danisman-takip FsboKazanim.js) ----------
+   Sayfa hiçbir mesajı kendiliğinden göndermez. İzin soran mesaj ("Gönder / Gönderme") yalnız buradan, kayıt kayıt gider. */
+let FK=null,FKA=null;
+const fkApi=async(islem,ek)=>{try{return await api(islem,ek)}catch(e){return {ok:false,hata:e.message}}};
+async function fkYukle(){const j=await fkApi('fkListe');if(j.ok){FK=j;if(FS==='kazanim')fkCiz()}}
+const FK_IZIN={Yok:'İzin yok',Var:'İzin var',Ret:'İstemiyor'},FK_KAT=p=>p>=70?'Sıcak':p>=40?'Potansiyel':p>=20?'Takip':'Düşük';
+function fkKayitBolum(x){const s=FK&&FK.fsbo&&FK.fsbo[x.ID];
+  const izinGitti=x.bayrak&&x.bayrak.fkIzin,izinOk=['hazir'].includes(x['Durum'])&&!(x.bayrak&&x.bayrak.ilkTarih);
+  return `<div class="box" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>Satış takip sayfası</b>${s?`<span class="pill">${esc(s.durum)} · ${esc(FK_IZIN[s.izin]||s.izin)} · ilgi ${s.puan}</span>`:''}</div>
+   ${s?`<p class="note" style="margin:6px 0 0">${s.ziyaret} görüntülenme · ${esc(s.kazanim)}</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${s.link?`<a class="btn" href="${esc(s.link)}&o=1" target="_blank" rel="noopener" style="text-decoration:none">Sayfayı gör</a><button class="btn" data-fkkopya="${esc(s.link)}">Bağlantıyı kopyala</button>`:''}<button class="btn" data-fkkart="${esc(s.id)}">Müşteri kartı</button></div>`
+   :`<p class="note" style="margin:6px 0 0">Bölgedeki emsallerle mülk sahibine özel rekabet sayfası. Açılınca emsaller bir sonraki Revy turunda gelir.</p><button class="btn" data-fkac="${esc(x.ID)}" style="margin-top:10px">Satış takip sayfası hazırla</button>`}
+   ${izinGitti?`<p class="note" style="margin:10px 0 0">İzin soran mesaj ${esc(izinGitti)} tarihinde gönderildi.</p>`:izinOk&&x['Telefon']?`<button class="btn k" data-fkizin="${esc(x.ID)}" style="margin-top:10px">İzin soran mesaj (Gönder / Gönderme)</button><div id="fkIzinOnz"></div>`:''}</div>`}
+function fkCiz(){const L=$('fListe');if(!FK){L.innerHTML='<div class="load">Yükleniyor…</div>';return fkYukle()}
+  const p=FK.pano,a=FK.ayar,kut=(ad,v)=>`<div style="background:var(--card);padding:12px 10px"><b class="num" style="color:var(--ink);font-size:22px">${v}</b><span>${ad}</span></div>`;
+  L.innerHTML=`${a.durdur?'<div class="box" style="border-color:#c8102e;color:#c8102e;margin-bottom:12px"><b>Sistem durduruldu.</b> Sayfalar kapalı, talep alınmıyor.</div>':''}
+  <div class="hk" style="background:var(--ln);border-color:var(--ln);margin:0 0 14px;grid-template-columns:repeat(4,minmax(0,1fr))">${[['Sayfa',p.toplam],['Görüntülenme',p.ziyaret],['İzinli',p.izinVar],['Sıcak',p.sicak],['Görüşme',p.gorusme],['Değer talebi',p.deger],['Kazanılan',p.kazanilan],['Ret',p.ret]].map(x=>kut(x[0],x[1])).join('')}</div>
+  <p class="note" style="margin:-6px 0 14px">Bugün açılan ${p.bugunAcilan} · aktif ${p.aktif} · izin bekleyen ${p.izinBekleyen} · rapor abonesi ${p.abone} · ilk mesaj ${p.ilkMesaj} · randevu ${p.randevu} · dönüşüm %${p.donusum} · ret %${p.retOrani}</p>
+  <div class="box" style="margin-bottom:14px;display:grid;gap:10px">
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="flex:1">Yönetim</b>
+    <button class="btn sm ${a.durdur?'k':''}" data-fkayar="durdur">${a.durdur?'Sistemi aç':'Acil durdur'}</button>
+    <button class="btn sm" data-fkayar="bolge.akasya">${a.bolgeDurdur.akasya?'Akasya: kapalı':'Akasya: açık'}</button>
+    <button class="btn sm" data-fkayar="bolge.fikirtepe">${a.bolgeDurdur.fikirtepe?'Fikirtepe: kapalı':'Fikirtepe: açık'}</button>
+    <button class="btn sm" data-fkayar="test">${a.testModu?'Önizleme şeridi: açık':'Önizleme şeridi: kapalı'}</button></div>
+   <p class="note" style="margin:0">Otomatik ilk mesaj, takip motoru ve fotoğraf düzenleme bu sürümde kapalı (manuel onay modu). Mesaj yalnız sizin bastığınız butonla gider.</p>
+   <details><summary style="cursor:pointer;font-weight:600">İlgi puanları ve mesaj şablonları</summary>
+    <div class="frm" style="margin-top:10px">${Object.keys(a.puan).map(k=>`<label class="fld"><span>${{rapor:'Rapor aboneliği',deger:'Değerleme talebi',wa:'WhatsApp talebi',strateji:'Strateji talebi',gorusme:'Görüşme talebi'}[k]}</span><input type="number" min="0" max="100" data-fkpuan="${k}" value="${a.puan[k]}"></label>`).join('')}
+     <label class="fld"><span>A şablonu %</span><input type="number" min="0" max="100" id="fkAb" value="${a.ab}"></label>
+     <label class="fld f"><span>Şablon A ({hitap}, {link})</span><textarea id="fkSA" rows="7">${esc(a.sablon.A)}</textarea></label>
+     <label class="fld f"><span>Şablon B ({proje}, {link})</span><textarea id="fkSB" rows="6">${esc(a.sablon.B)}</textarea></label></div>
+    <button class="btn k" data-fkayarkaydet style="margin-top:8px">Kaydet</button></details></div>
+  ${FK.sayfalar.length?`<div class="tl">${FK.sayfalar.map(x=>`<button class="tr" data-fkkart="${esc(x.id)}"><span><b>${esc(x.site||x.baslik)}</b><small>${esc([x.hitap,x.oda,x.fiyat?x.fiyat.toLocaleString('tr-TR')+' TL':''].filter(Boolean).join(' · '))}</small></span><span class="tm">${esc(FK_IZIN[x.izin]||x.izin)} · ${x.ziyaret} görüntülenme · ilgi ${x.puan} (${FK_KAT(x.puan)})</span><span class="dr ${x.puan>=70?'Yeni':''}">${esc(x.durum==='Aktif'?x.kazanim:x.durum)}</span></button>`).join('')}</div>`
+   :'<div class="empty">Henüz satış takip sayfası yok. Bir FSBO kaydını açıp “Satış takip sayfası hazırla”ya basın.</div>'}`}
+async function fkKart(id){sheet('<div class="load">Yükleniyor…</div>');const j=await fkApi('fkKayit',{id});if(!j.ok)return sheet(`<p>${esc(j.hata)}</p><button class="btn w" data-x>Kapat</button>`);FKA=j.sayfa;fkKartCiz()}
+function fkKartCiz(){const x=FKA,a=x.analiz||{},tl=n=>n?Number(n).toLocaleString('tr-TR')+' TL':'—';
+  sheet(`<h3>${esc(x.site||x.baslik)}</h3><p class="note" style="margin-top:-6px">${esc([x.hitap,x.oda,x.m2?x.m2+' m²':'',tl(x.fiyat)].filter(Boolean).join(' · '))}<br>
+   ${esc(x.durum)} · ${esc(x.kazanim)} · ilgi <b>${x.puan}</b>/100 (${FK_KAT(x.puan)}) · ${x.ziyaret} görüntülenme${x.sonZiyaret?' · son '+esc(x.sonZiyaret):''}</p>
+  <div class="box" style="font-size:14px"><b>İletişim izni: ${esc(FK_IZIN[x.izin]||x.izin)}</b>${x.izinKaynak?'<br>'+esc(x.izinKaynak)+' · '+esc(x.izinTarih||''):''}${x.abone&&(x.abone.rapor||x.abone.rakip)?'<br>Abonelik: '+[x.abone.rapor?'haftalık rapor':'',x.abone.rakip?'rakip fiyatları':''].filter(Boolean).join(', '):''}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${x.link?`<a class="btn" href="${esc(x.link)}&o=1" target="_blank" rel="noopener" style="text-decoration:none">Sayfayı gör</a><button class="btn" data-fkkopya="${esc(x.link)}">Bağlantıyı kopyala</button>`:''}${x.ilanLink?`<a class="btn" href="${esc(x.ilanLink)}" target="_blank" rel="noopener" style="text-decoration:none">İlan</a>`:''}</div>
+  <h4 style="margin:18px 0 8px">Rekabet özeti</h4><div class="box" style="font-size:14px">${a.yeterli?`${a.sayi} aktif emsal (${esc(a.filtre)}) · en düşük ${tl(a.min)} · ortanca ${tl(a.medyan)} · en yüksek ${tl(a.max)}<br>Sizden ucuz ${a.konum?a.konum.ucuz:'—'}, pahalı ${a.konum?a.konum.pahali:'—'} · son 30 gün: ${a.hareket.sayi.dusen} düşüş, ${a.hareket.sayi.yukselen} artış, ${a.hareket.sayi.kalkan} kalkan`:`Yeterli emsal yok (${a.sayi||0}). ${x.emsalSon?'Son emsal: '+esc(x.emsalSon):'Emsal henüz gelmedi — Revy turu bekleniyor.'}`}</div>
+  <h4 style="margin:18px 0 8px">Mesaj (kendi telefonunuzdan)</h4>
+  ${x.izin==='Ret'?'<p class="note">Mülk sahibi iletişim istemiyor. Mesaj hazırlanmaz.</p>':`<div class="dsec" style="margin:0 0 8px">${['A','B'].map(k=>`<button class="${x.mesaj.sablon===k?'on':''}" data-fksablon="${k}">Şablon ${k}</button>`).join('')}</div>
+   <div class="box" style="white-space:pre-wrap;font-size:14px">${esc(x.mesaj.metin)}</div>
+   ${x.izin!=='Var'?'<p class="note" style="color:#9a6200">İletişim izni kaydı yok. İlandaki telefon izin sayılmaz; önce izni ve kaynağını kaydedin.</p>':`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-fkkopya="${esc(x.mesaj.metin)}">Metni kopyala</button><button class="btn k" data-fkgitti="${esc(x.mesaj.sablon)}">${x.ilkMesaj?'Tekrar gönderdim':'Gönderdim, kaydet'}</button></div>${x.ilkMesaj?`<p class="note">İlk mesaj: ${esc(x.ilkMesaj)} (${esc(x.sablon||'')})</p>`:''}`}`}
+  <h4 style="margin:18px 0 8px">Düzenle</h4><div class="frm">
+   <label class="fld"><span>İletişim izni</span><select id="fkIzin">${['Yok','Var','Ret'].map(i=>`<option value="${i}" ${i===x.izin?'selected':''}>${FK_IZIN[i]}</option>`).join('')}</select></label>
+   <label class="fld"><span>İzin kaynağı</span><input id="fkIzinK" placeholder="ör. Telefonda sözlü izin verdi"></label>
+   <label class="fld"><span>Kazanım durumu</span><select id="fkKaz">${['Yeni','İletişimde','Görüşme','Randevu','Kazanıldı','Kaybedildi'].map(i=>`<option ${i===x.kazanim?'selected':''}>${i}</option>`).join('')}</select></label>
+   <label class="fld"><span>Sayfa</span><select id="fkDur">${['Aktif','Durduruldu','İptal'].map(i=>`<option ${i===x.durum?'selected':''}>${i}</option>`).join('')}</select></label>
+   <label class="fld"><span>Hitap</span><input id="fkHitap" value="${esc(x.hitap||'')}" placeholder="boşsa “Merhaba”"></label>
+   <label class="fld f"><span>Not</span><textarea id="fkNot" rows="2"></textarea></label></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn w k" data-fkkaydet>Kaydet</button><button class="btn" data-fkyeni>Bağlantıyı yenile</button></div>
+  <h4 style="margin:18px 0 8px">Talepler</h4><div class="gs">${(x.aksiyonlar||[]).map(g=>`<div>${esc(g.ad)}${g.d?' · '+esc(g.d):''}<small>${esc(g.z)} · ${esc(g.k)}</small></div>`).join('')||'<div>—</div>'}</div>
+  <h4 style="margin:18px 0 8px">Geçmiş</h4><div class="gs">${(x.gecmis||[]).slice().reverse().map(g=>`<div>${esc(g.o)}<small>${esc(g.z)}</small></div>`).join('')||'<div>—</div>'}</div>
+  <button class="btn w" data-x style="margin-top:14px">Kapat</button>`)}
+async function fkKartKaydet(){const x=FKA,ek={id:x.id};const iz=$('fkIzin').value;if(iz!==x.izin){ek.izin=iz;ek.izinKaynak=$('fkIzinK').value.trim();if(x.izin==='Ret'&&iz==='Var'){if(!confirm('Mülk sahibi daha önce reddetmişti. Yeniden izin verdiğinden emin misiniz?'))return;ek.retAc=true}}
+  const k=$('fkKaz').value;if(k!==x.kazanim)ek.kazanim=k;const d=$('fkDur').value;if(d!==x.durum){if(d==='İptal'&&!confirm('Sayfa iptal edilsin mi? Gönderilen bağlantı kalıcı olarak çalışmaz.'))return;ek.durum=d}
+  const h=$('fkHitap').value.trim();if(h!==(x.hitap||''))ek.hitap=h;const n=$('fkNot').value.trim();if(n)ek.not=n;
+  if(Object.keys(ek).length===1)return toast('Değişiklik yok');const j=await fkApi('fkGuncelle',ek);toast(j.ok?'Kaydedildi':j.hata);if(j.ok){fkYukle();fkKart(x.id)}}
+
 /* ---------- FSBO ---------- */
 const FG={aktif:['İş bekleyen',['sicak','cevap','hazir','telefon_bekliyor','telefonsuz','kayitli']],sicak:['Sıcak',['sicak']],cevap:['Konuşulan',['cevap']],takip:['Takipte',['yazildi','red']],
-  kapali:['Kapalı',['cevapsiz','durdur','emlakci','satildi','kalkti','whatsappsiz','yetki','kapandi']],hepsi:['Hepsi',null],sss:['Soru-cevap',undefined],sablon:['Mesajlar',undefined]};
+  kapali:['Kapalı',['cevapsiz','durdur','emlakci','satildi','kalkti','whatsappsiz','yetki','kapandi']],hepsi:['Hepsi',null],kazanim:['Satış takip',undefined],sss:['Soru-cevap',undefined],sablon:['Mesajlar',undefined]};
 const F_MOD={deneme:'Deneme modu: mal sahiplerine mesaj gitmez, ilanlar toplanır.',onayli:'Onaylı mod: mesai içinde yalnız onayladığınız ilanlara mesaj gider.',otomatik:'Otomatik mod: Pzt–Cmt 10:00–19:30 ilk mesajlar ve takipler kendiliğinden gider.'};
 const F_IS={ilk:'İlk mesaj sırada',takip:'Takip mesajı sırada',fiyat:'Fiyat mesajı sırada',kalkti:'“İlan kalktı” mesajı sırada'};
 let FV=null,FS='aktif',FSSS=null;
 const fApi=(islem,ek)=>waApi(Object.assign({action:'fsbo',pin:PIN,islem},ek||{}));
-async function fsboAc(){uGoster('FSBO','Sahibinden mal sahipleri','<div class="load">Yükleniyor…</div>');try{FV=await fApi('liste');if(!FV.ok)throw new Error(FV.hata||'Okunamadı');fsboCiz()}catch(e){$('uview').querySelector('.load').textContent=e.message}}
+async function fsboAc(){uGoster('FSBO','Sahibinden mal sahipleri','<div class="load">Yükleniyor…</div>');try{FV=await fApi('liste');if(!FV.ok)throw new Error(FV.hata||'Okunamadı');fsboCiz();fkYukle()}catch(e){$('uview').querySelector('.load').textContent=e.message}}
 function fSay(d){return FV.kayitlar.filter(x=>!d||d.includes(x['Durum'])).length}
 function fsboCiz(){const v=FV,s=v.sayac||{},n=a=>a.reduce((t,k)=>t+(s[k]||0),0);
   uGoster('FSBO',`Bugün ${v.bugun}/${v.gunluk} ilk mesaj · ${v.mesai?'mesai içi':'mesai dışı'}`,`
   <div class="hk" style="background:var(--ln);border-color:var(--ln);margin:0 0 18px;grid-template-columns:repeat(5,minmax(0,1fr))">${[['Yakalanan',v.kayitlar.length],['Yazılan',n(['yazildi','cevap','sicak','red','cevapsiz','durdur','satildi','yetki','emlakci'])],['Cevap',n(['cevap','sicak','red','durdur','satildi','yetki','emlakci'])],['Sıcak',n(['sicak'])],['Yetki',n(['yetki'])]].map(x=>`<div style="background:var(--card);padding:14px 10px"><b class="num" style="color:var(--ink);font-size:clamp(20px,5vw,28px)">${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>
   <div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px"><div class="dsec" style="margin:0">${['deneme','onayli','otomatik'].map(m=>`<button class="${v.mod===m?'on':''}" data-fmod="${m}">${{deneme:'Deneme',onayli:'Onaylı',otomatik:'Otomatik'}[m]}</button>`).join('')}</div><span class="note" style="margin:0;flex:1;min-width:220px">${F_MOD[v.mod]||''}</span>${v.mod==='deneme'?'<button class="btn sm" data-fdeneme>Deneme ilanı ekle</button>':''}</div>
   <nav class="stab">${Object.keys(FG).map(g=>`<button class="${FS===g?'on':''}" data-fsek="${g}">${FG[g][0]}${FG[g][1]!==undefined?` <span class="mut num">${fSay(FG[g][1])}</span>`:''}</button>`).join('')}</nav><div id="fListe"></div>`);
-  if(FS==='sss')return fSss();if(FS==='sablon')return fSablon();
+  if(FS==='sss')return fSss();if(FS==='sablon')return fSablon();if(FS==='kazanim')return fkCiz();
   const d=FG[FS][1],sira={sicak:0,cevap:1,hazir:2,kayitli:3,telefon_bekliyor:4,telefonsuz:5};
   const l=v.kayitlar.filter(x=>!d||d.includes(x['Durum'])).sort((a,b)=>(sira[a['Durum']]??9)-(sira[b['Durum']]??9));
   $('fListe').innerHTML=l.length?`<div class="tl">${l.map(x=>{const yer=[x['Site'],x['Oda'],x['m²']?x['m²']+' m²':'',x['Fiyat']].filter(Boolean).join(' · ');
@@ -981,6 +1041,7 @@ function fHtml(x,m){const yer=[x['Site'],x['Oda'],x['m²']?x['m²']+' m²':'',x[
   ${x['Özet']?`<div class="box" style="font-size:14px">${esc(x['Özet'])}</div>`:''}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${x['Telefon']?`<a class="btn k" href="tel:${esc(x['Telefon'])}" style="text-decoration:none">Ara</a><a class="btn" href="${waL(x['Telefon'])}" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>`:''}${x['Link']?`<a class="btn" href="${esc(x['Link'])}" target="_blank" rel="noopener" style="text-decoration:none">İlan</a>`:''}${(x.is||x['Durum']==='hazir')?`<button class="btn" data-fonz="${esc(x.ID)}">${FV.mod==='onayli'?'Önizle / onayla':'Önizle / gönder'}</button>`:''}</div>
   <div id="fOnz"></div>
+  ${fkKayitBolum(x)}
   <button class="btn w ${pd?'':'k'}" data-fpd="${esc(x.ID)}" style="margin-top:12px">${pd?'Portföy dosyasını aç ('+esc(pd)+')':'Portföy oldu · Portföy dosyası aç'}</button>
   <h4 style="margin:18px 0 8px">Yazışma</h4><div style="display:grid;gap:6px">${soh}</div>
   <h4 style="margin:18px 0 8px">Düzenle</h4><div class="frm">
@@ -1107,6 +1168,21 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
   if(b=t.closest('[data-fmod]')){const m=b.dataset.fmod;if(m===FV.mod)return;if(!confirm({deneme:'Deneme moduna geçilsin mi? Mal sahiplerine mesaj gitmez.',onayli:'Onaylı moda geçilsin mi?',otomatik:'OTOMATİK moda geçilsin mi? Mesai içinde mal sahiplerine mesaj kendiliğinden gider.'}[m]))return;const j=await fApi('mod',{mod:m});if(!j.ok)return toast(j.hata);FV=await fApi('liste');return fsboCiz()}
   if(t.closest('[data-fdeneme]')){const j=await fApi('deneme_ekle');if(!j.ok)return toast(j.hata||'Olmadı');FV=await fApi('liste');fsboCiz();return fKayit(j.id)}
   if(b=t.closest('[data-fsek]')){FS=b.dataset.fsek;return fsboCiz()}
+  if(b=t.closest('[data-fkac]')){b.disabled=true;const j=await fApi('kazanim_ac',{id:b.dataset.fkac});b.disabled=false;if(!j.ok)return toast(j.hata||'Açılamadı');toast(j.yeni?'Sayfa hazırlandı':'Sayfa güncellendi');await fkYukle();FV=await fApi('liste');return fKayit(b.dataset.fkac)}
+  if(b=t.closest('[data-fkizin]')){const id=b.dataset.fkizin;const j=await fApi('kazanim_izin_onizle',{id});if(!j.ok)return toast(j.hata);const deneme=FV.mod==='deneme';
+    $('fkIzinOnz').innerHTML=`<div class="box" style="margin-top:10px;white-space:pre-wrap;font-size:14px">${esc(j.metin)}<div style="display:flex;gap:6px;margin-top:8px">${j.butonlar.map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div></div><p class="note">${deneme?'Deneme modu: mesaj sizin numaranıza gider.':'Mesaj 0216 315 15 15’ten mülk sahibine gider.'} Cevapsız kalırsa takip mesajı gitmez.</p><button class="btn k" data-fkizingonder="${esc(id)}">Gönder</button>`;return}
+  if(b=t.closest('[data-fkizingonder]')){const id=b.dataset.fkizingonder;if(!confirm(FV.mod==='deneme'?'Deneme: izin mesajı sizin numaranıza gönderilsin mi?':'İzin soran mesaj mülk sahibine şimdi gönderilsin mi?'))return;const j=await fApi('kazanim_izin_gonder',{id});toast(j.ok?(j.deneme?'Deneme mesajı size gönderildi':'Gönderildi'):j.hata);FV=await fApi('liste');fsboCiz();return fKayit(id)}
+  if(b=t.closest('[data-fkkart]'))return fkKart(b.dataset.fkkart);
+  if(b=t.closest('[data-fkkopya]')){try{await navigator.clipboard.writeText(b.dataset.fkkopya);toast('Kopyalandı')}catch(e){prompt('Kopyalayın:',b.dataset.fkkopya)}return}
+  if(b=t.closest('[data-fksablon]')){const j=await fkApi('fkKayit',{id:FKA.id,sablon:b.dataset.fksablon});if(j.ok){FKA=j.sayfa;fkKartCiz()}return}
+  if(b=t.closest('[data-fkgitti]')){if(!confirm('Mesajı kendi telefonunuzdan gönderdiniz mi? Kayda işlensin.'))return;const j=await fkApi('fkMesaj',{id:FKA.id,sablon:b.dataset.fkgitti,gonderildi:true,tekrar:!!FKA.ilkMesaj});toast(j.ok?'Kaydedildi':j.hata);if(j.ok){fkYukle();fkKart(FKA.id)}return}
+  if(t.closest('[data-fkkaydet]'))return fkKartKaydet();
+  if(t.closest('[data-fkyeni]')){if(!confirm('Yeni bağlantı oluşturulsun mu? Eskisi çalışmaz.'))return;const j=await fkApi('fkGuncelle',{id:FKA.id,yeniBaglanti:true});toast(j.ok?'Yeni bağlantı hazır':j.hata);if(j.ok){fkYukle();fkKart(FKA.id)}return}
+  if(b=t.closest('[data-fkayar]')){const k=b.dataset.fkayar,a=FK.ayar,ay={};if(k==='durdur'){if(!a.durdur&&!confirm('Tüm satış takip sayfaları kapatılsın mı?'))return;ay.durdur=!a.durdur}
+    else if(k==='test')ay.testModu=!a.testModu;else{const r=k.split('.')[1];ay.bolgeDurdur={[r]:!a.bolgeDurdur[r]}}
+    const j=await fkApi('fkAyar',{ayar:ay});if(j.ok){FK.ayar=j.ayar;fkCiz()}else toast(j.hata);return}
+  if(t.closest('[data-fkayarkaydet]')){const puan={};document.querySelectorAll('[data-fkpuan]').forEach(i=>puan[i.dataset.fkpuan]=+i.value);
+    const j=await fkApi('fkAyar',{ayar:{puan,ab:+$('fkAb').value,sablon:{A:$('fkSA').value,B:$('fkSB').value}}});toast(j.ok?'Kaydedildi':j.hata);if(j.ok){FK.ayar=j.ayar;fkCiz()}return}
   if(b=t.closest('[data-fid]'))return fKayit(b.dataset.fid);
   if(b=t.closest('[data-fonz]'))return fOnizle(b.dataset.fonz);
   if(b=t.closest('[data-fonay]')){const j=await fApi('guncelle',{id:b.dataset.fonay,onay:true});toast(j.ok?'Onaylandı':j.hata);FV=await fApi('liste');return fsboCiz()}
