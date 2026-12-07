@@ -77,6 +77,9 @@ const NAVY="#050A30", RED="#DC1C2E", REDD="#910B19", CORAL="#FB5160", LB="#F6F3F
 const RGRAD=`linear-gradient(160deg,${REDD} 0%,${RED} 45%,${CORAL} 100%)`;
 const MONTHS=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 let DATA=null, TOTAL=6;
+// Hafta istisnası (Umut 07.12.2026): 30 Kas haftası story'sinde İsmet Aydın yer almaz, yalnız ilk 2 kişi gösterilir (karne mesajları etkilenmez).
+const HAFTA_ISTISNA={'2026-11-30':{haric:['ismet'],ilk:2}};
+let TOPN=3;
 const SET=(new URLSearchParams(location.search).get('set')||'puan');
 const DONEM=(new URLSearchParams(location.search).get('donem')||'ay'); // 'ay' | 'hafta' | 'ceyrek'
 const CEYREK=DONEM==='ceyrek';
@@ -265,13 +268,13 @@ ${wm('1','rgba(255,255,255,.06)')}${logo(true)}${CEYREK?KUPA(104,'right:44px;top
   const pod=(n,h,col,txt)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;"><div class="sans" style="width:46px;height:46px;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:rgba(255,255,255,.75);">?</div><div style="width:100%;height:${h}px;border-radius:14px 14px 0 0;background:${col};display:flex;align-items:flex-start;justify-content:center;padding-top:12px;box-shadow:0 -10px 30px rgba(0,0,0,.25);"><span class="sans" style="font-size:40px;font-weight:800;color:${txt};line-height:1;letter-spacing:-2px;">${n}</span></div></div>`;
   slides.push(`<div class="slide" style="background:${RGRAD};">${wm('D','rgba(255,255,255,.08)')}${logo(true)}
 <div style="position:absolute;left:32px;right:32px;top:96px;"><div class="sans" style="display:inline-block;background:${NAVY};color:#fff;font-size:26px;font-weight:700;letter-spacing:-.6px;padding:8px 16px;border-radius:10px;line-height:1.1;box-shadow:0 8px 20px rgba(0,0,0,.25);">${DONEM==='hafta'?d.ayAdi:d.ayAdi+' Ayı'}</div><h1 class="sans" style="font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-1.2px;color:#fff;margin:8px 0 0;">${DONEM==='hafta'?'Haftalık<br>Sıralama':'Performans<br>Sıralaması'}</h1>
-<p class="sans" style="font-size:${STORY?15:13}px;color:rgba(255,255,255,.8);margin:10px 0 0;line-height:1.5;">${DONEM==='hafta'?'Bu haftanın aktivite, istikrar ve hedef puanlarıyla haftanın ilk üçü.':'Aylık aktivite, istikrar ve hedef puanlarıyla ayın ilk üçü.'}</p></div>
+<p class="sans" style="font-size:${STORY?15:13}px;color:rgba(255,255,255,.8);margin:10px 0 0;line-height:1.5;">${DONEM==='hafta'?'Bu haftanın aktivite, istikrar ve hedef puanlarıyla haftanın ilk '+(TOPN===2?'ikisi':'üçü')+'.':'Aylık aktivite, istikrar ve hedef puanlarıyla ayın ilk üçü.'}</p></div>
 <div style="position:absolute;left:32px;right:32px;bottom:${STORY?110:64}px;display:flex;align-items:flex-end;gap:8px;">${pod(2,STORY?170:110,'rgba(5,10,48,.55)','rgba(255,255,255,.85)')}${pod(1,STORY?240:160,NAVY,CORAL)}${pod(3,STORY?130:84,'rgba(5,10,48,.45)','rgba(255,255,255,.85)')}</div>
 <div style="position:absolute;left:32px;right:32px;bottom:${STORY?106:60}px;height:4px;background:rgba(5,10,48,.7);border-radius:2px;"></div>
 <div class="sans" style="position:absolute;left:32px;bottom:${STORY?60:30}px;font-size:11px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:8px;">KAYDIR <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="rgba(255,255,255,.75)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 </div>`);
-  s.filter(r=>r._rank<=3).forEach((r,i)=>slides.push(podium(r._rank,r,i%2===1)));
-  const list=s.filter((r,i)=>(r._rank||i+1)<=3);   // liste slaytında yalnız ilk 3 (aylıkta da)
+  s.filter(r=>r._rank<=TOPN).forEach((r,i)=>slides.push(podium(r._rank,r,i%2===1)));
+  const list=s.filter((r,i)=>(r._rank||i+1)<=TOPN);   // liste slaytında yalnız ilk 3 (aylıkta da)
   const rows=list.map((r,i)=>{const t=(r._rank||i+1)<=3,w=Math.round(r.puan/Math.max(1,s[0].puan)*100);
     const P=STORY?22:16, PH=STORY?64:52, FS=STORY?20:17, PS=STORY?26:20;
     return `<div style="display:flex;align-items:center;gap:${STORY?18:12}px;padding:${P}px 0;border-bottom:1px solid rgba(255,255,255,.08);">
@@ -279,9 +282,9 @@ ${wm('1','rgba(255,255,255,.06)')}${logo(true)}${CEYREK?KUPA(104,'right:44px;top
 <div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:${STORY?8:3}px;"><span class="sans" style="font-size:${FS}px;font-weight:${t?700:500};color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${STORY?(r.name.length>16?r.first.split(' ')[0]+' '+r.last:r.name):r.name}</span><span class="sans" style="font-size:${PS}px;font-weight:800;color:${t?CORAL:'rgba(255,255,255,.6)'};letter-spacing:-1px;white-space:nowrap;">${r.puan}<span style="font-size:11px;font-weight:600;color:rgba(255,255,255,.5);letter-spacing:0;"> puan</span></span></div>
 <div style="height:${STORY?5:3}px;background:rgba(255,255,255,.1);border-radius:3px;"><div style="width:${w}%;height:100%;background:${t?CORAL:'rgba(255,255,255,.35)'};border-radius:3px;"></div></div></div></div>`}).join('');
   slides.push(`<div class="slide" style="background:${NAVY};">${wm('3','rgba(255,255,255,.05)')}${logo(false)}<div style="position:absolute;left:32px;right:48px;top:${STORY?130:118}px;bottom:62px;">
-<div class="sans" style="display:inline-block;background:${RGRAD};color:#fff;font-size:12px;font-weight:800;letter-spacing:1.6px;padding:6px 12px;border-radius:8px;margin-bottom:12px;">${STORY?'HAFTANIN':'AYIN'} İLK 3'Ü</div>
+<div class="sans" style="display:inline-block;background:${RGRAD};color:#fff;font-size:12px;font-weight:800;letter-spacing:1.6px;padding:6px 12px;border-radius:8px;margin-bottom:12px;">${STORY?'HAFTANIN':'AYIN'} İLK ${TOPN}'${TOPN===2?'Sİ':'Ü'}</div>
 <h2 class="sans" style="font-size:30px;font-weight:700;letter-spacing:-.9px;color:#fff;margin:0 0 ${STORY?22:16}px;line-height:1.1;">${d.ayAdi}${STORY?'':' sıralaması'}</h2>${rows}
-<div class="sans" style="margin-top:${STORY?28:22}px;font-size:13px;color:rgba(255,255,255,.55);line-height:1.5;">Ofisimizin bu ${STORY?'haftaki':'ayki'} en aktif üç danışmanı. 👏</div></div>${arrow()}${progress()}</div>`);
+<div class="sans" style="margin-top:${STORY?28:22}px;font-size:13px;color:rgba(255,255,255,.55);line-height:1.5;">Ofisimizin bu ${STORY?'haftaki':'ayki'} en aktif ${TOPN===2?'iki':'üç'} danışmanı. 👏</div></div>${arrow()}${progress()}</div>`);
   slides.push(ctaSlide(d));
   TOTAL=slides.length;
   return slides.map((h,i)=>h.replace(/__PCT__/g,String(((i+1)/TOTAL)*100)).replace(/__N__/g,String(i+1)).replace(/__T__/g,String(TOTAL)));
@@ -363,6 +366,8 @@ async function load(){
     if(CEYREK&&!DATA.error){const q=DATA.q;DATA.ay=DATA.ceyrek;DATA.ayAdi='Q'+q+' '+DATA.yil;DATA.donemAdi=MONTHS[(q-1)*3]+' – '+MONTHS[(q-1)*3+2];}
     if(DATA.error)throw new Error(DATA.error);
     if(!DATA.hasData){st.textContent=`${CEYREK?DATA.ayAdi:DATA.ayAdi+' '+DATA.yil} için kayıt bulunamadı.`;return;}
+    TOPN=3;
+    if(DONEM==='hafta'&&SET==='puan'&&HAFTA_ISTISNA[ay]){const x=HAFTA_ISTISNA[ay];DATA.siralama=DATA.siralama.filter(r=>!x.haric.includes(r.id));TOPN=x.ilk||3;}
     if(DONEM!=='hafta') await yorumSay(DATA, ay);
     buildPanel();
     await render(DATA);
