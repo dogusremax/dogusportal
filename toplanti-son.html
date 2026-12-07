@@ -642,7 +642,8 @@ function renderData() {
   kursu('podMemnun', ilk3(yor, C).filter(function(x, i, a) { return x.n === a[0].n; }), function(t) { var o = yN[t.c.id] ? yild[t.c.id] / yN[t.c.id] : 0; return B(t.n) + ' yorum' + (o ? ' · ' + o.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' ★' : ''); }, monthName + ' ayında danışmanla eşleşen Google yorumu yok.');
   var SMP = { sosyal_medya: 6, sosyal_medya_ortak: 3, story: 1, story_ortak: 0.5 }, sm = {}, smAdet = {};
   acts.forEach(function(a) { if (SMP[a.type] == null) return; sm[a.consultantId] = (sm[a.consultantId] || 0) + SMP[a.type]; smAdet[a.consultantId] = (smAdet[a.consultantId] || 0) + 1; });
-  kursu('podSosyal', ilk3(sm, C), function(t) { return B(Math.round(t.n * 10) / 10) + ' puan · ' + smAdet[t.c.id] + ' paylaşım'; }, monthName + ' ayında sosyal medya kaydı yok.');
+  var smTop = Object.keys(C).map(function(id) { return C[id]; }).filter(function(c) { return /^(İrem|Gamze)/i.test(String(c.name).trim()) && !c.isAdmin; }).map(function(c) { return { c: c, n: 1 }; }); /* Umut'un takdiri: İrem ve Gamze birlikte 1. */
+  kursu('podSosyal', smTop, function() { return 'Birlikte 1.'; }, monthName + ' ayında sosyal medya birincisi belirlenmedi.');
 
 
   /* --- Tekil birinciler + yıl özeti (son toplantı) --- */
