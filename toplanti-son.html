@@ -144,7 +144,7 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------- Navigasyon ---------- */
 #progress { position: fixed; left: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--red), var(--gold)); z-index: 60; transition: width .5s ease; }
-#nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 10px; z-index: 50; display: flex; gap: 6px; align-items: center; opacity: .25; transition: opacity .3s; }
+#nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 10px; z-index: 50; display: flex; gap: 6px; align-items: center; opacity: 0; transition: opacity .3s; }
 #nav:hover { opacity: 1; }
 #nav button { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
 #nav span { font-size: 13px; color: rgba(255,255,255,.7); padding: 0 6px; font-variant-numeric: tabular-nums; }
@@ -440,7 +440,11 @@ function first(n) { return String(n || '').split(' ')[0]; }
 function localDay(iso) { var d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function fmtTL(n) { return '₺' + Math.round(n).toLocaleString('tr-TR'); }
 function fmtShort(n) { if (n >= 1e6) return '₺' + (n / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + 'M'; if (n >= 1e3) return '₺' + Math.round(n / 1e3) + 'K'; return '₺' + Math.round(n); }
-function av(c, size, extra) { var st = (extra || '') + 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 3) + 'px;'; if (c && c.photo) { var bn = String(c.photo).split('/').pop().replace(/\.\w+$/, ''); var sonF = /^(aysegul_alpay|aysegul|aysun|evsen|gamze|gizem|irem|ismet|orhan|ozlem_varol|ozlem)$/.test(bn) ? 'assets/ekip/son/' + (bn === 'aysegul' ? 'aysegul_alpay' : bn === 'ozlem' ? 'ozlem_varol' : bn) + '.webp' : String(c.photo); st += "background-image:url('" + sonF.replace(/'/g, '%27') + "');background-position:center;background-size:cover;"; } return '<div class="av" style="' + st + '">' + (c && c.photo ? '' : esc(ini(c && c.name))) + '</div>'; }
+function av(c, size, extra) { var st = (extra || '') + 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 3) + 'px;'; var KEY = { 'evşen': 'evsen', 'gizem': 'gizem', 'gamze': 'gamze', 'irem': 'irem', 'i̇rem': 'irem', 'ayşegül': 'aysegul_alpay', 'özlem': 'ozlem_varol', 'aysun': 'aysun', 'orhan': 'orhan', 'ismet': 'ismet', 'i̇smet': 'ismet', 'i̇smet': 'ismet' };
+  var fk = c && c.name ? KEY[String(c.name).trim().split(/\s+/)[0].toLocaleLowerCase('tr')] || KEY[String(c.name).trim().split(/\s+/)[0].toLowerCase()] : null;
+  if (!fk && c && c.photo) { var bn = String(c.photo).split('?')[0].split('/').pop().replace(/\.\w+$/, ''); if (/^(aysegul_alpay|aysun|evsen|gamze|gizem|irem|ismet|orhan|ozlem_varol)$/.test(bn)) fk = bn; }
+  var sonF = fk ? 'assets/ekip/son/' + fk + '.webp' : (c && c.photo ? String(c.photo) : '');
+  if (sonF) st += "background-image:url('" + sonF.replace(/'/g, '%27') + "');background-position:center;background-size:cover;"; return '<div class="av" style="' + st + '">' + (sonF ? '' : esc(ini(c && c.name))) + '</div>'; }
 var ICONS = {
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
@@ -540,15 +544,22 @@ function sigdir(cl) { // tablo kartın içine sığana kadar küçült
 function kursu(elId, top, fmt, bos) {
   var pod = document.getElementById(elId); if (!pod) return;
   if (!top.length) { pod.innerHTML = '<div class="empty">' + (DATA ? bos : 'Veri bekleniyor…') + '</div>'; return; }
-  var order = top.length === 3 ? [1, 0, 2] : top.length === 2 ? [1, 0] : [0], hts = [330, 250, 190];
+  var grp = []; top.forEach(function(t) { if (grp.length && grp[grp.length - 1][0].n === t.n) grp[grp.length - 1].push(t); else grp.push([t]); });
+  grp = grp.slice(0, 3);
+  var order = grp.length === 3 ? [1, 0, 2] : grp.length === 2 ? [1, 0] : [0], hts = [330, 250, 190];
+  var cnt = grp.reduce(function(a, g) { return a + g.length; }, 0), w = Math.min(330, Math.floor(1300 / cnt) - 34), asz = cnt > 4 ? 100 : 128;
   pod.innerHTML = order.map(function(i) {
-    var t = top[i], d = [1.1, 0.7, 0.4][i];
-    return '<div class="pod p' + (i + 1) + ' a" style="--d:' + d + '">' + av(t.c, i === 0 ? 150 : 128) + '<div class="nm">' + esc(t.c.name) + '</div><div class="ct">' + fmt(t) + '</div><div class="blk col-fill" style="--h:' + hts[i] + 'px;--d:' + (d + .2) + '">' + (i + 1) + '</div></div>';
+    var d = [1.1, 0.7, 0.4][i];
+    return grp[i].map(function(t) {
+      return '<div class="pod p' + (i + 1) + ' a" style="--d:' + d + ';width:' + w + 'px">' + av(t.c, i === 0 ? asz + 22 : asz) + '<div class="nm" style="font-size:' + (w < 250 ? 20 : 25) + 'px">' + esc(t.c.name) + '</div><div class="ct">' + fmt(t) + '</div><div class="blk col-fill" style="--h:' + hts[i] + 'px;--d:' + (d + .2) + '">' + (i + 1) + '</div></div>';
+    }).join('');
   }).join('');
 }
 function ilk3(map, C) {
-  return Object.keys(map).filter(function(id) { return map[id] > 0 && C[id] && !C[id].isAdmin; }).map(function(id) { return { c: C[id], n: map[id] }; })
-    .sort(function(a, b) { return b.n - a.n || String(a.c.name).localeCompare(String(b.c.name), 'tr'); }).slice(0, 3);
+  var all = Object.keys(map).filter(function(id) { return map[id] > 0 && C[id] && !C[id].isAdmin; }).map(function(id) { return { c: C[id], n: Math.round(map[id] * 100) / 100 }; })
+    .sort(function(a, b) { return b.n - a.n || String(a.c.name).localeCompare(String(b.c.name), 'tr'); });
+  var vals = []; all.forEach(function(x) { if (vals.indexOf(x.n) < 0) vals.push(x.n); });
+  return all.filter(function(x) { return vals.indexOf(x.n) < 3; });
 }
 function renderData() {
   var D = DATA || { consultants: [], closings: [], activities: [], yetkiler: [] };
