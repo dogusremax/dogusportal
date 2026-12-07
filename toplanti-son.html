@@ -285,6 +285,42 @@ body.editing [data-k] { outline: 2px dashed rgba(232,194,110,.6); outline-offset
   </div>
   <div class="foot"><span>Kaynak: Kapanış Formu · brüt hizmet bedeli, ortak işlemde eşit pay</span><span class="pg"></span></div>
 </section>
+<section class="slide" data-title="Ciro 3" data-konfeti="1" data-notes="<b>Ciro 3.sü:</b> Alkışla, sahneye davet et.">
+  <div class="grid-bg"></div>
+  <div class="orb" style="width:600px;height:600px;background:#e8c26e;left:50%;top:50%;margin:-300px 0 0 -300px;opacity:.12"></div>
+  <div class="logo" data-logo></div>
+  <div class="cbox" style="position:absolute;inset:0;pointer-events:none;z-index:6"></div>
+  <div class="pad" style="padding-bottom:70px">
+    <div class="kicker a">Tebrikler</div>
+    <h2 class="title a" style="--d:.15"><span data-month-label>Kasım</span> ayı <em>ciro 3.sü</em></h2>
+    <div id="kc3" style="flex:1;display:flex;align-items:center;justify-content:center"></div>
+  </div>
+  <div class="foot"><span>Kaynak: Kapanış Formu · brüt hizmet bedeli, ortak işlemde eşit pay</span><span class="pg"></span></div>
+</section>
+<section class="slide" data-title="Ciro 2" data-konfeti="1" data-notes="<b>Ciro 2.si:</b> Alkışla, sahneye davet et.">
+  <div class="grid-bg"></div>
+  <div class="orb" style="width:600px;height:600px;background:#e8c26e;left:50%;top:50%;margin:-300px 0 0 -300px;opacity:.12"></div>
+  <div class="logo" data-logo></div>
+  <div class="cbox" style="position:absolute;inset:0;pointer-events:none;z-index:6"></div>
+  <div class="pad" style="padding-bottom:70px">
+    <div class="kicker a">Tebrikler</div>
+    <h2 class="title a" style="--d:.15"><span data-month-label>Kasım</span> ayı <em>ciro 2.si</em></h2>
+    <div id="kc2" style="flex:1;display:flex;align-items:center;justify-content:center"></div>
+  </div>
+  <div class="foot"><span>Kaynak: Kapanış Formu · brüt hizmet bedeli, ortak işlemde eşit pay</span><span class="pg"></span></div>
+</section>
+<section class="slide" data-title="Ciro 1" data-konfeti="1" data-notes="<b>Ciro şampiyonu:</b> Alkışla, sahneye davet et.">
+  <div class="grid-bg"></div>
+  <div class="orb" style="width:600px;height:600px;background:#e8c26e;left:50%;top:50%;margin:-300px 0 0 -300px;opacity:.12"></div>
+  <div class="logo" data-logo></div>
+  <div class="cbox" style="position:absolute;inset:0;pointer-events:none;z-index:6"></div>
+  <div class="pad" style="padding-bottom:70px">
+    <div class="kicker a">Tebrikler</div>
+    <h2 class="title a" style="--d:.15"><span data-month-label>Kasım</span> ayı <em>ciro şampiyonu</em></h2>
+    <div id="kc1" style="flex:1;display:flex;align-items:center;justify-content:center"></div>
+  </div>
+  <div class="foot"><span>Kaynak: Kapanış Formu · brüt hizmet bedeli, ortak işlemde eşit pay</span><span class="pg"></span></div>
+</section>
 
 <section class="slide" data-title="Aysun Yılmaz" data-notes="<b>Hoş geldin:</b> Aysun Yılmaz aramıza tekrar katıldı.">
   <div class="grid-bg"></div>
@@ -358,7 +394,7 @@ body.editing [data-k] { outline: 2px dashed rgba(232,194,110,.6); outline-offset
 
 </div></div>
 
-<div id="nav"><button onclick="go(-1)">‹</button><span id="pn">1 / 14</span><button onclick="go(1)">›</button><button onclick="toggleNotes()" title="Notlar (N)">Notlar</button><button onclick="toggleFs()" title="Tam ekran (F)">⛶</button></div>
+<div id="nav"><button onclick="go(-1)">‹</button><span id="pn">1 / 17</span><button onclick="go(1)">›</button><button onclick="toggleNotes()" title="Notlar (N)">Notlar</button><button onclick="toggleFs()" title="Tam ekran (F)">⛶</button></div>
 <div id="notes"></div>
 <div id="status">Veriler yükleniyor…</div>
 <div id="hint"></div>
@@ -575,6 +611,22 @@ function renderData() {
   ayKap.forEach(function(c) { var o = c.originalId || c.id; ciro[c.consultantId] = (ciro[c.consultantId] || 0) + (+c.toplamHB || 0) / ortakSay[o]; islem[c.consultantId] = (islem[c.consultantId] || 0) + 1; });
   kursu('podCiro', ilk3(ciro, C), function(t) { return B(fmtTL(t.n)); }, monthName + ' ayında kapanış bulunamadı.');
   kursu('podIslem', ilk3(islem, C), function(t) { return B(t.n) + ' işlem'; }, monthName + ' ayında kapanış bulunamadı.');
+
+  /* --- Ciro 3. / 2. / 1. kutlama sayfaları (eşitlik aynı sayfada) --- */
+  (function() {
+    var arr = Object.keys(ciro).filter(function(id) { return ciro[id] > 0 && C[id] && !C[id].isAdmin; }).map(function(id) { return { c: C[id], n: Math.round(ciro[id]), k: islem[id] || 0 }; }).sort(function(a, b) { return b.n - a.n; });
+    var grp = []; arr.forEach(function(x) { if (grp.length && grp[grp.length - 1][0].n === x.n) grp[grp.length - 1].push(x); else grp.push([x]); });
+    [1, 2, 3].forEach(function(r) {
+      var el = document.getElementById('kc' + r), g = grp[r - 1];
+      if (!g) { el.innerHTML = '<div class="empty">' + (DATA ? monthName + ' ayında bu sıra için kapanış yok.' : 'Veri bekleniyor…') + '</div>'; return; }
+      var sz = g.length > 1 ? 230 : 330;
+      el.innerHTML = '<div class="a z" style="--d:.3;display:flex;align-items:center;gap:' + (g.length > 1 ? 50 : 80) + 'px">' +
+        '<div style="display:flex;gap:30px">' + g.map(function(x) { return av(x.c, sz, 'border:9px solid var(--gold);box-shadow:0 0 0 20px rgba(232,194,110,.12),0 30px 80px rgba(0,0,0,.5);'); }).join('') + '</div>' +
+        '<div><div style="font-size:' + (g.length > 1 ? 56 : 80) + 'px;font-weight:900;line-height:1.1">' + g.map(function(x) { return esc(x.c.name); }).join('<br>') + '</div>' +
+        '<div style="margin-top:20px"><b class="gold" style="font-size:96px;font-weight:900" data-count="' + g[0].n + '" data-fmt="tl">₺0</b></div>' +
+        '<div style="margin-top:6px;font-size:28px;color:var(--mute)">' + g.map(function(x) { return x.k + ' işlem'; }).join(' · ') + (g.length > 1 ? ' · berabere' : '') + '</div></div></div>';
+    });
+  })();
   var yor = {}, yild = {};
   var yN = {}; (D.yorumlar || []).forEach(function(y) { yor[y.consultantId] = (yor[y.consultantId] || 0) + 1; if (+y.yildiz > 0) { yild[y.consultantId] = (yild[y.consultantId] || 0) + (+y.yildiz); yN[y.consultantId] = (yN[y.consultantId] || 0) + 1; } });
   kursu('podMemnun', ilk3(yor, C), function(t) { var o = yN[t.c.id] ? yild[t.c.id] / yN[t.c.id] : 0; return B(t.n) + ' yorum' + (o ? ' · ' + o.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' ★' : ''); }, monthName + ' ayında danışmanla eşleşen Google yorumu yok.');
@@ -680,9 +732,9 @@ function runCounters(slide) {
     setTimeout(function() { requestAnimationFrame(step); }, 350);
   });
 }
-function confetti() {
-  var box = document.getElementById('confetti'), cols = ['#e11b22', '#1a5bd6', '#e8c26e', '#ffffff', '#22c55e'], h = '';
-  for (var i = 0; i < 90; i++) h += '<div class="confetti" style="left:' + (Math.random() * 100) + '%;background:' + cols[i % 5] + ';animation-duration:' + (2.6 + Math.random() * 2.4).toFixed(2) + 's;animation-delay:' + (1.2 + Math.random() * 1.4).toFixed(2) + 's;border-radius:' + (i % 3 ? '2px' : '50%') + '"></div>';
+function confetti(box) {
+  box = box || document.getElementById('confetti'); var cols = ['#e11b22', '#1a5bd6', '#e8c26e', '#ffffff', '#22c55e'], h = '';
+  for (var i = 0; i < 90; i++) h += '<div class="confetti" style="left:' + (Math.random() * 100) + '%;background:' + cols[i % 5] + ';animation-duration:' + (2.6 + Math.random() * 2.4).toFixed(2) + 's;animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;"></div>';
   box.innerHTML = h;
 }
 
@@ -700,6 +752,7 @@ function replay(i) {
   s.classList.remove('active'); void s.offsetWidth; s.classList.add('active');
   runCounters(s);
   if (s.querySelector('#confetti')) confetti();
+  if (s.dataset.konfeti) confetti(s.querySelector('.cbox'));
 }
 function show(i) {
   i = Math.max(0, Math.min(slides.length - 1, i));
