@@ -747,8 +747,9 @@ const APPS=[
  ['emsal','Emsaller','Canlı emsaller, kaç gündür satışta',AI.emsal],
  ['takvim','Gösterim takvimi','Geçmiş ve planlı gösterimler',AI.takvim],
  ['foto','Fotoğraf düzenle','İlan fotoğraflarını iyileştir',AI.foto],
- ['wa','WhatsApp asistanı','0533’e “dosya 1” yazın, özet gelsin',AI.wa]];
-const SITE={kibris:['Kıbrıs Burada','kibrisburda.com','#1f6b8f'],fikirtepe:['Yeni Fikirtepe Burada','yenifikirtepeburada.com','#c8102e'],akasya:['Akasya Burada','akasyaburada.com','#1f6b45'],fsbo:['FSBO mal sahipleri','sahibinden ilan sahipleri','#9a6200'],hat:['Doğrudan WhatsApp','0216 / 0533’e yazanlar','#15171b']};
+ ['wa','WhatsApp asistanı','0533’e “dosya 1” yazın, özet gelsin',AI.wa],
+ ['site','Sitem','umuttokkus: içerik, fotoğraf, önizle ve yayınla','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>']];
+const SITE={kibris:['Kıbrıs Burada','kibrisburda.com','#1f6b8f'],fikirtepe:['Yeni Fikirtepe Burada','yenifikirtepeburada.com','#c8102e'],akasya:['Akasya Burada','akasyaburada.com','#1f6b45'],fsbo:['FSBO mal sahipleri','sahibinden ilan sahipleri','#9a6200'],hat:['Doğrudan WhatsApp','0216 / 0533’e yazanlar','#15171b'],umut:['umuttokkus','Kişisel site formları','#0f2a4d']};
 let T=null,tsite='kibris',tdurum='Açık';
 async function talepYukle(){try{T=(await api('talepler')).talepler}catch(e){T=T||[]}}
 const tYeni=s=>(T||[]).filter(t=>(!s||t.site===s)&&t.durum==='Yeni').length;
@@ -913,6 +914,7 @@ function yol(){
   if(h==='degerleme'){$('home').classList.add('hide');$('wrap').classList.add('hide');$('fab').classList.add('hide');$('uview').classList.add('hide');$('tview').classList.remove('hide');navOn('degerleme');scrollTo(0,0);
     if(!DG){$('tview').innerHTML='<div class="load">Değerleme talepleri yükleniyor…</div>';dgYukle().then(dgSayfa)}else dgSayfa();return}
   $('tview').classList.add('hide');
+  if(h==='site'){$('home').classList.add('hide');$('wrap').classList.add('hide');$('fab').classList.add('hide');$('uview').classList.remove('hide');navOn('');scrollTo(0,0);return siteAc()}
   if(h==='fsbo'||h==='ses'||h==='foto'){$('home').classList.add('hide');$('wrap').classList.add('hide');$('fab').classList.add('hide');$('uview').classList.remove('hide');navOn('');scrollTo(0,0);
     const kl=(h==='foto'&&D&&D.dosya&&CUR)?D.dosya.Baslik:'';return h==='fsbo'?fsboAc():h==='ses'?sesAc():fotoAc(kl)}
   $('uview').classList.add('hide');
@@ -938,7 +940,7 @@ async function git(id,k){kapat();const t=APP_TAB[k];if(id!==CUR||!D)await ac(id)
 document.addEventListener('click',e=>{const t=e.target;
   const ap=t.closest('[data-app]');if(ap){e.stopImmediatePropagation();const k=ap.dataset.app;
     e.preventDefault();if(k==='rapor-bu'){kapat();return rapor()}if(k==='ilanlar'){location.hash='ilanlar';return}if(k==='takvim')return takvimOfis();if(k==='yeni')return yeniPortfoy();if(k==='takvim')return takvimOfis();
-    if(k==='foto'||k==='ses'||k==='fsbo'){location.hash=k;return}
+    if(k==='foto'||k==='ses'||k==='fsbo'||k==='site'){location.hash=k;return}
     if(k==='wa')return sheet(`<h3>WhatsApp asistanı</h3><p>Cebinizden (0532 472 41 48) şirket hattınıza <b>0533 038 74 85</b> yazın; cevap 0533’ten gelir. Ofis hattı 0216 karışmaz.</p><div class="box" style="display:grid;gap:8px"><div><b>portföy</b> <span class="mut">açık ilanların listesi</span></div><div><b>dosya 1</b> <span class="mut">DGŞ-2026-001’in özeti, rapor ve dosya linki</span></div><div><b>DGŞ-2026-003</b> <span class="mut">numarayla da olur</span></div></div><a class="btn k w" href="https://wa.me/905330387485?text=portf%C3%B6y" target="_blank" rel="noopener" style="margin-top:12px;display:flex;justify-content:center;text-decoration:none">WhatsApp’ta dene</a><button class="btn w" data-x style="margin-top:8px">Kapat</button>`);
     e.preventDefault();const ad={deger:'Değerleme yap',emsal:'Emsaller',ilangir:'İlan gir',reklam:'Reklam ver',rapor:'Mal sahibine rapor',ilerleme:'İlerleme raporu hazırla'}[k];return ilanSec(k,ad)}
   const ag=t.closest('[data-appgit]');if(ag){e.stopImmediatePropagation();return git(ag.dataset.appgit,ag.dataset.appk)}
@@ -952,6 +954,75 @@ async function waApi(govde,deneme){
   try{const r=await fetch(WA_URL+'?cb='+Date.now(),{method:'POST',redirect:'follow',body:JSON.stringify(govde)});return JSON.parse(await r.text())}
   catch(e){if(!deneme){await new Promise(o=>setTimeout(o,800));return waApi(govde,1)}return {ok:false,error:'Bağlantı hatası, tekrar deneyin.'}}}
 function uGoster(baslik,alt,html){$('uview').innerHTML=`<div class="thd"><div><div class="mut" style="font-size:13px;letter-spacing:.06em;text-transform:uppercase">${alt}</div><h1>${baslik}</h1></div><div id="uSag"></div></div>${html}`}
+
+/* ---------- Sitem · Umut Tokkuş kişisel marka sitesi (danisman-takip UmutSite.js) ----------
+   Taslak kaydedilir → Önizle (dogusportal.com/umut/?onizleme=1, PIN'le taslağı gösterir) → Yayınla. Önceki yayın saklanır (Geri al). */
+let UTS=null,UTI=null;
+const SITE_URL='umut/';
+const utApi=async(islem,ek)=>{try{return await api(islem,ek)}catch(e){return {ok:false,hata:e.message}}};
+const UTL={
+ rakamlar:{ad:'Rakamlarla Umut Tokkuş',not:'Yalnız “onaylı” işaretli rakamlar yayınlanır. Ciro bilgisi eklemeyin.',yeni:{deger:'',etiket:'',onayli:false},alan:[['deger','Değer'],['etiket','Açıklama'],['onayli','Onaylı (yayınla)','cb']]},
+ hakkimda:{ad:'Hakkımda',not:'Metni boş bölüm sitede görünmez.',yeni:{baslik:'',metin:'',foto:''},alan:[['baslik','Başlık'],['metin','Metin','ta'],['foto','Fotoğraf','foto']]},
+ basarilar:{ad:'Başarılar',not:'Yalnız onaylı başarılar yayınlanır.',yeni:{tarih:'',baslik:'',aciklama:'',foto:'',video:'',belge:'',onayli:false},alan:[['tarih','Tarih / yıl'],['baslik','Başlık'],['aciklama','Açıklama','ta'],['foto','Fotoğraf','foto'],['video','Video bağlantısı (YouTube ya da .mp4)'],['belge','Belge bağlantısı'],['onayli','Onaylı (yayınla)','cb']]},
+ ekip:{ad:'Ekibim',not:'Pasif danışman sitede görünmez. Sıra küçükten büyüğe.',yeni:{id:'',ad:'',unvan:'Gayrimenkul Danışmanı',bolge:'',hakkinda:'',foto:'',tel:'',instagram:'',portfoy:'',basarilar:'',sertifikalar:'',video:'',sira:99,aktif:false},
+  alan:[['ad','Ad soyad'],['unvan','Unvan'],['bolge','Uzmanlık bölgesi'],['hakkinda','Hakkında','ta'],['foto','Fotoğraf','foto'],['tel','Telefon (WhatsApp)'],['instagram','Instagram bağlantısı'],['portfoy','Portföy bağlantısı'],['basarilar','Başarıları','ta'],['sertifikalar','Sertifikaları','ta'],['video','Tanıtım videosu'],['sira','Sıra','n'],['aktif','Sitede göster','cb']]},
+ galeri:{ad:'Galeri',not:'Toplu yükleme: aşağıdan birden çok fotoğraf seçin.',yeni:{kategori:'Ben',baslik:'',foto:'',yayinda:true},alan:[['foto','Fotoğraf','foto'],['kategori','Kategori','gk'],['baslik','Açıklama'],['yayinda','Yayında','cb']]},
+ bolgeler:{ad:'Bölgesel uzmanlık',not:'',yeni:{id:'',ad:'',alan:'',aciklama:'',foto:'',degerleme:'',aktif:false},alan:[['ad','Ad'],['alan','Site bağlantısı'],['aciklama','Açıklama','ta'],['foto','Fotoğraf','foto'],['degerleme','Değerleme bağlantısı'],['aktif','Aktif','cb']]},
+ yatirim:{ad:'Uluslararası yatırımlar',not:'Pasif ya da özeti boş modül yayınlanmaz. Doğrulanmamış getiri, hukuki şart ya da ortaklık yazmayın.',yeni:{id:'',ad:'',ozet:'',foto:'',video:'',bolumler:[],aktif:false},alan:[['ad','Ad'],['ozet','Kısa özet','ta'],['foto','Fotoğraf','foto'],['video','Video'],['bolumler','Bölümler (başlık + metin)','bl'],['aktif','Aktif (yayınla)','cb']]},
+ yorumlar:{ad:'Müşteri yorumları',not:'Yalnız müşterinin izniyle ve onaylı yorumlar yayınlanır.',yeni:{ad:'',metin:'',kaynak:'Google',onayli:false},alan:[['ad','Ad'],['metin','Yorum','ta'],['kaynak','Kaynak'],['onayli','Onaylı (yayınla)','cb']]}};
+const UTGK=['Ben','Ekibim','Ofisimiz','Ödüller','Etkinlikler','Eğitimler','Sunumlar','Kuzey Kıbrıs','Gayrimenkuller','Müşteri buluşmaları','Anahtar teslimleri','Basın ve medya'];
+async function siteAc(){uGoster('Sitem','Umut Tokkuş · kişisel site','<div class="load">Yükleniyor…</div>');const j=await utApi('utTaslak');if(!j.ok){$('uview').querySelector('.load').textContent=j.hata;return}UTS=j.taslak;UTI=j;utSiteCiz()}
+const utYol=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function utSet(o,p,v){const k=p.split('.');let a=o;for(let i=0;i<k.length-1;i++){a=a[k[i]]=a[k[i]]??(/^\d+$/.test(k[i+1])?[]:{})}a[k[k.length-1]]=v}
+function utTopla(){document.querySelectorAll('#uview [data-p]').forEach(i=>{let v=i.type==='checkbox'?i.checked:i.value;if(i.dataset.t==='n')v=Number(v)||0;utSet(UTS,i.dataset.p,v)})}
+function utAlan(p,lb,tip){const v=utYol(UTS,p);const id='sp_'+p.replace(/\W/g,'_');
+  if(tip==='cb')return `<label class="fld" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-p="${p}" ${v?'checked':''} style="width:auto"> <span>${lb}</span></label>`;
+  if(tip==='ta')return `<label class="fld f"><span>${lb}</span><textarea data-p="${p}" rows="4">${esc(v||'')}</textarea></label>`;
+  if(tip==='gk')return `<label class="fld"><span>${lb}</span><select data-p="${p}">${UTGK.map(k=>`<option ${k===v?'selected':''}>${k}</option>`).join('')}</select></label>`;
+  if(tip==='foto')return `<label class="fld f"><span>${lb}</span><div style="display:flex;gap:8px;align-items:center">${/^https:/.test(v||'')?`<img src="${esc(v)}" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:6px">`:''}<input id="${id}" data-p="${p}" value="${esc(v||'')}" placeholder="https://… ya da yükleyin" style="flex:1"><label class="btn sm" style="cursor:pointer">Yükle<input type="file" accept="image/*" data-up="${p}" hidden></label></div></label>`;
+  return `<label class="fld${tip==='f'?' f':''}"><span>${lb}</span><input data-p="${p}" ${tip==='n'?'type="number" data-t="n"':''} value="${esc(v??'')}"></label>`}
+function utListe(k){const d=UTL[k],l=UTS[k]||[];
+  return `<p class="note" style="margin:0 0 8px">${d.not}</p><div style="display:grid;gap:10px">${l.map((x,i)=>`<div class="box" style="padding:12px"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><b style="flex:1">${esc(x.ad||x.baslik||x.etiket||x.kategori||('#'+(i+1)))}</b>
+   ${i>0?`<button class="btn sm" data-sup="${k}.${i}">↑</button>`:''}<button class="btn sm" data-ssil="${k}.${i}">Sil</button></div><div class="frm">${d.alan.map(a=>a[2]==='bl'?utBolum(k,i):utAlan(`${k}.${i}.${a[0]}`,a[1],a[2])).join('')}</div></div>`).join('')}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-sekle="${k}">+ Ekle</button>${k==='galeri'?`<label class="btn k" style="cursor:pointer">Toplu fotoğraf yükle<input type="file" accept="image/*" multiple data-toplu hidden></label><select id="sTopluK">${UTGK.map(g=>`<option>${g}</option>`).join('')}</select>`:''}</div>`}
+function utBolum(k,i){const l=UTS[k][i].bolumler||[];return `<div class="fld f"><span>Bölümler</span>${l.map((b,j)=>`<div style="display:grid;gap:6px;margin-bottom:8px"><input data-p="${k}.${i}.bolumler.${j}.baslik" value="${esc(b.baslik||'')}" placeholder="Başlık (ör. Ödeme planları)"><textarea data-p="${k}.${i}.bolumler.${j}.metin" rows="3" placeholder="Doğrulanmış bilgi">${esc(b.metin||'')}</textarea></div>`).join('')}<button class="btn sm" data-sbol="${k}.${i}">+ Bölüm</button></div>`}
+function utSiteCiz(){const j=UTI,g=UTS.gorunurluk||{};
+  uGoster('Sitem',`Taslak ${esc(UTS.guncelleme||'—')} · ${j.yayinVar?'Son yayın '+esc(j.yayinTarih||''):'Henüz yayınlanmadı'}`,`
+  <div class="box" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;position:sticky;top:0;z-index:5">
+   <button class="btn" data-skaydet2>Taslağı kaydet</button><button class="btn" data-sonizle>Önizle</button><button class="btn k" data-syayinla>Yayınla</button>${j.oncekiVar?'<button class="btn sm" data-sgerial>Önceki yayına dön</button>':''}${j.yayinVar?'<button class="btn sm" data-skaldir>Yayından kaldır</button>':''}
+   <a class="btn sm" href="${SITE_URL}" target="_blank" rel="noopener" style="text-decoration:none">Canlı siteyi aç</a></div>
+  <div style="display:grid;gap:10px">
+  <details class="box" open><summary style="cursor:pointer;font-weight:700">Ana sayfa</summary><div class="frm" style="margin-top:10px">
+   ${utAlan('genel.ad','Ad')}${utAlan('genel.unvan','Unvan')}${utAlan('genel.slogan','Slogan','f')}${utAlan('genel.alt','Alt açıklama','ta')}
+   ${utAlan('genel.heroFoto','Büyük fotoğraf (yalnız sizin fotoğrafınız)','foto')}${utAlan('genel.heroVideo','Tanıtım videosu (.mp4 bağlantısı)','f')}${utAlan('hakkimdaFoto','Hakkımda fotoğrafı','foto')}</div></details>
+  <details class="box"><summary style="cursor:pointer;font-weight:700">İletişim ve sosyal medya</summary><div class="frm" style="margin-top:10px">
+   ${utAlan('iletisim.telefon','Telefon')}${utAlan('iletisim.whatsapp','WhatsApp (90 ile, ör. 905330387485)')}${utAlan('iletisim.eposta','E-posta')}${utAlan('iletisim.adres','Adres','f')}
+   ${['instagram','facebook','linkedin','youtube','tiktok'].map(k=>utAlan('sosyal.'+k,k[0].toUpperCase()+k.slice(1))).join('')}</div></details>
+  <details class="box"><summary style="cursor:pointer;font-weight:700">Bölüm görünürlüğü ve SEO</summary><div class="frm" style="margin-top:10px">
+   ${[['hakkimda','Hakkımda'],['rakamlar','Rakamlar'],['ekip','Ekibim'],['basarilar','Başarılar'],['galeri','Galeri'],['bolgeler','Bölgeler'],['yatirim','Uluslararası'],['yorumlar','Yorumlar']].map(x=>utAlan('gorunurluk.'+x[0],x[1],'cb')).join('')}
+   ${utAlan('ekipBasvuru','“Ekibimize katılın” göster','cb')}${utAlan('seo.baslik','Sayfa başlığı (SEO)','f')}${utAlan('seo.aciklama','Açıklama (SEO)','ta')}</div></details>
+  ${Object.keys(UTL).map(k=>`<details class="box" data-sbl="${k}"><summary style="cursor:pointer;font-weight:700">${UTL[k].ad} <span class="mut" style="font-weight:500">(${(UTS[k]||[]).length})</span></summary><div style="margin-top:10px">${utListe(k)}</div></details>`).join('')}
+  </div>`);
+  document.querySelectorAll('[data-sbl]').forEach(d=>{if(UTACIK.has(d.dataset.sbl))d.open=true;d.addEventListener('toggle',()=>d.open?UTACIK.add(d.dataset.sbl):UTACIK.delete(d.dataset.sbl))})}
+const UTACIK=new Set();
+function utKucult(file,max=2000){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.86))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
+async function utYukle(file,ad){const veri=await utKucult(file);const j=await utApi('utFoto',{veri,ad:ad||file.name});if(!j.ok)throw new Error(j.hata);return j.url}
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset&&t.dataset.up&&t.files&&t.files[0]){toast('Yükleniyor…');try{utTopla();const u=await utYukle(t.files[0]);utSet(UTS,t.dataset.up,u);utSiteCiz();toast('Yüklendi — taslağı kaydedin')}catch(x){toast(x.message)}return}
+  if(t.dataset&&t.dataset.toplu!=null&&t.files&&t.files.length){utTopla();const k=$('sTopluK').value,fs=[...t.files].slice(0,30);let n=0;
+    for(const f of fs){toast(`Yükleniyor ${++n}/${fs.length}…`);try{const u=await utYukle(f);(UTS.galeri=UTS.galeri||[]).push({kategori:k,baslik:'',foto:u,yayinda:true})}catch(x){toast(f.name+': '+x.message)}}
+    UTACIK.add('galeri');utSiteCiz();toast(n+' fotoğraf eklendi — taslağı kaydedin')}});
+document.addEventListener('click',async e=>{const t=e.target;let b;if(!t.closest('#uview'))return;
+  if(b=t.closest('[data-sekle]')){utTopla();const k=b.dataset.sekle,y=JSON.parse(JSON.stringify(UTL[k].yeni));if('id' in y)y.id=(k==='ekip'?'d':k[0])+Date.now().toString(36);(UTS[k]=UTS[k]||[]).push(y);UTACIK.add(k);return utSiteCiz()}
+  if(b=t.closest('[data-ssil]')){const[k,i]=b.dataset.ssil.split('.');if(!confirm('Silinsin mi?'))return;utTopla();UTS[k].splice(+i,1);return utSiteCiz()}
+  if(b=t.closest('[data-sup]')){const[k,i]=b.dataset.sup.split('.');utTopla();const l=UTS[k];[l[i-1],l[i]]=[l[i],l[i-1]];if(k==='ekip')l.forEach((x,j)=>x.sira=j+1);return utSiteCiz()}
+  if(b=t.closest('[data-sbol]')){const[k,i]=b.dataset.sbol.split('.');utTopla();(UTS[k][i].bolumler=UTS[k][i].bolumler||[]).push({baslik:'',metin:''});return utSiteCiz()}
+  if(t.closest('[data-skaydet2]')){utTopla();const j=await utApi('utKaydet',{taslak:UTS});toast(j.ok?'Taslak kaydedildi':j.hata);if(j.ok){UTS.surum=j.surum;siteAc()}return}
+  if(t.closest('[data-sonizle]')){utTopla();const j=await utApi('utKaydet',{taslak:UTS});if(!j.ok)return toast(j.hata);window.open(SITE_URL+'?onizleme=1','_blank');return}
+  if(t.closest('[data-syayinla]')){utTopla();const j0=await utApi('utKaydet',{taslak:UTS});if(!j0.ok)return toast(j0.hata);if(!confirm('Taslak umuttokkus sitesinde yayınlansın mı? Önceki yayın saklanır.'))return;const j=await utApi('utYayinla');toast(j.ok?'Yayınlandı':j.hata);return siteAc()}
+  if(t.closest('[data-sgerial]')){if(!confirm('Önceki yayına dönülsün mü?'))return;const j=await utApi('utGeriAl');toast(j.ok?'Önceki yayına dönüldü':j.hata);return siteAc()}
+  if(t.closest('[data-skaldir]')){if(!confirm('Site yayından kaldırılsın mı? Ziyaretçiler “hazırlanıyor” görür.'))return;const j=await utApi('utYayindanKaldir');toast(j.ok?'Yayından kaldırıldı':j.hata);return siteAc()}
+});
 
 /* ---------- FSBO Portföy Kazanım Motoru · satış takip sayfaları (danisman-takip FsboKazanim.js) ----------
    Sayfa hiçbir mesajı kendiliğinden göndermez. İzin soran mesaj ("Gönder / Gönderme") yalnız buradan, kayıt kayıt gider. */
