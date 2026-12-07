@@ -6,7 +6,7 @@
 // Kullanım: node scripts/donem.js ay|hafta [anahtar]
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const RAW = 'https://raw.githubusercontent.com/dogusremax/dogusportal/main/';
+const RAW = 'https://raw.githubusercontent.com/dogusremax/dogusportal/' + (process.env.DONEM_REF || 'main') + '/';
 const BASE = process.env.DONEM_BASE || 'https://dogusportal.com/';
 const kucuk = x => String(x || '').toLocaleLowerCase('tr').trim();
 let IG = []; try { IG = JSON.parse(fs.readFileSync('data/danismanlar.json', 'utf8')).filter(d => d.instagram).map(d => ({ ad: d.ad, instagram: d.instagram.replace(/^@/, '') })); } catch (e) {}
