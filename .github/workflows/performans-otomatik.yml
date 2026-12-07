@@ -50,7 +50,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm i playwright@1.47.0 && npx playwright install --with-deps chromium
-      - run: node scripts/donem.js "${{ github.event.inputs.donem }}" "${{ github.event.inputs.anahtar }}"
+      - name: Haftalık kilidi al (11:00 otomatiği çift paylaşmasın)
+        if: github.event.inputs.donem == 'hafta' && github.event.inputs.dry_run != '1'
+        run: curl -sSL --max-time 90 "https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec?action=haftaKilit&k=dogus-performans&islem=al&hafta=${{ github.event.inputs.anahtar }}" || true
+      - name: Görselleri bu daldaki sayfadan üret (30 Kas istisnası)
+        run: |
+          python3 -m http.server 8000 >/dev/null 2>&1 &
+          sleep 2
+          DONEM_BASE=http://localhost:8000/ node scripts/donem.js "${{ github.event.inputs.donem }}" "${{ github.event.inputs.anahtar }}"
       - name: Görselleri yayına al
         run: |
           git config user.name "dogus-bot"
