@@ -639,7 +639,7 @@ function renderData() {
   })();
   var yor = {}, yild = {};
   var yN = {}; (D.yorumlar || []).forEach(function(y) { yor[y.consultantId] = (yor[y.consultantId] || 0) + 1; if (+y.yildiz > 0) { yild[y.consultantId] = (yild[y.consultantId] || 0) + (+y.yildiz); yN[y.consultantId] = (yN[y.consultantId] || 0) + 1; } });
-  kursu('podMemnun', ilk3(yor, C), function(t) { var o = yN[t.c.id] ? yild[t.c.id] / yN[t.c.id] : 0; return B(t.n) + ' yorum' + (o ? ' · ' + o.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' ★' : ''); }, monthName + ' ayında danışmanla eşleşen Google yorumu yok.');
+  kursu('podMemnun', ilk3(yor, C).filter(function(x, i, a) { return x.n === a[0].n; }), function(t) { var o = yN[t.c.id] ? yild[t.c.id] / yN[t.c.id] : 0; return B(t.n) + ' yorum' + (o ? ' · ' + o.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' ★' : ''); }, monthName + ' ayında danışmanla eşleşen Google yorumu yok.');
   var SMP = { sosyal_medya: 6, sosyal_medya_ortak: 3, story: 1, story_ortak: 0.5 }, sm = {}, smAdet = {};
   acts.forEach(function(a) { if (SMP[a.type] == null) return; sm[a.consultantId] = (sm[a.consultantId] || 0) + SMP[a.type]; smAdet[a.consultantId] = (smAdet[a.consultantId] || 0) + 1; });
   kursu('podSosyal', ilk3(sm, C), function(t) { return B(Math.round(t.n * 10) / 10) + ' puan · ' + smAdet[t.c.id] + ' paylaşım'; }, monthName + ' ayında sosyal medya kaydı yok.');
