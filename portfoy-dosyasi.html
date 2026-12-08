@@ -1343,7 +1343,7 @@ function dgSayfa(){const ls=(DG||[]).filter(x=>dgF==='Tümü'||(dgF==='Açık'?x
   <div class="chips">${['Açık','Hazır','Gönderildi','Tümü'].map(f=>`<button class="${f===dgF?'on':''}" data-dgf="${f}">${f}</button>`).join('')}</div>
   <div class="dgl">${ls.map(dgSatir).join('')||'<div class="empty">Bu filtrede değerleme talebi yok.</div>'}</div>
   <footer class="foot"><span>Claude + web araması · Revy / sahibinden emsalleri</span><span>Müşteriye siz “gönder” demeden hiçbir şey gitmez</span></footer>`}
-function dgLink(x){return location.origin+location.pathname.replace(/[^/]*$/,'')+'degerleme-rapor.html?t='+x.anahtar}
+function dgLink(x){if(x.rapor)return x.rapor;return location.origin+location.pathname.replace(/[^/]*$/,'')+'degerleme-rapor.html?t='+x.anahtar}
 function dgMesaj(x){const s=x.sonuc||{};return (s.musteriMesaji||`Merhaba ${x.ad||''},\n\nTalebiniz için ön değerlemeyi hazırladım.`).trim()+`\n\nDetaylı rapor: ${dgLink(x)}`}
 function dgAc(id){const x=DG.find(d=>d.id===id);if(!x)return;const s=x.sonuc||{},k=x.tur==='Kiralık';
   if(x.durum==='Hazır'&&!x.goruldu){x.goruldu=1;dgRozet();api('degerGuncelle',{id,goruldu:1}).then(r=>{DG=r.degerler;dgRozet()}).catch(()=>{})}
