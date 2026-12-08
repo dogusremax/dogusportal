@@ -186,6 +186,11 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;padding:10px 0}
 .tr b{font-weight:600;display:block}.tr small{color:var(--mut);font-size:12.5px}.tr .tm{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dgn{position:relative}.rz{font-style:normal;font-size:11px;font-weight:700;background:var(--red);color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:6px;display:inline-block;text-align:center;vertical-align:1px}.rz.hide{display:none}
 @media(max-width:760px){.nav .rz{position:absolute;top:-4px;right:-2px;margin:0}.dgn .masa{display:none}}
+.bgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.bgs>div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}.bgs b{font-size:26px;font-weight:600}.bgs span{font-size:13px;color:var(--mut)}
+@media(max-width:640px){.bgs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bgl{margin-top:10px;background:var(--card);border:1px solid var(--ln);border-radius:14px;overflow:hidden}.bgg{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-bottom:1px solid var(--ln)}.bgg:last-child{border:0}
+.bgg>i{flex:none;width:26px;height:26px;border-radius:999px;color:#fff;font-style:normal;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center}.bgg>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.bgg b{font-size:15px}.bgg span{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.bgg em{font-style:normal;font-size:12.5px;color:var(--grn);font-weight:600}.bgg em.yok{color:var(--amb)}.bgg .btn{flex:none}
+.bgd{margin-top:10px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px 16px}.bgd h3{margin:0 0 10px;font-size:16px;font-weight:600}.bgr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-bottom:10px;font-size:14px}.bgr small{color:var(--mut);font-weight:400}.bgr .bar{grid-column:1/-1;height:8px;border-radius:6px;background:var(--pl)}.bgr .bar i{display:block;height:8px;border-radius:6px;background:var(--gr)}
 .dgl{display:grid;gap:10px}.dgk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:16px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;width:100%;position:relative}.dgk:hover{border-color:var(--gr)}
 .dgk.yeni{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}.dgk b{font-size:16px}.dgk small{display:block;color:var(--mut);font-size:13px;margin-top:3px}.dgk .fy{font-size:19px;font-weight:600;letter-spacing:-.01em}.dgk .fy small{font-weight:500}
 @media(max-width:700px){.dgk{grid-template-columns:minmax(0,1fr) auto}.dgk .fyc{grid-column:1/-1;order:3}}
@@ -274,7 +279,7 @@ async function giris(){
   try{L=await api('liste');KIM=L.kim;try{localStorage.setItem('pd_pin',PIN)}catch(e){}L.dosyalar=benim(L.dosyalar);if(window.brokerDogrula)brokerDogrula(PIN);L.randevular=(L.randevular||[]).filter(r=>L.dosyalar.some(d=>d.id===r.dosya));
     $('login').classList.add('hide');$('who').classList.remove('hide');$('nav').classList.remove('hide');document.body.classList.add('in');
     yol();talepYukle().then(()=>{if(!$('home').classList.contains('hide'))anaSayfa()});
-    dgYukle().then(()=>{if(!$('home').classList.contains('hide'))anaSayfa()});setInterval(()=>dgYukle().then(()=>{const h=location.hash.slice(1);if(h==='degerleme'&&!$('sh').classList.contains('show'))dgSayfa();else if(!h&&!$('home').classList.contains('hide'))anaSayfa()}),60000);
+    dgYukle().then(()=>{if(!$('home').classList.contains('hide'))anaSayfa()});if(KIM.broker){bgYukle().then(()=>{if(!$('home').classList.contains('hide'))anaSayfa()});setInterval(()=>bgYukle().then(()=>{if(!location.hash.slice(1)&&!$('home').classList.contains('hide'))anaSayfa()}),120000)}setInterval(()=>dgYukle().then(()=>{const h=location.hash.slice(1);if(h==='degerleme'&&!$('sh').classList.contains('show'))dgSayfa();else if(!h&&!$('home').classList.contains('hide'))anaSayfa()}),60000);
   }catch(err){$('lerr').textContent=/PIN|broker/.test(err.message)?err.message:'Bağlanılamadı: '+err.message;try{localStorage.removeItem('pd_pin')}catch(e){}}
   $('lbtn').disabled=false;$('lbtn').textContent='Giriş';
 }
@@ -886,6 +891,7 @@ function anaSayfa(){
   const plan=(L.randevular||[]).slice().sort((a,b)=>a.zaman<b.zaman?-1:1).slice(0,4);
   $('home').innerHTML=`<section class="hero"><div class="tar">${esc(tar)}</div><h1>${selam()}, ${esc((KIM.ad||'').split(' ')[0])}</h1><p><span>${acik.length} açık portföyünüz var${plan.length?`, ${plan.length} planlı gösterim`:''}. Her şey tek yerde.</span></p>
    <div class="hk"><div><b class="num">${acik.length}</b><span>Açık portföy</span></div><div><b class="num">${b7.toLocaleString('tr-TR')}${dg!=null?`<i style="color:${dg>=0?'#7fd1a1':'#ff8f9e'}">${dg>=0?'+':'−'}%${Math.abs(dg)}</i>`:''}</b><span>İzlenme · 7 gün</span></div><div><b class="num">${msj}</b><span>Mesaj · 90 gün</span></div><div><b class="num">${yk!=null?yk+' gün':'—'}</b><span>En yakın yetki bitişi</span></div></div></section>
+   ${bugunBl()}
    ${dgBl()}
    ${talepBl()}
    <section class="bl"><header><h2>Ana menü</h2></header><div class="ana">${ANA.map(([k,n,a,ik])=>`<button class="app" data-app="${k}"><span class="ai"><svg viewBox="0 0 24 24">${ik}</svg></span><span><b>${n}</b><small>${a}</small></span><span class="ok">Başla</span></button>`).join('')}</div></section>
@@ -1327,6 +1333,15 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-sss]');i
 let DG=null;
 const dgYeni=()=>(DG||[]).filter(x=>x.durum==='Hazır'&&!x.goruldu).length;
 function dgRozet(){const n=dgYeni(),r=$('dgRz');if(r){r.textContent=n;r.classList.toggle('hide',!n)}document.title=(n?'('+n+') ':'')+document.title.replace(/^\(\d+\)\s*/,'')}
+/* ===== BUGÜN · Fikirtepe değerleme müşterileri günlük iş merkezi (Umut, 8 Ara 2026): bugün ne yapılacak, dayanağıyla ===== */
+let BG=null;async function bgYukle(){try{const j=await fkApi('fkBugun');if(j.ok)BG=j.bugun}catch(e){}}
+function bugunBl(){if(!BG)return '';const s=BG.sayac,g=BG.gorevler||[],mx=Math.max(1,...BG.donusum.map(d=>d.n));
+ const renk=o=>o===1?'var(--red)':o===2?'var(--amb)':'var(--mut)';
+ return `<section class="bl" id="bugun"><header><h2>Bugün · değerleme müşterileri</h2><a href="#degerleme">Değerleme talepleri</a></header>
+  <div class="bgs">${[['Yeni mülk sahibi',s.yeniKayit],['Bekleyen kişisel değerleme',s.bekleyenKisisel],['Bugün görüşülecek',s.bugunGorusulecek],['Görüşme randevusu',s.randevu]].map(x=>`<div><b class="num">${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>
+  <div class="bgl">${g.length?g.slice(0,8).map((x,i)=>`<div class="bgg"><i style="background:${renk(x.oncelik)}">${i+1}</i><div><b>${esc(x.is)}</b><span>${esc(x.detay)}</span><em class="${/izni yok/.test(x.dayanak)?'yok':''}">${esc(x.dayanak)}</em></div>${x.tel?`<a class="btn sm" href="tel:+${esc(x.tel)}">Ara</a>`:''}</div>`).join(''):'<p class="mut" style="margin:0;padding:14px 16px">Bugün için bekleyen iş yok.</p>'}</div>
+  <div class="bgd"><h3>${new Date().toLocaleDateString('tr-TR',{month:'long'})} dönüşümü</h3>${BG.donusum.map(d=>`<div class="bgr"><span>${esc(d.ad)}</span><b class="num">${d.n}${d.oran!=null?` <small>%${d.oran}</small>`:''}</b><div class="bar"><i style="width:${Math.round(d.n/mx*100)}%"></i></div></div>`).join('')}
+   <p class="mut" style="font-size:12.5px;margin:10px 0 0">Satış niyeti tek başına arama ya da pazarlama izni sayılmaz; iletişim yalnızca müşterinin talebi ve verdiği izinler kapsamında yapılır. · P1 ${BG.p.P1} · P2 ${BG.p.P2} · P3 ${BG.p.P3} · P4 ${BG.p.P4} · belirtilmemiş ${BG.p['Belirtilmemiş']}</p></div></section>`}
 async function dgYukle(){try{DG=(await api('degerler')).degerler}catch(e){DG=DG||[]}dgRozet()}
 const dgTl=(v,k)=>v?Number(v).toLocaleString('tr-TR')+' TL'+(k?' / ay':''):'—';
 const dgBaslik=x=>[x.tur,x.proje,x.oda].filter(Boolean).join(' · ')||'Değerleme talebi';
