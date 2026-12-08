@@ -1,0 +1,36 @@
+name: Döveç story serisi (tek seferlik)
+on:
+  push:
+    branches: ['claude/project-thread-u1mnz9']
+    paths: ['dovec-aralik-story/YAYINLA']
+permissions:
+  contents: write
+concurrency:
+  group: ig-dovec-story
+  cancel-in-progress: false
+jobs:
+  paylas:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Güncel IG token
+        run: |
+          T=$(curl -sL "https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec?action=igToken&k=${{ secrets.PORTAL_ANAHTAR }}")
+          if [ -z "$T" ] || [ "${#T}" -lt 50 ]; then T="${{ secrets.IG_TOKEN }}"; fi
+          echo "::add-mask::$T"
+          echo "IG_TOKEN=$T" >> $GITHUB_ENV
+      - name: Story'leri sırayla yayınla
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        shell: bash
+        run: |
+          set -o pipefail
+          git config user.name "dogus-bot"; git config user.email "bot@dogusremax.com"
+          ST=0; node scripts/ig-dovec-story.js 2>&1 | tee dovec-aralik-story/log.txt || ST=$?
+          git add dovec-aralik-story/*.pub dovec-aralik-story/log.txt 2>/dev/null
+          git diff --cached --quiet || (git commit -m "dovec story log" && git pull --rebase && git push)
+          exit $ST
