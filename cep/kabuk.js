@@ -53,12 +53,12 @@ function vYonetim() {
   const wk = BU(), s = sonuc(wk), gs = sonuc(ekle(wk, -7));
   const hucre = q => `<td class="${q.ok ? 'ok' : q.v === 0 ? 'sifir' : ''}">${q.v}/${q.h}</td>`;
   return `<header class="ust"><div><div class="alt">${haftaYaz(wk)} haftası · canlı</div><h1>Yönetim</h1></div></header>
+  <section class="kart"><h2>👁 Danışman gözüyle gör</h2><p class="not">Bir danışman seç, Cep'te onun gördüğü ekranı aç. Önizlemedir, kayıt yapılmaz.</p><div class="gozliste">${IDS.map(k => `<button class="satir arac" data-goz="${k}"><div class="f"><b>${esc(KISI[k] || k)}</b></div><span class="ok-ic" aria-hidden="true">›</span></button>`).join('')}</div></section>
   <div class="kpi"><div><b class="num">${s.O.filter(o => o.ortakOk).length}/${IDS.length}</b><span>ortak kotayı tutan</span></div><div><b class="num">${s.O.reduce((t, o) => t + o.r.filter(x => x.t !== 'etki' && x.t !== 'yorum').length, 0)}</b><span>bu hafta kayıt</span></div></div>
   <section class="kart"><h2>Danışmanlar ve kotalar</h2><div class="scroll"><table class="t"><thead><tr><th scope="col">Danışman</th><th scope="col">Müşteri</th><th scope="col">Story</th><th scope="col">İçerik</th><th scope="col">FSBO</th><th scope="col">Gün</th><th scope="col">Üretim</th><th scope="col">Yetki</th><th scope="col">İşlem</th></tr></thead><tbody>
   ${s.O.map(o => `<tr><th scope="row">${esc(KISA(o.k))}</th>${o.kota.map(hucre).join('')}<td>${o.uretim}</td><td>${o.yetki}</td><td>${sayi(o.kapanis)}${o.surec ? ' +' + o.surec : ''}</td></tr>`).join('')}</tbody></table></div></section>
   <section class="kart koyu"><h2>Bu hafta kapansa</h2>${unvanListe(s)}</section>
   <section class="kart"><h2>Geçen hafta (${haftaYaz(ekle(wk, -7))})</h2>${unvanListe(gs)}</section>
-  <section class="kart"><h2>Danışman gözüyle gör</h2><p class="not">Danışmanın Cep'te gördüğü ekranı açar. Önizlemedir, kayıt yapılmaz.</p>${IDS.map(k => `<button class="satir arac" data-goz="${k}"><div class="f"><b>${esc(KISI[k] || k)}</b></div><span class="ok-ic" aria-hidden="true">›</span></button>`).join('')}</section>
   <section class="kart"><h2>Çarşamba mesajı önizlemesi</h2>${s.O.filter(o => !o.ortakOk).map(o => `<div class="satir"><div class="f"><b>${esc(KISA(o.k))}</b><small>Eksik: ${esc(eksikler(o).join(', '))}</small></div></div>`).join('') || '<p class="not">Herkes kotada.</p>'}</section>`;
 }
 const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin));
