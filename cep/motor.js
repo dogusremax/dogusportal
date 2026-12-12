@@ -3,6 +3,9 @@ let S;
 let KISI = {}, IDS = [];
 const KISA = id => (KISI[id] || 'Yönetim').split(' ')[0];
 const ESIK = 40;
+/* danışman fotoğrafı (yuvarlak). Fotoğrafı olmayanda (Umut, yeni gelen) baş harf gösterilir */
+const FOTOLU = new Set(['aysegul_alpay', 'aysun', 'evsen', 'gamze', 'gizem', 'irem', 'ismet', 'orhan', 'ozlem_varol']);
+const FOTO = (k, ad, cls = '') => FOTOLU.has(k) ? `<img class="av ${cls}" src="/assets/ekip/cep/${k}.webp" alt="" width="288" height="288" loading="lazy" decoding="async">` : `<span class="av bh ${cls}" aria-hidden="true">${esc(String(ad || KISI[k] || k || '?').trim().charAt(0).toLocaleUpperCase('tr'))}</span>`;
 const PUAN = { sunum1: 10, sunum2: 10, kibris: 8, gosterim: 5, nobet: 5, kapora: 20, kapora_ortak: 10 };
 const AD = { sunum1: 'İmzalı 1. sunum', sunum2: 'İmzalı 2. sunum', kibris: 'Kıbrıs sunumu', gosterim: 'İmzalı gösterim', nobet: 'Emlak Konut nöbeti', kapora: 'Kapora (banka)', kapora_ortak: 'Ortak kapora', yetki: 'Yetki', kapanis: 'Kapanış', kapora_iste: 'Kapora İste linki', kira_masasi: 'Kira Masası dosyası', musteri: 'Müşteri takip', story: 'Story / post', icerik: 'Sosyal medya içerik', fsbo: 'FSBO araması', etki: 'Etki araması', yorum: 'Google yorumu' };
 const KANITLI = new Set(['sunum1', 'sunum2', 'kibris', 'gosterim', 'yetki']);
@@ -100,7 +103,7 @@ function vBugun(k) {
   const kayit = [...o.r].reverse().slice(0, 8);
   const bekleyen = S.kayitlar.filter(x => x.k === k && x.durum === 'bekliyor');
   return `
-  <header class="ust"><div><div class="alt">${haftaYaz(wk)} haftası</div><h1>Merhaba, ${esc(KISA(k))}</h1></div></header>
+  <header class="ust"><div class="kim">${FOTO(k, KISI[k], "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası</div><h1>Merhaba, ${esc(KISA(k))}</h1></div></div></header>
   <section class="kart koyu">
     <div class="sb"><h2>Havuz hakkı için disiplin kotası</h2><b class="num">${tamam}/5</b></div>
     <p class="aciklama">${e.length ? 'Hakkını korumak için eksik: ' + esc(e.join(', ')) + '.' : 'Ortak kota tamam. Kategori kotanı da tamamlarsan havuz hakkı senin.'}</p>
@@ -129,7 +132,7 @@ function vYaris(k) {
   <header class="ust"><div><div class="alt">${haftaYaz(wk)} · Pazar 23:59'da kapanır</div><h1>Bu hafta</h1></div></header>
   <div class="seg" role="tablist">${['Islem', 'Portfoy', 'Uretim'].map(x => `<button role="tab" aria-selected="${x === kat}" data-ysek="${x}">${KATAD[x]}</button>`).join('')}</div>
   <section class="kart">
-    ${goster.length ? goster.map(o => { const j = L.indexOf(o); return `<div class="satir ${o.k === k ? 'ben' : ''}"><div class="sira">${j + 1}</div><div class="f"><b>${o.k === k ? 'Sen' : esc(KISA(o.k))}</b><small>${deger(kat, o)}</small></div>${j === 0 && s.unvan[kat].includes(o.k) ? '<span class="pill mavi">Şampiyon adayı</span>' : ''}</div>`; }).join('') : '<p class="not">Bu kategoride henüz kayıt yok.</p>'}
+    ${goster.length ? goster.map(o => { const j = L.indexOf(o); return `<div class="satir ${o.k === k ? 'ben' : ''}"><div class="sira">${j + 1}</div>${FOTO(o.k)}<div class="f"><b>${o.k === k ? 'Sen' : esc(KISA(o.k))}</b><small>${deger(kat, o)}</small></div>${j === 0 && s.unvan[kat].includes(o.k) ? '<span class="pill mavi">Şampiyon adayı</span>' : ''}</div>`; }).join('') : '<p class="not">Bu kategoride henüz kayıt yok.</p>'}
     ${kat === 'Uretim' ? `<p class="not">Şampiyon olmak için en az ${ESIK} puan gerekir. ${s.unvan.Uretim.length ? '' : 'Şu an eşiği geçen yok.'}</p>` : ''}
     ${i < 0 ? '<p class="not">Sen bu kategoride henüz sırada değilsin.</p>' : ''}
   </section>
