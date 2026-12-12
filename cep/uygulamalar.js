@@ -11,7 +11,6 @@ window.CEP_UYG = [
   ]},
   { grup: 'Müşteri ve takvim', l: [
     ['musteri', 'Müşteri Takip', 'Müşteri ve talep yönetimi', 'https://script.google.com/macros/s/AKfycbxO_8XnwUg88hl54DVwovsWRQmPF7_4kLuNNCsUXCrgDAEjZigdC_26ITobSAaAU2lG/exec'],
-    ['ajanda', 'Ajanda', 'Müşteri, portföy ve takvim', '/ajanda.html'],
     ['takvim', 'Ofis Takvimi', 'Nöbet, toplantı, oda', '/takvim.html?v=3'],
     ['bildirim', 'Bildirimler', 'Hatırlatmalar', '/bildirimlerim.html'],
     ['posta', 'Doğuş Posta', 'Kurumsal e-posta', '/posta.html']
