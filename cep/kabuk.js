@@ -25,9 +25,31 @@ async function veriAl() {
 function cikis() { O = null; try { localStorage.removeItem(OT); } catch (e) {} ciz(); }
 
 function vGiris() {
-  return `<div class="giris"><h1>Doğuş Cep</h1><p>RE/MAX Doğuş danışman uygulaması. PIN'inle gir.</p>
-  <form id="girisForm" class="kart form"><label>PIN<input id="gPin" class="pinkutu" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required></label><button class="ana" type="submit">Gir</button><p id="gMesaj" class="mesaj" role="status"></p></form></div>`;
+  const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
+  return `<div class="giris"><img class="glogo" src="/assets/dogus-logo.png" alt="Doğuş" width="519" height="187">
+  <form id="girisForm" class="gcam" autocomplete="on"><h1>Doğuş Cep</h1><p>PIN'ini girerek devam et</p>
+  <input id="gPin" class="gpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" aria-label="PIN" tabindex="-1">
+  <div class="noktalar" id="gNokta" aria-hidden="true"></div><p id="gMesaj" class="mesaj" role="status"></p>
+  <div class="tus">${tus}<button type="button" data-tus="sil" class="tb" aria-label="Sil">Sil</button><button type="button" data-tus="0">0</button><button type="submit" class="tb gir" aria-label="Gir">Gir ›</button></div></form></div>`;
 }
+function noktaCiz() {
+  const i = $('#gPin'), n = $('#gNokta'); if (!i || !n) return;
+  const v = i.value.length; n.innerHTML = Array.from({ length: Math.max(4, v) }, (_, j) => `<i class="${j < v ? 'd' : ''}"></i>`).join('');
+}
+function tusBas(t) {
+  const i = $('#gPin'); if (!i) return;
+  if (t === 'sil') i.value = i.value.slice(0, -1);
+  else if (i.value.length < 6) i.value += t;
+  const m = $('#gMesaj'); if (m) { m.textContent = ''; m.className = 'mesaj'; }
+  noktaCiz();
+}
+document.addEventListener('keydown', e => {
+  if (O || !$('#gPin') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); tusBas(e.key); }
+  else if (e.key === 'Backspace') { e.preventDefault(); tusBas('sil'); }
+  else if (e.key === 'Enter' && document.activeElement !== $('#gPin')) { e.preventDefault(); $('#girisForm').requestSubmit(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'gPin') noktaCiz(); });
 function vKaydet(k) {
   const t = S.tur;
   const tipler = [['sunum', 'İmzalı sunum', '10 puan · Kıbrıs 8'], ['yetki', 'Yetki', 'Portföy'], ['fsbo', 'FSBO araması', 'kota'], ['gosterim', 'İmzalı gösterim', '5 puan'], ['musteri', 'Müşteri takip', 'kota'], ['oto', 'Otomatik gelenler', 'story, kapora, kapanış…']];
@@ -62,21 +84,64 @@ function vYonetim() {
   <section class="kart"><h2>Çarşamba mesajı önizlemesi</h2>${s.O.filter(o => !o.ortakOk).map(o => `<div class="satir"><div class="f"><b>${esc(KISA(o.k))}</b><small>Eksik: ${esc(eksikler(o).join(', '))}</small></div></div>`).join('') || '<p class="not">Herkes kotada.</p>'}</section>`;
 }
 const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin));
+const IKON = {
+  odeme: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  kira: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  kapanis: '<path d="M20 6L9 17l-5-5"/>',
+  satis: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  hizmet: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+  hesap: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/>',
+  matbu: '<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>',
+  musteri: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  takvim: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  bildirim: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+  posta: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  revy: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  ilanlink: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  karusel: '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 7v10M21 7v10"/>',
+  kart: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16a3 3 0 0 1 6 0M14 10h4M14 14h3"/>',
+  yorum: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  kibris: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  kibrislink: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  kibrispanel: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 11l2 2 4-4"/>',
+  yoklama: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
+  dtskor: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  skor: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+  rehber: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h0"/>',
+  talepmasa: '<path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5"/>',
+  fsbo: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/>',
+  duyuru: '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM17 8a5 5 0 0 1 0 8"/>',
+  koc: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  finans: '<path d="M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2h11"/><circle cx="16" cy="13.5" r="1.3"/>',
+  evrak: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  kariyer: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>',
+  ekran: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  yoklamasonuc: '<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>',
+  sizden: '<path d="M4 5h16v11H8l-4 4z"/><path d="M12 13s-3-1.8-3-3.6A1.6 1.6 0 0 1 12 9a1.6 1.6 0 0 1 3 .4c0 1.8-3 3.6-3 3.6z"/>',
+  gazete: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+  foto: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'
+};
+const VURGU = { odeme: 'r', kibris: 'r', kapanis: 'k', musteri: 'k' };
+const ikon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${IKON[id] || IKON.evrak}</svg>`;
 function vUyg() {
-  return `<header class="ust"><div><div class="alt">Tek platform · her şey burada</div><h1>Uygulamalar</h1></div></header>${S.goz ? `<section class="kart"><p class="not"><b>Önizlemede uygulamalar senin hesabınla açılır.</b> ${esc(KISA(S.goz))} bunları kendi adıyla açar; örneğin Kapanış'ta panel değil, doğrudan kendi kapanış formunu görür. Danışmanın şifresi olmadan onun hesabına girilemez.</p></section>` : ''}${tumUyg().map(g => `<section class="kart"><h2>${g.grup}</h2>${g.l.map(([id, ad, alt]) => `<button class="satir arac" data-ac="${id}"><div class="f"><b>${ad}</b><small>${alt}</small></div><span class="ok-ic" aria-hidden="true">›</span></button>`).join('')}</section>`).join('')}<button class="kucukbtn" id="cikisBtn" type="button">Çıkış yap</button>`;
+  return `<header class="ust"><div><div class="alt">Tek platform · her şey burada</div><h1>Uygulamalar</h1></div></header>${S.goz ? `<section class="kart"><p class="not"><b>Önizlemede uygulamalar senin hesabınla açılır.</b> ${esc(KISA(S.goz))} bunları kendi adıyla açar; örneğin Kapanış'ta panel değil, doğrudan kendi kapanış formunu görür. Danışmanın şifresi olmadan onun hesabına girilemez.</p></section>` : ''}${tumUyg().map(g => `<section class="kart"><h2>${g.grup}</h2><div class="izgara">${g.l.map(([id, ad, alt]) => `<button class="uikon" data-ac="${id}" title="${esc(alt)}"><span class="${VURGU[id] || ''}">${ikon(id)}</span>${ad}</button>`).join('')}</div></section>`).join('')}<button class="kucukbtn" id="cikisBtn" type="button">Çıkış yap</button>`;
 }
+const NAVIK = { bugun: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', yaris: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>', kaydet: '<path d="M12 5v14M5 12h14"/>', talep: '<path d="M4 5h16v11H8l-4 4z"/>', uyg: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>' };
+const navBtn = (id, ad, fab) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}" class="${fab ? 'fab' : ''}">${fab ? `<span class="fabk"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"><i aria-hidden="true">+</i></span>` : `<svg viewBox="0 0 24 24" aria-hidden="true">${NAVIK[id === 'bugun' && O && O.isAdmin && !S.goz ? 'bugun' : id]}</svg>`}${ad}</button>`;
 function ciz() {
   const kok = $('#uyg');
-  if (!O) { kok.innerHTML = vGiris(); $('#nav').innerHTML = ''; return; }
-  if (yukleniyor && !IDS.length) { kok.innerHTML = '<p class="not" style="padding:40px 4px">Yükleniyor…</p>'; }
+  document.body.classList.toggle('girisde', !O);
+  if (!O) { kok.innerHTML = vGiris(); $('#nav').innerHTML = ''; noktaCiz(); return; }
+  if (yukleniyor && !IDS.length) { kok.innerHTML = '<p class="bantyazi">Yükleniyor…</p>'; }
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
   else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
   else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(O.id);
   const kim = (O.isAdmin && S.goz) || O.id;
   const yeni = S.talepler.filter(t => t.k === kim && !t.not).length;
   $('#nav').className = (O.isAdmin && !S.goz) ? 'iki' : '';
-  if (O.isAdmin && !S.goz) { $('#nav').innerHTML = [['bugun', 'Yönetim'], ['uyg', 'Uygulamalar']].map(([id, ad]) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}">${ad}</button>`).join(''); return; }
-  $('#nav').innerHTML = [['bugun', 'Bugün'], ['yaris', 'Yarış'], ['kaydet', '+ Kaydet'], ['talep', 'Talepler' + (yeni ? ' (' + yeni + ')' : '')], ['uyg', 'Uygulamalar']].map(([id, ad]) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}" class="${id === 'kaydet' ? 'fab' : ''}">${ad}</button>`).join('');
+  if (O.isAdmin && !S.goz) { $('#nav').innerHTML = [['bugun', 'Yönetim'], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad)).join(''); return; }
+  $('#nav').innerHTML = [['bugun', 'Bugün'], ['yaris', 'Yarış'], ['kaydet', 'Kaydet'], ['talep', 'Talepler' + (yeni ? ' (' + yeni + ')' : '')], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad, id === 'kaydet')).join('');
 }
 /* --- uygulamayı cep içinde aç --- */
 const CEP_TEMA = true;
@@ -116,7 +181,7 @@ $('#cIf').addEventListener('load', () => {
   d.head.appendChild(st);
   if (CEP_TEMA && !TEMA_HARIC.includes(f.dataset.uyg)) {   // ortak tema: renk, yazı tipi, form alanları Cep'le aynı (belgelere dokunmaz)
     d.documentElement.classList.add('cep-tema');
-    [['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'], ['/cep/tema.css?v=2']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
+    [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'], ['/cep/tema.css?v=3']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
   }
   let deneme = 0;
   const otoGiris = () => {
@@ -149,6 +214,7 @@ $('#cIf').addEventListener('load', () => {
 const dosyaOku = f => new Promise((ok, red) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = red; r.readAsDataURL(f); });
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.tus) { tusBas(d.tus); return; }
   if (d.ac) { uygAc(d.ac); return; }
   if (d.goz) { S.goz = d.goz; S.sekme = 'bugun'; ciz(); window.scrollTo(0, 0); return; }
   if (b.id === 'gozKapat') { S.goz = null; S.sekme = 'bugun'; ciz(); window.scrollTo(0, 0); return; }
@@ -175,7 +241,7 @@ document.addEventListener('submit', async e => {
     if (f.id === 'girisForm') {
       const pin = $('#gPin').value.trim();
       const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin }) })).json();
-      if (!r.success) { yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
+      if (!r.success) { $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
       O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2 };
       try { localStorage.setItem(OT, JSON.stringify(O)); } catch (x) {}
       S.sekme = 'bugun'; await veriAl(); return;
