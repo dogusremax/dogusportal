@@ -38,9 +38,11 @@ function cikis() { O = null; KISI = {}; IDS = []; S.kayitlar = []; try { localSt
 
 function vGiris() {
   const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
-  return `<div class="giris"><div class="ghale" aria-hidden="true"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"></div>
+  let son = null; try { son = JSON.parse(localStorage.getItem('cep_son')); } catch (e) {}
+  const ust = son && son.id ? `<div class="ghale kisi" aria-hidden="true">${FOTO(son.id, son.ad)}</div>` : `<div class="ghale" aria-hidden="true"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"></div>`;
+  return `<div class="giris">${ust}
   <img class="glogo" src="/assets/dogus-logo-cep.webp" alt="Doğuş" width="519" height="187">
-  <form id="girisForm" class="gcam" autocomplete="on"><h1 class="gizli">Doğuş Cep</h1><p>PIN'ini gir</p>
+  <form id="girisForm" class="gcam" autocomplete="on"><h1 class="gizli">Doğuş Cep</h1><p>${son && son.ad ? `Tekrar hoş geldin, <b>${esc(String(son.ad).split(' ')[0])}</b><br>` : ''}PIN'ini gir</p>
   <input id="gPin" class="gpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" aria-label="PIN" tabindex="-1">
   <div class="noktalar" id="gNokta" aria-hidden="true"></div><p id="gMesaj" class="mesaj" role="status"></p>
   <div class="tus">${tus}<button type="button" data-tus="sil" class="tb" aria-label="Sil">Sil</button><button type="button" data-tus="0">0</button><button type="submit" class="tb gir" aria-label="Gir">Gir ›</button></div></form></div>`;
@@ -88,7 +90,7 @@ function vYonetim() {
   const wk = BU(), s = sonuc(wk), gs = sonuc(ekle(wk, -7));
   const hucre = q => `<td class="${q.ok ? 'ok' : q.v === 0 ? 'sifir' : ''}">${q.v}/${q.h}</td>`;
   return `<header class="ust"><div><div class="alt">${haftaYaz(wk)} haftası · canlı</div><h1>Yönetim</h1></div></header>
-  <section class="kart"><h2>👁 Danışman gözüyle gör</h2><p class="not">Bir danışman seç, Cep'te onun gördüğü ekranı aç. Önizlemedir, kayıt yapılmaz.</p><div class="gozliste">${IDS.map(k => `<button class="satir arac" data-goz="${k}"><div class="f"><b>${esc(KISI[k] || k)}</b></div><span class="ok-ic" aria-hidden="true">›</span></button>`).join('')}</div></section>
+  <section class="kart"><h2>👁 Danışman gözüyle gör</h2><p class="not">Bir danışman seç, Cep'te onun gördüğü ekranı aç. Önizlemedir, kayıt yapılmaz.</p><div class="gozliste">${IDS.map(k => `<button class="satir arac" data-goz="${k}">${FOTO(k)}<div class="f"><b>${esc(KISI[k] || k)}</b></div><span class="ok-ic" aria-hidden="true">›</span></button>`).join('')}</div></section>
   <div class="kpi"><div><b class="num">${s.O.filter(o => o.ortakOk).length}/${IDS.length}</b><span>ortak kotayı tutan</span></div><div><b class="num">${s.O.reduce((t, o) => t + o.r.filter(x => x.t !== 'etki' && x.t !== 'yorum').length, 0)}</b><span>bu hafta kayıt</span></div></div>
   <section class="kart"><h2>Danışmanlar ve kotalar</h2><div class="scroll"><table class="t"><thead><tr><th scope="col">Danışman</th><th scope="col">Müşteri</th><th scope="col">Story</th><th scope="col">İçerik</th><th scope="col">FSBO</th><th scope="col">Gün</th><th scope="col">Üretim</th><th scope="col">Yetki</th><th scope="col">İşlem</th></tr></thead><tbody>
   ${s.O.map(o => `<tr><th scope="row">${esc(KISA(o.k))}</th>${o.kota.map(hucre).join('')}<td>${o.uretim}</td><td>${o.yetki}</td><td>${sayi(o.kapanis)}${o.surec ? ' +' + o.surec : ''}</td></tr>`).join('')}</tbody></table></div></section>
@@ -301,7 +303,7 @@ document.addEventListener('submit', async e => {
       const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin, veri: 1 }) })).json();
       if (!r.success) { f.classList.remove('bekle'); $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
       O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() };
-      try { localStorage.setItem(OT, JSON.stringify(O)); } catch (x) {}
+      try { localStorage.setItem(OT, JSON.stringify(O)); if (!O.isAdmin) localStorage.setItem('cep_son', JSON.stringify({ id: O.id, ad: O.name })); } catch (x) {}
       S.sekme = 'bugun';
       if (r.veri && r.veri.success) { veriUygula(r.veri); veriSakla(r.veri); ciz(); return; }
       if (onbellekYukle()) ciz();
