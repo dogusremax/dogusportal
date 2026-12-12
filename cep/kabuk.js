@@ -4,7 +4,9 @@ const API = 'https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A
 const OT = 'cep_oturum_v1';
 S = { kayitlar: [], iade: {}, sekme: 'bugun', ysekme: 'Islem', tur: 'sunum', fsboAranabilir: {}, fsboListe: [], talepler: [] };
 let O = null;
-try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2)) O = null; } catch (e) {}
+// 1 Ocak 2027 08:00 (TR) PIN yenileme: bu andan önce açılmış oturumlar eski PIN'i taşır, yeniden giriş istenir
+const PIN_DEGISIM = Date.parse('2027-01-01T05:00:00Z');
+try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2 || (Date.now() >= PIN_DEGISIM && !(O.t >= PIN_DEGISIM)))) O = null; } catch (e) {}
 const api = async (action, veri) => {
   const r = await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token: O && O.token, ...veri }) });
   return r.json();
@@ -281,7 +283,7 @@ document.addEventListener('submit', async e => {
       // veri: 1 → sunucu giriş cevabıyla birlikte Bugün verisini de yollar (ikinci istek beklenmez)
       const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin, veri: 1 }) })).json();
       if (!r.success) { f.classList.remove('bekle'); $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
-      O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2 };
+      O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() };
       try { localStorage.setItem(OT, JSON.stringify(O)); } catch (x) {}
       S.sekme = 'bugun';
       if (r.veri && r.veri.success) { veriUygula(r.veri); veriSakla(r.veri); ciz(); return; }
