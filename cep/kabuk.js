@@ -254,7 +254,7 @@ $('#cIf').addEventListener('load', () => {
     for (const s of PIN_ALANLARI) {
       const i = d.querySelector(s);
       if (i && i.offsetParent !== null && !i.value && !i.dataset.cep) {
-        i.dataset.cep = '1'; i.value = O.pin; i.dispatchEvent(new Event('input', { bubbles: true }));
+        i.dataset.cep = '1'; i.value = (f.dataset.uyg === 'kart' && O.token) ? 'cep:' + O.token : O.pin; i.dispatchEvent(new Event('input', { bubbles: true }));
         const fo = i.closest('form'), gb = d.getElementById('girBtn');
         if (gb) gb.click();
         else if (fo && fo.requestSubmit) fo.requestSubmit();
