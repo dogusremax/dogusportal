@@ -3,6 +3,12 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {
+  // GitHub cron saatlerce gecikip gece 00:00-08:00 TR arasında çalışabiliyor (12 Ara 2026: 01:22'de ertesi günün story'si atıldı).
+  // Zamanlanmış (cron) tetik 08:30'dan önce hiçbir şey yapmaz; 08:00 Apps Script tetiği (workflow_dispatch) ve elle çalıştırma etkilenmez.
+  if (process.env.GITHUB_EVENT_NAME === 'schedule') {
+    const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Istanbul', hour12: false }).split(':').map(Number);
+    if (h * 60 + m < 8 * 60 + 30) { try { fs.unlinkSync('nobet-story/.media'); } catch (e) {} console.log('Cron erken/gecikmeli çalıştı (TR ' + h + ':' + m + '), 08:30 öncesi story atılmaz.'); return; }
+  }
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 900, height: 900 }, deviceScaleFactor: 1080 / 405 });
   await page.addInitScript(() => sessionStorage.setItem('perfAuth', 'ok'));
