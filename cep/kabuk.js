@@ -63,7 +63,7 @@ function vYonetim() {
 }
 const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin));
 function vUyg() {
-  return `<header class="ust"><div><div class="alt">Tek platform · her şey burada</div><h1>Uygulamalar</h1></div></header>${tumUyg().map(g => `<section class="kart"><h2>${g.grup}</h2>${g.l.map(([id, ad, alt]) => `<button class="satir arac" data-ac="${id}"><div class="f"><b>${ad}</b><small>${alt}</small></div><span class="ok-ic" aria-hidden="true">›</span></button>`).join('')}</section>`).join('')}<button class="kucukbtn" id="cikisBtn" type="button">Çıkış yap</button>`;
+  return `<header class="ust"><div><div class="alt">Tek platform · her şey burada</div><h1>Uygulamalar</h1></div></header>${S.goz ? `<section class="kart"><p class="not"><b>Önizlemede uygulamalar senin hesabınla açılır.</b> ${esc(KISA(S.goz))} bunları kendi adıyla açar; örneğin Kapanış'ta panel değil, doğrudan kendi kapanış formunu görür. Danışmanın şifresi olmadan onun hesabına girilemez.</p></section>` : ''}${tumUyg().map(g => `<section class="kart"><h2>${g.grup}</h2>${g.l.map(([id, ad, alt]) => `<button class="satir arac" data-ac="${id}"><div class="f"><b>${ad}</b><small>${alt}</small></div><span class="ok-ic" aria-hidden="true">›</span></button>`).join('')}</section>`).join('')}<button class="kucukbtn" id="cikisBtn" type="button">Çıkış yap</button>`;
 }
 function ciz() {
   const kok = $('#uyg');
@@ -87,7 +87,7 @@ function uygAc(id) {
   let src = u[3];
   if (ayni) { const [yol, hash] = src.split('#'); src = yol + (yol.includes('?') ? '&' : '?') + 'cep=1' + (hash ? '#' + hash : ''); }
   else if (src.startsWith('https://script.google.com/') && O && O.token) src += '#cep=' + encodeURIComponent(O.token);   // Müşteri Takip: Cep oturumuyla girer
-  $('#cBaslik').textContent = u[1];
+  $('#cBaslik').textContent = u[1] + (S.goz ? ' · senin hesabınla' : '');
   const f = $('#cIf'); f.dataset.ayni = ayni ? '1' : ''; f.src = src;
   $('#cerceve').classList.add('acik'); history.pushState({ uyg: id }, '');
 }
