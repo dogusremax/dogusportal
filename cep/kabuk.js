@@ -4,7 +4,7 @@ const API = 'https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A
 const OT = 'cep_oturum_v1';
 S = { kayitlar: [], iade: {}, sekme: 'bugun', ysekme: 'Islem', tur: 'sunum', fsboAranabilir: {}, fsboListe: [], talepler: [] };
 let O = null;
-try { O = JSON.parse(localStorage.getItem(OT)); if (O && O.exp < Date.now()) O = null; } catch (e) {}
+try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2)) O = null; } catch (e) {}
 const api = async (action, veri) => {
   const r = await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token: O && O.token, ...veri }) });
   return r.json();
@@ -83,6 +83,7 @@ function uygAc(id) {
   const ayni = u[3].startsWith('/');
   let src = u[3];
   if (ayni) { const [yol, hash] = src.split('#'); src = yol + (yol.includes('?') ? '&' : '?') + 'cep=1' + (hash ? '#' + hash : ''); }
+  else if (src.startsWith('https://script.google.com/') && O && O.token) src += '#cep=' + encodeURIComponent(O.token);   // Müşteri Takip: Cep oturumuyla girer
   $('#cBaslik').textContent = u[1];
   const f = $('#cIf'); f.dataset.ayni = ayni ? '1' : ''; f.src = src;
   $('#cerceve').classList.add('acik'); history.pushState({ uyg: id }, '');
@@ -90,8 +91,19 @@ function uygAc(id) {
 function uygKapat() { $('#cerceve').classList.remove('acik'); $('#cIf').src = 'about:blank'; }
 window.addEventListener('popstate', () => { if ($('#cerceve').classList.contains('acik')) uygKapat(); });
 $('#cGeri').addEventListener('click', uygKapat);
+/* Kapanış ve Matbu (dogusremax.github.io): Cep PIN'i postMessage ile gider, sayfa sunucuda doğrulayıp girer */
+let cepGonderTimer = null;
+window.addEventListener('message', e => { if (e.data && e.data.cepTamam && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; } });
 $('#cIf').addEventListener('load', () => {
-  const f = $('#cIf'); if (!f.dataset.ayni) return;
+  const f = $('#cIf');
+  if (!f.dataset.ayni && f.src.startsWith('https://dogusremax.github.io/') && O && O.pin) {
+    if (cepGonderTimer) clearInterval(cepGonderTimer);
+    let n = 0;
+    const gonder = () => { try { f.contentWindow.postMessage({ cepGiris: { pin: O.pin } }, 'https://dogusremax.github.io'); } catch (x) {} if (++n >= 8 && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; } };
+    gonder(); cepGonderTimer = setInterval(gonder, 700);
+    return;
+  }
+  if (!f.dataset.ayni) return;
   let d; try { d = f.contentDocument; } catch (e) { return; } if (!d || !d.body) return;
   const st = d.createElement('style');
   st.textContent = '.sk-nav,.tm-nav,a.geri-portal,a[href="/"],a[href="https://dogusportal.com/"],a[href="index.html"]{display:none!important}';
@@ -150,7 +162,7 @@ document.addEventListener('submit', async e => {
       const pin = $('#gPin').value.trim();
       const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin }) })).json();
       if (!r.success) { yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
-      O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5 };
+      O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2 };
       try { localStorage.setItem(OT, JSON.stringify(O)); } catch (x) {}
       S.sekme = 'bugun'; await veriAl(); return;
     }
