@@ -39,7 +39,7 @@ function cikis() { O = null; KISI = {}; IDS = []; S.kayitlar = []; try { localSt
 function vGiris() {
   const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
   let son = null; try { son = JSON.parse(localStorage.getItem('cep_son')); } catch (e) {}
-  const ust = son && son.id ? `<div class="ghale kisi" aria-hidden="true">${FOTO(son.id, son.ad)}<img class="gbalon" src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"></div>` : `<div class="ghale" aria-hidden="true"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"></div>`;
+  const ust = son && son.id ? `<div class="ghale kisi" aria-hidden="true">${FOTO(son.id, son.ad)}</div>` : `<div class="ghale" aria-hidden="true"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"></div>`;
   return `<div class="giris">${ust}
   <img class="glogo" src="/assets/dogus-logo-cep.webp" alt="Doğuş" width="519" height="187">
   <form id="girisForm" class="gcam" autocomplete="on"><h1 class="gizli">Doğuş Cep</h1><p>${son && son.ad ? `Tekrar hoş geldin, <b>${esc(String(son.ad).split(' ')[0])}</b><br>` : ''}PIN'ini gir</p>
