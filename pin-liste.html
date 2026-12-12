@@ -33,7 +33,7 @@ document.getElementById('f').onsubmit = async e => {
     const adlar = Object.keys(j.pinler).filter(a => a !== 'Yönetici').sort((a, b) => a.localeCompare(b, 'tr'));
     const satir = ['Doğuş Cep – 1 Ocak 2027 yeni PIN\'ler', '1 Ocak 08:00\'de geçerli olur, o saatte herkese WhatsApp\'tan da gider. Kimseyle paylaşma.', ''];
     adlar.forEach(a => satir.push(a + ': ' + j.pinler[a]));
-    satir.push('', 'Yönetici (Kapanış yönetici şifresi, 6 hane): ' + j.pinler['Yönetici']);
+    satir.push('', 'Yönetici (Kapanış yönetici şifresi): ' + j.pinler['Yönetici']);
     const u = URL.createObjectURL(new Blob([satir.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }));
     const a = document.createElement('a'); a.href = u; a.download = 'Yeni-PIN-1-Ocak-2027.txt'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 2000);
