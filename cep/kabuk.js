@@ -58,6 +58,7 @@ function vYonetim() {
   ${s.O.map(o => `<tr><th scope="row">${esc(KISA(o.k))}</th>${o.kota.map(hucre).join('')}<td>${o.uretim}</td><td>${o.yetki}</td><td>${sayi(o.kapanis)}${o.surec ? ' +' + o.surec : ''}</td></tr>`).join('')}</tbody></table></div></section>
   <section class="kart koyu"><h2>Bu hafta kapansa</h2>${unvanListe(s)}</section>
   <section class="kart"><h2>Geçen hafta (${haftaYaz(ekle(wk, -7))})</h2>${unvanListe(gs)}</section>
+  <section class="kart"><h2>Danışman gözüyle gör</h2><p class="not">Danışmanın Cep'te gördüğü ekranı açar. Önizlemedir, kayıt yapılmaz.</p>${IDS.map(k => `<button class="satir arac" data-goz="${k}"><div class="f"><b>${esc(KISI[k] || k)}</b></div><span class="ok-ic" aria-hidden="true">›</span></button>`).join('')}</section>
   <section class="kart"><h2>Çarşamba mesajı önizlemesi</h2>${s.O.filter(o => !o.ortakOk).map(o => `<div class="satir"><div class="f"><b>${esc(KISA(o.k))}</b><small>Eksik: ${esc(eksikler(o).join(', '))}</small></div></div>`).join('') || '<p class="not">Herkes kotada.</p>'}</section>`;
 }
 const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin));
@@ -69,10 +70,12 @@ function ciz() {
   if (!O) { kok.innerHTML = vGiris(); $('#nav').innerHTML = ''; return; }
   if (yukleniyor && !IDS.length) { kok.innerHTML = '<p class="not" style="padding:40px 4px">Yükleniyor…</p>'; }
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
+  else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
   else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(O.id);
-  const yeni = S.talepler.filter(t => t.k === O.id && !t.not).length;
-  $('#nav').className = O.isAdmin ? 'iki' : '';
-  if (O.isAdmin) { $('#nav').innerHTML = [['bugun', 'Yönetim'], ['uyg', 'Uygulamalar']].map(([id, ad]) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}">${ad}</button>`).join(''); return; }
+  const kim = (O.isAdmin && S.goz) || O.id;
+  const yeni = S.talepler.filter(t => t.k === kim && !t.not).length;
+  $('#nav').className = (O.isAdmin && !S.goz) ? 'iki' : '';
+  if (O.isAdmin && !S.goz) { $('#nav').innerHTML = [['bugun', 'Yönetim'], ['uyg', 'Uygulamalar']].map(([id, ad]) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}">${ad}</button>`).join(''); return; }
   $('#nav').innerHTML = [['bugun', 'Bugün'], ['yaris', 'Yarış'], ['kaydet', '+ Kaydet'], ['talep', 'Talepler' + (yeni ? ' (' + yeni + ')' : '')], ['uyg', 'Uygulamalar']].map(([id, ad]) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}" class="${id === 'kaydet' ? 'fab' : ''}">${ad}</button>`).join('');
 }
 /* --- uygulamayı cep içinde aç --- */
@@ -140,6 +143,9 @@ const dosyaOku = f => new Promise((ok, red) => { const r = new FileReader(); r.o
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.ac) { uygAc(d.ac); return; }
+  if (d.goz) { S.goz = d.goz; S.sekme = 'bugun'; ciz(); window.scrollTo(0, 0); return; }
+  if (b.id === 'gozKapat') { S.goz = null; S.sekme = 'bugun'; ciz(); window.scrollTo(0, 0); return; }
+  if (d.fsbo && S.goz) { b.textContent = 'Önizleme: kayıt yapılmaz'; b.disabled = true; return; }
   if (d.git) { S.sekme = d.git; if (d.git === 'bugun' || d.git === 'yaris') veriAl(); }
   else if (d.ysek) S.ysekme = d.ysek;
   else if (d.tur) S.tur = d.tur;
@@ -155,6 +161,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
+  if (S.goz && f.id !== 'girisForm') { const m = f.querySelector('.mesaj'); if (m) { m.textContent = 'Önizleme: danışman gözüyle bakarken kayıt yapılmaz.'; m.className = 'mesaj hata'; } return; }
   const btn = f.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
   const yaz = (id, m, iyi) => { const p = $(id); if (p) { p.textContent = m; p.className = 'mesaj ' + (iyi ? 'iyi' : 'hata'); } };
   try {
