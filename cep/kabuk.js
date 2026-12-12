@@ -37,7 +37,7 @@ function cikis() { O = null; KISI = {}; IDS = []; S.kayitlar = []; try { localSt
 function vGiris() {
   const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
   return `<div class="giris"><div class="ghale" aria-hidden="true"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"></div>
-  <img class="glogo" src="/assets/dogus-logo.png" alt="Doğuş" width="519" height="187">
+  <img class="glogo" src="/assets/dogus-logo-cep.webp" alt="Doğuş" width="519" height="187">
   <form id="girisForm" class="gcam" autocomplete="on"><h1 class="gizli">Doğuş Cep</h1><p>PIN'ini gir</p>
   <input id="gPin" class="gpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" aria-label="PIN" tabindex="-1">
   <div class="noktalar" id="gNokta" aria-hidden="true"></div><p id="gMesaj" class="mesaj" role="status"></p>
@@ -173,6 +173,7 @@ function ciz() {
   else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
   else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(O.id);
   halkaAnim();
+  if (IDS.length) onYukle();
   const kim = (O.isAdmin && S.goz) || O.id;
   const yeni = S.talepler.filter(t => t.k === kim && !t.not).length;
   $('#nav').className = (O.isAdmin && !S.goz) ? 'iki' : '';
@@ -185,18 +186,33 @@ const CEP_TEMA = true;
 const TEMA_HARIC = ['posta', 'satis', 'yoklama', 'yoklamasonuc', 'duyuru', 'koc', 'sizden', 'foto', 'video', 'gazete'];
 const PIN_ALANLARI = ['#pin', '#pinIn', '#pinK', '#pinInput', '#pinGir', '#kapiPin', '#pnPin'];
 function uygBul(id) { for (const g of CEP_UYG) for (const u of g.l) if (u[0] === id) return u; }
+function ayniSrc(src) { const [yol, hash] = src.split('#'); return yol + (yol.includes('?') ? '&' : '?') + 'cep=1' + (hash ? '#' + hash : ''); }
+/* hız: girişten sonra boşta, danışman uygulamalarının hafif sayfalarını önceden indir (ağır sayfalar ve veri tasarrufu hariç) */
+const AGIR = ['karusel', 'gazete', 'sizden', 'video'];
+let onYuklendi = false;
+function onYukle() {
+  if (onYuklendi) return; onYuklendi = true;
+  const c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+  const calis = () => CEP_UYG.filter(g => !g.yon).forEach(g => g.l.forEach(u => {
+    if (!u[3].startsWith('/') || AGIR.includes(u[0])) return;
+    const href = ayniSrc(u[3]).split('#')[0], l = document.createElement('link');
+    if (l.relList && l.relList.supports && l.relList.supports('prefetch')) { l.rel = 'prefetch'; l.as = 'document'; l.href = href; document.head.appendChild(l); }   // Android/Chrome
+    else fetch(href).catch(() => {});   // iPhone/Safari: tarayıcı önbelleğini ısıtır (GitHub Pages 10 dk önbellekler)
+  }));
+  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(calis, { timeout: 4000 });
+}
 function uygAc(id) {
   const u = uygBul(id); if (!u) return;
   if (u[4] === 'yeni') { window.open(u[3], '_blank', 'noopener'); return; }   // kendi sitesi olan dış kartlar yeni sekmede açılır
   const ayni = u[3].startsWith('/');
   let src = u[3];
-  if (ayni) { const [yol, hash] = src.split('#'); src = yol + (yol.includes('?') ? '&' : '?') + 'cep=1' + (hash ? '#' + hash : ''); }
+  if (ayni) src = ayniSrc(src);
   else if (src.startsWith('https://script.google.com/') && O && O.token) src += '#cep=' + encodeURIComponent(O.token) + (CEP_TEMA ? '&tema=1' : '');   // Müşteri Takip: Cep oturumuyla girer
   $('#cBaslik').textContent = u[1] + (S.goz ? ' · senin hesabınla' : '');
   const f = $('#cIf'); f.dataset.ayni = ayni ? '1' : ''; f.dataset.uyg = id; f.src = src;
-  $('#cerceve').classList.add('acik'); history.pushState({ uyg: id }, '');
+  $('#cerceve').classList.add('acik', 'yukle'); history.pushState({ uyg: id }, '');
 }
-function uygKapat() { $('#cerceve').classList.remove('acik'); $('#cIf').src = 'about:blank'; }
+function uygKapat() { $('#cerceve').classList.remove('acik', 'yukle'); $('#cIf').src = 'about:blank'; }
 window.addEventListener('popstate', () => { if ($('#cerceve').classList.contains('acik')) uygKapat(); });
 $('#cGeri').addEventListener('click', uygKapat);
 /* Kapanış ve Matbu (dogusremax.github.io): Cep PIN'i postMessage ile gider, sayfa sunucuda doğrulayıp girer */
@@ -204,6 +220,7 @@ let cepGonderTimer = null;
 window.addEventListener('message', e => { if (e.data && e.data.cepTamam && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; } });
 $('#cIf').addEventListener('load', () => {
   const f = $('#cIf');
+  $('#cerceve').classList.remove('yukle');
   if (!f.dataset.ayni && f.src.startsWith('https://dogusremax.github.io/') && O && O.pin) {
     if (cepGonderTimer) clearInterval(cepGonderTimer);
     let n = 0;
@@ -308,4 +325,22 @@ document.addEventListener('submit', async e => {
 });
 if (O) onbellekYukle();
 ciz(); if (O) veriAl();
+/* sürüm kontrolü: yeni sürüm yayınlandıysa (dosya ?v= numaraları değiştiyse) kendini yeniler; uygulama açıkken ya da PIN yazılırken beklemez, sonra dener */
+const SURUM_RE = /\/cep\/[a-z]+\.(?:js|css)\?v=\d+/g;
+const surumImza = t => (t.match(SURUM_RE) || []).sort().join('|');
+let surumSon = 0;
+async function surumKontrol() {
+  if (Date.now() - surumSon < 60000) return; surumSon = Date.now();
+  try {
+    const r = await fetch('/cep/?s=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const yeni = surumImza(await r.text()), simdi = surumImza(document.documentElement.outerHTML);
+    if (!yeni || yeni === simdi) return;
+    if ($('#cerceve').classList.contains('acik') || document.activeElement === $('#gPin')) { surumSon = 0; return; }
+    if (sessionStorage.getItem('cep_surum') === yeni) return;   // aynı sürüm için tekrar tekrar yenileme yapma
+    sessionStorage.setItem('cep_surum', yeni);
+    location.replace('/cep/?s=' + Date.now());
+  } catch (e) {}
+}
+setTimeout(surumKontrol, 1500);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') surumKontrol(); });
 }
