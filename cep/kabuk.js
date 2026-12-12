@@ -80,6 +80,8 @@ function ciz() {
 }
 /* --- uygulamayı cep içinde aç --- */
 const CEP_TEMA = true;
+// koyu ya da özel renkli tasarımlar temadan muaf, kendi görünümünde kalır (Umut 12.12: "postayı eskiye al")
+const TEMA_HARIC = ['posta', 'satis', 'yoklama', 'yoklamasonuc', 'duyuru', 'koc', 'sizden', 'foto', 'video', 'gazete'];
 const PIN_ALANLARI = ['#pin', '#pinIn', '#pinK', '#pinInput', '#pinGir', '#kapiPin', '#pnPin'];
 function uygBul(id) { for (const g of CEP_UYG) for (const u of g.l) if (u[0] === id) return u; }
 function uygAc(id) {
@@ -89,7 +91,7 @@ function uygAc(id) {
   if (ayni) { const [yol, hash] = src.split('#'); src = yol + (yol.includes('?') ? '&' : '?') + 'cep=1' + (hash ? '#' + hash : ''); }
   else if (src.startsWith('https://script.google.com/') && O && O.token) src += '#cep=' + encodeURIComponent(O.token) + (CEP_TEMA ? '&tema=1' : '');   // Müşteri Takip: Cep oturumuyla girer
   $('#cBaslik').textContent = u[1] + (S.goz ? ' · senin hesabınla' : '');
-  const f = $('#cIf'); f.dataset.ayni = ayni ? '1' : ''; f.src = src;
+  const f = $('#cIf'); f.dataset.ayni = ayni ? '1' : ''; f.dataset.uyg = id; f.src = src;
   $('#cerceve').classList.add('acik'); history.pushState({ uyg: id }, '');
 }
 function uygKapat() { $('#cerceve').classList.remove('acik'); $('#cIf').src = 'about:blank'; }
@@ -112,7 +114,7 @@ $('#cIf').addEventListener('load', () => {
   const st = d.createElement('style');
   st.textContent = '.sk-nav,.tm-nav,a.geri-portal,a[href="/"],a[href="https://dogusportal.com/"],a[href="index.html"]{display:none!important}';
   d.head.appendChild(st);
-  if (CEP_TEMA) {   // ortak tema: renk, yazı tipi, form alanları Cep'le aynı (belgelere dokunmaz)
+  if (CEP_TEMA && !TEMA_HARIC.includes(f.dataset.uyg)) {   // ortak tema: renk, yazı tipi, form alanları Cep'le aynı (belgelere dokunmaz)
     d.documentElement.classList.add('cep-tema');
     [['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'], ['/cep/tema.css?v=2']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
   }
