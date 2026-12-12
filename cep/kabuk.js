@@ -102,12 +102,19 @@ $('#cIf').addEventListener('load', () => {
       const o = [...sel.options].find(o => o.text.trim() === O.name || o.value === O.name || o.value === O.id);
       if (o && sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); }
     }
+    const km = d.getElementById('kimler');   /* Takvim + Posta: kişi seçici, cep oturumundaki kişiyi seç */
+    if (km && !km.dataset.cep && km.querySelector('.kimSec')) {
+      let b = km.querySelector(`.kimListe button[data-id="${O.id}"]`);
+      if (!b) { km.querySelector('.kimSec').click(); b = km.querySelector(`.kimListe button[data-id="${O.id}"]`); }
+      if (b) { b.click(); km.dataset.cep = '1'; }
+    }
     for (const s of PIN_ALANLARI) {
       const i = d.querySelector(s);
       if (i && i.offsetParent !== null && !i.value && !i.dataset.cep) {
         i.dataset.cep = '1'; i.value = O.pin; i.dispatchEvent(new Event('input', { bubbles: true }));
-        const fo = i.closest('form');
-        if (fo && fo.requestSubmit) fo.requestSubmit();
+        const fo = i.closest('form'), gb = d.getElementById('girBtn');
+        if (gb) gb.click();
+        else if (fo && fo.requestSubmit) fo.requestSubmit();
         else { const b = (i.closest('.kart,form,section,div') || d.body).querySelector('button'); if (b) b.click(); else ['keydown', 'keyup', 'keypress'].forEach(t => i.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', keyCode: 13, which: 13, bubbles: true }))); }
         break;
       }
