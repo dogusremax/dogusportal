@@ -49,6 +49,17 @@ function vTalep(k) {
   const L = S.talepler.filter(t => t.k === k);
   return `<header class="ust"><div><div class="alt">Site talepleri</div><h1>Talepler</h1></div></header>${L.length ? L.map(t => `<section class="kart"><div class="sb"><b>${esc(t.ad)}</b><small>${esc(t.tarih || '')}</small></div><p class="not">${esc(t.tur || '')}</p><p class="alinti">${esc(t.mesaj || '')}</p><div class="not">Telefon: <b>${esc(t.tel || '')}</b></div><button class="ana" data-ac="musteri">Müşteri Takip'e not düş</button></section>`).join('') : '<section class="kart"><p class="not">Sana atanmış talep yok. Site talepleri o haftanın havuz hakkı sahiplerine sırayla düşer.</p></section>'}`;
 }
+function vYonetim() {
+  const wk = BU(), s = sonuc(wk), gs = sonuc(ekle(wk, -7));
+  const hucre = q => `<td class="${q.ok ? 'ok' : q.v === 0 ? 'sifir' : ''}">${q.v}/${q.h}</td>`;
+  return `<header class="ust"><div><div class="alt">${haftaYaz(wk)} haftası · canlı</div><h1>Yönetim</h1></div></header>
+  <div class="kpi"><div><b class="num">${s.O.filter(o => o.ortakOk).length}/${IDS.length}</b><span>ortak kotayı tutan</span></div><div><b class="num">${s.O.reduce((t, o) => t + o.r.filter(x => x.t !== 'etki' && x.t !== 'yorum').length, 0)}</b><span>bu hafta kayıt</span></div></div>
+  <section class="kart"><h2>Danışmanlar ve kotalar</h2><div class="scroll"><table class="t"><thead><tr><th scope="col">Danışman</th><th scope="col">Müşteri</th><th scope="col">Story</th><th scope="col">İçerik</th><th scope="col">FSBO</th><th scope="col">Gün</th><th scope="col">Üretim</th><th scope="col">Yetki</th><th scope="col">İşlem</th></tr></thead><tbody>
+  ${s.O.map(o => `<tr><th scope="row">${esc(KISA(o.k))}</th>${o.kota.map(hucre).join('')}<td>${o.uretim}</td><td>${o.yetki}</td><td>${sayi(o.kapanis)}${o.surec ? ' +' + o.surec : ''}</td></tr>`).join('')}</tbody></table></div></section>
+  <section class="kart koyu"><h2>Bu hafta kapansa</h2>${unvanListe(s)}</section>
+  <section class="kart"><h2>Geçen hafta (${haftaYaz(ekle(wk, -7))})</h2>${unvanListe(gs)}</section>
+  <section class="kart"><h2>Çarşamba mesajı önizlemesi</h2>${s.O.filter(o => !o.ortakOk).map(o => `<div class="satir"><div class="f"><b>${esc(KISA(o.k))}</b><small>Eksik: ${esc(eksikler(o).join(', '))}</small></div></div>`).join('') || '<p class="not">Herkes kotada.</p>'}</section>`;
+}
 const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin));
 function vUyg() {
   return `<header class="ust"><div><div class="alt">Tek platform · her şey burada</div><h1>Uygulamalar</h1></div></header>${tumUyg().map(g => `<section class="kart"><h2>${g.grup}</h2>${g.l.map(([id, ad, alt]) => `<button class="satir arac" data-ac="${id}"><div class="f"><b>${ad}</b><small>${alt}</small></div><span class="ok-ic" aria-hidden="true">›</span></button>`).join('')}</section>`).join('')}<button class="kucukbtn" id="cikisBtn" type="button">Çıkış yap</button>`;
@@ -58,8 +69,10 @@ function ciz() {
   if (!O) { kok.innerHTML = vGiris(); $('#nav').innerHTML = ''; return; }
   if (yukleniyor && !IDS.length) { kok.innerHTML = '<p class="not" style="padding:40px 4px">Yükleniyor…</p>'; }
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
-  else kok.innerHTML = ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(O.id);
+  else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(O.id);
   const yeni = S.talepler.filter(t => t.k === O.id && !t.not).length;
+  $('#nav').className = O.isAdmin ? 'iki' : '';
+  if (O.isAdmin) { $('#nav').innerHTML = [['bugun', 'Yönetim'], ['uyg', 'Uygulamalar']].map(([id, ad]) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}">${ad}</button>`).join(''); return; }
   $('#nav').innerHTML = [['bugun', 'Bugün'], ['yaris', 'Yarış'], ['kaydet', '+ Kaydet'], ['talep', 'Talepler' + (yeni ? ' (' + yeni + ')' : '')], ['uyg', 'Uygulamalar']].map(([id, ad]) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}" class="${id === 'kaydet' ? 'fab' : ''}">${ad}</button>`).join('');
 }
 /* --- uygulamayı cep içinde aç --- */
@@ -76,7 +89,7 @@ function uygAc(id) {
 }
 function uygKapat() { $('#cerceve').classList.remove('acik'); $('#cIf').src = 'about:blank'; }
 window.addEventListener('popstate', () => { if ($('#cerceve').classList.contains('acik')) uygKapat(); });
-$('#cGeri').addEventListener('click', () => history.back());
+$('#cGeri').addEventListener('click', uygKapat);
 $('#cIf').addEventListener('load', () => {
   const f = $('#cIf'); if (!f.dataset.ayni) return;
   let d; try { d = f.contentDocument; } catch (e) { return; } if (!d || !d.body) return;
@@ -85,19 +98,19 @@ $('#cIf').addEventListener('load', () => {
   d.head.appendChild(st);
   let deneme = 0;
   const otoGiris = () => {
+    for (const sel of d.querySelectorAll('select')) {
+      const o = [...sel.options].find(o => o.text.trim() === O.name || o.value === O.name || o.value === O.id);
+      if (o && sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
     for (const s of PIN_ALANLARI) {
       const i = d.querySelector(s);
-      if (i && i.offsetParent !== null && !i.value) {
-        i.value = O.pin; i.dispatchEvent(new Event('input', { bubbles: true }));
+      if (i && i.offsetParent !== null && !i.value && !i.dataset.cep) {
+        i.dataset.cep = '1'; i.value = O.pin; i.dispatchEvent(new Event('input', { bubbles: true }));
         const fo = i.closest('form');
         if (fo && fo.requestSubmit) fo.requestSubmit();
-        else { const b = (i.parentElement.closest('div,section') || d.body).querySelector('button'); if (b) b.click(); else i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }
-        return;
+        else { const b = (i.closest('.kart,form,section,div') || d.body).querySelector('button'); if (b) b.click(); else ['keydown', 'keyup', 'keypress'].forEach(t => i.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', keyCode: 13, which: 13, bubbles: true }))); }
+        break;
       }
-    }
-    for (const sel of d.querySelectorAll('select')) {
-      const o = [...sel.options].find(o => o.text.trim() === O.name);
-      if (o && sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); }
     }
     if (++deneme < 10) setTimeout(otoGiris, 400);
   };
