@@ -87,7 +87,7 @@ function uygAc(id) {
   const ayni = u[3].startsWith('/');
   let src = u[3];
   if (ayni) { const [yol, hash] = src.split('#'); src = yol + (yol.includes('?') ? '&' : '?') + 'cep=1' + (hash ? '#' + hash : ''); }
-  else if (src.startsWith('https://script.google.com/') && O && O.token) src += '#cep=' + encodeURIComponent(O.token);   // Müşteri Takip: Cep oturumuyla girer
+  else if (src.startsWith('https://script.google.com/') && O && O.token) src += '#cep=' + encodeURIComponent(O.token) + (CEP_TEMA ? '&tema=1' : '');   // Müşteri Takip: Cep oturumuyla girer
   $('#cBaslik').textContent = u[1] + (S.goz ? ' · senin hesabınla' : '');
   const f = $('#cIf'); f.dataset.ayni = ayni ? '1' : ''; f.src = src;
   $('#cerceve').classList.add('acik'); history.pushState({ uyg: id }, '');
@@ -103,7 +103,7 @@ $('#cIf').addEventListener('load', () => {
   if (!f.dataset.ayni && f.src.startsWith('https://dogusremax.github.io/') && O && O.pin) {
     if (cepGonderTimer) clearInterval(cepGonderTimer);
     let n = 0;
-    const gonder = () => { try { f.contentWindow.postMessage({ cepGiris: { pin: O.pin } }, 'https://dogusremax.github.io'); } catch (x) {} if (++n >= 8 && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; } };
+    const gonder = () => { try { f.contentWindow.postMessage({ cepGiris: { pin: O.pin }, cepTema: CEP_TEMA ? 1 : 0 }, 'https://dogusremax.github.io'); } catch (x) {} if (++n >= 8 && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; } };
     gonder(); cepGonderTimer = setInterval(gonder, 700);
     return;
   }
@@ -114,7 +114,7 @@ $('#cIf').addEventListener('load', () => {
   d.head.appendChild(st);
   if (CEP_TEMA) {   // ortak tema: renk, yazı tipi, form alanları Cep'le aynı (belgelere dokunmaz)
     d.documentElement.classList.add('cep-tema');
-    [['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'], ['/cep/tema.css?v=1']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
+    [['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'], ['/cep/tema.css?v=2']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
   }
   let deneme = 0;
   const otoGiris = () => {
