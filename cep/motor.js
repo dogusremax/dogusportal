@@ -84,7 +84,7 @@ const deger = (kat, o) => kat === 'Islem' ? sayi(o.kapanis) + ' kapanış' + (o.
 
 function halka(q, koyu) {
   const C = 2 * Math.PI * 22, oran = q.h === 0 ? 1 : Math.min(1, q.v / q.h);
-  return `<div class="halka"><svg viewBox="0 0 56 56" role="img" aria-label="${esc(q.ad)} ${q.v} / ${q.h}"><circle cx="28" cy="28" r="22" fill="none" stroke="${koyu ? '#26324A' : '#E6EAF2'}" stroke-width="7"/><circle cx="28" cy="28" r="22" fill="none" stroke="${q.renk}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(oran * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle">${q.v}</text></svg><div class="hk">${esc(q.kisa)}<br><span>/${q.h}${q.ok ? ' ✓' : ''}</span></div></div>`;
+  return `<div class="halka"><svg viewBox="0 0 56 56" role="img" aria-label="${esc(q.ad)} ${q.v} / ${q.h}"><circle cx="28" cy="28" r="22" fill="none" stroke="#E3E9F4" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="${q.ok ? '#16A34A' : '#1652D9'}" stroke-width="6" stroke-linecap="round" stroke-opacity="${oran ? 1 : 0}" stroke-dasharray="${(oran * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle">${q.v}</text></svg><div class="hk">${esc(q.kisa)}<br><span>/${q.h}${q.ok ? ' ✓' : ''}</span></div></div>`;
 }
 function eksikler(o) {
   const EK = { musteri: 'müşteri takip', story: 'story / post', icerik: 'içerik', fsbo: 'FSBO araması', gun: 'aktif gün' };
