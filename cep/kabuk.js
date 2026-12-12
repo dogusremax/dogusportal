@@ -129,6 +129,29 @@ function vUyg() {
 }
 const NAVIK = { bugun: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', yaris: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>', kaydet: '<path d="M12 5v14M5 12h14"/>', talep: '<path d="M4 5h16v11H8l-4 4z"/>', uyg: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>' };
 const navBtn = (id, ad, fab) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}" class="${fab ? 'fab' : ''}">${fab ? `<span class="fabk"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"><i aria-hidden="true">+</i></span>` : `<svg viewBox="0 0 24 24" aria-hidden="true">${NAVIK[id === 'bugun' && O && O.isAdmin && !S.goz ? 'bugun' : id]}</svg>`}${ad}</button>`;
+/* Bugün halkaları: dolarak açılır, rakam sayarak artar. Aynı değerler yeniden çizilince tekrar oynamaz. */
+let sonAnim = '';
+function halkaAnim() {
+  const hs = [...document.querySelectorAll('#uyg .halka')];
+  if (!hs.length) { sonAnim = ''; return; }
+  const imza = S.sekme + '|' + (S.goz || '') + '|' + hs.map(h => h.querySelector('text').textContent).join(',');
+  if (imza === sonAnim) return; sonAnim = imza;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  hs.forEach((h, i) => {
+    const arc = h.querySelectorAll('circle')[1], t = h.querySelector('text');
+    const son = arc.getAttribute('stroke-dasharray'), C = son.split(' ')[1], op = arc.getAttribute('stroke-opacity');
+    const hedef = parseInt(t.textContent, 10) || 0, gec = 150 + i * 90, sure = 1100;
+    arc.style.transition = 'none'; arc.setAttribute('stroke-dasharray', '0 ' + C); arc.setAttribute('stroke-opacity', '0'); t.textContent = '0';
+    arc.getBoundingClientRect();
+    requestAnimationFrame(() => {
+      arc.style.transition = `stroke-dasharray ${sure}ms cubic-bezier(.22,.9,.3,1) ${gec}ms, stroke-opacity 0s ${gec}ms`;
+      arc.setAttribute('stroke-dasharray', son); arc.setAttribute('stroke-opacity', op);
+    });
+    const bas = performance.now() + gec;
+    const say = an => { const x = Math.min(1, Math.max(0, (an - bas) / sure)); t.textContent = String(Math.round(hedef * (1 - Math.pow(1 - x, 3)))); if (x < 1 && t.isConnected) requestAnimationFrame(say); };
+    requestAnimationFrame(say);
+  });
+}
 function ciz() {
   const kok = $('#uyg');
   document.body.classList.toggle('girisde', !O);
@@ -137,6 +160,7 @@ function ciz() {
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
   else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
   else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(O.id);
+  halkaAnim();
   const kim = (O.isAdmin && S.goz) || O.id;
   const yeni = S.talepler.filter(t => t.k === kim && !t.not).length;
   $('#nav').className = (O.isAdmin && !S.goz) ? 'iki' : '';
