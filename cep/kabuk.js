@@ -36,8 +36,9 @@ function cikis() { O = null; KISI = {}; IDS = []; S.kayitlar = []; try { localSt
 
 function vGiris() {
   const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
-  return `<div class="giris"><img class="glogo" src="/assets/dogus-logo.png" alt="Doğuş" width="519" height="187">
-  <form id="girisForm" class="gcam" autocomplete="on"><h1>Doğuş Cep</h1><p>PIN'ini girerek devam et</p>
+  return `<div class="giris"><div class="ghale" aria-hidden="true"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"></div>
+  <img class="glogo" src="/assets/dogus-logo.png" alt="Doğuş" width="519" height="187">
+  <form id="girisForm" class="gcam" autocomplete="on"><h1 class="gizli">Doğuş Cep</h1><p>PIN'ini gir</p>
   <input id="gPin" class="gpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" aria-label="PIN" tabindex="-1">
   <div class="noktalar" id="gNokta" aria-hidden="true"></div><p id="gMesaj" class="mesaj" role="status"></p>
   <div class="tus">${tus}<button type="button" data-tus="sil" class="tb" aria-label="Sil">Sil</button><button type="button" data-tus="0">0</button><button type="submit" class="tb gir" aria-label="Gir">Gir ›</button></div></form></div>`;
