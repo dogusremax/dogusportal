@@ -79,6 +79,7 @@ function ciz() {
   $('#nav').innerHTML = [['bugun', 'Bugün'], ['yaris', 'Yarış'], ['kaydet', '+ Kaydet'], ['talep', 'Talepler' + (yeni ? ' (' + yeni + ')' : '')], ['uyg', 'Uygulamalar']].map(([id, ad]) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}" class="${id === 'kaydet' ? 'fab' : ''}">${ad}</button>`).join('');
 }
 /* --- uygulamayı cep içinde aç --- */
+const CEP_TEMA = true;
 const PIN_ALANLARI = ['#pin', '#pinIn', '#pinK', '#pinInput', '#pinGir', '#kapiPin', '#pnPin'];
 function uygBul(id) { for (const g of CEP_UYG) for (const u of g.l) if (u[0] === id) return u; }
 function uygAc(id) {
@@ -111,6 +112,10 @@ $('#cIf').addEventListener('load', () => {
   const st = d.createElement('style');
   st.textContent = '.sk-nav,.tm-nav,a.geri-portal,a[href="/"],a[href="https://dogusportal.com/"],a[href="index.html"]{display:none!important}';
   d.head.appendChild(st);
+  if (CEP_TEMA) {   // ortak tema: renk, yazı tipi, form alanları Cep'le aynı (belgelere dokunmaz)
+    d.documentElement.classList.add('cep-tema');
+    [['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'], ['/cep/tema.css?v=1']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
+  }
   let deneme = 0;
   const otoGiris = () => {
     for (const sel of d.querySelectorAll('select')) {
