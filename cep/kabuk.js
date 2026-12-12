@@ -102,6 +102,7 @@ const IKON = {
   kart: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16a3 3 0 0 1 6 0M14 10h4M14 14h3"/>',
   yorum: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   kibris: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  kibrisburda: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   kibrislink: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   kibrispanel: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 11l2 2 4-4"/>',
   yoklama: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
@@ -122,7 +123,7 @@ const IKON = {
   video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
   foto: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'
 };
-const VURGU = { odeme: 'r', kibris: 'r', kapanis: 'k', musteri: 'k' };
+const VURGU = { odeme: 'r', kibrisburda: 'r', kapanis: 'k', musteri: 'k' };
 const ikon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${IKON[id] || IKON.evrak}</svg>`;
 function vUyg() {
   return `<header class="ust"><div><div class="alt">Tek platform · her şey burada</div><h1>Uygulamalar</h1></div></header>${S.goz ? `<section class="kart"><p class="not"><b>Önizlemede uygulamalar senin hesabınla açılır.</b> ${esc(KISA(S.goz))} bunları kendi adıyla açar; örneğin Kapanış'ta panel değil, doğrudan kendi kapanış formunu görür. Danışmanın şifresi olmadan onun hesabına girilemez.</p></section>` : ''}${tumUyg().map(g => `<section class="kart"><h2>${g.grup}</h2><div class="izgara">${g.l.map(([id, ad, alt]) => `<button class="uikon" data-ac="${id}" title="${esc(alt)}"><span class="${VURGU[id] || ''}">${ikon(id)}</span>${ad}</button>`).join('')}</div></section>`).join('')}<button class="kucukbtn" id="cikisBtn" type="button">Çıkış yap</button>`;
@@ -175,6 +176,7 @@ const PIN_ALANLARI = ['#pin', '#pinIn', '#pinK', '#pinInput', '#pinGir', '#kapiP
 function uygBul(id) { for (const g of CEP_UYG) for (const u of g.l) if (u[0] === id) return u; }
 function uygAc(id) {
   const u = uygBul(id); if (!u) return;
+  if (u[4] === 'yeni') { window.open(u[3], '_blank', 'noopener'); return; }   // kendi sitesi olan dış kartlar yeni sekmede açılır
   const ayni = u[3].startsWith('/');
   let src = u[3];
   if (ayni) { const [yol, hash] = src.split('#'); src = yol + (yol.includes('?') ? '&' : '?') + 'cep=1' + (hash ? '#' + hash : ''); }

@@ -4,8 +4,6 @@ window.CEP_UYG = [
     ['odeme', 'Kapora İste', 'IBAN ve açıklamalı ödeme linki', '/odeme.html'],
     ['kira', 'Kira Masası', 'Form linki, evrak ve kontrat', '/kira-dosya.html'],
     ['kapanis', 'Kapanış Formu', 'Satış ve kiralama kapanışı', 'https://dogusremax.github.io/kapanis/'],
-    ['satis', 'Satış Hazırlık Listesi', 'Tapudan önce', '/tapu-satis-listesi.html'],
-    ['hizmet', 'Hizmet Bedeli Paylaşımı', 'KDV, vergi, stopaj', '/hizmet-bedeli.html'],
     ['hesap', 'Hesaplama Araçları', 'Kira artışı, harç, kredi', '/hesaplama.html'],
     ['matbu', 'Matbu Evraklar', 'Sözleşme, form, yer gösterme', 'https://dogusremax.github.io/matbuevraklar/']
   ]},
@@ -16,22 +14,16 @@ window.CEP_UYG = [
     ['posta', 'Doğuş Posta', 'Kurumsal e-posta', '/posta.html']
   ]},
   { grup: 'Portföy ve pazarlama', l: [
-    ['revy', 'Revy', 'FSBO ve bölge ilanları', '/revy.html'],
-    ['ilanlink', 'İlan Linki', 'İlanı kendi adınla gönder', '/ilan-olustur.html'],
     ['karusel', 'İlan Karuseli', 'Instagram ve Facebook', '/karusel.html'],
     ['kart', 'Kartım ve Sitem', 'Dijital kart, QR, web sitem', '/dijitalkart.html'],
     ['yorum', 'Google Yorumları', 'Canlı liste', '/yorumlar.html']
   ]},
   { grup: 'Kıbrıs', l: [
-    ['kibris', 'Kıbrıs Katalog', 'Projeler, ödeme planları, masraf', 'https://script.google.com/macros/s/AKfycbwnyN9V87vndjSd2KIohl2XO6h_gn72W8fGSvjHoaCjDETSbrAmOJQH3Dgx0OLrc8dO/exec'],
-    ['kibrislink', 'Kıbrıs ön kayıt linkim', 'Size özel kayıt linki', '/kibris-bulusma.html#linkim'],
-    ['kibrispanel', 'Kıbrıs Lansmanı paneli', 'Davetliler ve teyitler', '/kibris-bulusma.html#panel'],
-    ['yoklama', 'Misafir yoklaması', 'Gelenler ve oyuna katılanlar', '/kibris-yoklama.html']
+    ['kibrisburda', 'Kıbrıs Burda', 'kibrisburda.com', 'https://kibrisburda.com/', 'yeni']
   ]},
-  { grup: 'Skor ve destek', l: [
+  { grup: 'Skor', l: [
     ['dtskor', 'Danışman Takip Skorbordu', 'Hafta, ay, çeyrek', '/danisman-skorbord.html'],
-    ['skor', 'Canlı Skorbord 2026', 'Ciro, kapanış, ortak işlem', '/canli-skorbord.html'],
-    ['rehber', 'Rehber ve Destek', 'Sorun, istek, fikir', '/danisman-rehberi.html']
+    ['skor', 'Canlı Skorbord 2026', 'Ciro, kapanış, ortak işlem', '/canli-skorbord.html']
   ]},
   { grup: 'Yönetim', yon: 1, l: [
     ['talepmasa', 'Talep Masası', '0216 WhatsApp, talep yönlendirme', '/gelen-kutusu.html'],
