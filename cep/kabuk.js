@@ -11,18 +11,28 @@ const api = async (action, veri) => {
 };
 const TUR = { sunum1: 'sunum1', sunum2: 'sunum2', kibris_sunum: 'kibris', gosterim_imza: 'gosterim', gosterim_coop: 'gosterim', gosterim: 'gosterim', emlak_nobet: 'nobet', kapora: 'kapora', kapora_ortak: 'kapora_ortak', yetki: 'yetki', kapora_iste: 'kapora_iste', kira_masasi: 'kira_masasi', musteri_not: 'musteri', musteri_kayit: 'musteri', story: 'story', story_ortak: 'story', sosyal_medya: 'icerik', sosyal_medya_ortak: 'icerik', fzbo: 'fsbo', etki: 'etki', yorum: 'yorum' };
 let yukleniyor = false, hata = '';
+/* Son veri telefonda saklanır: Cep açılınca ekran anında gelir, güncel veri arkadan yüklenir. */
+const VK = 'cep_veri_v1';
+function veriUygula(v) {
+  KISI = v.danismanlar; IDS = Object.keys(KISI);
+  S.kayitlar = v.kayitlar.filter(x => TUR[x.t] || x.t === 'kapanis').map(x => ({ ...x, t: TUR[x.t] || x.t }));
+  S.iade = v.iade || {}; S.fsboAranabilir = v.fsboAranabilir || {}; S.fsboListe = v.fsboListe || []; S.talepler = v.talepler || [];
+}
+function veriSakla(v) { try { localStorage.setItem(VK, JSON.stringify({ id: O.id, t: Date.now(), v })); } catch (e) {} }
+function onbellekYukle() {
+  try { const c = JSON.parse(localStorage.getItem(VK)); if (c && O && c.id === O.id && Date.now() - c.t < 7 * 864e5) { veriUygula(c.v); return true; } } catch (e) {}
+  return false;
+}
 async function veriAl() {
   yukleniyor = true; hata = ''; ciz();
   try {
     const v = await api('cepVeri', {});
     if (!v.success) { if (v.error === 'oturum') { cikis(); return; } throw new Error(v.error || 'veri'); }
-    KISI = v.danismanlar; IDS = Object.keys(KISI);
-    S.kayitlar = v.kayitlar.filter(x => TUR[x.t] || x.t === 'kapanis').map(x => ({ ...x, t: TUR[x.t] || x.t }));
-    S.iade = v.iade || {}; S.fsboAranabilir = v.fsboAranabilir || {}; S.fsboListe = v.fsboListe || []; S.talepler = v.talepler || [];
-  } catch (e) { hata = 'Veri alınamadı. İnternet bağlantını kontrol edip yenile.'; }
+    veriUygula(v); veriSakla(v);
+  } catch (e) { if (!IDS.length) hata = 'Veri alınamadı. İnternet bağlantını kontrol edip yenile.'; }
   yukleniyor = false; ciz();
 }
-function cikis() { O = null; try { localStorage.removeItem(OT); } catch (e) {} ciz(); }
+function cikis() { O = null; KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); } catch (e) {} ciz(); }
 
 function vGiris() {
   const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
@@ -157,7 +167,7 @@ function ciz() {
   const kok = $('#uyg');
   document.body.classList.toggle('girisde', !O);
   if (!O) { kok.innerHTML = vGiris(); $('#nav').innerHTML = ''; noktaCiz(); return; }
-  if (yukleniyor && !IDS.length) { kok.innerHTML = '<p class="bantyazi">Yükleniyor…</p>'; }
+  if (yukleniyor && !IDS.length) { kok.innerHTML = `<header class="ust"><div><div class="alt">Yükleniyor…</div><h1>Merhaba${O.name ? ', ' + esc(O.name.split(' ')[0]) : ''}</h1></div></header><section class="kart iskelet"><i></i><i></i><i class="h"></i></section><section class="kart iskelet"><i></i><i></i><i></i></section>`; }
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
   else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
   else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, uyg: vUyg }[S.sekme] || vBugun)(O.id);
@@ -266,11 +276,16 @@ document.addEventListener('submit', async e => {
   try {
     if (f.id === 'girisForm') {
       const pin = $('#gPin').value.trim();
-      const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin }) })).json();
-      if (!r.success) { $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
+      f.classList.add('bekle'); yaz('#gMesaj', 'Giriş yapılıyor…', 1);
+      // veri: 1 → sunucu giriş cevabıyla birlikte Bugün verisini de yollar (ikinci istek beklenmez)
+      const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin, veri: 1 }) })).json();
+      if (!r.success) { f.classList.remove('bekle'); $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
       O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2 };
       try { localStorage.setItem(OT, JSON.stringify(O)); } catch (x) {}
-      S.sekme = 'bugun'; await veriAl(); return;
+      S.sekme = 'bugun';
+      if (r.veri && r.veri.success) { veriUygula(r.veri); veriSakla(r.veri); ciz(); return; }
+      if (onbellekYukle()) ciz();
+      await veriAl(); return;
     }
     if (f.id === 'sunumForm') {
       const dosya = $('#sDosya').files[0]; if (!dosya) return;
@@ -290,5 +305,6 @@ document.addEventListener('submit', async e => {
   } catch (x) { yaz(f.id === 'girisForm' ? '#gMesaj' : f.id === 'sunumForm' ? '#sMesaj' : '#yMesaj', 'Bağlantı hatası, tekrar dene.'); }
   finally { if (btn) btn.disabled = false; }
 });
+if (O) onbellekYukle();
 ciz(); if (O) veriAl();
 }
