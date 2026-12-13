@@ -13,6 +13,7 @@ const HM_SABLON = [
   ]],
   ['Mal sahibi', [
     ['fsbo', 'İlan sahibine ilk mesaj', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, ${k.adres ? k.adres + ' için verdiğiniz' : 'evinizle ilgili'} ilan için yazıyorum. Ben RE/MAX Doğuş'tan ${(CO() || {}).name || ''}. Bölgede alıcı ve kiracı portföyümüz var. Evinizi doğru fiyata ve daha hızlı satabilmeniz için 10 dakikalık bir görüşme yapabilir miyiz?`],
+    ['fsbodusus', 'FSBO: fiyatını düşüren ilan sahibi', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, ${k.adres ? '"' + k.adres + '" ' : ''}ilanınızda fiyat güncellemesi yaptığınızı gördüm. Ben RE/MAX Doğuş'tan ${(CO() || {}).name || ''}. Bölgede bu özelliklerde ev arayan aktif ${k.tur === 'Kiralık' ? 'kiracı adaylarımız' : 'alıcılarımız'} var. Evinizi doğru ${k.tur === 'Kiralık' ? 'kiracıyla' : 'alıcıyla'} daha hızlı buluşturmak için kısa bir görüşme yapabilir miyiz?`],
     ['fiyat', 'Fiyat güncelleme önerisi', k => `Merhaba ${k.ad || ''}, ${k.adres || 'eviniz'} için son haftalarda gelen geri dönüşleri ve bölgedeki benzer evlerin satış fiyatlarını inceledim. Fiyatı birlikte gözden geçirmemizin satışı hızlandıracağını düşünüyorum. Uygun olduğunuz bir saatte kısa bir görüşme yapabilir miyiz?\n\n${HM_IMZA()}`],
     ['yetki', 'Yetki yenileme', k => `Merhaba ${k.ad || ''}, ${k.adres || 'eviniz'} için yetki sözleşmemizin süresi ${k.bitis || '___'} tarihinde doluyor. Satış sürecine birlikte devam edebilmemiz için yenilemeyi konuşmak isterim. Size ne zaman uygun?\n\n${HM_IMZA()}`]
   ]],
