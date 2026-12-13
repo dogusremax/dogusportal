@@ -110,6 +110,8 @@ function vBugun(k) {
     <div class="halkalar">${o.kota.map(q => halka(q, true)).join('')}</div>
   </section>
   ${typeof bugunVitrinKart === 'function' ? bugunVitrinKart() : ''}
+  ${typeof bugunAliciUyari === 'function' ? bugunAliciUyari() : ''}
+  ${typeof bugunHaftaKart === 'function' ? bugunHaftaKart() : ''}
   ${typeof bugunTakvimKart === 'function' ? bugunTakvimKart() : ''}
   ${typeof bugunKisiKart === 'function' ? bugunKisiKart() : ''}
   ${typeof bugunPortfoyKart === 'function' ? bugunPortfoyKart() : ''}
