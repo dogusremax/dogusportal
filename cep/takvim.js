@@ -13,6 +13,15 @@ async function tkApi(action, veri) {
   const r = await fetch(TK_API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token: CO().token, ...(veri || {}) }) });
   return r.json();
 }
+/* Takvimde işaretle/sil: ağ yoksa sıraya girer. Henüz gönderilmemiş (sıradaki) randevu sıradan güncellenir. */
+function tkKyYaz(v, r) {
+  if (String(r.id).startsWith('ky_')) {
+    const L = kyOku(), x = L.find(y => y.api === 'tk' && y.veri.islem === 'ekle' && y.veri.baslik === r.baslik && y.veri.tarih === r.tarih && y.veri.saat === r.saat);
+    if (x) { if (v.islem === 'sil') L.splice(L.indexOf(x), 1); else x.veri.bitti = v.deger; kyYaz(L); }
+    return;
+  }
+  kyDene('tk', 'cepTakvimYaz', v, (v.islem === 'sil' ? 'Takvimden sil: ' : 'Takvim: ') + r.baslik).catch(() => {});
+}
 function tkOnbellek() { try { const c = JSON.parse(localStorage.getItem(TV)); if (c && CO() && c.id === CO().id && Date.now() - c.t < 3 * 864e5) { TK.liste = c.v; TK.t = c.t; } } catch (e) {} }
 function tkSakla() { try { localStorage.setItem(TV, JSON.stringify({ id: CO().id, t: TK.t, v: TK.liste })); } catch (e) {} }
 async function tkYukle(zorla) {
@@ -165,18 +174,18 @@ document.addEventListener('click', async e => {
   else if (d.tkkisisil) { TK.kisi = null; TK.kisiSil = true; const k = $('#tkKisi'); if (k) k.innerHTML = ''; }
   else if (d.tknot) {
     const r = (TK.liste || []).find(x => x.id === d.tknot); if (!r || S.goz) return;
-    r.bitti = true; tkSakla(); tkApi('cepTakvimYaz', { islem: 'bitti', id: r.id, deger: true }).catch(() => {});
+    r.bitti = true; tkSakla(); tkKyYaz({ islem: 'bitti', id: r.id, deger: true }, r);
     K.acik = r.kisiId; K.yeni = false; K.notKat = r.tur === 'gosterim' ? 'Gezdirdim' : r.tur === 'arama' ? 'Aradım' : 'Randevu'; S.sekme = 'kisi'; ciz(); window.scrollTo(0, 0);
     setTimeout(() => { const f = $('#kNotForm'); if (f) f.scrollIntoView({ block: 'start' }); const t = $('#kDetay'); if (t) t.focus(); }, 80);
   }
   else if (d.tktur) { b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); if (TK.cozum) TK.cozum.tur = d.tktur; }
   else if (d.tkbitti) {
     const r = (TK.liste || []).find(x => x.id === d.tkbitti); if (!r || S.goz) return;
-    r.bitti = !r.bitti; tkSakla(); ciz(); tkApi('cepTakvimYaz', { islem: 'bitti', id: r.id, deger: r.bitti }).catch(() => {});
+    r.bitti = !r.bitti; tkSakla(); ciz(); tkKyYaz({ islem: 'bitti', id: r.id, deger: r.bitti }, r);
   }
   else if (d.tksil) {
     const r = (TK.liste || []).find(x => x.id === d.tksil); if (!r || S.goz) return;
-    TK.liste = TK.liste.filter(x => x !== r); tkSakla(); ciz(); tkApi('cepTakvimYaz', { islem: 'sil', id: r.id }).catch(() => {});
+    TK.liste = TK.liste.filter(x => x !== r); tkSakla(); ciz(); tkKyYaz({ islem: 'sil', id: r.id }, r);
   }
 });
 document.addEventListener('input', e => {
@@ -196,7 +205,8 @@ document.addEventListener('submit', async e => {
   if (!r.tarih || !r.baslik) { msj.textContent = 'Tarih ve başlık gerekli.'; msj.className = 'mesaj hata'; return; }
   btn.disabled = true; btn.textContent = 'Yazılıyor…';
   try {
-    const x = await tkApi('cepTakvimYaz', { islem: 'ekle', ...r });
+    const x = await kyDene('tk', 'cepTakvimYaz', { islem: 'ekle', ...r }, 'Takvim: ' + r.baslik);
+    if (x.kuyruk) x.id = 'ky_' + Date.now();
     if (!x.success) throw new Error(x.error || '');
     r.id = x.id; r.bitti = false; TK.liste = [...(TK.liste || []), r].sort((a, b) => (a.tarih + (a.saat || '99')) < (b.tarih + (b.saat || '99')) ? -1 : 1);
     TK.t = Date.now(); tkSakla(); TK.form = false; TK.son = r; TK.metin = ''; TK.adres = '';
