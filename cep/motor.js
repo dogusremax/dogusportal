@@ -109,6 +109,7 @@ function vBugun(k) {
     <p class="aciklama">${e.length ? 'Hakkını korumak için eksik: ' + esc(e.join(', ')) + '.' : 'Ortak kota tamam. Kategori kotanı da tamamlarsan havuz hakkı senin.'}</p>
     <div class="halkalar">${o.kota.map(q => halka(q, true)).join('')}</div>
   </section>
+  ${typeof bugunKisiKart === 'function' ? bugunKisiKart() : ''}
   <section class="kart">
     <div class="sb"><h2>Bu haftaki yarışım</h2><button class="link" data-git="yaris">Sıralama</button></div>
     <div class="sb kucuk"><b>Üretim</b><span><b class="num">${o.uretim}</b> / ${ESIK} eşik · ${sira('Uretim')}</span></div>
