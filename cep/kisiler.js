@@ -1,5 +1,6 @@
 /* Doğuş Cep · Kişiler (Ajanda özellikleri, Umut 13.12): Müşteri Takip'teki kendi müşterilerin,
    Bugün konuşulacaklar, Sessiz kalanlar, site talepleri ve tek ekrandan not. Veri Müşteri Takip tablosunda kalır. */
+const CO = () => (window.cepOturum ? window.cepOturum() : null);
 const MT_API = 'https://script.google.com/macros/s/AKfycbxO_8XnwUg88hl54DVwovsWRQmPF7_4kLuNNCsUXCrgDAEjZigdC_26ITobSAaAU2lG/exec';
 const KV = 'cep_kisi_v1';
 const K = { liste: null, yukleniyor: false, hata: '', seg: 'bugun', ara: '', acik: null, yeni: false, t: 0 };
@@ -9,7 +10,7 @@ const SICAKAD = { sicak: ['Sıcak', '#C81E2A'], ilik: ['Ilık', '#B45309'], sogu
 const SESSIZ_GUN = 14;
 
 async function mtApi(fn, a) {
-  const r = await fetch(MT_API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ fn, t: O.token, a: a || {} }) });
+  const r = await fetch(MT_API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ fn, t: CO().token, a: a || {} }) });
   return r.json();
 }
 const bugunYmd = () => yerel(simdi()).toISOString().slice(0, 10);
@@ -19,15 +20,15 @@ const telAra = t => 'tel:' + String(t || '').replace(/[^\d+]/g, '');
 const telWa = t => { let d = String(t || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '9' + d; else if (d.length === 10) d = '90' + d; return 'https://wa.me/' + d; };
 
 function kisiOnbellek() {
-  try { const c = JSON.parse(localStorage.getItem(KV)); if (c && O && c.id === O.id && Date.now() - c.t < 3 * 864e5) { K.liste = c.v; K.t = c.t; } } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem(KV)); if (c && CO() && c.id === CO().id && Date.now() - c.t < 3 * 864e5) { K.liste = c.v; K.t = c.t; } } catch (e) {}
 }
 async function kisiYukle(zorla) {
-  if (!O || O.isAdmin || K.yukleniyor) return;
+  if (!CO() || CO().isAdmin || K.yukleniyor) return;
   if (!zorla && K.liste && Date.now() - K.t < 60000) return;
   K.yukleniyor = true;
   try {
     const r = await mtApi('liste');
-    if (r && r.ok) { K.liste = r.musteriler || []; K.t = Date.now(); K.hata = ''; try { localStorage.setItem(KV, JSON.stringify({ id: O.id, t: K.t, v: K.liste })); } catch (e) {} }
+    if (r && r.ok) { K.liste = r.musteriler || []; K.t = Date.now(); K.hata = ''; try { localStorage.setItem(KV, JSON.stringify({ id: CO().id, t: K.t, v: K.liste })); } catch (e) {} }
     else K.hata = (r && r.hata) || 'Kişiler alınamadı.';
   } catch (e) { K.hata = 'Kişiler alınamadı. İnternet bağlantını kontrol et.'; }
   K.yukleniyor = false;
@@ -63,7 +64,7 @@ function sonNotOzet(m) { const t = m.takipler && m.takipler[0]; return t ? (t.so
 
 /* Bugün ekranındaki özet kartı */
 function bugunKisiKart() {
-  if (!O || O.isAdmin || S.goz) return '';
+  if (!CO() || CO().isAdmin || S.goz) return '';
   if (!K.liste) { kisiYukle(); return `<section class="kart"><div class="sb"><h2>Bugün konuşulacaklar</h2></div><div class="iskelet"><i></i><i></i></div></section>`; }
   const g = kisiGruplar();
   const b = g.bugun.slice(0, 3), s = g.sessiz.slice(0, 3);
@@ -86,9 +87,8 @@ function vKisiler(k) {
   if (q) L = (K.liste || []).filter(m => [m.ad, m.tel, m.notlar, m.bolge].join(' ').toLocaleLowerCase('tr').includes(q) || String(m.tel).replace(/\D/g, '').includes(q.replace(/\D/g, '') || '§'));
   const bos = { bugun: 'Bugün için planlı görüşmen yok. Not düşerken "Sonraki adım" tarihini seçersen o gün burada çıkar.', sessiz: `${SESSIZ_GUN} günden uzun sessiz kalan müşterin yok. Harika.`, tum: 'Henüz müşteri kaydın yok. "Yeni kişi" ile ekle.' };
   return `<header class="ust"><div><div class="alt">Müşterilerin ve takip</div><h1>Kişiler</h1></div></header>
-  <div class="kust"><button class="ana kyeni" data-kyeni="1">+ Yeni kişi</button></div>
   <div class="kseg" role="tablist">${segler.map(([id, ad, n]) => `<button role="tab" data-kseg="${id}" aria-selected="${K.seg === id && !q}">${ad}${n ? ` <span>${n}</span>` : ''}</button>`).join('')}</div>
-  ${K.seg === 'talep' && !q ? vTalepIc(k) : `<section class="kart kliste"><input class="karama" id="kAra" type="search" placeholder="İsim, telefon ya da not ara" value="${esc(K.ara)}" autocomplete="off">
+  ${K.seg === 'talep' && !q ? vTalepIc(k) : `<section class="kart kliste"><div class="karasat"><input class="karama" id="kAra" type="search" placeholder="İsim, telefon ya da not ara" value="${esc(K.ara)}" autocomplete="off"><button class="kyeni" data-kyeni="1" aria-label="Yeni kişi">+ Yeni</button></div>
     ${K.hata && !K.liste ? `<p class="mesaj hata">${esc(K.hata)}</p><button class="ana" data-kyenile="1">Tekrar dene</button>` : !K.liste ? '<div class="iskelet"><i></i><i></i><i class="h"></i></div>' : L.length ? L.map(m => kisiSatir(m, kisiAlt(m, q ? 'tum' : K.seg))).join('') : `<p class="not">${q ? 'Bulunamadı.' : bos[K.seg]}</p>`}
   </section>`}`;
 }
@@ -166,8 +166,8 @@ document.addEventListener('submit', async e => {
       if (!r.ok) { yaz(r.hata || 'Kaydedilemedi.'); btn.disabled = false; return; }
       const m = (K.liste || []).find(x => x.id === K.acik), simdiYaz = yerel(simdi()).toISOString().slice(0, 16).replace('T', ' ');
       if (m) { m.takipler = [{ kategori: secili('#kKat').kkat, detay, sonrakiAdim: $('#kSonraki').value.trim(), tarih: simdiYaz, hatirlat }, ...(m.takipler || [])]; m.sonTemas = simdiYaz; m.takipSayisi = (m.takipSayisi || 0) + 1; if (hatirlat) m.takip = hatirlat.slice(0, 10); if (m.durum === 'Yeni') m.durum = 'Takipte'; m.sicaklikOto = 'sicak'; if (!m.sicaklikElle) m.sicaklik = 'sicak'; }
-      try { localStorage.setItem(KV, JSON.stringify({ id: O.id, t: Date.now(), v: K.liste })); } catch (x) {}
-      S.kayitlar.push({ id: r.id, k: O.id, t: 'musteri', ts: simdi() });   // kota halkası anında dolsun (sunucu da yazar)
+      try { localStorage.setItem(KV, JSON.stringify({ id: CO().id, t: Date.now(), v: K.liste })); } catch (x) {}
+      S.kayitlar.push({ id: r.id, k: CO().id, t: 'musteri', ts: simdi() });   // kota halkası anında dolsun (sunucu da yazar)
       ciz(); window.scrollTo(0, 0);
       const m2 = $('#kMesaj'); if (m2) { m2.textContent = 'Not kaydedildi' + (r.puan ? ', +' + r.puan + ' puan.' : '.') + (r.puanNeden ? ' ' + r.puanNeden : ''); m2.className = 'mesaj iyi'; }
     } else {

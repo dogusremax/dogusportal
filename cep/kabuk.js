@@ -4,6 +4,7 @@ const API = 'https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A
 const OT = 'cep_oturum_v1';
 S = { kayitlar: [], iade: {}, sekme: 'bugun', ysekme: 'Islem', tur: 'sunum', fsboAranabilir: {}, fsboListe: [], talepler: [] };
 let O = null;
+window.cepOturum = () => O;   // kisiler.js okur
 // 1 Ocak 2027 08:00 (TR) PIN yenileme: bu andan önce açılmış oturumlar eski PIN'i taşır, yeniden giriş istenir
 const PIN_DEGISIM = Date.parse('2027-01-01T05:00:00Z');
 try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2 || (Date.now() >= PIN_DEGISIM && !(O.t >= PIN_DEGISIM)))) O = null; } catch (e) {}
