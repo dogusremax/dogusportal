@@ -32,7 +32,7 @@
       else if (e.error === 'no-speech') ipucu(el, 'Ses duyulmadı, tekrar dene.');
       else if (e.error !== 'aborted') ipucu(el, 'Ses tanıma şu an çalışmadı. Klavyedeki 🎤 tuşuyla konuşarak yazabilirsin.');
     };
-    r.onend = function () { if (aktif === r) aktif = null; b.classList.remove('dinliyor'); b.setAttribute('aria-pressed', 'false'); el.value = el.value.replace(/\s+$/, ''); el.dispatchEvent(new Event('change', { bubbles: true })); };
+    r.onend = function () { if (aktif === r) aktif = null; var ip = el.parentNode.querySelector('.ses-ipucu'); if (ip && /^Dinliyorum/.test(ip.textContent)) ip.remove(); b.classList.remove('dinliyor'); b.setAttribute('aria-pressed', 'false'); el.value = el.value.replace(/\s+$/, ''); el.dispatchEvent(new Event('change', { bubbles: true })); };
     try { r.start(); aktif = r; b.classList.add('dinliyor'); b.setAttribute('aria-pressed', 'true'); ipucu(el, 'Dinliyorum… bitince mikrofona tekrar dokun.'); }
     catch (x) { ipucu(el, 'Ses tanıma başlatılamadı. Klavyedeki 🎤 tuşuyla konuşarak yazabilirsin.'); }
   }
