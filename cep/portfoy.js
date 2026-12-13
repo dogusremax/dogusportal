@@ -79,8 +79,8 @@ function pfRaporMetni(p, gun) {
   if (!son.length) { t.push('• Bu dönemde yer gösterimi olmadı.'); t.push('• Portföyünüz ilanlarda aktif olarak yayında.'); }
   else {
     t.push(`• ${son.length} yer gösterimi yapıldı.`);
-    const geri = son.filter(g => g.geri);
-    if (geri.length) { t.push(''); t.push('Gelen geri bildirimler:'); geri.forEach(g => t.push('– ' + g.geri)); }
+    const geri = son.filter(g => g.geri || (g.mgb && g.mgb.cevap));
+    if (geri.length) { t.push(''); t.push('Gelen geri bildirimler:'); geri.forEach(g => { if (g.geri) t.push('– ' + g.geri); if (g.mgb && g.mgb.cevap) t.push('– Ziyaretçi değerlendirmesi: ' + g.mgb.cevap); }); }
   }
   t.push(''); t.push(`Bugüne kadar toplam ${(p.gosterim || []).length} gösterim yapıldı.`);
   const k = pfKalan(p); if (k !== null && k >= 0 && k <= 30) t.push(`Yetki sözleşmemizin bitimine ${k} gün kaldı.`);
@@ -113,6 +113,7 @@ function vPortfoyDetay(p) {
   <section class="kart"><h2>Gösterimler <span class="pfsay">${G.length}</span></h2>
     ${G.length ? G.map((g, i) => `<div class="pfgos"><div class="sb"><b>${esc(g.musteri || 'Müşteri')}</b><small>${pfGun(g.tarih)}${g.fiyat ? ' · ' + esc(g.fiyat) : ''}</small></div>
       <div class="pfgeri"><input id="pfG${i}" data-ses placeholder="Geri bildirim: ne dedi?" value="${esc(g.geri || '')}"><button class="kyeni" data-pfgeri="${i}">Kaydet</button></div>
+      ${typeof gbSatir === 'function' ? gbSatir(g, i) : ''}
       ${g.tel ? `<div class="pfgb"><a class="kucukbtn" href="${telAra(g.tel)}">Ara</a><a class="kucukbtn" href="${telWa(g.tel)}" target="_blank" rel="noopener">WhatsApp</a>${!kisiTel.has(String(g.tel).replace(/\D/g, '').slice(-10)) ? `<button class="kucukbtn" data-pfkisi="${i}">+ Kişilere ekle</button>` : '<span class="pfvar">✓ Kişilerde</span>'}</div>` : ''}
     </div>`).join('') : '<p class="not">Henüz gösterim yok. Bu eve imzalı yer gösterme formu doldurduğunda burada çıkar.</p>'}
   </section>
