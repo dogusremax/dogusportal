@@ -34,7 +34,7 @@ function vMesaj() {
   const k = HM.kisi, ust = `<div class="kgeri"><button class="link" data-hmgeri="1">‹ ${HM.geri === 'kisi' ? 'Kişi' : HM.geri === 'portfoy' ? 'Portföy' : HM.geri === 'bugun' ? 'Bugün' : 'Uygulamalar'}</button></div>`;
   if (HM.sec) {
     const s = hmBul(HM.sec);
-    return `${ust}<section class="kart"><h2>${esc(s ? s[1] : 'Mesaj')}</h2>
+    return `${ust}<section class="kart"><h2>${esc(s ? s[1] : HM.sec === 'kira' ? 'Kira yenileme' : 'Mesaj')}</h2>
       <p class="not">Göndermeden önce metni düzeltebilirsin. ___ olan yerleri doldurmayı unutma.</p>
       <textarea id="hmMetin" class="hmmetin" rows="9">${esc(HM.metin)}</textarea>
       ${k.tel ? '' : `<label>Telefon <span class="ipucu">boş bırakırsan WhatsApp'ta kişiyi sen seçersin</span><input id="hmTel" type="tel" inputmode="tel" placeholder="05xx xxx xx xx" value="${esc(k.telElle || '')}"></label>`}

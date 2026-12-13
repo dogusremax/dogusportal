@@ -120,6 +120,7 @@ function vBugun(k) {
   ${typeof bugunHaftaKart === 'function' ? bugunHaftaKart() : ''}
   ${typeof bugunOrtakKart === 'function' ? bugunOrtakKart() : ''}
   ${typeof bugunIslemKart === 'function' ? bugunIslemKart() : ''}
+  ${typeof bugunKiraKart === 'function' ? bugunKiraKart() : ''}
   ${typeof bugunTakvimKart === 'function' ? bugunTakvimKart() : ''}
   ${typeof bugunOzelGunKart === 'function' ? bugunOzelGunKart() : ''}
   ${typeof bugunRefKart === 'function' ? bugunRefKart() : ''}
