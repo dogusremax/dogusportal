@@ -113,6 +113,7 @@ function vBugun(k) {
   ${typeof bugunAliciUyari === 'function' ? bugunAliciUyari() : ''}
   ${typeof bugunHaftaKart === 'function' ? bugunHaftaKart() : ''}
   ${typeof bugunTakvimKart === 'function' ? bugunTakvimKart() : ''}
+  ${typeof bugunOzelGunKart === 'function' ? bugunOzelGunKart() : ''}
   ${typeof bugunKisiKart === 'function' ? bugunKisiKart() : ''}
   ${typeof bugunPortfoyKart === 'function' ? bugunPortfoyKart() : ''}
   <section class="kart">
