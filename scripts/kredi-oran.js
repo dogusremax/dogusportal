@@ -9,6 +9,7 @@ const BANKA = ['Ziraat Katılım', 'Ziraat Bankası', 'Halkbank', 'Vakıfbank', 
   if (!r.ok) { console.log('HTTP', r.status); return; }
   const metin = (await r.text()).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, ' ');
+  if (process.env.HATA_AYIKLA) { for (const ad of ['Halkbank', 'QNB', 'Garanti']) { const i = metin.indexOf(ad); console.log('--', ad, i, JSON.stringify(metin.slice(Math.max(0, i - 150), i + 250))); } const j = metin.indexOf('% 2,99'); console.log('-- 2,99', JSON.stringify(metin.slice(Math.max(0, j - 300), j + 100))); }
   const bul = {};
   for (const ad of BANKA) {
     let i = -1;
