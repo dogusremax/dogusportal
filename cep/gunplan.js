@@ -22,6 +22,8 @@ function gpAdaylar() {
     kisiGruplar().bugun.slice(0, 3).forEach(m => ekle(80 + Math.min(4, m._gecikme || 0), 'ks' + m.id, '📞', `${m.ad || 'Kişi'} ile konuş`, m._gecikme ? `${m._gecikme} gün gecikti` : 'Bugün konuşulacak', `data-kisi="${esc(m.id)}"`));
     if (typeof ogYaklasan === 'function') ogYaklasan(0).forEach(o => ekle(78, 'og' + o.m.id + o.tur, o.tur === 'dogum' ? '🎂' : '🏠', `${o.m.ad || 'Kişi'}: ${o.tur === 'dogum' ? 'doğum günü' : 'ev yıl dönümü'}`, 'Bir mesajla kutla', `data-ogkutla="${esc(o.m.id)}|${o.tur}|${o.y || ''}"`));
   }
+  if (typeof isGecikenler === 'function') isGecikenler().slice(0, 2).forEach(({ x, a }) =>
+    ekle(a.tarih < bugun ? 88 : 83, 'is' + x.id + a.id, '📋', isAdimAd(x, a.id), `${x.baslik} · ${a.tarih < bugun ? 'tarihi geçti' : 'bugün'}`, `data-isac="${esc(x.id)}"`));
   if (typeof fdListe === 'function') fdListe().filter(f => f.aradin).slice(0, 2).forEach(f =>
     ekle(70, 'fd' + f.id, '📉', `${f.sahip || 'İlan sahibi'} fiyatı düşürdü`, `${f.baslik || ''} · tekrar ara`, 'data-fdkaydet="1"'));
   const k = (CO() || {}).id; if (k && typeof ozet === 'function') {
