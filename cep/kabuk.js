@@ -35,7 +35,7 @@ async function veriAl() {
   } catch (e) { if (!IDS.length) hata = 'Veri alınamadı. İnternet bağlantını kontrol edip yenile.'; }
   yukleniyor = false; ciz();
 }
-function cikis() { O = null; KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_portfoy_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } ciz(); }
+function cikis() { O = null; KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; } ciz(); }
 
 function vGiris() {
   const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
@@ -143,7 +143,7 @@ const IKON = {
 const VURGU = { odeme: 'r', kibrisburda: 'r', kapanis: 'k', musteri: 'k' };
 const ikon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${IKON[id] || IKON.evrak}</svg>`;
 function vUyg() {
-  return `<header class="ust"><div><div class="alt">Tek platform · her şey burada</div><h1>Uygulamalar</h1></div></header>${O && !O.isAdmin ? `<button class="pfkisa" data-git="portfoy"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><b>Portföyüm</b><small>Yetkilerin, gösterimler, mal sahibine rapor</small></button>` : ''}${S.goz ? `<section class="kart"><p class="not"><b>Önizlemede uygulamalar senin hesabınla açılır.</b> ${esc(KISA(S.goz))} bunları kendi adıyla açar; örneğin Kapanış'ta panel değil, doğrudan kendi kapanış formunu görür. Danışmanın şifresi olmadan onun hesabına girilemez.</p></section>` : ''}${tumUyg().map(g => `<section class="kart"><h2>${g.grup}</h2><div class="izgara">${g.l.map(([id, ad, alt]) => `<button class="uikon" data-ac="${id}" title="${esc(alt)}"><span class="${VURGU[id] || ''}">${ikon(id)}</span>${ad}</button>`).join('')}</div></section>`).join('')}<button class="kucukbtn" id="cikisBtn" type="button">Çıkış yap</button>`;
+  return `<header class="ust"><div><div class="alt">Tek platform · her şey burada</div><h1>Uygulamalar</h1></div></header>${O && !O.isAdmin ? `<button class="pfkisa" data-git="portfoy"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><b>Portföyüm</b><small>Yetkilerin, gösterimler, mal sahibine rapor</small></button><button class="pfkisa" data-git="takvimim"><span class="tkr"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><b>Takvimim</b><small>Söyle, takvime yazsın</small></button>` : ''}${S.goz ? `<section class="kart"><p class="not"><b>Önizlemede uygulamalar senin hesabınla açılır.</b> ${esc(KISA(S.goz))} bunları kendi adıyla açar; örneğin Kapanış'ta panel değil, doğrudan kendi kapanış formunu görür. Danışmanın şifresi olmadan onun hesabına girilemez.</p></section>` : ''}${tumUyg().map(g => `<section class="kart"><h2>${g.grup}</h2><div class="izgara">${g.l.map(([id, ad, alt]) => `<button class="uikon" data-ac="${id}" title="${esc(alt)}"><span class="${VURGU[id] || ''}">${ikon(id)}</span>${ad}</button>`).join('')}</div></section>`).join('')}<button class="kucukbtn" id="cikisBtn" type="button">Çıkış yap</button>`;
 }
 const NAVIK = { bugun: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', yaris: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>', kaydet: '<path d="M12 5v14M5 12h14"/>', talep: '<path d="M4 5h16v11H8l-4 4z"/>', kisi: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>', uyg: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>' };
 const navBtn = (id, ad, fab) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}" class="${fab ? 'fab' : ''}">${fab ? `<span class="fabk"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"><i aria-hidden="true">+</i></span>` : `<svg viewBox="0 0 24 24" aria-hidden="true">${NAVIK[id === 'bugun' && O && O.isAdmin && !S.goz ? 'bugun' : id]}</svg>`}${ad}</button>`;
@@ -176,8 +176,8 @@ function ciz() {
   if (!O) { kok.innerHTML = vGiris(); $('#nav').innerHTML = ''; noktaCiz(); return; }
   if (yukleniyor && !IDS.length) { kok.innerHTML = `<header class="ust"><div><div class="alt">Yükleniyor…</div><h1>Merhaba${O.name ? ', ' + esc(O.name.split(' ')[0]) : ''}</h1></div></header><section class="kart iskelet"><i></i><i></i><i class="h"></i></section><section class="kart iskelet"><i></i><i></i><i></i></section>`; }
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
-  else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
-  else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, uyg: vUyg }[S.sekme] || vBugun)(O.id);
+  else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
+  else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, uyg: vUyg }[S.sekme] || vBugun)(O.id);
   halkaAnim();
   if (IDS.length) onYukle();
   const kim = (O.isAdmin && S.goz) || O.id;
@@ -279,7 +279,7 @@ document.addEventListener('click', async e => {
   if (d.goz) { S.goz = d.goz; S.sekme = 'bugun'; ciz(); window.scrollTo(0, 0); return; }
   if (b.id === 'gozKapat') { S.goz = null; S.sekme = 'bugun'; ciz(); window.scrollTo(0, 0); return; }
   if (d.fsbo && S.goz) { b.textContent = 'Önizleme: kayıt yapılmaz'; b.disabled = true; return; }
-  if (d.git) { S.sekme = d.git; if (d.git === 'bugun' || d.git === 'yaris') veriAl(); if (d.git === 'kisi') { K.acik = null; K.yeni = false; kisiYukle(); } if (d.git === 'portfoy') { PF.acik = null; pfYukle(); } }
+  if (d.git) { S.sekme = d.git; if (d.git === 'bugun' || d.git === 'yaris') veriAl(); if (d.git === 'kisi') { K.acik = null; K.yeni = false; kisiYukle(); } if (d.git === 'portfoy') { PF.acik = null; pfYukle(); } if (d.git === 'takvimim') { TK.son = null; tkYukle(); } }
   else if (d.ysek) S.ysekme = d.ysek;
   else if (d.tur) S.tur = d.tur;
   else if (b.id === 'cikisBtn') { cikis(); return; }
@@ -307,7 +307,7 @@ document.addEventListener('submit', async e => {
       O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() };
       try { localStorage.setItem(OT, JSON.stringify(O)); if (!O.isAdmin) localStorage.setItem('cep_son', JSON.stringify({ id: O.id, ad: O.name })); } catch (x) {}
       S.sekme = 'bugun';
-      kisiOnbellek(); kisiYukle(true); pfOnbellek(); pfYukle(true);
+      kisiOnbellek(); kisiYukle(true); pfOnbellek(); pfYukle(true); tkOnbellek(); tkYukle(true);
       if (r.veri && r.veri.success) { veriUygula(r.veri); veriSakla(r.veri); ciz(); return; }
       if (onbellekYukle()) ciz();
       await veriAl(); return;
@@ -330,7 +330,7 @@ document.addEventListener('submit', async e => {
   } catch (x) { yaz(f.id === 'girisForm' ? '#gMesaj' : f.id === 'sunumForm' ? '#sMesaj' : '#yMesaj', 'Bağlantı hatası, tekrar dene.'); }
   finally { if (btn) btn.disabled = false; }
 });
-if (O) { onbellekYukle(); kisiOnbellek(); pfOnbellek(); }
+if (O) { onbellekYukle(); kisiOnbellek(); pfOnbellek(); tkOnbellek(); }
 ciz(); if (O) veriAl();
 /* sürüm kontrolü: yeni sürüm yayınlandıysa (dosya ?v= numaraları değiştiyse) kendini yeniler; uygulama açıkken ya da PIN yazılırken beklemez, sonra dener */
 const SURUM_RE = /\/cep\/[a-z]+\.(?:js|css)\?v=\d+/g;
