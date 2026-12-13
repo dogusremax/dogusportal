@@ -2,7 +2,7 @@
    Müşteri Takip'ten sayılar (ad/telefon yok) + Danışman Takip'ten mal sahibine rapor ve randevu sayıları. */
 const YT = { mt: null, dt: null, yukleniyor: false, t: 0 };
 async function ytYukle() {
-  if (!CO() || !CO().isAdmin || YT.yukleniyor || (YT.mt && Date.now() - YT.t < 120000)) return;
+  if (!CO() || !CO().isAdmin || YT.yukleniyor || (YT.t && Date.now() - YT.t < 120000)) return;   // YT.t: başarısız denemede de yeniden çizim döngüsü olmasın
   YT.yukleniyor = true;
   try {
     const [a, b] = await Promise.all([mtApi('ozet').catch(() => null), fetch(PF_API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepYonetimEk', token: CO().token }) }).then(r => r.json()).catch(() => null)]);

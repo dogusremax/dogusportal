@@ -104,6 +104,7 @@ function vBugun(k) {
   const bekleyen = S.kayitlar.filter(x => x.k === k && x.durum === 'bekliyor');
   return `
   <header class="ust"><div class="kim">${FOTO(k, KISI[k], "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası</div><h1>Merhaba, ${esc(KISA(k))}</h1></div></div></header>
+  ${typeof bugunDuyuruKart === 'function' ? bugunDuyuruKart() : ''}
   <section class="kart koyu">
     <div class="sb"><h2>Havuz hakkı için disiplin kotası</h2><b class="num">${tamam}/5</b></div>
     <p class="aciklama">${e.length ? 'Hakkını korumak için eksik: ' + esc(e.join(', ')) + '.' : 'Ortak kota tamam. Kategori kotanı da tamamlarsan havuz hakkı senin.'}</p>
