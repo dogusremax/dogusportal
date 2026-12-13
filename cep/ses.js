@@ -4,8 +4,8 @@
   var SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg>';
   var css = document.createElement('style');
   css.textContent = '.ses-sar{position:relative;display:block}.ses-sar>textarea,.ses-sar>input{padding-right:52px!important;width:100%;box-sizing:border-box}' +
-    '.ses-mik{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;border-radius:50%;background:#EEF2F9;color:#1652D9;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
-    '.ses-mik.dinliyor{background:#D7192F;color:#fff;animation:sesNabiz 1.2s ease-in-out infinite}' +
+    '.ses-mik{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;border-radius:50%;background:#D7192F;color:#fff;box-shadow:0 2px 6px rgba(215,25,47,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+    '.ses-mik.dinliyor{background:#A30F21;color:#fff;animation:sesNabiz 1.2s ease-in-out infinite}' +
     '@keyframes sesNabiz{0%,100%{box-shadow:0 0 0 0 rgba(215,25,47,.45)}50%{box-shadow:0 0 0 8px rgba(215,25,47,0)}}' +
     '.ses-ipucu{font-size:13px;color:#53607A;margin:6px 2px 0;line-height:1.35}' +
     '@media (prefers-reduced-motion:reduce){.ses-mik.dinliyor{animation:none}}';
