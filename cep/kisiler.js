@@ -106,9 +106,10 @@ function vKisiDetay(m) {
     <div class="ksicak">${Object.entries(SICAKAD).filter(([id]) => id !== 'olu').map(([id, [ad]]) => `<button data-ksicak="${id}" aria-pressed="${m.sicaklikElle === id}">${ad}</button>`).join('')}<button data-ksicak="" aria-pressed="${!m.sicaklikElle}">Otomatik</button></div>
     ${bilgi.length ? `<dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}
     ${m.notlar ? `<p class="alinti">${esc(m.notlar)}</p>` : ''}
+    ${typeof TK !== 'undefined' && TK.liste ? (() => { const R = TK.liste.filter(r => r.kisiId === m.id && !r.bitti && r.tarih >= bugunYmd()); return R.length ? `<div class="kranv"><b>Randevular</b>${R.map(r => `<span>📅 ${esc(tkGunAdi(r.tarih))}${r.saat ? ' ' + esc(r.saat) : ''} · ${esc(r.baslik)}</span>`).join('')}</div>` : ''; })() : ''}
   </section>
   <form id="kNotForm" class="kart form"><h2>Konuştum, not düş</h2>
-    <div class="kcip" id="kKat">${NOT_KAT.map((c, i) => `<button type="button" data-kkat="${esc(c)}" aria-pressed="${i === 0}">${c}</button>`).join('')}</div>
+    <div class="kcip" id="kKat">${NOT_KAT.map((c, i) => `<button type="button" data-kkat="${esc(c)}" aria-pressed="${K.notKat ? c === K.notKat : i === 0}">${c}</button>`).join('')}</div>
     <label>Ne oldu?<textarea id="kDetay" rows="3" required placeholder="Örn: Cumartesi 14:00 randevu verdik, fiyatı düşürmeye razı"></textarea></label>
     <label>Sonraki adım <span class="ipucu">isteğe bağlı</span><textarea id="kSonraki" rows="2" placeholder="Örn: Yeni fiyatla tekrar arayacağım"></textarea></label>
     <div class="kcip kucuk">${SONRAKI.map(c => `<button type="button" data-ksonraki="${esc(c)}">${c}</button>`).join('')}</div>
@@ -135,8 +136,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   const sec = (grup, el) => { grup.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === el ? 'true' : 'false')); };
   if (d.kseg !== undefined) { K.seg = d.kseg; K.ara = ''; K.acik = null; K.yeni = false; S.sekme = 'kisi'; kisiYukle(); ciz(); window.scrollTo(0, 0); }
-  else if (d.kisi) { K.acik = d.kisi; K.yeni = false; S.sekme = 'kisi'; ciz(); window.scrollTo(0, 0); }
-  else if (d.kkapat) { K.acik = null; K.yeni = false; ciz(); window.scrollTo(0, 0); }
+  else if (d.kisi) { K.acik = d.kisi; K.yeni = false; K.notKat = null; S.sekme = 'kisi'; ciz(); window.scrollTo(0, 0); }
+  else if (d.kkapat) { K.acik = null; K.yeni = false; K.notKat = null; ciz(); window.scrollTo(0, 0); }
   else if (d.kyeni) { if (S.goz) return; K.yeni = true; ciz(); window.scrollTo(0, 0); }
   else if (d.kyenile) { K.hata = ''; K.liste = null; kisiYukle(true); ciz(); }
   else if (d.kkat !== undefined) sec(b.parentNode, b);
@@ -165,6 +166,7 @@ document.addEventListener('submit', async e => {
       const r = await mtApi('not', { id: K.acik, kategori: secili('#kKat').kkat || 'Diğer', detay, sonraki: $('#kSonraki').value.trim(), hatirlat });
       if (!r.ok) { yaz(r.hata || 'Kaydedilemedi.'); btn.disabled = false; return; }
       const m = (K.liste || []).find(x => x.id === K.acik), simdiYaz = yerel(simdi()).toISOString().slice(0, 16).replace('T', ' ');
+      K.notKat = null;
       if (m) { m.takipler = [{ kategori: secili('#kKat').kkat, detay, sonrakiAdim: $('#kSonraki').value.trim(), tarih: simdiYaz, hatirlat }, ...(m.takipler || [])]; m.sonTemas = simdiYaz; m.takipSayisi = (m.takipSayisi || 0) + 1; if (hatirlat) m.takip = hatirlat.slice(0, 10); if (m.durum === 'Yeni') m.durum = 'Takipte'; m.sicaklikOto = 'sicak'; if (!m.sicaklikElle) m.sicaklik = 'sicak'; }
       try { localStorage.setItem(KV, JSON.stringify({ id: CO().id, t: Date.now(), v: K.liste })); } catch (x) {}
       S.kayitlar.push({ id: r.id, k: CO().id, t: 'musteri', ts: simdi() });   // kota halkası anında dolsun (sunucu da yazar)

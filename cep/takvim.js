@@ -74,10 +74,22 @@ function tkCoz(metin) {
   return { tarih: tarih || tkArti(0), tarihVar: !!tarih, saat: sn === null ? '' : tkP2(sn % 24) + ':' + tkP2(dk), tur, baslik: baslik || TK_TUR[tur] };
 }
 
+/* Söylenen cümlede Kişiler'deki bir müşterinin adı geçiyorsa randevu ona bağlanır */
+function tkKisiBul(metin) {
+  const L = (typeof K !== 'undefined' && K.liste) || []; if (!L.length) return null;
+  const t = ' ' + String(metin || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9 ]+/g, ' ') + ' ';
+  const tam = L.filter(m => { const a = String(m.ad || '').toLocaleLowerCase('tr').trim(); return a.length > 3 && t.includes(' ' + a.split(/\s+/).join(' ')); });
+  if (tam.length === 1) return tam[0];
+  const ilk = L.filter(m => { const a = String(m.ad || '').toLocaleLowerCase('tr').trim().split(/\s+/)[0]; return a && a.length > 2 && new RegExp('(^|\\s)' + a + "('?[a-zçğıöşü]*)?\\s").test(t); });
+  return ilk.length === 1 ? ilk[0] : null;
+}
+const tkSimdiHm = () => yerel(simdi()).toISOString().slice(11, 16);
+const tkGecti = r => r.tarih < bugunYmd() || (r.tarih === bugunYmd() && r.saat && r.saat < tkSimdiHm());
+
 /* ---- görünüm ---- */
 const tkGunAdi = ymd => { const f = -gunFark(ymd); if (f === 0) return 'Bugün'; if (f === 1) return 'Yarın'; const d = new Date(ymd + 'T00:00:00Z'); return `${d.getUTCDate()} ${TK_AY[d.getUTCMonth()].charAt(0).toLocaleUpperCase('tr') + TK_AY[d.getUTCMonth()].slice(1, 3)} ${['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][d.getUTCDay()]}`; };
 function tkSatir(r) {
-  return `<div class="tksatir${r.bitti ? ' bitti' : ''}"><button class="tkkutu" data-tkbitti="${esc(r.id)}" aria-pressed="${r.bitti}" aria-label="Yapıldı"></button><span class="tksaat">${esc(r.saat || 'gün içi')}</span><span class="f"><b>${esc(r.baslik)}</b><small>${esc(TK_TUR[r.tur] || '')}</small></span></div>`;
+  return `<div class="tksatir${r.bitti ? ' bitti' : ''}"><button class="tkkutu" data-tkbitti="${esc(r.id)}" aria-pressed="${r.bitti}" aria-label="Yapıldı"></button><span class="tksaat">${esc(r.saat || 'gün içi')}</span><span class="f"><b>${esc(r.baslik)}</b><small>${esc(TK_TUR[r.tur] || '')}${r.kisiAd ? ' · ' + esc(r.kisiAd) : ''}</small></span>${r.kisiId && !r.bitti && tkGecti(r) ? `<button class="tknot" data-tknot="${esc(r.id)}">Nasıl geçti?</button>` : r.kisiId ? `<button class="tkkisi" data-kisi="${esc(r.kisiId)}" aria-label="${esc(r.kisiAd)}">›</button>` : ''}</div>`;
 }
 function tkSoyleBtn() { return `<button class="tksoyle" data-tksoyle="1"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>Söyle, takvime yazsın</b><small>"Yarın 14:00 Fikirtepe'de yer gösterme"</small></button>`; }
 function bugunTakvimKart() {
@@ -86,10 +98,12 @@ function bugunTakvimKart() {
   const bugun = bugunYmd(), yarin = tkArti(1);
   const L = (TK.liste || []).filter(r => r.tarih === bugun || r.tarih === yarin);
   const b = L.filter(r => r.tarih === bugun), y = L.filter(r => r.tarih === yarin);
+  const nasil = (TK.liste || []).filter(r => r.tarih < bugun && r.kisiId && !r.bitti);
   return `<section class="kart"><div class="sb"><h2>Takvimim</h2><button class="link" data-git="takvimim">Tümü</button></div>
     ${TK.form ? tkForm() : tkSoyleBtn()}
+    ${nasil.length ? `<h3 class="tkgun">Nasıl geçti? Not düş</h3>${nasil.map(tkSatir).join('')}` : ''}
     ${b.length ? `<h3 class="tkgun">Bugün</h3>${b.map(tkSatir).join('')}` : ''}${y.length ? `<h3 class="tkgun">Yarın</h3>${y.map(tkSatir).join('')}` : ''}
-    ${!L.length && TK.liste && !TK.form ? '<p class="not">Bugün ve yarın için randevun yok.</p>' : ''}
+    ${!L.length && !nasil.length && TK.liste && !TK.form ? '<p class="not">Bugün ve yarın için randevun yok.</p>' : ''}
   </section>`;
 }
 function tkForm() {
@@ -97,9 +111,14 @@ function tkForm() {
   return `<form id="tkForm" class="form tkform"><label>Ne, ne zaman?<textarea id="tkMetin" rows="2" placeholder="Örn: Yarın saat 2'de Fikirtepe'de Ahmet Bey'e yer göstereceğim">${esc(TK.metin || '')}</textarea></label>
     <div class="tkonizle"><label>Tarih<input id="tkTarih" type="date" value="${c.tarih}"></label><label>Saat<input id="tkSaat" type="time" value="${c.saat}"></label></div>
     <label>Başlık<input id="tkBaslik" value="${esc(c.baslik)}" placeholder="Ne yapılacak?"></label>
+    <div id="tkKisi">${tkKisiCip()}</div>
     <div class="kcip" id="tkTur">${Object.entries(TK_TUR).map(([id, ad]) => `<button type="button" data-tktur="${id}" aria-pressed="${c.tur === id}">${ad}</button>`).join('')}</div>
     <div class="ikili-b"><button class="ana ikincil" type="button" data-tkiptal="1">Vazgeç</button><button class="ana" type="submit">Takvime yaz</button></div>
     <p id="tkMesaj" class="mesaj" role="status"></p></form>`;
+}
+function tkKisiCip() {
+  const m = TK.kisi; if (!m) return '';
+  return `<div class="tkkisicip"><span>👤 ${esc(m.ad)}</span><small>Kişiler'deki müşterine bağlandı</small><button type="button" data-tkkisisil="1" aria-label="Bağlama">✕</button></div>`;
 }
 function tkGcal(r) {
   const t = r.tarih.replace(/-/g, ''), s = r.saat ? r.saat.replace(':', '') + '00' : '';
@@ -119,7 +138,7 @@ function vTakvimim() {
   <p class="not pfbilgi">Ofisin ortak takvimi (nöbet, toplantı, oda) Uygulamalar › Ofis Takvimi'nde.</p>`;
 }
 function tkFormAc(dinle) {
-  TK.form = true; TK.metin = ''; TK.cozum = tkCoz(''); TK.son = null; ciz();
+  TK.form = true; TK.metin = ''; TK.cozum = tkCoz(''); TK.son = null; TK.kisi = null; TK.kisiSil = false; if (typeof kisiYukle === 'function') kisiYukle(); ciz();
   if (dinle) setTimeout(() => { const m = document.querySelector('#tkForm .ses-mik'); if (m) m.click(); else { const t = $('#tkMetin'); if (t) t.focus(); } }, 60);
 }
 
@@ -128,6 +147,13 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.tksoyle) { if (S.goz) return; tkFormAc(true); }
   else if (d.tkiptal) { TK.form = false; ciz(); }
+  else if (d.tkkisisil) { TK.kisi = null; TK.kisiSil = true; const k = $('#tkKisi'); if (k) k.innerHTML = ''; }
+  else if (d.tknot) {
+    const r = (TK.liste || []).find(x => x.id === d.tknot); if (!r || S.goz) return;
+    r.bitti = true; tkSakla(); tkApi('cepTakvimYaz', { islem: 'bitti', id: r.id, deger: true }).catch(() => {});
+    K.acik = r.kisiId; K.yeni = false; K.notKat = r.tur === 'gosterim' ? 'Gezdirdim' : r.tur === 'arama' ? 'Aradım' : 'Randevu'; S.sekme = 'kisi'; ciz(); window.scrollTo(0, 0);
+    setTimeout(() => { const f = $('#kNotForm'); if (f) f.scrollIntoView({ block: 'start' }); const t = $('#kDetay'); if (t) t.focus(); }, 80);
+  }
   else if (d.tktur) { b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); if (TK.cozum) TK.cozum.tur = d.tktur; }
   else if (d.tkbitti) {
     const r = (TK.liste || []).find(x => x.id === d.tkbitti); if (!r || S.goz) return;
@@ -144,13 +170,14 @@ document.addEventListener('input', e => {
   TK.cozum = c;
   const set = (id, v) => { const x = $(id); if (x && document.activeElement !== x) x.value = v; };
   set('#tkTarih', c.tarih); set('#tkSaat', c.saat); set('#tkBaslik', c.baslik);
+  if (!TK.kisiSil) { const m = tkKisiBul(TK.metin); if ((m && m.id) !== (TK.kisi && TK.kisi.id)) { TK.kisi = m; const k = $('#tkKisi'); if (k) k.innerHTML = tkKisiCip(); } }
   if (c.tur !== eski.tur) { const g = $('#tkTur'); if (g) g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tktur === c.tur ? 'true' : 'false')); }
 });
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'tkForm') return;
   e.preventDefault(); e.stopImmediatePropagation();
   const msj = $('#tkMesaj'), btn = e.target.querySelector('button[type=submit]');
-  const r = { tarih: $('#tkTarih').value, saat: $('#tkSaat').value, baslik: $('#tkBaslik').value.trim(), tur: (($('#tkTur button[aria-pressed=true]') || {}).dataset || {}).tktur || 'diger', not: (TK.metin || '').trim() };
+  const r = { tarih: $('#tkTarih').value, saat: $('#tkSaat').value, baslik: $('#tkBaslik').value.trim(), tur: (($('#tkTur button[aria-pressed=true]') || {}).dataset || {}).tktur || 'diger', not: (TK.metin || '').trim(), kisiId: TK.kisi ? TK.kisi.id : '', kisiAd: TK.kisi ? TK.kisi.ad : '' };
   if (!r.tarih || !r.baslik) { msj.textContent = 'Tarih ve başlık gerekli.'; msj.className = 'mesaj hata'; return; }
   btn.disabled = true; btn.textContent = 'Yazılıyor…';
   try {
