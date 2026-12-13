@@ -117,6 +117,7 @@ function vBugun(k) {
   ${typeof bugunFsboDusus === 'function' ? bugunFsboDusus() : ''}
   ${typeof bugunFsboUygun === 'function' ? bugunFsboUygun() : ''}
   ${typeof bugunHaftaKart === 'function' ? bugunHaftaKart() : ''}
+  ${typeof bugunOrtakKart === 'function' ? bugunOrtakKart() : ''}
   ${typeof bugunIslemKart === 'function' ? bugunIslemKart() : ''}
   ${typeof bugunTakvimKart === 'function' ? bugunTakvimKart() : ''}
   ${typeof bugunOzelGunKart === 'function' ? bugunOzelGunKart() : ''}
