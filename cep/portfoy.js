@@ -126,8 +126,8 @@ document.addEventListener('click', async e => {
   else if (d.pfkapat) { PF.acik = null; PF.acikOfis = null; ciz(); window.scrollTo(0, 0); }
   else if (d.pfyenile) { PF.hata = ''; PF.liste = null; pfYukle(true); ciz(); }
   else if (d.pfgun) { PF.gun = +d.pfgun; const x = p(); if (x) { $('#pfRapor').value = pfRaporMetni(x, PF.gun); b.parentNode.querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y === b ? 'true' : 'false')); } }
-  else if (d.pfkopya) { const t = $('#pfRapor').value; try { await navigator.clipboard.writeText(t); msj('Kopyalandı, WhatsApp\'a yapıştırabilirsin.', true); } catch (x) { $('#pfRapor').select(); msj('Metni seçtim, uzun basıp kopyala.'); } }
-  else if (d.pfwa) { const x = p(); if (x) window.open(telWa(x.tel) + '?text=' + encodeURIComponent($('#pfRapor').value), '_blank', 'noopener'); }
+  else if (d.pfkopya) { const t = $('#pfRapor').value; { const x = p(); if (x) pfApi('cepPortfoyYaz', { anahtar: x.anahtar, tur: 'rapor', deger: 'kopya ' + PF.gun }).catch(() => {}); } try { await navigator.clipboard.writeText(t); msj('Kopyalandı, WhatsApp\'a yapıştırabilirsin.', true); } catch (x) { $('#pfRapor').select(); msj('Metni seçtim, uzun basıp kopyala.'); } }
+  else if (d.pfwa) { const x = p(); if (x) pfApi('cepPortfoyYaz', { anahtar: x.anahtar, tur: 'rapor', deger: 'wa ' + PF.gun }).catch(() => {}); if (x) window.open(telWa(x.tel) + '?text=' + encodeURIComponent($('#pfRapor').value), '_blank', 'noopener'); }
   else if (d.pfdurum !== undefined) {
     const x = p(); if (!x || S.goz) return; x.durum = d.pfdurum; pfSakla(); ciz();
     pfApi('cepPortfoyYaz', { anahtar: x.anahtar, tur: 'durum', deger: d.pfdurum }).catch(() => {});
