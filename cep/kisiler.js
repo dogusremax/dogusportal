@@ -108,6 +108,7 @@ function vKisiDetay(m) {
     ${bilgi.length ? `<dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}
     ${m.notlar ? `<p class="alinti">${esc(m.notlar)}</p>` : ''}
     ${typeof ogKisiAlan === 'function' ? ogKisiAlan(m) : ''}
+    ${typeof rfKisiAlan === 'function' ? rfKisiAlan(m) : ''}
     ${typeof TK !== 'undefined' && TK.liste ? (() => { const R = TK.liste.filter(r => r.kisiId === m.id && !r.bitti && r.tarih >= bugunYmd()); return R.length ? `<div class="kranv"><b>Randevular</b>${R.map(r => `<span>📅 ${esc(tkGunAdi(r.tarih))}${r.saat ? ' ' + esc(r.saat) : ''} · ${esc(r.baslik)}</span>`).join('')}</div>` : ''; })() : ''}
   </section>
   ${typeof pfUygunKart === 'function' ? pfUygunKart(m) : ''}

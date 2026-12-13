@@ -83,7 +83,7 @@ async function ogYaz(dogum) {
   try {
     const r = await pfApi('cepKisiEk', { islem: 'yaz', kisiId: K.acik, dogum });
     if (!r || !r.success) throw new Error((r && r.error) || 'Kaydedilemedi');
-    OG.ek = OG.ek || {}; if (dogum) OG.ek[K.acik] = { dogum }; else delete OG.ek[K.acik];
+    OG.ek = OG.ek || {}; const e = OG.ek[K.acik] = OG.ek[K.acik] || {}; if (dogum) e.dogum = dogum; else delete e.dogum;
     try { localStorage.setItem(OGV, JSON.stringify({ id: CO().id, t: Date.now(), v: OG.ek })); } catch (e) {}
     OG.duzenle = false; ciz();
   } catch (x) { if (p) { p.textContent = x.message || 'Bağlantı hatası, tekrar dene.'; p.className = 'mesaj hata'; } }
