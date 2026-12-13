@@ -288,7 +288,8 @@ document.addEventListener('click', async e => {
   else if (b.id === 'yenile') { veriAl(); return; }
   else if (d.fsbo) {
     b.disabled = true;
-    const r = await api('cepFsbo', { ilan: d.fsbo, sonuc: d.sonuc }).catch(() => ({}));
+    const fi = (S.fsboListe || []).find(x => x.id === d.fsbo) || {};
+    const r = await kyDene('dt', 'cepFsbo', { ilan: d.fsbo, sonuc: d.sonuc }, 'FSBO arama: ' + (fi.baslik || d.fsbo)).catch(() => ({}));
     if (r.success) S.kayitlar.push({ id: r.id, k: O.id, t: 'fsbo', ts: new Date().toISOString(), ilan: d.fsbo });
     else { b.disabled = false; b.textContent = 'Tekrar dene'; return; }
   } else return;

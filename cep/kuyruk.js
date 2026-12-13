@@ -1,0 +1,75 @@
+/* Doğuş Cep · İnternetsiz kayıt (Umut 13.12 "hepsi"): sahada çekmeyen yerde müşteri notu, yeni kişi, takvim ve
+   FSBO arama sonucu kaybolmaz. İstek ağ hatasıyla düşerse telefonda (localStorage) sıraya girer, bağlantı gelince
+   sırayla gönderilir. Yalnız ağ hatasında sıraya alınır; sunucu "hayır" derse kayıt danışmana gösterilir.
+   Fotoğraf/PDF yüklemeleri (sunum, yetki) sıraya alınmaz: dosya telefonda saklanamayacak kadar büyük olabilir. */
+const KY_ANAHTAR = 'cep_kuyruk_v1';
+const KY = { gonderiyor: false };
+const kyOku = () => { try { return JSON.parse(localStorage.getItem(KY_ANAHTAR) || '[]'); } catch (e) { return []; } };
+const kyYaz = L => { try { localStorage.setItem(KY_ANAHTAR, JSON.stringify(L)); } catch (e) {} };
+const kyBenim = () => kyOku().filter(x => CO() && x.uid === CO().id);
+const kyAgYok = z => !navigator.onLine || z instanceof TypeError;
+const KY_CAGRI = { mt: (f, v) => mtApi(f, v), tk: (f, v) => tkApi(f, v), dt: (f, v) => pfApi(f, v) };
+function kyEkle(api, fn, veri, etiket) {
+  const L = kyOku(); L.push({ id: 'ky_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), uid: CO().id, api, fn, veri, etiket: String(etiket || '').slice(0, 80), t: Date.now(), dene: 0, hata: '' });
+  kyYaz(L);
+}
+function kyToast(m) {
+  let t = document.getElementById('kyToast');
+  if (!t) { t = document.createElement('div'); t.id = 'kyToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = m; t.className = 'goster'; clearTimeout(KY.tt); KY.tt = setTimeout(() => { t.className = ''; }, 4200);
+}
+/* Yazma çağrısı: ağ yoksa sıraya al ve "kaydedildi" gibi davran ({kuyruk:true}). */
+async function kyDene(api, fn, veri, etiket) {
+  if (navigator.onLine) {
+    try { return await KY_CAGRI[api](fn, veri); }
+    catch (z) { if (!kyAgYok(z)) throw z; }
+  }
+  kyEkle(api, fn, veri, etiket);
+  kyToast('İnternet yok. Kayıt telefonda saklandı, bağlantı gelince kendiliğinden gönderilecek.');
+  if (S.sekme === 'bugun') setTimeout(ciz, 0);
+  return { ok: true, success: true, kuyruk: true };
+}
+async function kyGonder() {
+  if (KY.gonderiyor || !CO() || !navigator.onLine) return;
+  const ben = kyBenim().filter(x => x.dene < 3); if (!ben.length) return;
+  KY.gonderiyor = true; let mt = 0, tk = 0, gitti = 0;
+  try {
+    for (const x of ben) {
+      let r;
+      try { r = await KY_CAGRI[x.api](x.fn, x.veri); }
+      catch (z) { if (kyAgYok(z)) break; r = { hata: 'Sunucu cevap vermedi' }; }
+      const L = kyOku(), i = L.findIndex(y => y.id === x.id); if (i < 0) continue;
+      if (r && (r.ok || r.success)) {
+        L.splice(i, 1); gitti++; if (x.api === 'mt') mt++; if (x.api === 'tk') tk++;
+        if (x.api === 'tk' && x.veri.islem === 'ekle' && x.veri.bitti && r.id) tkApi('cepTakvimYaz', { islem: 'bitti', id: r.id, deger: true }).catch(() => {});
+      } else { L[i].dene++; L[i].hata = (r && (r.hata || r.error)) || 'Kaydedilemedi'; }
+      kyYaz(L);
+    }
+  } finally { KY.gonderiyor = false; }
+  if (gitti) {
+    kyToast(gitti === 1 ? 'Bekleyen kayıt gönderildi ✓' : `Bekleyen ${gitti} kayıt gönderildi ✓`);
+    if (mt && typeof kisiYukle === 'function') kisiYukle(true);
+    if (tk && typeof tkYukle === 'function') tkYukle(true);
+  }
+  ciz();
+}
+/* Bugün: bekleyen kayıtlar / internet yok şeridi */
+function kyBugunKart() {
+  if (!CO() || CO().isAdmin || S.goz) return '';
+  const L = kyBenim(), bozuk = L.filter(x => x.dene >= 3), bekl = L.filter(x => x.dene < 3);
+  if (!L.length) return navigator.onLine ? '' : '<section class="kart kykart"><b>📶 İnternet yok.</b> Not, kişi, takvim ve FSBO kayıtların telefonda saklanır, bağlantı gelince gider.</section>';
+  return `<section class="kart kykart"><div class="sb"><h2>📶 Telefonda bekleyen kayıt</h2><b class="num">${L.length}</b></div>
+    ${bekl.length ? `<p class="not">${navigator.onLine ? 'Gönderiliyor…' : 'İnternet gelince kendiliğinden gönderilecek. Uygulamayı kapatsan da silinmez.'}</p>` : ''}
+    ${L.map(x => `<div class="kysatir"><span class="f"><b>${esc(x.etiket || 'Kayıt')}</b><small>${esc(new Date(x.t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}${x.dene >= 3 ? ' · ' + esc(x.hata) : ''}</small></span>${x.dene >= 3 ? `<button class="link kirmizi" type="button" data-kysil="${esc(x.id)}">Sil</button>` : ''}</div>`).join('')}
+    ${bozuk.length ? '<p class="not">Gönderilemeyenleri silip yeniden gir.</p>' : ''}
+    ${bekl.length && navigator.onLine ? '<button class="link" type="button" data-kygonder="1">Şimdi gönder</button>' : ''}</section>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.kysil) { kyYaz(kyOku().filter(x => x.id !== d.kysil)); ciz(); }
+  else if (d.kygonder) kyGonder();
+});
+window.addEventListener('online', () => { kyGonder(); if (S.sekme === 'bugun') ciz(); });
+window.addEventListener('offline', () => { if (S.sekme === 'bugun') ciz(); });
+setTimeout(kyGonder, 4000);
+setInterval(() => { if (kyBenim().length) kyGonder(); }, 45000);

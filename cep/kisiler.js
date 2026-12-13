@@ -168,7 +168,8 @@ document.addEventListener('submit', async e => {
       const detay = $('#kDetay').value.trim(); if (!detay) { yaz('Ne olduğunu yaz ya da söyle.'); btn.disabled = false; return; }
       const g = secili('#kGun').kgun; let hatirlat = '';
       if (g) { const t = new Date(Date.parse(bugunYmd() + 'T10:00:00Z') + (+g) * 864e5); hatirlat = t.toISOString().slice(0, 10) + ' 10:00'; }
-      const r = await mtApi('not', { id: K.acik, kategori: secili('#kKat').kkat || 'Diğer', detay, sonraki: $('#kSonraki').value.trim(), hatirlat });
+      const mAd = ((K.liste || []).find(x => x.id === K.acik) || {}).ad || 'Müşteri';
+      const r = await kyDene('mt', 'not', { id: K.acik, kategori: secili('#kKat').kkat || 'Diğer', detay, sonraki: $('#kSonraki').value.trim(), hatirlat }, 'Not: ' + mAd);
       if (!r.ok) { yaz(r.hata || 'Kaydedilemedi.'); btn.disabled = false; return; }
       const m = (K.liste || []).find(x => x.id === K.acik), simdiYaz = yerel(simdi()).toISOString().slice(0, 16).replace('T', ' ');
       K.notKat = null;
@@ -176,10 +177,11 @@ document.addEventListener('submit', async e => {
       try { localStorage.setItem(KV, JSON.stringify({ id: CO().id, t: Date.now(), v: K.liste })); } catch (x) {}
       S.kayitlar.push({ id: r.id, k: CO().id, t: 'musteri', ts: simdi() });   // kota halkası anında dolsun (sunucu da yazar)
       ciz(); window.scrollTo(0, 0);
-      const m2 = $('#kMesaj'); if (m2) { m2.textContent = 'Not kaydedildi' + (r.puan ? ', +' + r.puan + ' puan.' : '.') + (r.puanNeden ? ' ' + r.puanNeden : ''); m2.className = 'mesaj iyi'; }
+      const m2 = $('#kMesaj'); if (m2 && r.kuyruk) { m2.textContent = 'İnternet yok: not telefonda saklandı, bağlantı gelince gönderilecek.'; m2.className = 'mesaj iyi'; } else if (m2) { m2.textContent = 'Not kaydedildi' + (r.puan ? ', +' + r.puan + ' puan.' : '.') + (r.puanNeden ? ' ' + r.puanNeden : ''); m2.className = 'mesaj iyi'; }
     } else {
-      const r = await mtApi('yeni', { tip: secili('#kTip').ktip, ad: $('#kAd').value.trim(), tel: $('#kTel').value.trim(), bolge: $('#kBolge').value.trim(), notlar: $('#kNot').value.trim() });
+      const r = await kyDene('mt', 'yeni', { tip: secili('#kTip').ktip, ad: $('#kAd').value.trim(), tel: $('#kTel').value.trim(), bolge: $('#kBolge').value.trim(), notlar: $('#kNot').value.trim() }, 'Yeni kişi: ' + $('#kAd').value.trim());
       if (!r.ok) { yaz(r.hata || 'Kaydedilemedi.'); btn.disabled = false; return; }
+      if (r.kuyruk) { K.yeni = false; K.acik = null; ciz(); window.scrollTo(0, 0); return; }
       K.yeni = false; K.acik = r.id; await kisiYukle(true); if (!(K.liste || []).some(x => x.id === r.id)) K.acik = null; ciz(); window.scrollTo(0, 0);
     }
   } catch (x) { yaz('Bağlantı hatası, tekrar dene.'); btn.disabled = false; }
