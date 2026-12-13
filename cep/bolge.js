@@ -34,6 +34,7 @@ function vBolge() {
     ${t.oda.length ? `<label>Oda <span class="ipucu">isteğe bağlı</span><select data-bf="oda"><option value="">Hepsi</option>${t.oda.map(x => `<option ${BF.oda === x.ad ? 'selected' : ''}>${esc(x.ad)}</option>`).join('')}</select></label>` : ''}
     ${t.site.length ? `<label>Site <span class="ipucu">isteğe bağlı, seçilirse önce o sitenin ilanları</span><select data-bf="site"><option value="">Hepsi</option>${t.site.map(x => `<option ${BF.site === x.ad ? 'selected' : ''}>${esc(x.ad)}</option>`).join('')}</select></label>` : ''}
     <div id="bfTahmin">${bfTahmin(t) || '<p class="not">Metrekare girince tahmini fiyat burada çıkar.</p>'}</div></section>
+  <div id="drYer">${typeof drKart === 'function' ? drKart(t) : ''}</div>
   ${t.oda.length ? `<section class="kart"><h2>Oda sayısına göre</h2>${t.oda.map(satir).join('')}</section>` : ''}
   ${t.site.length ? `<section class="kart"><h2>Sitelere göre</h2>${t.site.map(satir).join('')}</section>` : ''}
   <p class="not hsnot">Bunlar ilan (istenen) fiyatlarıdır, satış fiyatı değildir; pazarlıkla gerçekleşen fiyat genelde daha düşüktür. Kaynak: ofisin takip ettiği sahibinden ilanları.</p>`;
@@ -41,6 +42,7 @@ function vBolge() {
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.bf; if (!k) return; BF[k] = e.target.value;
   const t = BF.veri && BF.veri.veri[BF.tur], d = $('#bfTahmin'); if (d && t) d.innerHTML = bfTahmin(t) || '<p class="not">Metrekare girince tahmini fiyat burada çıkar.</p>';
+  const r = $('#drYer'); if (r && t && typeof drKart === 'function') { DR.url = ''; DR.blob = null; r.innerHTML = drKart(t); }
 });
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.bf; if (k && e.target.tagName === 'SELECT') { BF[k] = e.target.value; const t = BF.veri && BF.veri.veri[BF.tur], d = $('#bfTahmin'); if (d && t) d.innerHTML = bfTahmin(t) || ''; } });
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.bftur) { BF.tur = b.dataset.bftur; BF.oda = ''; BF.site = ''; ciz(); } });
