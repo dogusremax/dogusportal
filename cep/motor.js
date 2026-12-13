@@ -110,6 +110,7 @@ function vBugun(k) {
     <div class="halkalar">${o.kota.map(q => halka(q, true)).join('')}</div>
   </section>
   ${typeof bugunKisiKart === 'function' ? bugunKisiKart() : ''}
+  ${typeof bugunPortfoyKart === 'function' ? bugunPortfoyKart() : ''}
   <section class="kart">
     <div class="sb"><h2>Bu haftaki yarışım</h2><button class="link" data-git="yaris">Sıralama</button></div>
     <div class="sb kucuk"><b>Üretim</b><span><b class="num">${o.uretim}</b> / ${ESIK} eşik · ${sira('Uretim')}</span></div>
