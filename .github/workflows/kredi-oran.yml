@@ -1,0 +1,23 @@
+name: Konut kredisi oranları (Cep hesaplayıcı)
+on:
+  schedule:
+    - cron: "15 5 * * *"     # her gün 08:15 (TSİ)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kredi-oran
+  cancel-in-progress: false
+jobs:
+  oran:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/kredi-oran.js
+      - run: |
+          git config user.name "dogus-bot"
+          git config user.email "bot@dogusremax.com"
+          git add data/kredi-oran.json
+          git diff --cached --quiet || (git commit -m "Konut kredisi oranları güncellendi" && git pull --rebase && git push)

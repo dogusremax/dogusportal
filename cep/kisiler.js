@@ -103,6 +103,7 @@ function vKisiDetay(m) {
   return `<div class="kgeri"><button class="link" data-kkapat="1">‹ Kişiler</button></div>
   <section class="kart kdetay"><div class="kbas"><span class="kav buyuk" style="--r:${(SICAKAD[m.sicaklik] || SICAKAD.olu)[1]}">${esc(String(m.ad || '?').charAt(0).toLocaleUpperCase('tr'))}</span><div><h2>${esc(m.ad || 'İsimsiz')}</h2><small>${esc(tip)} · son temas ${onceYaz(gunFark(m.sonTemas))}</small></div></div>
     ${m.tel ? `<div class="ikili-b"><a class="ana" href="${telAra(m.tel)}">Ara</a><a class="ana ikincil" href="${telWa(m.tel)}" target="_blank" rel="noopener">WhatsApp</a></div>` : ''}
+    <button class="hmbtn" type="button" data-hmac="kisi">💬 Hazır mesaj gönder</button>
     <div class="ksicak">${Object.entries(SICAKAD).filter(([id]) => id !== 'olu').map(([id, [ad]]) => `<button data-ksicak="${id}" aria-pressed="${m.sicaklikElle === id}">${ad}</button>`).join('')}<button data-ksicak="" aria-pressed="${!m.sicaklikElle}">Otomatik</button></div>
     ${bilgi.length ? `<dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}
     ${m.notlar ? `<p class="alinti">${esc(m.notlar)}</p>` : ''}

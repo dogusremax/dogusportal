@@ -96,6 +96,7 @@ function vPortfoyDetay(p) {
   return `<div class="kgeri"><button class="link" data-pfkapat="1">‹ Portföyüm</button></div>
   <section class="kart kdetay"><div class="kbas"><span class="pfik buyuk ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><div><h2 class="pfbaslik">${esc(p.adres)}</h2><small>${pfYetkiRozet(p) || 'Yetki tarihi yok'}</small></div></div>
     ${p.tel ? `<div class="ikili-b"><a class="ana" href="${telAra(p.tel)}">Mal sahibini ara</a><a class="ana ikincil" href="${telWa(p.tel)}" target="_blank" rel="noopener">WhatsApp</a></div>` : ''}
+    <button class="hmbtn" type="button" data-hmac="pf">💬 Mal sahibine hazır mesaj</button>
     <dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
     <div class="ksicak" id="pfDurum">${PF_DURUM.map(d => `<button data-pfdurum="${esc(d)}" aria-pressed="${p.durum === d}">${d}</button>`).join('')}</div>
     <div class="pfbag">${p.pdf ? `<a href="${esc(p.pdf)}" target="_blank" rel="noopener">📄 İmzalı yetki</a>` : '<span class="not">İmzalı yetki yüklenmemiş</span>'}${p.taslak ? `<a href="${esc(p.taslak)}" target="_blank" rel="noopener">📝 Matbu sözleşme</a>` : ''}</div>
