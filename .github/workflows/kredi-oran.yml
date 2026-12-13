@@ -16,7 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node scripts/kredi-oran.js
-      - run: |
+        env:
+          HATA_AYIKLA: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
+      - if: github.ref == 'refs/heads/main'
+        run: |
           git config user.name "dogus-bot"
           git config user.email "bot@dogusremax.com"
           git add data/kredi-oran.json
