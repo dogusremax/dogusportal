@@ -1,8 +1,30 @@
 /* Doğuş Cep · Kira yenileme (Umut 13.12): Kira Takip tablosundaki (kapanış formundan aktarılan) sözleşmeler.
    E-posta hatırlatmaları aynen sürer; burada yenilemeye 70 gün kala Bugün kartı, yeni kira hesabı ve
-   kiracıya / ev sahibine hazır mesaj. Yasal artış: son 12 ayın TÜFE ortalaması (data/kira-oran.json, aylık).
+   kiracıya / ev sahibine hazır mesaj. Yasal artış: son 12 ayın TÜFE ortalaması; oranlar ofisin mevcut TÜFE otomasyonundan
+   (kira-artis.html, .github/workflows/kira-artis.yml her ayın 3–6'sı EVDS'ten günceller). Yenileme ayının oranı henüz
+   açıklanmadıysa son açıklanan oranla TAHMİNİ hesap gösterilir ve bu açıkça yazılır.
    Hiçbir mesaj otomatik gitmez. */
-const KR = { liste: null, oran: null, acik: null };
+const KR = { liste: null, oranlar: null, acik: null };
+const KR_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+async function krOranYukle() {
+  if (KR.oranlar) return;
+  KR.oranlar = [];
+  try {
+    const h = await (await fetch('/kira-artis.html?t=' + Math.floor(Date.now() / 36e5))).text();
+    const t = (h.match(/<textarea id="veri">([\s\S]*?)<\/textarea>/) || [])[1] || '';
+    KR.oranlar = t.split('\n').map(x => x.match(/^\s*(\S+)\s+(\d{4})\s*=\s*([\d.,]+)/)).filter(Boolean)
+      .map(m => ({ ay: m[1] + ' ' + m[2], sira: +m[2] * 12 + KR_AY.indexOf(m[1]), oran: Number(m[3].replace(',', '.')) }))
+      .filter(x => x.oran > 0 && x.sira > 0).sort((a, b) => b.sira - a.sira);
+  } catch (e) {}
+  if (S.sekme === 'bugun') ciz();
+}
+/* Yenileme ayının oranı; yoksa son açıklanan (tahmini) */
+function krOran(tarih) {
+  const L = KR.oranlar || []; if (!L.length) return null;
+  const sira = +tarih.slice(0, 4) * 12 + (+tarih.slice(5, 7) - 1), ay = KR_AY[+tarih.slice(5, 7) - 1] + ' ' + tarih.slice(0, 4);
+  const k = L.find(x => x.sira === sira); if (k) return { ...k, kesin: true };
+  return { ...L[0], kesin: false, hedefAy: ay };
+}
 const krPara = n => Math.round(n).toLocaleString('tr-TR') + ' TL';
 const krSayi = s => Number(String(s || '').replace(/\./g, '').replace(',', '.').replace(/[^\d.]/g, '')) || 0;
 function krYenileme(k) {   // bugünden sonraki ilk yıl dönümü
@@ -16,22 +38,26 @@ function krYaklasan() {
     .filter(x => x.y && x.y.gun >= 0 && x.y.gun <= 70).sort((a, b) => a.y.gun - b.y.gun);
 }
 function krMesaj(k, y, kime) {
-  const o = KR.oran, eski = krSayi(k.kira), yeni = o ? eski * (1 + o.oran / 100) : 0;
+  const o = krOran(y.tarih), eski = krSayi(k.kira), yeni = o ? eski * (1 + o.oran / 100) : 0;
   const ad = String(kime === 'kiraci' ? k.kiraci : k.sahip).split(' ')[0];
-  const hesap = o && eski ? `${o.ay} ayı yasal artış oranı %${String(o.oran).replace('.', ',')} (son 12 ayın TÜFE ortalaması). Mevcut ${krPara(eski)} kira, ${pfGun(y.tarih)} itibarıyla ${krPara(yeni)} olur.` : '';
+  const yuz = o ? '%' + String(o.oran).replace('.', ',') : '';
+  const hesap = !o || !eski ? '' : o.kesin ? `${o.ay} yasal artış oranı ${yuz} (son 12 ayın TÜFE ortalaması). Mevcut ${krPara(eski)} kira, ${pfGun(y.tarih)} itibarıyla ${krPara(yeni)} olur.`
+    : `${o.hedefAy} oranı ayın 3'ünde açıklanacak. Son açıklanan oran (${o.ay}, ${yuz}) ile mevcut ${krPara(eski)} kira yaklaşık ${krPara(yeni)} olur; kesin rakamı oran açıklanınca ileteceğim.`;
   if (kime === 'kiraci') return `Merhaba ${ad}, ${pfKisaAdres(k.adres)} adresindeki kira sözleşmenizin ${y.yil}. yılı ${pfGun(y.tarih)} tarihinde doluyor. ${hesap} Sorunuz olursa buradayım. ${CO().name}, RE/MAX Doğuş`;
   if (k.taahhut && k.tahliye) return `Merhaba ${ad}, ${pfKisaAdres(k.adres)} adresindeki kiracınızın tahliye taahhüdü ${pfGun(k.tahliye)} tarihinde. Eviniz boşalmadan yeni kiracı arayışına başlayabiliriz; isterseniz evi bu hafta görüp güncel kira değerini birlikte belirleyelim. ${CO().name}, RE/MAX Doğuş`;
   return `Merhaba ${ad}, ${pfKisaAdres(k.adres)} adresindeki kira sözleşmenizin ${y.yil}. yılı ${pfGun(y.tarih)} tarihinde doluyor. ${hesap} Kiracınıza bildirimi birlikte yapabiliriz. Ayrıca bölgedeki güncel kira değerini merak ederseniz ücretsiz rapor hazırlarım. ${CO().name}, RE/MAX Doğuş`;
 }
 function bugunKiraKart() {
   if (!CO() || CO().isAdmin || S.goz) return '';
+  if (!KR.oranlar) krOranYukle();
   const L = krYaklasan(); if (!L.length) return '';
+  const son = (KR.oranlar || [])[0];
   return `<section class="kart krkart"><div class="sb"><h2>🔑 Kira yenilemesi yaklaşıyor</h2><b class="num">${L.length}</b></div>
-    ${KR.oran ? `<p class="not">${esc(KR.oran.ay)} yasal artış: <b>%${String(KR.oran.oran).replace('.', ',')}</b> (12 aylık TÜFE ortalaması)</p>` : ''}
-    ${L.slice(0, 4).map(({ k, y }) => { const eski = krSayi(k.kira), yeni = KR.oran && eski ? eski * (1 + KR.oran.oran / 100) : 0; return `<div class="krsatir">
+    ${son ? `<p class="not">Son açıklanan: ${esc(son.ay)} <b>%${String(son.oran).replace('.', ',')}</b> (12 aylık TÜFE ortalaması). Her ayın oranı o ayın 3'ünde açıklanır.</p>` : ''}
+    ${L.slice(0, 4).map(({ k, y }) => { const o = krOran(y.tarih), eski = krSayi(k.kira), yeni = o && eski ? eski * (1 + o.oran / 100) : 0; return `<div class="krsatir">
       <div class="f"><b>${esc(pfKisaAdres(k.adres))}</b><small>Kiracı ${esc(k.kiraci || '-')} · Ev sahibi ${esc(k.sahip || '-')}</small>
         <span class="krtarih">${esc(pfGun(y.tarih))} · ${y.gun} gün kaldı · ${y.yil}. yıl${k.taahhut && k.tahliye ? ' · <em>tahliye taahhüdü var</em>' : ''}</span>
-        ${eski ? `<span class="fdfiyat"><s>${krPara(eski)}</s> → <b>${yeni ? krPara(yeni) : '?'}</b></span>` : ''}</div>
+        ${eski ? `<span class="fdfiyat"><s>${krPara(eski)}</s> → <b>${yeni ? (o.kesin ? '' : '≈ ') + krPara(yeni) : '?'}</b>${o && !o.kesin ? ` <em class="krtahmin">tahmini</em>` : o ? ' <em class="krkesin">kesin</em>' : ''}</span>` : ''}</div>
       <div class="fdbtn">${k.kiraciTel ? `<button class="ana" type="button" data-krmesaj="${esc(k.id)}|kiraci">Kiracıya mesaj</button>` : ''}${k.sahipTel ? `<button class="ana ikincil" type="button" data-krmesaj="${esc(k.id)}|sahip">Ev sahibine mesaj</button>` : ''}</div></div>`; }).join('')}
     <p class="not kucuk">Aynı hatırlatma 70 ve 7 gün kala e-postana da gelir.</p></section>`;
 }
