@@ -4,7 +4,22 @@
    (kira-artis.html, .github/workflows/kira-artis.yml her ayın 3–6'sı EVDS'ten günceller). Yenileme ayının oranı henüz
    açıklanmadıysa son açıklanan oranla TAHMİNİ hesap gösterilir ve bu açıkça yazılır.
    Hiçbir mesaj otomatik gitmez. */
-const KR = { liste: null, oranlar: null, acik: null };
+const KR = { liste: null, oranlar: null, acik: null, yuk: false, t: 0 };
+const KR_API = 'https://script.google.com/macros/s/AKfycbyAib-VsOPJjxW0evButcc8fuZ3A2wcv_NHrRJDHEN8wDH-cl57GPoT7x-q_X-poSr9/exec';
+const KRV = 'cep_kira_v1';
+try { const c = JSON.parse(localStorage.getItem(KRV)); if (c && Date.now() - c.t < 864e5) { KR.liste = c.v; KR.uid = c.id; } } catch (e) {}
+async function krYukle() {
+  if (!CO() || CO().isAdmin || S.goz || KR.yuk) return;
+  if (KR.uid && KR.uid !== CO().id) KR.liste = null;
+  if (KR.t && Date.now() - KR.t < 30 * 60e3) return;
+  KR.yuk = true;
+  try {
+    const r = await (await fetch(KR_API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepKira', token: CO().token }) })).json();
+    if (r && r.success) { KR.liste = r.kayitlar || []; KR.uid = CO().id; try { localStorage.setItem(KRV, JSON.stringify({ id: CO().id, t: Date.now(), v: KR.liste })); } catch (e) {} }
+  } catch (e) {}
+  KR.t = Date.now(); KR.yuk = false;
+  if (S.sekme === 'bugun') ciz();
+}
 const KR_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 async function krOranYukle() {
   if (KR.oranlar) return;
@@ -50,6 +65,8 @@ function krMesaj(k, y, kime) {
 function bugunKiraKart() {
   if (!CO() || CO().isAdmin || S.goz) return '';
   if (!KR.oranlar) krOranYukle();
+  krYukle();
+  if (KR.uid !== CO().id) return '';
   const L = krYaklasan(); if (!L.length) return '';
   const son = (KR.oranlar || [])[0];
   return `<section class="kart krkart"><div class="sb"><h2>🔑 Kira yenilemesi yaklaşıyor</h2><b class="num">${L.length}</b></div>
@@ -68,3 +85,11 @@ document.addEventListener('click', e => {
   hmAc({ ad: String(kime === 'kiraci' ? k.kiraci : k.sahip).split(' ')[0], tel: kime === 'kiraci' ? k.kiraciTel : k.sahipTel }, 'bugun');
   HM.sec = 'kira'; HM.metin = krMesaj(k, y, kime); ciz();
 });
+/* Kişi detayı: kiracı ya da ev sahibi olduğu sözleşme */
+function krKisiAlan(m) {
+  if (!CO() || CO().isAdmin || S.goz || !KR.liste || KR.uid !== CO().id) return '';
+  const t = String(m.tel || '').replace(/\D/g, '').slice(-10); if (t.length < 10) return '';
+  const L = KR.liste.filter(k => [k.kiraciTel, k.sahipTel].some(x => String(x || '').replace(/\D/g, '').slice(-10) === t));
+  return L.map(k => { const y = krYenileme(k); if (!y) return ''; const rol = String(k.kiraciTel || '').replace(/\D/g, '').slice(-10) === t ? 'Kiracı' : 'Ev sahibi';
+    return `<div class="ogalan"><span>🔑 ${rol} · ${esc(pfKisaAdres(k.adres))} · kira yenileme <b>${esc(pfGun(y.tarih))}</b> (${y.gun} gün)</span></div>`; }).join('');
+}
