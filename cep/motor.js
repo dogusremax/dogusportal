@@ -111,6 +111,7 @@ function vBugun(k) {
   </section>
   ${typeof bugunVitrinKart === 'function' ? bugunVitrinKart() : ''}
   ${typeof bugunAliciUyari === 'function' ? bugunAliciUyari() : ''}
+  ${typeof bugunFsboDusus === 'function' ? bugunFsboDusus() : ''}
   ${typeof bugunHaftaKart === 'function' ? bugunHaftaKart() : ''}
   ${typeof bugunTakvimKart === 'function' ? bugunTakvimKart() : ''}
   ${typeof bugunOzelGunKart === 'function' ? bugunOzelGunKart() : ''}
