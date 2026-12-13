@@ -109,6 +109,7 @@ function vBugun(k) {
     <p class="aciklama">${e.length ? 'Hakkını korumak için eksik: ' + esc(e.join(', ')) + '.' : 'Ortak kota tamam. Kategori kotanı da tamamlarsan havuz hakkı senin.'}</p>
     <div class="halkalar">${o.kota.map(q => halka(q, true)).join('')}</div>
   </section>
+  ${typeof bugunTakvimKart === 'function' ? bugunTakvimKart() : ''}
   ${typeof bugunKisiKart === 'function' ? bugunKisiKart() : ''}
   ${typeof bugunPortfoyKart === 'function' ? bugunPortfoyKart() : ''}
   <section class="kart">
