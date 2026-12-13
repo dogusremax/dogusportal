@@ -19,6 +19,7 @@ const HM_SABLON = [
   ]],
   ['Herkes', [
     ['tesekkur', 'İşlem sonrası teşekkür + referans', k => `Merhaba ${k.ad || ''}, süreç boyunca gösterdiğiniz güven için tekrar teşekkür ederim. Ev arayan ya da evini satmak, kiraya vermek isteyen bir yakınınız olursa beni önerirseniz çok sevinirim.\n\n${HM_IMZA()}`],
+    ['referans', 'Referansa teşekkür', k => `Merhaba ${k.ad || ''}, ${k.getirilen ? k.getirilen + ' ile' : 'yönlendirdiğiniz yakınınızla'} işlemimizi başarıyla tamamladık. Bana güvenip yönlendirdiğiniz için çok teşekkür ederim. Sizin ya da çevrenizin ev konusunda her ihtiyacında buradayım.\n\n${HM_IMZA()}`],
     ['dogum', 'Doğum günü', k => `Merhaba ${k.ad || ''}, doğum gününüzü en içten dileklerimle kutlarım. Sağlık, mutluluk ve huzur dolu nice yıllar dilerim. 🎂\n\n${HM_IMZA()}`],
     ['yildonumu', 'Ev yıl dönümü', k => `Merhaba ${k.ad || ''}, evinize kavuştuğunuz günün ${k.yil ? k.yil + '. ' : ''}yıl dönümü kutlu olsun! Yeni evinizde nice güzel yıllar geçirmenizi dilerim. Evle ilgili bir ihtiyacınız ya da ev arayan bir yakınınız olursa her zaman buradayım. 🏠\n\n${HM_IMZA()}`],
     ['yilbasi', 'Yeni yıl kutlaması', k => `Merhaba ${k.ad || ''}, yeni yılınızı kutlar, sağlık ve huzur dolu bir yıl dilerim. Ev konusunda ihtiyacınız olursa her zaman buradayım.\n\n${HM_IMZA()}`]
