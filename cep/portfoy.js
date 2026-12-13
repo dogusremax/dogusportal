@@ -11,16 +11,16 @@ async function pfApi(action, veri) {
   return r.json();
 }
 function pfOnbellek() {
-  try { const c = JSON.parse(localStorage.getItem(PV)); if (c && CO() && c.id === CO().id && Date.now() - c.t < 3 * 864e5) { PF.liste = c.v; PF.diger = c.d || []; PF.ofis = c.o || []; PF.t = c.t; } } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem(PV)); if (c && CO() && c.id === CO().id && Date.now() - c.t < 3 * 864e5) { PF.liste = c.v; PF.diger = c.d || []; PF.ofis = c.o || []; PF.vitrin = c.w || []; PF.t = c.t; } } catch (e) {}
 }
-function pfSakla() { try { localStorage.setItem(PV, JSON.stringify({ id: CO().id, t: PF.t, v: PF.liste, d: PF.diger, o: PF.ofis })); } catch (e) {} }
+function pfSakla() { try { localStorage.setItem(PV, JSON.stringify({ id: CO().id, t: PF.t, v: PF.liste, d: PF.diger, o: PF.ofis, w: PF.vitrin })); } catch (e) {} }
 async function pfYukle(zorla) {
   if (!CO() || CO().isAdmin || PF.yukleniyor) return;
   if (!zorla && PF.liste && Date.now() - PF.t < 60000) return;
   PF.yukleniyor = true;
   try {
     const r = await pfApi('cepPortfoy');
-    if (r && r.success) { PF.liste = r.portfoyler || []; PF.diger = r.digerGosterim || []; PF.ofis = r.ofis || []; PF.t = Date.now(); PF.hata = ''; pfSakla(); }
+    if (r && r.success) { PF.liste = r.portfoyler || []; PF.diger = r.digerGosterim || []; PF.ofis = r.ofis || []; PF.vitrin = r.vitrin || []; PF.t = Date.now(); PF.hata = ''; pfSakla(); }
     else PF.hata = (r && r.error) || 'Portföyler alınamadı.';
   } catch (e) { PF.hata = 'Portföyler alınamadı. İnternet bağlantını kontrol et.'; }
   PF.yukleniyor = false;
@@ -103,6 +103,7 @@ function vPortfoyDetay(p) {
     <form id="pfIlanForm" class="pfilan"><input id="pfIlan" type="url" inputmode="url" placeholder="İlan linki (sahibinden, emlakjet…)" value="${esc(p.ilan || '')}"><button class="kyeni" type="submit">Kaydet</button></form>
     ${p.ilan ? `<a class="link pflink" href="${esc(p.ilan)}" target="_blank" rel="noopener">İlanı aç ›</a>` : ''}
   </section>
+  ${typeof pfVitrinKart === 'function' ? pfVitrinKart(p) : ''}
   <section class="kart form"><h2>Mal sahibine rapor</h2>
     <div class="kcip" id="pfGun">${[7, 14, 30].map(g => `<button type="button" data-pfgun="${g}" aria-pressed="${PF.gun === g}">Son ${g} gün</button>`).join('')}</div>
     <textarea id="pfRapor" rows="10">${esc(pfRaporMetni(p, PF.gun))}</textarea>
