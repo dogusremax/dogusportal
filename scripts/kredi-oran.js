@@ -7,7 +7,9 @@ const BANKA = ['Ziraat Katılım', 'Ziraat Bankası', 'Halkbank', 'Vakıfbank', 
 (async () => {
   const r = await fetch('https://www.hesapkurdu.com/konut-kredisi', { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; dogus-cep/1.0)', 'Accept-Language': 'tr-TR' } });
   if (!r.ok) { console.log('HTTP', r.status); return; }
-  const metin = (await r.text()).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
+  const ham = await r.text();
+  if (process.env.HATA_AYIKLA) { const t = ham.indexOf('Toplam Ödeme'); const k = ham.indexOf('2,99', t); console.log('-- HAM', JSON.stringify(ham.slice(k - 2500, k + 200))); }
+  const metin = ham.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, ' ');
   if (process.env.HATA_AYIKLA) { for (const ad of ['Halkbank', 'QNB', 'Garanti']) { const i = metin.indexOf(ad); console.log('--', ad, i, JSON.stringify(metin.slice(Math.max(0, i - 150), i + 250))); } const j = metin.indexOf('% 2,99'); console.log('-- 2,99', JSON.stringify(metin.slice(Math.max(0, j - 300), j + 100))); }
   const bul = {};
