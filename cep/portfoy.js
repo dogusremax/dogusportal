@@ -207,6 +207,7 @@ function vOfisDetay(p) {
     ${p.ilan ? `<div class="ikili-b"><a class="ana" href="${esc(p.ilan)}" target="_blank" rel="noopener" style="grid-column:1/-1">İlanı aç</a></div>` : '<p class="not">İlan linki eklenmemiş. Fotoğraf ve detay için sorumlu danışmanla konuş.</p>'}
     <p class="not">Mal sahibi bilgisi sorumlu danışmandadır. Müşterine göstermek için önce onunla konuş.</p>
   </section>
+  ${typeof orOfisAlan === 'function' ? orOfisAlan(p) : ''}
   ${pfUygunAlicilar(p)}`;
 }
 document.addEventListener('click', e => {
