@@ -112,6 +112,7 @@ function vKisiDetay(m) {
     ${typeof TK !== 'undefined' && TK.liste ? (() => { const R = TK.liste.filter(r => r.kisiId === m.id && !r.bitti && r.tarih >= bugunYmd()); return R.length ? `<div class="kranv"><b>Randevular</b>${R.map(r => `<span>📅 ${esc(tkGunAdi(r.tarih))}${r.saat ? ' ' + esc(r.saat) : ''} · ${esc(r.baslik)}</span>`).join('')}</div>` : ''; })() : ''}
   </section>
   ${typeof pfUygunKart === 'function' ? pfUygunKart(m) : ''}
+  ${typeof fuKisiKart === 'function' ? fuKisiKart(m) : ''}
   <form id="kNotForm" class="kart form"><h2>Konuştum, not düş</h2>
     <div class="kcip" id="kKat">${NOT_KAT.map((c, i) => `<button type="button" data-kkat="${esc(c)}" aria-pressed="${K.notKat ? c === K.notKat : i === 0}">${c}</button>`).join('')}</div>
     <label>Ne oldu?<textarea id="kDetay" rows="3" required placeholder="Örn: Cumartesi 14:00 randevu verdik, fiyatı düşürmeye razı"></textarea></label>
