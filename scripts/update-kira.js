@@ -11,7 +11,8 @@ const fs = require('fs');
 const path = require('path');
 
 const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-const SERIES = process.env.EVDS_SERIES || 'TP.FG.J0';   // TÜFE genel endeks (2003=100)
+// TP.FG.J0 Ocak 2026'da arşive alındı; TP.GENENDEKS.T1 aynı 2003=100 genel endeksin güncel devamı.
+const SERIES = process.env.EVDS_SERIES || 'TP.GENENDEKS.T1';
 const KEY = process.env.EVDS_API_KEY;
 const HTML = path.join(__dirname, '..', 'kira-artis.html');
 const LOG  = path.join(__dirname, '..', 'data', 'kira-artis.json');
