@@ -11,20 +11,15 @@ async function al(yol) {
 }
 (async () => {
   const kat = await al('categories/type=json');
-  const katlar = Array.isArray(kat) ? kat : [];
-  console.log('Kategori sayısı:', katlar.length);
-  const fiyat = katlar.filter(k => /fiyat|price/i.test(JSON.stringify(k)));
-  for (const k of fiyat) console.log('KATEGORI', JSON.stringify(k).slice(0, 200));
-  for (const k of fiyat) {
-    const id = k.CATEGORY_ID ?? k.categoryId ?? k.id;
-    const dg = await al(`datagroups/mode=2&code=${id}&type=json`);
+  const katlar = (Array.isArray(kat) ? kat : []).filter(k => k.CATEGORY_ID === 2005 || k.UST_CATEGORY_ID === 2005);
+  for (const k of katlar) {
+    console.log('KATEGORI', k.CATEGORY_ID, k.TOPIC_TITLE_TR);
+    const dg = await al(`datagroups/mode=2&code=${k.CATEGORY_ID}&type=json`);
     for (const g of (Array.isArray(dg) ? dg : [])) {
-      const s = JSON.stringify(g);
-      if (!/tüketici|tuketici|consumer|tüfe|tufe/i.test(s)) continue;
-      const kod = g.DATAGROUP_CODE ?? g.datagroupCode;
-      console.log('GRUP', kod, '|', g.DATAGROUP_NAME ?? '', '|', g.START_DATE ?? '', '-', g.END_DATE ?? '');
+      const kod = g.DATAGROUP_CODE;
+      console.log('GRUP', kod, '|', g.DATAGROUP_NAME, '|', g.START_DATE, '-', g.END_DATE);
       const sl = await al(`serieList/type=json&code=${kod}`);
-      for (const x of (Array.isArray(sl) ? sl : []).slice(0, 6))
+      for (const x of (Array.isArray(sl) ? sl : []).slice(0, 3))
         console.log('   SERI', x.SERIE_CODE, '|', String(x.SERIE_NAME).slice(0, 80), '|', x.START_DATE, '-', x.END_DATE);
     }
   }
