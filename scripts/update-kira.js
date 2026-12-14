@@ -11,7 +11,8 @@ const fs = require('fs');
 const path = require('path');
 
 const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-const SERIES = process.env.EVDS_SERIES || 'TP.FG.J0';   // TÜFE genel endeks (2003=100)
+// TP.FG.J0 Ocak 2026'da arşive alındı; TP.GENENDEKS.T1 aynı 2003=100 genel endeksin güncel devamı.
+const SERIES = process.env.EVDS_SERIES || 'TP.GENENDEKS.T1';
 const KEY = process.env.EVDS_API_KEY;
 const HTML = path.join(__dirname, '..', 'kira-artis.html');
 const LOG  = path.join(__dirname, '..', 'data', 'kira-artis.json');
@@ -34,18 +35,24 @@ async function evds() {
   const bugun = new Date();
   const bas = new Date(bugun.getFullYear() - 4, bugun.getMonth(), 1);
   const fmt = d => `${iki(d.getDate())}-${iki(d.getMonth() + 1)}-${d.getFullYear()}`;
-  const temel = `https://evds2.tcmb.gov.tr/service/evds/series=${SERIES}`
-              + `&startDate=${fmt(bas)}&endDate=${fmt(bugun)}&type=json`;
+  const sorgu = `series=${SERIES}&startDate=${fmt(bas)}&endDate=${fmt(bugun)}&type=json`;
+  // TCMB, EVDS'yi 2026'da evds3'e taşıdı; evds2 artık JSON yerine arayüz sayfası (HTML) döndürüyor.
+  // Önce yeni adres, yedek olarak eski adres denenir.
+  const yeni  = `https://evds3.tcmb.gov.tr/igmevdsms-dis/${sorgu}`;
+  const eski  = `https://evds2.tcmb.gov.tr/service/evds/${sorgu}`;
 
-  // EVDS anahtarı hem başlıkta hem adres satırında kabul edebiliyor; ikisini de dene.
   const denemeler = [
-    { ad: 'header',      url: temel,                                 headers: { key: KEY } },
-    { ad: 'query param', url: `${temel}&key=${encodeURIComponent(KEY)}`, headers: {} }
+    { ad: 'evds3 header',      url: yeni, headers: { key: KEY } },
+    { ad: 'evds3 query param', url: `${yeni}&key=${encodeURIComponent(KEY)}`, headers: {} },
+    { ad: 'evds2 header',      url: eski, headers: { key: KEY } },
+    { ad: 'evds2 query param', url: `${eski}&key=${encodeURIComponent(KEY)}`, headers: {} }
   ];
 
   let son = null;
   for (const d of denemeler) {
-    const c = await istek(d.url, d.headers);
+    let c;
+    try { c = await istek(d.url, d.headers); }
+    catch (e) { console.error(`[${d.ad}] bağlantı hatası: ${e.message}`); son = { ad: d.ad, status: 0, govde: e.message }; continue; }
     son = { ...c, ad: d.ad };
     if (!c.ok) { console.error(`[${d.ad}] HTTP ${c.status}`); continue; }
     let j;
@@ -77,7 +84,10 @@ function onIkiAylikOrtalama(seri) {
   const son = seri.slice(-12), onceki = seri.slice(-24, -12);
   const oran = (ort(son) / ort(onceki) - 1) * 100;
   const t = seri[seri.length - 1];
-  return { yil: t.y, ay: t.m, oran: Math.round(oran * 10) / 10 };
+  // Sayfadaki etiket, oranın geçerli olduğu aydır: Kasım verisi Aralık'ta açıklanır ve
+  // "Aralık" oranı olarak yazılır (ör. Aralık 2025 verisi = Ocak 2026 oranı %34,88).
+  const ay = t.m === 12 ? 1 : t.m + 1, yil = t.m === 12 ? t.y + 1 : t.y;
+  return { yil, ay, veriAy: `${t.y}-${iki(t.m)}`, oran: Math.round(oran * 100) / 100 };
 }
 
 function htmlGuncelle(sonuc) {
@@ -86,14 +96,19 @@ function htmlGuncelle(sonuc) {
   if (!m) throw new Error('kira-artis.html içinde veri kutusu bulunamadı.');
 
   const etiket = `${AYLAR[sonuc.ay - 1]} ${sonuc.yil}`;
-  const yeni = `${etiket} = ${String(sonuc.oran).replace('.', ',')}`;
+  const yeni = `${etiket} = ${sonuc.oran.toFixed(2).replace('.', ',')}`;
 
   let satirlar = m[2].split('\n').map(s => s.trim()).filter(Boolean);
   const i = satirlar.findIndex(s => s.split('=')[0].trim() === etiket);
 
   if (i >= 0) {
     if (satirlar[i] === yeni) { console.log(`Değişiklik yok: ${yeni}`); return false; }
-    satirlar[i] = yeni;                 // boş bırakılmış ayı doldur / düzelt
+    const mevcut = (satirlar[i].split('=')[1] || '').trim();
+    if (mevcut) {                       // elle girilmiş resmî değere dokunma, yalnızca karşılaştır
+      console.log(`Mevcut değer korunuyor: ${satirlar[i]} (EVDS hesabı: ${yeni})`);
+      return false;
+    }
+    satirlar[i] = yeni;                 // boş bırakılmış ayı doldur
   } else {
     satirlar.unshift(yeni);             // yeni ay
   }
@@ -120,7 +135,7 @@ function logYaz(sonuc) {
   try {
     const seri = await evds();
     const sonuc = onIkiAylikOrtalama(seri);
-    console.log(`Son dönem: ${AYLAR[sonuc.ay - 1]} ${sonuc.yil} — %${sonuc.oran}`);
+    console.log(`Son veri: ${sonuc.veriAy} → ${AYLAR[sonuc.ay - 1]} ${sonuc.yil} oranı %${sonuc.oran}`);
     const degisti = htmlGuncelle(sonuc);
     logYaz(sonuc);
     fs.appendFileSync(process.env.GITHUB_OUTPUT || '/dev/null', `degisti=${degisti}\n`);
