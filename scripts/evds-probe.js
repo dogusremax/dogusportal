@@ -1,43 +1,31 @@
 #!/usr/bin/env node
-/** EVDS teşhis: hangi adres/kimlik kalıbı JSON döndürüyor, bulur. */
+/** EVDS teşhis: TÜFE serilerini (2025=100 dahil) evds3 üzerinde listeler. */
 const KEY = process.env.EVDS_API_KEY || '';
-const S = process.env.EVDS_SERIES || 'TP.FG.J0';
-const per = 'startDate=01-01-2024&endDate=01-09-2026';
-
-const denemeler = [
-  ['1 https + header key',        `https://evds2.tcmb.gov.tr/service/evds/series=${S}&${per}&type=json`, {key:KEY}],
-  ['2 https + query key',         `https://evds2.tcmb.gov.tr/service/evds/series=${S}&${per}&type=json&key=${KEY}`, {}],
-  ['3 kategori testi (header)',   `https://evds2.tcmb.gov.tr/service/evds/categories/type=json`, {key:KEY}],
-  ['4 kategori testi (query)',    `https://evds2.tcmb.gov.tr/service/evds/categories/key=${KEY}&type=json`, {}],
-  ['5 frequency=5 eklenmiş',      `https://evds2.tcmb.gov.tr/service/evds/series=${S}&${per}&type=json&frequency=5`, {key:KEY}],
-  ['6 csv çıktı',                 `https://evds2.tcmb.gov.tr/service/evds/series=${S}&${per}&type=csv`, {key:KEY}],
-  ['7 http (tls yok)',            `http://evds2.tcmb.gov.tr/service/evds/series=${S}&${per}&type=json`, {key:KEY}],
-  ['8 anahtarsız (blok testi)',   `https://evds2.tcmb.gov.tr/service/evds/series=${S}&${per}&type=json`, {}]
-];
-
+const B = 'https://evds3.tcmb.gov.tr/igmevdsms-dis/';
+async function al(yol) {
+  try {
+    const r = await fetch(B + yol, { headers: { key: KEY, Accept: 'application/json' }, signal: AbortSignal.timeout(25000) });
+    const t = await r.text();
+    try { return JSON.parse(t); } catch (e) { console.log(`${yol} -> HTTP ${r.status} JSON değil: ${t.replace(/\s+/g,' ').slice(0,150)}`); return null; }
+  } catch (e) { console.log(`${yol} -> bağlantı hatası ${e.message}`); return null; }
+}
 (async () => {
-  console.log('Anahtar uzunluğu:', KEY.length, '| seri:', S);
-  for (const [ad, url, h] of denemeler) {
-    try {
-      const r = await fetch(url, { headers: Object.assign({
-        'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36',
-        'Accept':'application/json,text/plain,*/*',
-        'Accept-Language':'tr-TR,tr;q=0.9'
-      }, h), redirect:'follow', signal: AbortSignal.timeout(20000) });
-      const t = await r.text();
-      const html = /^\s*<(!doctype|html)/i.test(t);
-      let tip = html ? 'HTML (arayüz)' : 'düz metin';
-      let ek = '';
-      if (!html) {
-        try { const j = JSON.parse(t); const it = j.items || j.Items || [];
-              tip = `JSON ✅ kayıt:${it.length}`;
-              if (it.length) ek = ' alanlar: ' + Object.keys(it[0]).join(',') + ' | ilk: ' + JSON.stringify(it[0]);
-        } catch(e) { tip = 'JSON değil'; }
-      }
-      console.log(`${ad} -> HTTP ${r.status} | ${tip}${ek}`);
-      if (html || tip === 'JSON değil') console.log('   ilk 120: ' + t.replace(/\s+/g,' ').slice(0,120));
-    } catch (e) {
-      console.log(`${ad} -> BAĞLANTI HATASI: ${e.message}`);
+  const kat = await al('categories/type=json');
+  const katlar = Array.isArray(kat) ? kat : [];
+  console.log('Kategori sayısı:', katlar.length);
+  const fiyat = katlar.filter(k => /fiyat|price/i.test(JSON.stringify(k)));
+  for (const k of fiyat) console.log('KATEGORI', JSON.stringify(k).slice(0, 200));
+  for (const k of fiyat) {
+    const id = k.CATEGORY_ID ?? k.categoryId ?? k.id;
+    const dg = await al(`datagroups/mode=2&code=${id}&type=json`);
+    for (const g of (Array.isArray(dg) ? dg : [])) {
+      const s = JSON.stringify(g);
+      if (!/tüketici|tuketici|consumer|tüfe|tufe/i.test(s)) continue;
+      const kod = g.DATAGROUP_CODE ?? g.datagroupCode;
+      console.log('GRUP', kod, '|', g.DATAGROUP_NAME ?? '', '|', g.START_DATE ?? '', '-', g.END_DATE ?? '');
+      const sl = await al(`serieList/type=json&code=${kod}`);
+      for (const x of (Array.isArray(sl) ? sl : []).slice(0, 6))
+        console.log('   SERI', x.SERIE_CODE, '|', String(x.SERIE_NAME).slice(0, 80), '|', x.START_DATE, '-', x.END_DATE);
     }
   }
 })();
