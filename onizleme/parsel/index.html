@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Parsel 3D tanıtım önizleme</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+*{margin:0;box-sizing:border-box}body{background:#050A30;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;color:#fff}
+#st{position:relative;width:min(100vw,calc(100vh*9/16 - 40px));aspect-ratio:9/16;max-height:calc(100vh - 50px);overflow:hidden;background:#050A30}
+#map{position:absolute;inset:0}
+#logo{position:absolute;top:3%;right:6%;width:22%;z-index:5}
+.card{position:absolute;left:6%;right:6%;bottom:5%;z-index:5;background:linear-gradient(160deg,#910B19,#DC1C2E 45%,#FB5160);border-radius:16px;padding:4% 5%;opacity:0;transform:translateY(20px);transition:.8s}
+.card.on{opacity:1;transform:none}.card h2{font-size:clamp(14px,4.2vw,28px)}.card p{font-size:clamp(11px,3vw,18px);opacity:.92;margin-top:4px}
+.big{position:absolute;left:6%;top:14%;z-index:5;font-size:clamp(16px,5vw,34px);font-weight:800;text-shadow:0 2px 12px #000;opacity:0;transition:.8s}.big.on{opacity:1}
+button{margin:10px;padding:10px 22px;border:0;border-radius:99px;background:#DC1C2E;color:#fff;font-weight:700;font-size:15px}
+</style></head><body>
+<div id="st"><div id="map"></div><img id="logo" src="/dogus-logo.png"><div class="big" id="big">Fikirtepe, Kadıköy</div>
+<div class="card" id="card"><h2>İkbaliye · Ada 481 / Parsel 1</h2><p>Tapu alanı 910 m² · Kat Mülkiyet<br>RE/MAX Doğuş · 0216 315 15 15</p></div></div>
+<button onclick="play()">Baştan oynat</button>
+<script>
+const poly={"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[29.04212,40.99834],[29.04216,40.99837],[29.04238,40.99857],[29.04249,40.99866],[29.04248,40.99867],[29.04229,40.99874],[29.04222,40.99869],[29.04198,40.99851],[29.04194,40.99848],[29.04212,40.99834]]]}};
+const c=[29.04222,40.99854];
+const map=new maplibregl.Map({container:'map',center:[35,39],zoom:1.5,pitch:0,interactive:false,attributionControl:false,
+style:{version:8,sources:{s:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']},p:{type:'geojson',data:poly}},
+layers:[{id:'s',type:'raster',source:'s'},{id:'g',type:'line',source:'p',paint:{'line-color':'#FB5160','line-width':14,'line-blur':10,'line-opacity':0}},{id:'f',type:'fill',source:'p',paint:{'fill-color':'#DC1C2E','fill-opacity':0}},{id:'l',type:'line',source:'p',paint:{'line-color':'#fff','line-width':3,'line-opacity':0}}]}});
+window.T=t=>{ // t: 0..1 timeline
+ const e=x=>x*x*(3-2*x), a=Math.min(1,t/.55);
+ map.jumpTo({center:[35+(c[0]-35)*e(a),39+(c[1]-39)*e(a)],zoom:1.5+17*e(a),pitch:62*e(a),bearing:-40+ (t>.55?(t-.55)/.45*70:0)});
+ const k=Math.max(0,Math.min(1,(t-.5)/.15));
+ map.setPaintProperty('l','line-opacity',k);map.setPaintProperty('g','line-opacity',k*.9);map.setPaintProperty('f','fill-opacity',k*.25);
+ document.getElementById('big').classList.toggle('on',t>.05&&t<.9);document.getElementById('card').classList.toggle('on',t>.68);};
+function play(){const s=performance.now(),D=14000;(function f(n){const t=Math.min(1,(n-s)/D);T(t);if(t<1)requestAnimationFrame(f)})(s)}
+map.on('load',()=>setTimeout(play,1500));
+</script></body></html>
