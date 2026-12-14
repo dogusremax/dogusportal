@@ -321,7 +321,7 @@ document.addEventListener('submit', async e => {
       yaz('#sMesaj', 'Yükleniyor…', 1);
       const r = await api('cepSunum', { tur: $('#sTur').value, mulk: $('#sMulk').value.trim(), ad: dosya.name, mime: dosya.type, dosya: await dosyaOku(dosya) });
       if (!r.success) { yaz('#sMesaj', r.error || 'Kaydedilemedi'); return; }
-      yaz('#sMesaj', 'Kaydedildi. Puanın yazıldı.', 1); f.reset(); veriAl();
+      yaz('#sMesaj', 'Kaydedildi. Puanın yazıldı.', 1); f.reset(); await veriAl(); yaz('#sMesaj', '✓ Kaydedildi. Puanın yazıldı.', 1);
     }
     if (f.id === 'yetkiForm') {
       const dosya = $('#yDosya').files[0]; if (!dosya) return;
