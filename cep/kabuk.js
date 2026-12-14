@@ -18,7 +18,7 @@ let yukleniyor = false, hata = '';
 const VK = 'cep_veri_v1';
 function veriUygula(v) {
   KISI = v.danismanlar; IDS = Object.keys(KISI);
-  S.kayitlar = v.kayitlar.filter(x => TUR[x.t] || x.t === 'kapanis').map(x => ({ ...x, t: TUR[x.t] || x.t }));
+  S.kayitlar = v.kayitlar.filter(x => TUR[x.t] || x.t === 'kapanis').map(x => ({ ...x, o: x.t, t: TUR[x.t] || x.t }));   // o: tablodaki asıl tür
   S.iade = v.iade || {}; S.fsboAranabilir = v.fsboAranabilir || {}; S.fsboListe = v.fsboListe || []; S.fsboDusen = v.fsboDusen || []; S.talepler = v.talepler || [];
 }
 function veriSakla(v) { try { localStorage.setItem(VK, JSON.stringify({ id: O.id, t: Date.now(), v })); } catch (e) {} }

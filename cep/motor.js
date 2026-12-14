@@ -27,7 +27,8 @@ function gecerli(k, wk) {
   const son = {}, gunluk = {}, out = [];
   for (const x of r) {
     const t = new Date(x.ts).getTime();
-    if (son[x.t] != null && t - son[x.t] < 5000) continue;
+    // Matbu'da birden çok ev için imzalanan yer gösterme belgesi her eve ayrı satır yazar (saniyeler arayla): bunlar ayrı gösterimdir (14.12 denetim)
+    if (x.o !== 'gosterim_imza' && son[x.t] != null && t - son[x.t] < 5000) continue;
     son[x.t] = t;
     if (x.t === 'kapora_iste' || x.t === 'kira_masasi') { const g = x.t + gunKey(x.ts); gunluk[g] = (gunluk[g] || 0) + 1; if (gunluk[g] > 2) continue; }
     out.push(x);
