@@ -1,0 +1,26 @@
+name: Ofis TV'leri sabah şömine
+# Ekranlar'ın otomatik açılışı (hafta içi 09:00, hafta sonu 10:00) TV'leri açar:
+# ana salon 65" → Skorbord, Toplantı + Nöbet odası → YouTube.
+# Bu iş birkaç dakika sonra Toplantı ve Nöbet odasındaki TV'lerde 4K şömine videosunu başlatır.
+# GitHub zamanlaması birkaç dakika gecikebilir. Gerekli secret: EKRAN_PIN (broker PIN'i).
+on:
+  schedule:
+    - cron: "3 6 * * 1-5"   # Pzt–Cum 09:03 (İstanbul, UTC+3)
+    - cron: "3 7 * * 0,6"   # Cmt–Paz 10:03
+  workflow_dispatch:
+concurrency:
+  group: tv-somine
+  cancel-in-progress: false
+jobs:
+  somine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Şömine videosunu aç
+        env:
+          EKRAN_PIN: ${{ secrets.EKRAN_PIN }}
+        run: node scripts/tv-somine.js
