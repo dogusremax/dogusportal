@@ -35,7 +35,7 @@ async function veriAl() {
   } catch (e) { if (!IDS.length) hata = 'Veri alınamadı. İnternet bağlantını kontrol edip yenile.'; }
   yukleniyor = false; ciz();
 }
-function cikis() { O = null; KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; } ciz(); }
+function cikis() { O = null; S.goz = null; KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; } ciz(); }
 
 function vGiris() {
   const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
