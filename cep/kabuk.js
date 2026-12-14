@@ -149,6 +149,13 @@ function vUyg() {
 }
 const NAVIK = { bugun: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', yaris: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>', kaydet: '<path d="M12 5v14M5 12h14"/>', talep: '<path d="M4 5h16v11H8l-4 4z"/>', kisi: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>', uyg: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>' };
 const navBtn = (id, ad, fab) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}" class="${fab ? 'fab' : ''}">${fab ? `<span class="fabk"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"><i aria-hidden="true">+</i></span>` : `<svg viewBox="0 0 24 24" aria-hidden="true">${NAVIK[id === 'bugun' && O && O.isAdmin && !S.goz ? 'bugun' : id]}</svg>`}${ad}</button>`;
+/* Geniş ekran (bilgisayar) yan menüsünün ek kısayolları ve kullanıcı satırı; telefonda CSS ile gizli. */
+const NAVEK = [['portfoy', 'Portföyüm', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['islem', 'İşlemlerim', '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'], ['takvimim', 'Takvimim', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'], ['mesaj', 'Hazır mesajlar', '<path d="M4 5h16v11H8l-4 4z"/>'], ['hafta', 'Haftalık özet', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
+function navGenis(kim) {
+  const ek = kim ? `<div class="navek"><small>Kısayollar</small>${NAVEK.map(([id, ad, ik]) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ik}</svg>${ad}</button>`).join('')}</div>` : '';
+  const ad = (S.goz && KISI[S.goz]) || O.name || '';
+  return ek + `<div class="navkim">${FOTO(kim || O.id, ad)}<div><b>${esc(ad)}</b><small>${O.isAdmin && !S.goz ? 'Yönetici' : 'Danışman'}</small></div></div>`;
+}
 /* Bugün halkaları: dolarak açılır, rakam sayarak artar. Aynı değerler yeniden çizilince tekrar oynamaz. */
 let sonAnim = '';
 function halkaAnim() {
@@ -185,8 +192,9 @@ function ciz() {
   const kim = (O.isAdmin && S.goz) || O.id;
   const yeni = S.talepler.filter(t => t.k === kim && !t.not).length;
   $('#nav').className = (O.isAdmin && !S.goz) ? 'iki' : '';
-  if (O.isAdmin && !S.goz) { $('#nav').innerHTML = [['bugun', 'Yönetim'], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad)).join(''); return; }
-  $('#nav').innerHTML = [['bugun', 'Bugün'], ['yaris', 'Yarış'], ['kaydet', 'Kaydet'], ['kisi', 'Kişiler' + (yeni ? ' (' + yeni + ')' : '')], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad, id === 'kaydet')).join('');
+  document.body.dataset.ekran = (O.isAdmin && !S.goz && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? 'yonetim' : S.sekme;
+  if (O.isAdmin && !S.goz) { $('#nav').innerHTML = [['bugun', 'Yönetim'], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad)).join('') + navGenis(); return; }
+  $('#nav').innerHTML = [['bugun', 'Bugün'], ['yaris', 'Yarış'], ['kaydet', 'Kaydet'], ['kisi', 'Kişiler' + (yeni ? ' (' + yeni + ')' : '')], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad, id === 'kaydet')).join('') + navGenis(kim);
 }
 /* --- uygulamayı cep içinde aç --- */
 const CEP_TEMA = true;
