@@ -78,23 +78,72 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter' && document.activeElement !== $('#gPin')) { e.preventDefault(); $('#girisForm').requestSubmit(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'gPin') { noktaCiz(); pinOtoGir(); } });
+function kyTemizle(f) { f.querySelectorAll('.kybelge').forEach(k => { k.classList.remove('secili'); k.querySelector('.kyon small').textContent = 'Henüz seçilmedi'; k.querySelector('.kyonik').textContent = k.querySelector('[capture]') ? '📷' : '📄'; }); const c = f.querySelector('.kycip'); if (c) c.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-checked', !i)); const em = f.querySelector('.kykaydet em'); if (em && c) em.textContent = '+10 puan'; kyDurum(); }
+function kyDurum() {
+  const f = document.querySelector('.kyform'); if (!f) return;
+  f.querySelectorAll('.kyadim').forEach(a => { const i = a.querySelector('input:not([type=hidden]):not([data-hedef])'); a.classList.toggle('tamam', !i || (i.type === 'file' ? !!(i.files && i.files.length) : i.value.trim().length > 2)); });
+  f.classList.toggle('hazir', [...f.querySelectorAll('.kyadim')].every(a => a.classList.contains('tamam')));
+}
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.kyform')) kyDurum(); });
+document.addEventListener('change', e => {
+  const i = e.target; if (!(i.type === 'file' && i.dataset.hedef)) return;
+  const h = document.getElementById(i.dataset.hedef), f = i.files && i.files[0]; if (!h || !f) return;
+  try { h.files = i.files; } catch (x) {}
+  const k = h.closest('.kybelge'), on = k.querySelector('.kyon');
+  k.classList.add('secili'); on.querySelector('small').textContent = '✓ ' + f.name;
+  const ik = on.querySelector('.kyonik');
+  if (/^image\//.test(f.type)) { const u = URL.createObjectURL(f); ik.innerHTML = `<img src="${u}" alt="">`; } else ik.textContent = '📄';
+  kyDurum();
+});
 document.addEventListener('change', e => { const i = e.target; if (i.type === 'file' && i.parentNode.classList.contains('dosya')) { const f = i.files && i.files[0]; i.parentNode.classList.toggle('secili', !!f); i.parentNode.querySelector('small').textContent = f ? '✓ ' + f.name : 'Henüz seçilmedi'; } });
+/* Kaydet (Umut 15.12 "danışmanlar için önemli bir yer, daha şık daha kolay"): ikonlu tür kartları, bu haftanın sayısı,
+   numaralı adımlar (tür → mülk → imzalı form), foto çek / galeriden seç ayrı, seçilen belgenin önizlemesi. Metinler yansız. */
+const KY_IK = { sunum: '📝', yetki: '🏠', fsbo: '📞', gosterim: '🔑', musteri: '👥', oto: '⚡' };
+function kyAdim(n, baslik, ic, ek = '') { return `<div class="kyadim" data-ky="${n}"><span class="kyno"><b>${n}</b><i aria-hidden="true">✓</i></span><div class="kyic"><div class="kybas">${baslik}</div>${ic}</div>${ek}</div>`; }
+function kyBelge(id, acc, kamera) {
+  return `<div class="kybelge"><input id="${id}" type="file" accept="${acc}" required tabindex="-1" aria-hidden="true">
+  <div class="kyon" aria-hidden="true"><span class="kyonik">${kamera ? '📷' : '📄'}</span><small>Henüz seçilmedi</small></div>
+  <div class="kyseç">${kamera ? `<label class="kybtn ana2"><input type="file" accept="image/*" capture="environment" data-hedef="${id}">📷 Fotoğraf çek</label>` : ''}<label class="kybtn"><input type="file" accept="${acc}" data-hedef="${id}">${kamera ? '🖼 Galeriden ya da dosyadan seç' : '📄 PDF dosyasını seç'}</label></div></div>`;
+}
 function vKaydet(k) {
-  const t = S.tur;
-  const tipler = [['sunum', 'İmzalı sunum', '10 puan · Kıbrıs 8'], ['yetki', 'Yetki', 'Portföy'], ['fsbo', 'FSBO araması', 'kota'], ['gosterim', 'İmzalı gösterim', '5 puan'], ['musteri', 'Müşteri takip', 'kota'], ['oto', 'Otomatik gelenler', 'story, kapora, kapanış…']];
+  const t = S.tur, wk = BU(), oz = ozet(k, wk), kq = id => (oz.kota.find(q => q.id === id) || {});
+  const say = f => S.kayitlar.filter(x => x.k === k && haftaKey(x.ts) === wk && f(x.t)).length;
+  const nSun = say(x => /^(sunum1|sunum2|kibris_sunum)$/.test(x)), nGos = say(x => x === 'gosterim_imza'), nYet = say(x => x === 'yetki');
+  const nOto = nGos + nYet;
+  /* Umut 15.12: yetki (Techsign) ve imzalı gösterim (Matbu) kendiliğinden düşer → "Otomatik gelenler"de; elle girilen yalnız sunum, FSBO sonucu, müşteri takip */
+  const tipler = [['sunum', 'İmzalı sunum', '+10 puan · Kıbrıs +8', nSun ? `Bu hafta ${nSun}` : ''], ['fsbo', 'FSBO araması', 'Arama sonucu işaretlenir', kq('fsbo').h ? `${kq('fsbo').v}/${kq('fsbo').h}` : ''],
+    ['musteri', 'Müşteri takip', 'Haftalık kota', kq('musteri').h ? `${kq('musteri').v}/${kq('musteri').h}` : ''], ['oto', 'Otomatik gelenler', 'Yetki, gösterim, story, kapora…', nOto ? `Bu hafta ${nOto}` : '']];
   let g = '';
-  if (t === 'sunum') g = `<form id="sunumForm" class="kart form"><label>Sunum türü<select id="sTur"><option value="sunum1">1. sunum (10 puan)</option><option value="sunum2">2. sunum, aynı mülk (10 puan)</option><option value="kibris_sunum">Kıbrıs sunumu (8 puan)</option></select></label><label>Mülk adresi ya da ilan linki<input id="sMulk" data-ses required></label><label>Mülk sahibinin (Kıbrıs'ta müşterinin) imzaladığı sunum formu<span class="dosya"><input id="sDosya" type="file" accept="image/*,application/pdf" capture="environment" required><b>📷 Fotoğrafını çek ya da seç</b><small>Henüz seçilmedi</small></span></label><button class="ana" type="submit">Kaydet</button><p class="not">Aynı fotoğraf ikinci kez kabul edilmez. Kayıt 48 saat içinde girilmeli.</p><p id="sMesaj" class="mesaj" role="status"></p></form>`;
-  else if (t === 'yetki') g = `<form id="yetkiForm" class="kart form"><label>Mülk adresi<input id="yAd" data-ses required></label><label>İmzalı yetki belgesi (PDF)<span class="dosya"><input id="yDosya" type="file" accept="application/pdf" required><b>📄 PDF dosyasını seç</b><small>Henüz seçilmedi</small></span></label><button class="ana" type="submit">Yükle ve kontrol et</button><p class="not">Claude imzaları, bedeli, süreyi ve imza tarihini kontrol eder; imza bu hafta içinde olmalı.</p><p id="yMesaj" class="mesaj" role="status"></p></form>`;
+  if (t === 'sunum') g = `<form id="sunumForm" class="kart form kyform" novalidate>
+    <div class="kyust"><span class="kyik">📝</span><div><h2>İmzalı sunum</h2><small>Üç adımda kaydedilir, puan hemen yazılır.</small></div></div>
+    ${kyAdim(1, 'Sunum türü', `<input type="hidden" id="sTur" value="sunum1"><div class="kycip" role="radiogroup">${[['sunum1', '1. sunum', '+10'], ['sunum2', '2. sunum, aynı mülk', '+10'], ['kibris_sunum', 'Kıbrıs sunumu', '+8']].map(([v, a, p], i) => `<button type="button" role="radio" aria-checked="${!i}" data-sturu="${v}">${a}<em>${p}</em></button>`).join('')}</div>`)}
+    ${kyAdim(2, 'Mülk adresi ya da ilan linki', `<input id="sMulk" data-ses required placeholder="Örn: 3. Etap A3 Blok D:12 ya da sahibinden linki" autocomplete="off">`)}
+    ${kyAdim(3, 'İmzalı sunum formu', `<small class="kyalt">Mülk sahibinin (Kıbrıs'ta müşterinin) imzaladığı form</small>${kyBelge('sDosya', 'image/*,application/pdf', 1)}`)}
+    <button class="ana kykaydet" type="submit"><span>Kaydet</span><em>+10 puan</em></button>
+    <p id="sMesaj" class="mesaj" role="status"></p></form>
+    <aside class="kart kyyan"><h2>Puan nasıl yazılır</h2><ul class="kykural"><li><b>📸 Kanıt şart</b><span>İmzalı form fotoğrafı olmadan sunum puan getirmez.</span></li><li><b>⏱ 48 saat</b><span>Kayıt, sunumdan sonraki 48 saat içinde girilmeli.</span></li><li><b>🔁 Tek kullanım</b><span>Aynı fotoğraf ikinci kez kabul edilmez.</span></li><li><b>🏆 Üretim</b><span>Sunum 10, Kıbrıs sunumu 8, imzalı gösterim 5, kapora 20 puan. Şampiyonluk için en az ${ESIK} puan.</span></li></ul></aside>`;
+  else if (t === 'yetki') g = `<form id="yetkiForm" class="kart form kyform" novalidate>
+    <div class="kyust"><span class="kyik">🏠</span><div><h2>Yetkiyi elle yükle</h2><small>Techsign ile imzalanan yetki kendiliğinden düşer. Bu form, otomatik düşmeyen yetki belgesi içindir.</small></div></div>
+    ${kyAdim(1, 'Mülk adresi', `<input id="yAd" data-ses required placeholder="Örn: Koşuyolu Katip Salih Sk. 12/4" autocomplete="off">`)}
+    ${kyAdim(2, 'İmzalı yetki belgesi (PDF)', kyBelge('yDosya', 'application/pdf', 0))}
+    <button class="ana kykaydet" type="submit"><span>Yükle ve kontrol et</span><em>Portföy +1</em></button>
+    <p id="yMesaj" class="mesaj" role="status"></p></form>
+    <aside class="kart kyyan"><h2>Kontrol edilenler</h2><ul class="kykural"><li><b>✍️ İmzalar</b><span>Mülk sahibi ve danışman imzası tam olmalı.</span></li><li><b>💰 Bedel ve süre</b><span>Satış/kira bedeli ve yetki süresi yazılı olmalı.</span></li><li><b>📅 İmza tarihi</b><span>İmza bu hafta içinde atılmış olmalı.</span></li></ul><p class="not">Kontrol yaklaşık 1 dakika sürer.</p></aside>`;
   else if (t === 'fsbo') {
-    const wk = BU(), bu = new Set(S.kayitlar.filter(x => x.k === k && x.t === 'fsbo' && haftaKey(x.ts) === wk).map(x => x.ilan));
-    const q = ozet(k, wk).kota.find(q => q.id === 'fsbo');
-    g = `<section class="kart"><div class="sb"><h2>FSBO listesi</h2><b class="num">${q.v}/${q.h}</b></div><p class="not">İlanı ara, sonucunu işaretle. Aynı ilan haftada bir kez sayılır.</p>
+    const bu = new Set(S.kayitlar.filter(x => x.k === k && x.t === 'fsbo' && haftaKey(x.ts) === wk).map(x => x.ilan));
+    const q = kq('fsbo');
+    g = `<section class="kart"><div class="sb"><h2>📞 FSBO listesi</h2><b class="num">${q.v}/${q.h}</b></div><p class="not">İlan aranır, sonucu işaretlenir. Aynı ilan haftada bir kez sayılır.</p>
     ${fsboKaydetListe().length ? fsboKaydetListe().map(f => `<div class="ilan ${bu.has(f.id) ? 'soluk' : ''}"><div class="sb"><b>${esc(f.baslik)}</b><span class="pill ${f.tur === 'Kiralık' ? 'turuncu' : 'mavi'}">${esc(f.tur)}</span></div>${f.dusus ? `<span class="fdrozet">📉 Fiyat düştü: <s>${esc(TLF(f.eskiFiyat))}</s> → <b>${esc(TLF(f.fiyat))}</b></span>` : ''}<small>${esc(TLF(f.fiyat))} · ${esc(f.tarih || '')}${f.tel ? ' · ' + esc(f.tel) : ''}</small>${f.link ? `<a class="link" href="${esc(f.link)}" target="_blank" rel="noopener">İlanı aç</a>` : ''}
-    ${bu.has(f.id) ? '<div class="not">Bu hafta aradın ✓</div>' : `<div class="dortlu">${['Ulaşıldı', 'Ulaşılamadı', 'Randevu', 'İstemiyor'].map(s => `<button data-fsbo="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div>`}</div>`).join('') : '<p class="not">Bu hafta aranacak ilan yok; FSBO kotan tamam sayılır.</p>'}</section>`;
-  } else if (t === 'gosterim') g = `<section class="kart"><h2>İmzalı gösterim</h2><p class="not">Matbu Evraklar'daki yer gösterme belgesini müşteriye tabletten ya da telefondan imzalatınca gösterim kendiliğinden yazılır (5 puan).</p><button class="ana" data-ac="matbu">Yer gösterme belgesini aç</button></section>`;
-  else if (t === 'musteri') g = `<section class="kart"><h2>Müşteri takip</h2><p class="not">Yeni müşteri ya da takip notu Müşteri Takip'ten girilir ve kotana sayılır.</p><button class="ana" data-ac="musteri">Müşteri Takip'i aç</button></section>`;
-  else g = `<section class="kart"><h2>Bunları sen girmezsin</h2>${[['Story / post', '@remaxdogus etiketi'], ['İçerik', '@remaxdogus etiketi'], ['Kapora', 'Kapora İste linkiyle ödeme bankaya düşünce'], ['Kapora İste, Kira Masası', 'uygulama kendisi yazar'], ['Kapanış', 'Kapanış Formu'], ['Nöbet', 'ofis takviminden']].map(([a, b]) => `<div class="satir"><div class="f"><b>${a}</b><small>${b}</small></div></div>`).join('')}</section>`;
-  return `<header class="ust"><div><div class="alt">Kanıtı olmayan iş puan getirmez</div><h1>Ne kaydediyorsun?</h1></div></header><div class="tipler">${tipler.map(([id, ad, alt]) => `<button data-tur="${id}" aria-pressed="${id === t}"><b>${ad}</b><small>${alt}</small></button>`).join('')}</div>${g}`;
+    ${bu.has(f.id) ? '<div class="not">Bu hafta arandı ✓</div>' : `<div class="dortlu">${['Ulaşıldı', 'Ulaşılamadı', 'Randevu', 'İstemiyor'].map(s => `<button data-fsbo="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div>`}</div>`).join('') : '<p class="not">Bu hafta aranacak ilan yok; FSBO kotası tamam sayılır.</p>'}</section>`;
+  } else if (t === 'gosterim') g = `<section class="kart kyyon"><span class="kyik">🔑</span><h2>İmzalı gösterim</h2><p class="not">Matbu Evraklar'daki yer gösterme belgesi müşteriye tabletten ya da telefondan imzalatılınca gösterim kendiliğinden yazılır (+5 puan).</p><button class="ana" data-ac="matbu">Yer gösterme belgesini aç</button></section>`;
+  else if (t === 'musteri') g = `<section class="kart kyyon"><span class="kyik">👥</span><h2>Müşteri takip</h2><p class="not">Yeni müşteri ya da takip notu Müşteri Takip'ten girilir ve haftalık kotaya sayılır.</p><button class="ana" data-ac="musteri">Müşteri Takip'i aç</button></section>`;
+  else g = `<section class="kart kyoto"><h2>⚡ Bunlar kendiliğinden yazılır</h2><p class="not">Elle kayıt gerekmez; belge imzalanınca ya da iş yapılınca puan ve kota kendiliğinden düşer.</p>${[
+    ['🏠', 'Yetki', 'Techsign ile dijital imzalanınca', nYet ? `Bu hafta ${nYet}` : '', '<button class="kyek" data-tur="yetki">Elle yükle</button>'],
+    ['🔑', 'İmzalı gösterim (+5)', 'Matbu yer gösterme belgesi imzalanınca', nGos ? `Bu hafta ${nGos}` : '', '<button class="kyek" data-ac="matbu">Belgeyi aç</button>'],
+    ['📣', 'Story / post', '@remaxdogus etiketiyle', kq('story').h ? `${kq('story').v}/${kq('story').h}` : '', ''], ['🎬', 'İçerik', '@remaxdogus etiketiyle', kq('icerik').h ? `${kq('icerik').v}/${kq('icerik').h}` : '', ''],
+    ['💳', 'Kapora (+20)', 'Kapora İste linkiyle ödeme bankaya düşünce', '', ''], ['📂', 'Kapora İste, Kira Masası', 'uygulama kendisi yazar', '', ''], ['🤝', 'Kapanış', 'Kapanış Formu', '', ''], ['🛎', 'Nöbet', 'ofis takviminden', '', '']
+  ].map(([ik, a, b, n, ek]) => `<div class="kysat"><span class="kyik">${ik}</span><div class="f"><b>${a}</b><small>${b}</small></div>${n ? `<i class="kysay">${n}</i>` : ''}${ek}</div>`).join('')}</section>`;
+  return `<header class="ust"><div><div class="alt">Kanıtı olmayan iş puan getirmez</div><h1>Yeni kayıt</h1></div></header><div class="tipler kytip">${tipler.map(([id, ad, alt, n]) => `<button data-tur="${id}" aria-pressed="${id === t}"><span class="kyik">${KY_IK[id]}</span><span class="f"><b>${ad}</b><small>${alt}</small>${n ? `<i>${n}</i>` : ''}</span></button>`).join('')}</div>${g}`;
 }
 function vTalep(k) {
   const L = S.talepler.filter(t => t.k === k);
@@ -329,6 +378,7 @@ document.addEventListener('click', async e => {
   if (d.git && $('#cerceve').classList.contains('acik')) uygKapat();   // Umut 15.12: uygulama açıkken yan menü çalışsın
   if (d.git) { S.sekme = d.git; if (d.ysek2) S.ysekme = d.ysek2; if (d.git === 'bugun' || d.git === 'yaris') veriAl(); if (d.git === 'kisi') { K.acik = null; K.yeni = false; kisiYukle(); } if (d.git === 'portfoy') { PF.acik = null; PF.acikOfis = null; pfYukle(); } if (d.git === 'takvimim') { TK.son = null; tkYukle(); } }
   else if (d.ysek) S.ysekme = d.ysek;
+  else if (d.sturu) { $('#sTur').value = d.sturu; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b)); const em = document.querySelector('.kykaydet em'); if (em) em.textContent = d.sturu === 'kibris_sunum' ? '+8 puan' : '+10 puan'; return; }
   else if (d.tur) S.tur = d.tur;
   else if (b.id === 'cikisBtn') { cikis(); return; }
   else if (b.id === 'yenile') { veriAl(); return; }
@@ -369,14 +419,14 @@ document.addEventListener('submit', async e => {
       yaz('#sMesaj', 'Yükleniyor…', 1);
       const r = await api('cepSunum', { tur: $('#sTur').value, mulk: $('#sMulk').value.trim(), ad: dosya.name, mime: dosya.type, dosya: await dosyaOku(dosya) });
       if (!r.success) { yaz('#sMesaj', r.error || 'Kaydedilemedi'); return; }
-      yaz('#sMesaj', 'Kaydedildi. Puanın yazıldı.', 1); f.reset(); await veriAl(); yaz('#sMesaj', '✓ Kaydedildi. Puanın yazıldı.', 1);
+      yaz('#sMesaj', 'Kaydedildi. Puan yazıldı.', 1); f.reset(); kyTemizle(f); await veriAl(); yaz('#sMesaj', '✓ Kaydedildi. Puan yazıldı.', 1);
     }
     if (f.id === 'yetkiForm') {
       const dosya = $('#yDosya').files[0]; if (!dosya) return;
       yaz('#yMesaj', 'Claude kontrol ediyor, 1 dakika sürebilir…', 1);
       const r = await api('cepYetki', { yetkiAdi: $('#yAd').value.trim(), ad: dosya.name, dosya: await dosyaOku(dosya) });
       if (!r.success) { yaz('#yMesaj', r.error || 'Kabul edilmedi'); return; }
-      yaz('#yMesaj', 'Yetki kabul edildi.', 1); f.reset(); veriAl();
+      yaz('#yMesaj', 'Yetki kabul edildi.', 1); f.reset(); kyTemizle(f); veriAl();
     }
   } catch (x) { yaz(f.id === 'girisForm' ? '#gMesaj' : f.id === 'sunumForm' ? '#sMesaj' : '#yMesaj', 'Bağlantı hatası, tekrar dene.'); }
   finally { if (btn) btn.disabled = false; }

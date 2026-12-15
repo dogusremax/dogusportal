@@ -588,7 +588,14 @@ button.pill.fubtn { border: 0; font: inherit; font-size: 12px; font-weight: 700;
   #uyg:has(>.kgeri+.kart~.kart)>.kgeri+.kart{grid-column:1;grid-row:2/span 40;position:sticky;top:20px}
   #uyg>.kart:not(.kart *){width:100%}
   /* Kaydet, Kişiler, formlar: rahat okunur orta genişlik */
-  body[data-ekran=kaydet] .tipler{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body[data-ekran=kaydet] .tipler{grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* Kaydet: solda adımlı form, sağda kurallar; üstler hizalı */
+  body[data-ekran=kaydet] #uyg:has(>.kyform){display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);column-gap:24px;row-gap:20px;align-items:start}
+  body[data-ekran=kaydet] #uyg:has(>.kyform)>:not(.kyform,.kyyan){grid-column:1/-1}
+  body[data-ekran=kaydet] #uyg>.kyform{max-width:none!important}
+  body[data-ekran=kaydet] .kyyan{position:sticky;top:20px}
+  body[data-ekran=kaydet] .kyoto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+  body[data-ekran=kaydet] .kyoto>h2,body[data-ekran=kaydet] .kyoto>.not{grid-column:1/-1}
   /* Uygulamalar: geniş ızgara */
   body[data-ekran=uyg] .izgara{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:22px 10px}
   body[data-ekran=uyg] .uikon{font-size:12.5px}
@@ -1210,3 +1217,56 @@ header.ust .kim .av,.navkim{cursor:pointer}
 @media (max-width:430px){.mtseg button{white-space:nowrap;font-size:12.5px;gap:4px;padding:0 4px}.mtseg button:not([aria-selected=true]) svg{display:none}}
 @media (min-width:1100px){body[data-ekran=mtak] #uyg{display:flex!important;flex-direction:column;gap:18px!important}body[data-ekran=mtak] .mtk{height:100%}body[data-ekran=mtak] .mtaks{margin-top:auto}body[data-ekran=mtak] #uyg>*{grid-column:auto!important;grid-row:auto!important;position:static!important;margin:0!important}}
 .mtseg button{white-space:nowrap}
+
+/* ===== Kaydet ekranı (Umut 15.12 "daha şık daha kolay") ===== */
+.kytip{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kytip button{flex-direction:row;align-items:center;gap:12px;position:relative;padding:14px;min-height:74px;transition:transform .15s,box-shadow .15s}
+.kytip button:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(14,27,51,.1)}
+.kytip .f{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.kytip b{font:800 15px Manrope,sans-serif}.kytip small{font-size:12px;color:#6B7895}
+.kytip i{align-self:flex-start;margin-top:5px;font:800 11px Manrope,sans-serif;font-style:normal;background:#EEF3FD;color:var(--mavi);border-radius:999px;padding:2px 8px}
+@media (max-width:600px){.kytip button{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.kytip .kyik{width:36px;height:36px;font-size:18px;border-radius:12px}.kytip b{font-size:14px}.kyoto .kysat{flex-wrap:wrap;row-gap:8px}.kyoto .kysat .f{flex:1 1 calc(100% - 60px)}.kyoto .kysat .kysay{margin-left:48px}.kyoto .kysay+.kyek{margin-left:0}.kyoto .kyek{margin-left:48px}}
+.kyik{width:42px;height:42px;border-radius:14px;background:#EEF3FD;display:inline-flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.kytip button[aria-pressed=true]{border-color:transparent;color:#fff;background:linear-gradient(135deg,#1D4FD8,#0A1F55);box-shadow:0 12px 26px rgba(10,31,85,.3)}
+.kytip button[aria-pressed=true] small{color:#B9CCF5}.kytip button[aria-pressed=true] .kyik{background:rgba(255,255,255,.16)}
+.kytip button[aria-pressed=true] i{background:rgba(255,255,255,.18);color:#fff}
+.kyform{gap:0!important}
+.kyust{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #EEF1F6;margin-bottom:6px}
+.kyust h2{margin:0}.kyust small{color:#6B7895;font-size:13px}
+.kyadim{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:16px 0;position:relative}
+.kyadim+.kyadim::before{content:"";position:absolute;left:16px;top:-16px;height:32px;width:2px;background:#E1E7F2}
+.kyno{width:34px;height:34px;border-radius:50%;background:#EEF3FD;color:var(--mavi);display:inline-flex;align-items:center;justify-content:center;font:800 14px Manrope,sans-serif;position:relative;transition:background .2s}
+.kyno i{display:none;font-style:normal}
+.kyadim.tamam .kyno{background:#16A34A;color:#fff}.kyadim.tamam .kyno b{display:none}.kyadim.tamam .kyno i{display:inline;animation:kytik .35s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes kytik{from{transform:scale(0)}}
+.kyic{display:flex;flex-direction:column;gap:8px;min-width:0}
+.kybas{font:800 14.5px Manrope,sans-serif;color:#0A1F55;padding-top:6px}
+.kyalt{font-size:12.5px;color:#6B7895;margin-top:-4px}
+.kycip{display:flex;flex-wrap:wrap;gap:8px}
+.kycip button{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #D9E1F0;background:#fff;border-radius:999px;padding:9px 14px;font:700 13.5px Manrope,sans-serif;color:#0A1F55;cursor:pointer}
+.kycip button em{font-style:normal;font:800 11.5px Manrope,sans-serif;background:#E3F5EC;color:#16794A;border-radius:999px;padding:2px 7px}
+.kycip button[aria-checked=true]{background:#0E2F86;border-color:#0E2F86;color:#fff}.kycip button[aria-checked=true] em{background:#22C55E;color:#fff}
+.kybelge{position:relative;border:1.5px dashed #B9C6E4;border-radius:18px;background:#F6F8FD;padding:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.kybelge>input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:50%}
+.kyon{display:flex;align-items:center;gap:12px;flex:1;min-width:180px}
+.kyonik{width:64px;height:64px;border-radius:14px;background:#E6EDFB;display:inline-flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;flex:none}
+.kyonik img{width:100%;height:100%;object-fit:cover}
+.kyon small{font:700 13px Manrope,sans-serif;color:#6B7895;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kyseç{display:flex;gap:8px;flex-wrap:wrap}
+.kybtn{position:relative;display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;border-radius:14px;padding:11px 14px;font:800 13.5px Manrope,sans-serif!important;color:var(--mavi)!important;background:#fff;border:1.5px solid #C9D6F2;cursor:pointer;overflow:hidden;min-height:44px}
+.kybtn.ana2{background:var(--grad);color:#fff!important;border-color:transparent;box-shadow:0 8px 18px rgba(22,82,217,.25)}
+.kybtn input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0!important;padding:0!important;border:0!important}
+.kybelge.secili{border-style:solid;border-color:#16A34A;background:#EFFAF3}.kybelge.secili .kyon small{color:#16794A}
+.kykaydet{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:10px;font-size:16.5px;opacity:.55;transition:opacity .2s,transform .15s}
+.kykaydet em{font-style:normal;font:800 12.5px Manrope,sans-serif;background:rgba(255,255,255,.2);border-radius:999px;padding:4px 10px}
+.kyform.hazir .kykaydet{opacity:1;animation:kyhazir 2.2s ease-in-out infinite}
+@keyframes kyhazir{50%{box-shadow:0 10px 30px rgba(22,82,217,.5)}}
+.kykural{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.kykural li{display:flex;flex-direction:column;gap:2px}.kykural b{font:800 14px Manrope,sans-serif;color:#0A1F55}.kykural span{font-size:13px;color:#5B6680}
+.kyyon{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.kyyon h2{margin:4px 0 0}
+.kysat{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #EEF1F6}
+.kysat .f{flex:1;display:flex;flex-direction:column;min-width:0}.kysat b{font:800 14px Manrope,sans-serif;color:#0A1F55}.kysat small{font-size:12.5px;color:#6B7895}
+.kysat .kyik{width:36px;height:36px;font-size:18px;border-radius:12px}
+.kysay{font-style:normal;font:800 11.5px Manrope,sans-serif;background:#E3F5EC;color:#16794A;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.kyek{border:1.5px solid #C9D6F2;background:#fff;color:var(--mavi);border-radius:12px;padding:7px 11px;font:800 12.5px Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.kyform.hazir .kykaydet,.kyadim.tamam .kyno i{animation:none}}
