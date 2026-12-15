@@ -931,7 +931,9 @@ header.ust .kim .av,.navkim{cursor:pointer}
 .ykb.ben .ykbas b{color:#86EFAC}
 .ykbas small{font:700 12px Manrope,sans-serif;color:#B9CCF5}
 .ykbas em{font:800 10.5px Manrope,sans-serif;font-style:normal;letter-spacing:.04em;background:#FACC15;color:#0A1F55;border-radius:999px;padding:3px 8px;margin-top:3px;white-space:nowrap}
-.ykmad{font-size:24px;line-height:1;animation:bvmad 3s ease-in-out infinite}
+.ykfoto{position:relative;display:inline-flex}
+.ykmad{position:absolute;right:-10px;bottom:-8px;font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));animation:bvmad 3s ease-in-out infinite}
+.ykb.y1 .ykmad{font-size:38px;right:-10px;bottom:-8px}
 .ykblok{width:100%;border-radius:14px 14px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.14);border-bottom:none}
 .ykblok b{font:900 24px Manrope,sans-serif;color:rgba(255,255,255,.85)}
 .ykb.y1 .ykblok{height:96px;background:linear-gradient(180deg,rgba(250,204,21,.4),rgba(250,204,21,.06));border-color:rgba(250,204,21,.5)}
@@ -958,3 +960,53 @@ header.ust .kim .av,.navkim{cursor:pointer}
 @media (max-width:420px){.ysk{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}.ysk i{position:absolute;top:8px;right:8px}.ysk small{font-size:11px}.ykbas .av{width:50px;height:50px}.ykb.y1 .ykbas .av{width:64px;height:64px}}
 @media (min-width:1100px){.ykursu{padding:26px 28px}.ykurs{gap:18px;max-width:620px;margin:26px auto 0}.ykbas .av{width:76px;height:76px}.ykb.y1 .ykbas .av{width:98px;height:98px}.ykb.y1 .ykblok{height:120px}.ykb.y2 .ykblok{height:84px}.ykb.y3 .ykblok{height:60px}.ykbas b{font-size:15.5px}}
 @media (prefers-reduced-motion:reduce){.ykursu::before,.ykmad{animation:none}}
+
+/* Yarış hareketleri (Umut 15.12 "hareketli ve animasyonlu") */
+.ypar{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ypar b{position:absolute;bottom:-10px;width:6px;height:6px;border-radius:50%;background:#FACC15;opacity:0;animation:ypar 7s linear infinite}
+.ypar b:nth-child(3n){background:#7DD3FC;width:4px;height:4px}.ypar b:nth-child(3n+1){background:#fff;width:3px;height:3px}
+.ypar b:nth-child(1){left:9%;animation-delay:0.00s;animation-duration:6s}
+.ypar b:nth-child(2){left:46%;animation-delay:0.53s;animation-duration:7s}
+.ypar b:nth-child(3){left:83%;animation-delay:1.06s;animation-duration:8s}
+.ypar b:nth-child(4){left:20%;animation-delay:1.59s;animation-duration:9s}
+.ypar b:nth-child(5){left:57%;animation-delay:2.12s;animation-duration:6s}
+.ypar b:nth-child(6){left:94%;animation-delay:2.65s;animation-duration:7s}
+.ypar b:nth-child(7){left:31%;animation-delay:3.18s;animation-duration:8s}
+.ypar b:nth-child(8){left:68%;animation-delay:3.71s;animation-duration:9s}
+.ypar b:nth-child(9){left:5%;animation-delay:4.24s;animation-duration:6s}
+.ypar b:nth-child(10){left:42%;animation-delay:4.77s;animation-duration:7s}
+.ypar b:nth-child(11){left:79%;animation-delay:5.30s;animation-duration:8s}
+.ypar b:nth-child(12){left:16%;animation-delay:5.83s;animation-duration:9s}
+.ypar b:nth-child(13){left:53%;animation-delay:6.36s;animation-duration:6s}
+.ypar b:nth-child(14){left:90%;animation-delay:6.89s;animation-duration:7s}
+@keyframes ypar{0%{transform:translateY(0) scale(1);opacity:0}10%{opacity:.9}80%{opacity:.5}100%{transform:translateY(-560px) translateX(20px) scale(.4);opacity:0}}
+.ykursu>.sb,.ykursu>.ykurs,.ykursu>.ybenn,.ykursu>.ynot{z-index:1}
+/* sürekli: altın halka nabzı, birinci kürsüde ışık süzülmesi, "Sen" satırı parıltısı */
+.ykb.y1 .ykbas .av{animation:yaltin 2.4s ease-in-out infinite}
+@keyframes yaltin{0%,100%{box-shadow:0 0 0 3px #FACC15,0 0 18px rgba(250,204,21,.35)}50%{box-shadow:0 0 0 4px #FDE047,0 0 36px rgba(250,204,21,.7)}}
+.ykblok{position:relative;overflow:hidden}
+.ykb.y1 .ykblok::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:yisik 3.2s ease-in-out infinite 1.6s}
+@keyframes yisik{60%,100%{transform:translateX(120%)}}
+.ybenn{animation:yben 2.8s ease-in-out infinite}
+@keyframes yben{50%{box-shadow:0 0 0 4px rgba(134,239,172,.18),0 0 22px rgba(134,239,172,.25)}}
+.ykmad{transform-origin:50% 0}
+.ykbas em{animation:yaday 2.4s ease-in-out infinite}
+@keyframes yaday{50%{transform:scale(1.07)}}
+/* giriş: kürsü yükselir, kişiler 3-2-1 sırayla düşer, madalya sallanarak gelir */
+.ygir .ykblok{transform-origin:bottom;animation:ykalk .7s cubic-bezier(.2,.9,.3,1.25) both}
+.ygir .ykb.y3 .ykblok{animation-delay:.05s}.ygir .ykb.y2 .ykblok{animation-delay:.2s}.ygir .ykb.y1 .ykblok{animation-delay:.35s}
+@keyframes ykalk{from{transform:scaleY(0)}}
+.ygir .ykbas{animation:ydus .6s cubic-bezier(.2,.9,.3,1.3) both}
+.ygir .ykb.y3 .ykbas{animation-delay:.45s}.ygir .ykb.y2 .ykbas{animation-delay:.65s}.ygir .ykb.y1 .ykbas{animation-delay:.9s}
+@keyframes ydus{from{opacity:0;transform:translateY(-40px) scale(.7)}}
+.ygir .ykmad{animation:ymadgel .8s cubic-bezier(.2,.9,.3,1.4) both,bvmad 3s ease-in-out 1.9s infinite}
+.ygir .ykb.y3 .ykmad{animation-delay:.9s,1.9s}.ygir .ykb.y2 .ykmad{animation-delay:1.1s,1.9s}.ygir .ykb.y1 .ykmad{animation-delay:1.35s,1.9s}
+@keyframes ymadgel{from{opacity:0;transform:scale(0) rotate(-180deg)}}
+.ygir .ybenn{animation:ykay .6s ease-out 1.4s both,yben 2.8s ease-in-out 2s infinite}
+@keyframes ykay{from{opacity:0;transform:translateY(16px)}}
+.ysag>.kart{animation:ykay .5s ease-out both}.ysag>.kart+.kart{animation-delay:.12s}
+.yesk{animation:ykay .45s ease-out both}.yesk:nth-of-type(2){animation-delay:.1s}.yesk:nth-of-type(3){animation-delay:.2s}
+.ysk.sec .yskik{animation:yzip 1.8s ease-in-out infinite}
+@keyframes yzip{50%{transform:translateY(-3px) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.ypar,.ykb.y1 .ykbas .av,.ykb.y1 .ykblok::after,.ybenn,.ykbas em,.ygir *,.ysag>.kart,.yesk,.ysk.sec .yskik{animation:none!important}}
+@media (max-width:600px){.ykmad{font-size:22px;right:-7px;bottom:-5px}.ykb.y1 .ykmad{font-size:26px;right:-7px;bottom:-5px}}

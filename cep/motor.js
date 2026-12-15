@@ -196,21 +196,24 @@ function vBugun(k) {
 const BG_ACIK = {};
 function bgAcik(id) { return id in BG_ACIK ? BG_ACIK[id] : window.innerWidth >= 1100; }
 document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.bgrup')) BG_ACIK[d.dataset.bgrup] = d.open; }, true);
+let YR_SON = '', YR_T = 0;
 function vYaris(k) {
   const wk = BU(), s = sonuc(wk), kat = S.ysekme;
+  /* giriş animasyonu yalnız sekme değişince ya da sayfaya dönünce; veri tazelenince tekrar oynamaz */
+  const anim = kat !== YR_SON || Date.now() - YR_T > 6000; YR_SON = kat; YR_T = Date.now();
   const L = s.L[kat], i = L.findIndex(o => o.k === k);
   const kalanGun = 6 - ((new Date().getDay() + 6) % 7);
   const KATIK = { Islem: '🤝', Portfoy: '🏠', Uretim: '⚡' };
   /* sekmeler: her kategoride kendi sıran */
   const sekme = ['Islem', 'Portfoy', 'Uretim'].map(x => { const n = s.L[x].findIndex(o => o.k === k) + 1; return `<button role="tab" class="ysk${x === kat ? ' sec' : ''}" aria-selected="${x === kat}" data-ysek="${x}"><span class="yskik">${KATIK[x]}</span><span class="f"><b>${KATAD[x]}</b><small>${n ? n + '. sıradasın' : 'sırada değilsin'}</small></span>${n && n <= 3 ? `<i>${['🥇', '🥈', '🥉'][n - 1]}</i>` : ''}</button>`; }).join('');
   /* kürsü: ilk üç (2-1-3 dizilişi), altında senin satırın */
-  const kursu = [1, 0, 2].map(j => { const o = L[j]; if (!o) return `<div class="ykb bos y${j + 1}"><div class="ykbas"></div><div class="ykblok"><b>${j + 1}</b></div></div>`; const ben = o.k === k; return `<div class="ykb y${j + 1}${ben ? ' ben' : ''}"><div class="ykbas"><span class="ykmad">${['🥇', '🥈', '🥉'][j]}</span>${FOTO(o.k)}<b>${ben ? 'Sen' : esc(KISA(o.k))}</b><small>${deger(kat, o)}</small>${j === 0 && s.unvan[kat].includes(o.k) ? '<em>Şampiyon adayı</em>' : ''}</div><div class="ykblok"><b>${j + 1}</b></div></div>`; }).join('');
+  const kursu = [1, 0, 2].map(j => { const o = L[j]; if (!o) return `<div class="ykb bos y${j + 1}"><div class="ykbas"></div><div class="ykblok"><b>${j + 1}</b></div></div>`; const ben = o.k === k; return `<div class="ykb y${j + 1}${ben ? ' ben' : ''}"><div class="ykbas"><span class="ykfoto">${FOTO(o.k)}<span class="ykmad">${['🥇', '🥈', '🥉'][j]}</span></span><b>${ben ? 'Sen' : esc(KISA(o.k))}</b><small>${deger(kat, o)}</small>${j === 0 && s.unvan[kat].includes(o.k) ? '<em>Şampiyon adayı</em>' : ''}</div><div class="ykblok"><b>${j + 1}</b></div></div>`; }).join('');
   const benSatir = i >= 3 ? `<div class="ybenn"><span class="ysira">${i + 1}</span>${FOTO(k)}<div class="f"><b>Sen</b><small>${deger(kat, L[i])}</small></div><em>${i + 1 - 3} sıra sonra kürsüdesin</em></div>` : i < 0 ? `<div class="ybenn yok"><span class="ysira">–</span>${FOTO(k)}<div class="f"><b>Sen</b><small>Bu kategoride henüz kaydın yok</small></div><em>İlk kayıtla sıraya gir</em></div>` : '';
   const gecen = sonuc(ekle(wk, -7));
   return `
   <header class="ust"><div><div class="alt">${haftaYaz(wk)} · Pazar 23:59'da kapanır</div><h1>Bu hafta</h1></div></header>
   <div class="ysekme" role="tablist">${sekme}</div>
-  <section class="kart ykursu">
+  <section class="kart ykursu${anim ? ' ygir' : ''}"><i class="ypar" aria-hidden="true">${'<b></b>'.repeat(14)}</i>
     <div class="sb"><h2>${KATIK[kat]} ${KATAD[kat]} sıralaması</h2><span class="ygeri">⏳ ${kalanGun ? kalanGun + ' gün kaldı' : 'bugün kapanıyor'}</span></div>
     ${L.length ? `<div class="ykurs">${kursu}</div>` : '<p class="ybos">Bu kategoride henüz kayıt yok. İlk kaydı yapan kürsüye çıkar.</p>'}
     ${benSatir}
