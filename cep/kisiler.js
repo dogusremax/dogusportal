@@ -181,6 +181,7 @@ document.addEventListener('submit', async e => {
       ciz(); window.scrollTo(0, 0);
       const m2 = $('#kMesaj'); if (m2 && r.kuyruk) { m2.textContent = 'İnternet yok: not telefonda saklandı, bağlantı gelince gönderilecek.'; m2.className = 'mesaj iyi'; } else if (m2) { m2.textContent = 'Not kaydedildi' + (r.puan ? ', +' + r.puan + ' puan.' : '.') + (r.puanNeden ? ' ' + r.puanNeden : ''); m2.className = 'mesaj iyi'; }
     } else {
+      { const h = typeof kfTelHata === 'function' && $('#kTel').value.trim() ? kfTelHata($('#kTel').value.trim(), $('#kAd').value.trim()) : ''; if (h) { yaz('Telefon: ' + h + '.'); btn.disabled = false; return; } }   // ortak kimlik filtresi (16.12)
       const r = await kyDene('mt', 'yeni', { tip: secili('#kTip').ktip, ad: $('#kAd').value.trim(), tel: $('#kTel').value.trim(), bolge: $('#kBolge').value.trim(), notlar: $('#kNot').value.trim() }, 'Yeni kişi: ' + $('#kAd').value.trim());
       if (!r.ok) { yaz(r.hata || 'Kaydedilemedi.'); btn.disabled = false; return; }
       if (r.kuyruk) { K.yeni = false; K.acik = null; ciz(); window.scrollTo(0, 0); return; }

@@ -138,6 +138,7 @@ button.ana:disabled{opacity:.5;cursor:not-allowed}
 <style id="ios-zoom">/* iPhone, 16px altı yazılı kutuya dokununca sayfayı büyütür; telefonda engelle */@media (max-width:900px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}</style>
 <script src="/assets/tl-giris.js?v=1" defer></script>
 <script src="/assets/tr-bicim.js?v=1" defer></script>
+<script src="/assets/kimlik-filtre.js?v=1"></script>
 </head>
 <body>
 <div class="wrap" id="wrap">
@@ -854,6 +855,14 @@ function gonder() {
         var tcHata = tcKontrol(v);
         if (tcHata) { eksik.push(a.e + ' — ' + tcHata); el.classList.add('hata'); v = ''; }
       }
+      if (a.tip === 'tel' && v && typeof kfTelHata === 'function') {   /* ortak kimlik filtresi (16.12) */
+        var telH = kfTelHata(v, '', { sabit: a.k === 'istel' });
+        if (telH) { eksik.push(a.e + ' — numara hatalı görünüyor, kontrol eder misiniz'); el.classList.add('hata'); v = ''; }
+      }
+      if (a.tip === 'mail' && v && typeof kfMailHata === 'function') {
+        var mH = kfMailHata(v);
+        if (mH) { eksik.push(a.e + ' — ' + (/yazım hatası|Türkçe harf|biçimi/.test(mH) ? mH : 'adres hatalı görünüyor, kontrol eder misiniz')); el.classList.add('hata'); v = ''; }
+      }
       if (v) veri[a.k] = v;
       if (a.z && !v) { if (!eksikVar(eksik, a.e)) eksik.push(a.e); el.classList.add('hata'); }
       else if (v) { el.classList.remove('hata'); }
@@ -928,7 +937,7 @@ function tcKontrol(v) {
   if (tc.length !== 11 || tc.charAt(0) === '0') return '11 haneli olmalı';
   var t = 0, tek = 0, cift = 0;
   for (var i = 0; i < 9; i++) { var n = Number(tc.charAt(i)); t += n; if (i % 2 === 0) tek += n; else cift += n; }
-  if ((tek * 7 - cift) % 10 !== Number(tc.charAt(9))) return 'numara hatalı görünüyor';
+  if (((tek * 7 - cift) % 10 + 10) % 10 !== Number(tc.charAt(9))) return 'numara hatalı görünüyor';
   if ((t + Number(tc.charAt(9))) % 10 !== Number(tc.charAt(10))) return 'numara hatalı görünüyor';
   return '';
 }

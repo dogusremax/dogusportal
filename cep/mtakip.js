@@ -319,12 +319,14 @@ function mtTelBicim(i) {
   let v = i.value.replace(/\D/g, ''); if (v && v[0] !== '0') v = '0' + v; v = v.slice(0, 11);
   i.value = !v ? '' : v.length === 1 ? v : v.length <= 4 ? `${v[0]} (${v.slice(1)}` : v.length <= 7 ? `${v[0]} (${v.slice(1, 4)}) ${v.slice(4)}` : v.length <= 9 ? `${v[0]} (${v.slice(1, 4)}) ${v.slice(4, 7)} ${v.slice(7)}` : `${v[0]} (${v.slice(1, 4)}) ${v.slice(4, 7)} ${v.slice(7, 9)} ${v.slice(9)}`;
 }
-function mtTelHata(tel, yab) {
+function mtTelHata(tel, yab, isim) {
   const v = String(tel || '').replace(/\D/g, '');
   if (yab) { if (!/^\+/.test(String(tel).trim()) || v.length < 8 || v.length > 15) return 'Yabancı numara + ve ülke koduyla yazılmalı (örn. +49 151 2345 6789).'; if (/^90/.test(v)) return 'Bu bir Türk numarası; "Yabancı numara" işaretini kaldırmanızı rica ederim.'; return ''; }
   if (v.length !== 11) return `Telefon 0 ile birlikte 11 hane olmalı (şu an ${v.length} hane).`;
   if (!/^05[013456]/.test(v)) return 'Cep numarası 050, 051, 053, 054, 055 ya da 056 ile başlamalı. Yabancı numaraysa "Yabancı numara" işaretlenmeli.';
   if (/(\d)\1{5}$/.test(v)) return 'Bu numara gerçek görünmüyor. Müşteri numara vermediyse kayıt açılmaz, nota yazılır.';
+  const h = typeof kfTelHata === 'function' ? kfTelHata(tel, isim || '') : '';   // ortak kimlik filtresi (16.12)
+  if (h) return 'Telefon: ' + h + '.';
   return '';
 }
 const mtBuyuk = i => { const p = i.selectionStart, s = i.value.toLocaleLowerCase('tr').split(' ').map(x => x ? x.charAt(0).toLocaleUpperCase('tr') + x.slice(1) : x).join(' '); if (s !== i.value) { i.value = s; try { i.setSelectionRange(p, p); } catch (e) {} } };
@@ -539,8 +541,9 @@ document.addEventListener('submit', async e => {
     const F = MT.form, g = id => ($('#' + id) ? $('#' + id).value.trim() : ''), say = id => g(id).replace(/\D/g, ''), msj = $('#mfHata');
     const ms = F.tip === 'Mülk sahibi', eksik = [], hata = [];
     if (!F.tip) eksik.push('müşteri tipi'); if (!g('mfAd')) eksik.push('ad soyad'); if (!g('mfTel')) eksik.push('telefon');
-    if (g('mfTel')) { const h = mtTelHata(g('mfTel'), $('#mfYab').checked); if (h) hata.push(h); }
+    if (g('mfTel')) { const h = mtTelHata(g('mfTel'), $('#mfYab').checked, g('mfAd')); if (h) hata.push(h); }
     if (g('mfEmail') && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g('mfEmail'))) hata.push('E-posta geçerli değil; bilinmiyorsa boş kalabilir.');
+    else if (g('mfEmail') && typeof kfMailHata === 'function') { const em = kfMailHata(g('mfEmail')); if (em) hata.push('E-posta: ' + em + '; bilinmiyorsa boş kalabilir.'); }
     if (!F.emlak) eksik.push('emlak tipi'); if (!g('mfBolge')) eksik.push(ms ? 'adres' : 'bölge');
     let bMin = '', bMax = '', m2Min = '', m2Max = '';
     if (ms) { if (!F.mulk) eksik.push('satmak/kiralamak'); if (!F.fiyat) eksik.push('fiyat beklentisi var/yok'); if (F.fiyat === 'Var') { if (!say('mfTek')) eksik.push('fiyat tutarı'); else bMin = bMax = say('mfTek'); } if (!say('mfM2Tek')) eksik.push('m²'); else m2Min = m2Max = say('mfM2Tek'); }

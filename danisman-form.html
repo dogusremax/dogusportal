@@ -999,7 +999,7 @@ function tcKontrol(v) {
   if (tc.length !== 11 || tc.charAt(0) === '0') return '11 haneli olmalı';
   var t = 0, tek = 0, cift = 0;
   for (var i = 0; i < 9; i++) { var n = Number(tc.charAt(i)); t += n; if (i % 2 === 0) tek += n; else cift += n; }
-  if ((tek * 7 - cift) % 10 !== Number(tc.charAt(9))) return 'numara hatalı görünüyor';
+  if (((tek * 7 - cift) % 10 + 10) % 10 !== Number(tc.charAt(9))) return 'numara hatalı görünüyor';
   if ((t + Number(tc.charAt(9))) % 10 !== Number(tc.charAt(10))) return 'numara hatalı görünüyor';
   return '';
 }
