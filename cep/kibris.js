@@ -63,6 +63,7 @@ document.addEventListener('submit', async e => {
   const v = { ad: $('#kbAd').value.trim(), soyad: $('#kbSoyad').value.trim(), tel: $('#kbTel').value, projeler: [...KB.sec], yer: KB.yer, zaman: $('#kbZaman').value };
   if (v.ad.length < 2 || v.soyad.length < 2) return yaz('Müşterinin adı ve soyadı gerekli.');
   if (String(v.tel).replace(/\D/g, '').replace(/^90(?=\d{10}$)/, '').replace(/^0/, '').length !== 10) return yaz('Cep telefonu 10 haneli olmalı (05xx xxx xx xx).');
+  { const h = typeof kfTelHata === 'function' ? kfTelHata(v.tel, v.ad + ' ' + v.soyad) : ''; if (h) return yaz('Telefon: ' + h + '.'); }   // ortak kimlik filtresi (16.12)
   if (!v.projeler.length) return yaz('Anlatılan projeyi seçin.');
   if (!v.yer) return yaz('Sunumun nerede yapıldığını seçin.');
   const z = new Date(v.zaman); if (isNaN(z)) return yaz('Sunumun zamanını seçin.');

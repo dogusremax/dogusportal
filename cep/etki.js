@@ -93,6 +93,7 @@ document.addEventListener('submit', async e => {
   const v = { ad: $('#etAd').value.trim(), soyad: $('#etSoyad').value.trim(), tel: etNet($('#etTel').value), yakinlik: $('#etYakin').value, sonuc: $('#etSonuc').value, not: $('#etNot').value.trim(), hatirlat: $('#etHat').value };
   if (v.ad.length < 2 || v.soyad.length < 2) { yaz('Ad ve soyad gerekli.'); return; }
   if (!v.tel) { yaz('Telefon numarası 10 haneli olmalı (05xx xxx xx xx).'); return; }
+  { const h = typeof kfTelHata === 'function' ? kfTelHata(v.tel, v.ad + ' ' + v.soyad, { sabit: 1 }) : ''; if (h) { yaz('Telefon: ' + h + '.'); return; } }   // ortak kimlik filtresi (16.12)
   if (ET.on && ET.on.tkId) v.tkId = ET.on.tkId;
   ET.gonder = true; yaz('Kaydediliyor…', 1);
   try {
