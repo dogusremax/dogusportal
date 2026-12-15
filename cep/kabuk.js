@@ -260,19 +260,21 @@ function uygAc(id) {
   const f = $('#cIf'); f.dataset.ayni = ayni ? '1' : ''; f.dataset.uyg = id; f.src = src;
   $('#cerceve').classList.add('acik', 'yukle'); history.pushState({ uyg: id }, '');
 }
-function uygKapat() { $('#cerceve').classList.remove('acik', 'yukle'); $('#cIf').src = 'about:blank'; }
+function uygKapat() { if (cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; } $('#cerceve').classList.remove('acik', 'yukle', 'bekle'); $('#cIf').src = 'about:blank'; }
 window.addEventListener('popstate', () => { if ($('#cerceve').classList.contains('acik')) uygKapat(); });
 $('#cGeri').addEventListener('click', uygKapat);
 /* Kapanış ve Matbu (dogusremax.github.io): Cep PIN'i postMessage ile gider, sayfa sunucuda doğrulayıp girer */
 let cepGonderTimer = null;
-window.addEventListener('message', e => { if (e.data && e.data.cepTamam && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; } });
+const cepBekleBitir = () => { $('#cerceve').classList.remove('bekle', 'yukle'); };
+window.addEventListener('message', e => { if (e.data && e.data.cepTamam) { if (cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; } cepBekleBitir(); } });
 $('#cIf').addEventListener('load', () => {
   const f = $('#cIf');
   $('#cerceve').classList.remove('yukle');
   if (!f.dataset.ayni && f.src.startsWith('https://dogusremax.github.io/') && O && O.pin) {
     if (cepGonderTimer) clearInterval(cepGonderTimer);
     let n = 0;
-    const gonder = () => { try { f.contentWindow.postMessage({ cepGiris: { pin: O.pin }, cepTema: CEP_TEMA ? 1 : 0 }, 'https://dogusremax.github.io'); } catch (x) {} if (++n >= 8 && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; } };
+    $('#cerceve').classList.add('bekle', 'yukle');   // Umut 15.12: PIN ekranı hiç görünmesin; giriş onayı (cepTamam) gelene kadar sayfa gizli
+    const gonder = () => { try { f.contentWindow.postMessage({ cepGiris: { pin: O.pin }, cepTema: CEP_TEMA ? 1 : 0 }, 'https://dogusremax.github.io'); } catch (x) {} if (++n >= 12 && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; cepBekleBitir(); } };
     gonder(); cepGonderTimer = setInterval(gonder, 700);
     return;
   }
@@ -322,6 +324,7 @@ document.addEventListener('click', async e => {
   if (d.goz) { S.goz = d.goz; S.sekme = 'bugun'; ciz(); window.scrollTo(0, 0); return; }
   if (b.id === 'gozKapat') { S.goz = null; S.sekme = 'bugun'; ciz(); window.scrollTo(0, 0); return; }
   if (d.fsbo && S.goz) { b.textContent = 'Önizleme: kayıt yapılmaz'; b.disabled = true; return; }
+  if (d.git && $('#cerceve').classList.contains('acik')) uygKapat();   // Umut 15.12: uygulama açıkken yan menü çalışsın
   if (d.git) { S.sekme = d.git; if (d.ysek2) S.ysekme = d.ysek2; if (d.git === 'bugun' || d.git === 'yaris') veriAl(); if (d.git === 'kisi') { K.acik = null; K.yeni = false; kisiYukle(); } if (d.git === 'portfoy') { PF.acik = null; PF.acikOfis = null; pfYukle(); } if (d.git === 'takvimim') { TK.son = null; tkYukle(); } }
   else if (d.ysek) S.ysekme = d.ysek;
   else if (d.tur) S.tur = d.tur;
