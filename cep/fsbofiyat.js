@@ -22,7 +22,7 @@ function bugunFsboDusus() {
     <p class="not">Fiyat düşüren mal sahibi esnemeye başlamıştır. Tekrar aramanın tam zamanı.</p>
     ${L.slice(0, 4).map(f => { const y = fdYuzde(f), ar = fdBuHaftaAradim(f.id); return `<div class="fdsatir">
       <div class="f"><b>${esc(f.baslik || 'İlan')}</b><small>${f.sahip ? esc(f.sahip) + ' · ' : ''}${esc(f.oda || '')}${f.oda ? ' · ' : ''}${esc(f.tur)} · ${esc(pfGun(f.dusus))}</small>
-        <span class="fdfiyat"><s>${esc(f.eskiFiyat || '')}</s> → <b>${esc(f.fiyat || '')}</b>${y ? ` <em>%${y} indirim</em>` : ''}</span>
+        <span class="fdfiyat"><s>${esc(TLF(f.eskiFiyat))}</s> → <b>${esc(TLF(f.fiyat))}</b>${y ? ` <em>%${y} indirim</em>` : ''}</span>
         ${f.aradin ? '<span class="pill yesil">Daha önce aramıştın</span>' : ''}${ar ? '<span class="pill">Bu hafta aradın ✓</span>' : ''}</div>
       <div class="fdbtn">${f.tel ? `<a class="ana" href="${telAra(f.tel)}">Ara</a>` : ''}${f.link ? `<a class="ana ikincil" href="${esc(f.link)}" target="_blank" rel="noopener">İlan</a>` : ''}<button class="ana ikincil" type="button" data-fdmesaj="${esc(f.id)}">Mesaj</button><button class="link" type="button" data-fdgor="${esc(f.id + '|' + f.dusus)}">Gördüm</button></div>
     </div>`; }).join('')}

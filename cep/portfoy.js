@@ -52,7 +52,7 @@ function bugunPortfoyKart() {
 }
 function pfSatir(p) {
   const n = (p.gosterim || []).length;
-  return `<button class="pfsatir" data-pf="${esc(p.anahtar)}"><span class="pfik ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><span class="f"><b>${esc(pfKisaAdres(p.adres))}</b><small>${esc([p.tur, p.bedel && p.bedel + ' TL', p.malSahibi].filter(Boolean).join(' · '))}</small><span class="pfalt">${pfYetkiRozet(p)}<em class="pfroz gos">${n} gösterim</em>${p.durum !== 'Yayında' ? `<em class="pfroz dur">${esc(p.durum)}</em>` : ''}</span></span></button>`;
+  return `<button class="pfsatir" data-pf="${esc(p.anahtar)}"><span class="pfik ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><span class="f"><b>${esc(pfKisaAdres(p.adres))}</b><small>${esc([p.tur, p.bedel && TLF(p.bedel), p.malSahibi].filter(Boolean).join(' · '))}</small><span class="pfalt">${pfYetkiRozet(p)}<em class="pfroz gos">${n} gösterim</em>${p.durum !== 'Yayında' ? `<em class="pfroz dur">${esc(p.durum)}</em>` : ''}</span></span></button>`;
 }
 
 function vPortfoy(k) {
@@ -70,7 +70,7 @@ function vPortfoy(k) {
     ${PF.hata && !PF.liste ? `<p class="mesaj hata">${esc(PF.hata)}</p><button class="ana" data-pfyenile="1">Tekrar dene</button>` : !PF.liste ? '<div class="iskelet"><i></i><i></i><i class="h"></i></div>' : L.length ? L.map(pfSatir).join('') : '<p class="not">Henüz portföyün yok. Matbu Evraklar\'da yetki sözleşmesi hazırladığında ya da imzalı yetkiyi Kaydet\'ten yüklediğinde burada kendiliğinden çıkar.</p>'}
   </section>
   <p class="not pfbilgi">Liste kendiliğinden dolar: Matbu'daki yetki sözleşmelerin ve yüklediğin imzalı yetkiler portföy, imzalı yer gösterme formların gösterim olur.</p>
-  ${PF.diger && PF.diger.length ? `<section class="kart"><h2>Diğer gösterimlerin</h2><p class="not">Senin portföyüne bağlanamayan yer gösterme formları (ofis ya da başka danışman portföyü olabilir).</p>${PF.diger.slice(0, 10).map(g => `<div class="pfgos"><div class="sb"><b>${esc(g.musteri || 'Müşteri')}</b><small>${pfGun(g.tarih)}</small></div><p class="not">${esc(pfKisaAdres(g.adres))}${g.fiyat ? ' · ' + esc(g.fiyat) : ''}</p></div>`).join('')}</section>` : ''}`;
+  ${PF.diger && PF.diger.length ? `<section class="kart"><h2>Diğer gösterimlerin</h2><p class="not">Senin portföyüne bağlanamayan yer gösterme formları (ofis ya da başka danışman portföyü olabilir).</p>${PF.diger.slice(0, 10).map(g => `<div class="pfgos"><div class="sb"><b>${esc(g.musteri || 'Müşteri')}</b><small>${pfGun(g.tarih)}</small></div><p class="not">${esc(pfKisaAdres(g.adres))}${g.fiyat ? ' · ' + esc(TLF(g.fiyat)) : ''}</p></div>`).join('')}</section>` : ''}`;
 }
 
 function pfRaporMetni(p, gun) {
@@ -91,7 +91,7 @@ function pfRaporMetni(p, gun) {
 
 function vPortfoyDetay(p) {
   const k = pfKalan(p), kisiTel = new Set((K.liste || []).map(m => String(m.tel || '').replace(/\D/g, '').slice(-10)));
-  const bilgi = [['Tür', p.tur], ['Bedel', p.bedel && p.bedel + ' TL'], ['Yetki', p.imza && `${pfGun(p.imza)} → ${pfGun(p.bitis)}`], ['Kalan', k === null ? '' : k < 0 ? 'bitti' : k + ' gün'], ['Mal sahibi', p.malSahibi], ['Telefon', p.tel]].filter(x => x[1]);
+  const bilgi = [['Tür', p.tur], ['Bedel', p.bedel && TLF(p.bedel)], ['Yetki', p.imza && `${pfGun(p.imza)} → ${pfGun(p.bitis)}`], ['Kalan', k === null ? '' : k < 0 ? 'bitti' : k + ' gün'], ['Mal sahibi', p.malSahibi], ['Telefon', p.tel]].filter(x => x[1]);
   const G = p.gosterim || [];
   return `<div class="kgeri"><button class="link" data-pfkapat="1">‹ Portföyüm</button></div>
   <section class="kart kdetay"><div class="kbas"><span class="pfik buyuk ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><div><h2 class="pfbaslik">${esc(p.adres)}</h2><small>${pfYetkiRozet(p) || 'Yetki tarihi yok'}</small></div></div>
@@ -111,7 +111,7 @@ function vPortfoyDetay(p) {
     <p id="pfMesaj" class="mesaj" role="status"></p>
   </section>
   <section class="kart"><h2>Gösterimler <span class="pfsay">${G.length}</span></h2>
-    ${G.length ? G.map((g, i) => `<div class="pfgos"><div class="sb"><b>${esc(g.musteri || 'Müşteri')}</b><small>${pfGun(g.tarih)}${g.fiyat ? ' · ' + esc(g.fiyat) : ''}</small></div>
+    ${G.length ? G.map((g, i) => `<div class="pfgos"><div class="sb"><b>${esc(g.musteri || 'Müşteri')}</b><small>${pfGun(g.tarih)}${g.fiyat ? ' · ' + esc(TLF(g.fiyat)) : ''}</small></div>
       <div class="pfgeri"><input id="pfG${i}" data-ses placeholder="Geri bildirim: ne dedi?" value="${esc(g.geri || '')}"><button class="kyeni" data-pfgeri="${i}">Kaydet</button></div>
       ${typeof gbSatir === 'function' ? gbSatir(g, i) : ''}
       ${g.tel ? `<div class="pfgb"><a class="kucukbtn" href="${telAra(g.tel)}">Ara</a><a class="kucukbtn" href="${telWa(g.tel)}" target="_blank" rel="noopener">WhatsApp</a>${!kisiTel.has(String(g.tel).replace(/\D/g, '').slice(-10)) ? `<button class="kucukbtn" data-pfkisi="${i}">+ Kişilere ekle</button>` : '<span class="pfvar">✓ Kişilerde</span>'}</div>` : ''}
@@ -162,7 +162,7 @@ document.addEventListener('submit', async e => {
 
 /* ---- Ofis portföyleri + müşteri / portföy eşleştirme (Umut 13.12 "eksikler") ---- */
 function pfOfisSatir(p) {
-  return `<button class="pfsatir" data-pfofis="${esc(p.dId + '|' + p.anahtar)}"><span class="pfik ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><span class="f"><b>${esc(pfKisaAdres(p.adres))}</b><small>${esc([p.tur, p.bedel && p.bedel + ' TL'].filter(Boolean).join(' · '))}</small><span class="pfalt"><em class="pfroz">👤 ${esc(p.danisman)}</em>${p.ilan ? '<em class="pfroz gos">İlan var</em>' : ''}</span></span></button>`;
+  return `<button class="pfsatir" data-pfofis="${esc(p.dId + '|' + p.anahtar)}"><span class="pfik ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><span class="f"><b>${esc(pfKisaAdres(p.adres))}</b><small>${esc([p.tur, p.bedel && TLF(p.bedel)].filter(Boolean).join(' · '))}</small><span class="pfalt"><em class="pfroz">👤 ${esc(p.danisman)}</em>${p.ilan ? '<em class="pfroz gos">İlan var</em>' : ''}</span></span></button>`;
 }
 function pfFiyat(v) {
   let t = String(v || '').toLocaleLowerCase('tr').replace(/\s+/g, ''); if (!t) return 0;
@@ -196,11 +196,11 @@ function pfUygunKart(m) {
   const hepsi = [...(PF.liste || []).filter(p => p.durum === 'Yayında' || p.durum === 'Opsiyonlu').map(p => ({ p, ben: true })), ...(PF.ofis || []).map(p => ({ p, ben: false }))];
   const L = hepsi.map(x => ({ ...x, u: pfUyumlu(m, x.p) })).filter(x => x.u).sort((a, b) => b.u.puan - a.u.puan || (b.ben ? 1 : 0) - (a.ben ? 1 : 0)).slice(0, 6);
   if (!m.butceMin && !m.butceMax && !m.bolge) return `<section class="kart"><h2>Uygun portföyler</h2><p class="not">Bu müşterinin bütçesi ya da bölgesi yazılı değil. Not düşerken ya da Müşteri Takip'te eklersen ofis portföyleriyle eşleşir.</p></section>`;
-  return `<section class="kart"><h2>Uygun portföyler <span class="pfsay">${L.length}</span></h2>${L.length ? L.map(({ p, ben, u }) => `<button class="pfsatir" ${ben ? `data-pf="${esc(p.anahtar)}"` : `data-pfofis="${esc(p.dId + '|' + p.anahtar)}"`}><span class="pfik ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><span class="f"><b>${esc(pfKisaAdres(p.adres))}</b><small>${esc([p.bedel && p.bedel + ' TL', ben ? 'senin portföyün' : p.danisman].filter(Boolean).join(' · '))}</small><span class="pfalt"><em class="pfroz gos">${esc(pfNeden(u))}</em></span></span></button>`).join('') : '<p class="not">Şu an bu müşteriye uyan portföy yok.</p>'}</section>`;
+  return `<section class="kart"><h2>Uygun portföyler <span class="pfsay">${L.length}</span></h2>${L.length ? L.map(({ p, ben, u }) => `<button class="pfsatir" ${ben ? `data-pf="${esc(p.anahtar)}"` : `data-pfofis="${esc(p.dId + '|' + p.anahtar)}"`}><span class="pfik ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><span class="f"><b>${esc(pfKisaAdres(p.adres))}</b><small>${esc([p.bedel && TLF(p.bedel), ben ? 'senin portföyün' : p.danisman].filter(Boolean).join(' · '))}</small><span class="pfalt"><em class="pfroz gos">${esc(pfNeden(u))}</em></span></span></button>`).join('') : '<p class="not">Şu an bu müşteriye uyan portföy yok.</p>'}</section>`;
 }
 function vOfisDetay(p) {
   const k = pfKalan(p);
-  const bilgi = [['Tür', p.tur], ['Bedel', p.bedel && p.bedel + ' TL'], ['Sorumlu danışman', p.danisman], ['Yetki bitişi', p.bitis && pfGun(p.bitis) + (k !== null ? ` (${k} gün)` : '')]].filter(x => x[1]);
+  const bilgi = [['Tür', p.tur], ['Bedel', p.bedel && TLF(p.bedel)], ['Sorumlu danışman', p.danisman], ['Yetki bitişi', p.bitis && pfGun(p.bitis) + (k !== null ? ` (${k} gün)` : '')]].filter(x => x[1]);
   return `<div class="kgeri"><button class="link" data-pfkapat="1">‹ Portföyler</button></div>
   <section class="kart kdetay"><div class="kbas"><span class="pfik buyuk ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><div><h2 class="pfbaslik">${esc(p.adres)}</h2><small>Ofis portföyü · ${esc(p.danisman)}</small></div></div>
     <dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>

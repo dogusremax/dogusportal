@@ -27,7 +27,7 @@ function fuEslesme() {
 function fuSatir(f, alt, gor) {
   return `<div class="fdsatir">
     <div class="f"><b>${esc(f.baslik || 'İlan')}</b><small>${esc([f.site, f.oda, f.m2 && f.m2 + ' m²', f.tur].filter(Boolean).join(' · '))}</small>
-      <span class="fdfiyat"><b>${esc(f.fiyat || '')}</b>${f.dusus ? ' <em>fiyat düştü</em>' : ''}</span>${alt}</div>
+      <span class="fdfiyat"><b>${esc(TLF(f.fiyat))}</b>${f.dusus ? ' <em>fiyat düştü</em>' : ''}</span>${alt}</div>
     <div class="fdbtn">${f.tel ? `<a class="ana" href="${telAra(f.tel)}">Ara</a>` : ''}${f.link ? `<a class="ana ikincil" href="${esc(f.link)}" target="_blank" rel="noopener">İlan</a>` : ''}${gor || ''}</div></div>`;
 }
 function bugunFsboUygun() {

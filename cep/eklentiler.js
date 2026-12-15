@@ -23,7 +23,7 @@ function bugunAliciUyari() {
   if (!CO() || CO().isAdmin || S.goz) return '';
   const L = uyEslesmeler(); if (!L.length) return '';
   return `<section class="kart uykart"><h2>🔔 Yeni portföy, uygun müşterin var <span class="pfsay">${L.length}</span></h2>
-    ${L.slice(0, 4).map(x => `<div class="uysatir"><button class="uyana" data-kisi="${esc(x.m.id)}"><b>${esc(x.m.ad || 'Müşteri')}</b><small>${esc(pfKisaAdres(x.p.adres))}${x.p.bedel ? ' · ' + esc(x.p.bedel) + ' TL' : ''}</small><em class="pfroz gos">${esc(x.ben ? 'senin portföyün' : x.p.danisman)} · ${esc(pfNeden(x.u))}</em></button><button class="uykapat" data-uygor="${esc(x.an)}" aria-label="Gördüm, gizle">✓</button></div>`).join('')}
+    ${L.slice(0, 4).map(x => `<div class="uysatir"><button class="uyana" data-kisi="${esc(x.m.id)}"><b>${esc(x.m.ad || 'Müşteri')}</b><small>${esc(pfKisaAdres(x.p.adres))}${x.p.bedel ? ' · ' + esc(TLF(x.p.bedel)) : ''}</small><em class="pfroz gos">${esc(x.ben ? 'senin portföyün' : x.p.danisman)} · ${esc(pfNeden(x.u))}</em></button><button class="uykapat" data-uygor="${esc(x.an)}" aria-label="Gördüm, gizle">✓</button></div>`).join('')}
     ${L.length > 4 ? `<p class="not">+${L.length - 4} eşleşme daha. Gördüklerini ✓ ile kapatınca sıradakiler gelir.</p>` : ''}
   </section>`;
 }
