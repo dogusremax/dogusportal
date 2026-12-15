@@ -4,7 +4,7 @@
    (scripts/kredi-oran.js her sabah hesapkurdu.com'dan günceller); en düşük oran hazır gelir, banka seçilebilir.
    Kredi: eşit taksit (konut kredisinde BSMV/KKDF yok). Bütçe: gelirin en fazla %50'si taksit kabulüyle.
    Değerler elle de değişir; sonuçlar yaklaşıktır, bankanın onayına bağlıdır. Hiçbir şey kaydedilmez. */
-const HS = { seg: 'masraf', v: { fiyat: '', hizmet: '2', doner: '6.681', kredi: '', vade: '120', faiz: '', banka: '', gelir: '', pesinat: '', oran: '50' } };
+const HS = { seg: 'masraf', v: { odeme: '', fiyat: '', hizmet: '2', doner: '6.681', doner2: '6.681', kredi: '', vade: '120', faiz: '', banka: '', gelir: '', pesinat: '', oran: '50' } };
 const HS_ORAN = { veri: null, yuklendi: false };
 async function hsOranYukle() {
   if (HS_ORAN.yuklendi) return; HS_ORAN.yuklendi = true;
@@ -29,11 +29,13 @@ function hsSonuc() {
   const v = HS.v, F = hsSayi(v.fiyat), hz = hsOran(v.hizmet), dn = hsSayi(v.doner), ay = hsSayi(v.vade), fz = hsOran(v.faiz);
   if (HS.seg === 'masraf') {
     if (!F) return { satir: [], ozet: '' };
+    if (!v.odeme) return { satir: [], ozet: '', sor: 1 };
+    const kr = v.odeme === 'kredi', dn2 = kr ? hsSayi(v.doner2) : 0;   // Umut 15.12: kredilide ipotek tesisi için ikinci döner sermaye
     const tapu = F * 0.02, hizmet = F * hz / 100 * 1.2;
-    const al = [['Tapu harcı (alıcı %2)', tapu], [`Hizmet bedeli (%${hz} + KDV)`, hizmet]].concat(dn ? [['Döner sermaye', dn]] : []);
+    const al = [['Tapu harcı (alıcı %2)', tapu], [`Hizmet bedeli (%${hz} + KDV)`, hizmet]].concat(dn ? [[kr ? 'Döner sermaye (satış)' : 'Döner sermaye', dn]] : []).concat(dn2 ? [['Döner sermaye (ipotek)', dn2]] : []);
     const top = F + al.reduce((a, x) => a + x[1], 0), satici = F - tapu - hizmet;
     return { satir: al.map(([a, b]) => [a, hsTL(b)]).concat([['Alıcının toplam ödeyeceği', hsTL(top), 1], ['Satıcının eline geçen (tahmini)', hsTL(satici)]]),
-      ozet: `Ev fiyatı: ${hsTL(F)}\n${al.map(([a, b]) => a + ': ' + hsTL(b)).join('\n')}\nToplam: ${hsTL(top)}` };
+      ozet: `Ev fiyatı: ${hsTL(F)} (${kr ? 'kredili' : 'peşin'})\n${al.map(([a, b]) => a + ': ' + hsTL(b)).join('\n')}\nToplam: ${hsTL(top)}` };
   }
   if (HS.seg === 'kredi') {
     const P = hsSayi(v.kredi); if (!P || !ay) return { satir: [], ozet: '' };
@@ -50,6 +52,7 @@ function hsSonuc() {
 const hsAlan = (id, ad, ipucu, mod) => `<label>${ad}${ipucu ? ` <span class="ipucu">${ipucu}</span>` : ''}<input data-hs="${id}" inputmode="${mod || 'numeric'}" autocomplete="off" value="${esc(HS.v[id])}"></label>`;
 function hsSonucHtml() {
   const s = hsSonuc();
+  if (s.sor) return '<p class="not"><b>Müşteri peşin mi alacak, kredili mi?</b> Yukarıdan seçince masraflar çıkar; kredilide ipotek için ikinci döner sermaye eklenir.</p>';
   if (!s.satir.length) return '<p class="not">Rakamları girince sonuç burada görünür.</p>';
   return `<dl class="hssonuc">${s.satir.map(([a, b, vur]) => `<div class="${vur ? 'vur' : ''}"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
     <button class="ana ikincil hspay" type="button" data-hspay="1">Müşteriye WhatsApp'la gönder</button>`;
@@ -57,7 +60,7 @@ function hsSonucHtml() {
 function vHesap() {
   hsOranYukle();
   const seg = [['masraf', 'Masraflar'], ['kredi', 'Kredi taksiti'], ['butce', 'Ne kadarlık ev?']];
-  const form = HS.seg === 'masraf' ? hsAlan('fiyat', 'Ev fiyatı (TL)') + hsAlan('hizmet', 'Hizmet bedeli %', 'taraf başına, KDV hariç', 'decimal') + hsAlan('doner', 'Döner sermaye (TL)', 'İstanbul 2026')
+  const form = HS.seg === 'masraf' ? `<div class="hsodeme"><span>Ödeme şekli</span><div class="kseg">${[['pesin', 'Peşin'], ['kredi', 'Kredili']].map(([id, ad]) => `<button type="button" data-hsode="${id}" aria-selected="${HS.v.odeme === id}">${ad}</button>`).join('')}</div></div>` + hsAlan('fiyat', 'Ev fiyatı (TL)') + hsAlan('hizmet', 'Hizmet bedeli %', 'taraf başına, KDV hariç', 'decimal') + hsAlan('doner', HS.v.odeme === 'kredi' ? 'Döner sermaye · satış (TL)' : 'Döner sermaye (TL)', 'İstanbul 2026') + (HS.v.odeme === 'kredi' ? hsAlan('doner2', 'Döner sermaye · ipotek (TL)', 'kredili alımda ikinci işlem') : '')
     : HS.seg === 'kredi' ? hsAlan('kredi', 'Kredi tutarı (TL)') + hsAlan('vade', 'Vade (ay)') + hsBankaAlan() + hsAlan('faiz', 'Aylık faiz %', '', 'decimal')
     : hsAlan('gelir', 'Aylık net gelir (TL)', 'hane toplamı') + hsAlan('pesinat', 'Elindeki peşinat (TL)') + hsAlan('vade', 'Vade (ay)') + hsBankaAlan() + hsAlan('faiz', 'Aylık faiz %', '', 'decimal') + hsAlan('oran', 'Gelirin en fazla yüzde kaçı taksit?', '', 'decimal');
   return `<div class="kgeri"><button class="link" data-git="uyg">‹ Uygulamalar</button></div>
@@ -81,5 +84,6 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.hsseg) { HS.seg = d.hsseg; ciz(); return; }
+  if (d.hsode) { HS.v.odeme = d.hsode; ciz(); return; }
   if (d.hspay) { const s = hsSonuc(); window.open('https://wa.me/?text=' + encodeURIComponent(s.ozet + '\n\nYaklaşık hesaptır.\n' + HM_IMZA()), '_blank', 'noopener'); }
 });
