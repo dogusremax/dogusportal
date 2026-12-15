@@ -98,7 +98,7 @@ function vTalepIc(k) {
 }
 function vKisiDetay(m) {
   const tip = String(m.tip || '');
-  const bilgi = [['Bölge', m.bolge], ['Emlak', m.emlak], ['Bütçe', [m.butceMin, m.butceMax].filter(Boolean).join(' – ')], ['Oda', m.odalar], ['Kayıt', String(m.tarih || '').slice(0, 10)]].filter(x => x[1]);
+  const bilgi = [['Bölge', m.bolge], ['Emlak', m.emlak], ['Bütçe', [m.butceMin, m.butceMax].filter(Boolean).map(TLF).join(' – ')], ['Oda', m.odalar], ['Kayıt', TRT(String(m.tarih || '').slice(0, 10))]].filter(x => x[1]);
   const T = m.takipler || [];
   return `<div class="kgeri"><button class="link" data-kkapat="1">‹ Kişiler</button></div>
   <section class="kart kdetay"><div class="kbas"><span class="kav buyuk" style="--r:${(SICAKAD[m.sicaklik] || SICAKAD.olu)[1]}">${esc(String(m.ad || '?').charAt(0).toLocaleUpperCase('tr'))}</span><div><h2>${esc(m.ad || 'İsimsiz')}</h2><small>${esc(tip)} · son temas ${onceYaz(gunFark(m.sonTemas))}</small></div></div>
@@ -123,7 +123,7 @@ function vKisiDetay(m) {
     <div class="kcip" id="kGun">${[['', 'Yok'], [1, 'Yarın'], [3, '3 gün'], [7, '1 hafta'], [14, '2 hafta']].map(([g, ad], i) => `<button type="button" data-kgun="${g}" aria-pressed="${i === 0}">${ad}</button>`).join('')}</div>
     <button class="ana" type="submit">Notu kaydet</button><p id="kMesaj" class="mesaj" role="status"></p>
   </form>
-  <section class="kart"><h2>Görüşme geçmişi</h2>${T.length ? T.map(t => `<div class="kgecmis"><div class="sb"><b>${esc(t.kategori || 'Not')}</b><small>${esc(String(t.tarih || '').slice(0, 16))}</small></div>${t.detay ? `<p>${esc(t.detay)}</p>` : ''}${t.sonrakiAdim ? `<p class="kson">→ ${esc(t.sonrakiAdim)}${t.hatirlat ? ' · ' + esc(String(t.hatirlat).slice(0, 10)) : ''}</p>` : ''}</div>`).join('') : '<p class="not">Henüz not yok.</p>'}</section>`;
+  <section class="kart"><h2>Görüşme geçmişi</h2>${T.length ? T.map(t => `<div class="kgecmis"><div class="sb"><b>${esc(t.kategori || 'Not')}</b><small>${esc(TRT(String(t.tarih || '').slice(0, 16)))}</small></div>${t.detay ? `<p>${esc(t.detay)}</p>` : ''}${t.sonrakiAdim ? `<p class="kson">→ ${esc(t.sonrakiAdim)}${t.hatirlat ? ' · ' + esc(String(t.hatirlat).slice(0, 10)) : ''}</p>` : ''}</div>`).join('') : '<p class="not">Henüz not yok.</p>'}</section>`;
 }
 function vKisiYeni() {
   return `<div class="kgeri"><button class="link" data-kkapat="1">‹ Kişiler</button></div>

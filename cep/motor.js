@@ -13,6 +13,26 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 /* Fiyatlar her yerde 1.000.000 TL biçiminde (Umut 15.12): sayı olarak okunamayan metin olduğu gibi kalır. */
 const TLF = v => { if (v == null || v === '') return ''; const s = String(v).trim(), m = s.replace(/\s*(TL|₺)\s*$/i, '').replace(/^₺\s*/, '').trim(); if (!/^[\d.,\s]+$/.test(m)) return s; const n = Number(m.replace(/,\d{1,2}$/, '').replace(/[^\d]/g, '')); return n ? n.toLocaleString('tr-TR') + ' TL' : s; };
 const $ = s => document.querySelector(s);
+/* Türkçe tarih (Umut 15.12): 2026-06-07 → 07.06.2026, saat varsa 07.06.2026 14:30 */
+const TRT = v => String(v == null ? '' : v).replace(/\b(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?\b/g, (m, y, a, g, s, d) => { if (s && /Z|[+-]\d{2}:?\d{2}$/.test(m)) { const t = new Date(m); if (!isNaN(t)) { const x = new Date(t.getTime() + 3 * 3600e3).toISOString(); [y, a, g, s, d] = [x.slice(0, 4), x.slice(5, 7), x.slice(8, 10), x.slice(11, 13), x.slice(14, 16)]; } } return `${g}.${a}.${y}${s ? ` ${s}:${d}` : ''}`; });
+/* Ekran güvenlik ağı (Umut 15.12 "1.000.000 TL formatı uygulamanın her yerinde"): ekrana düşen her metinde
+   "150000 TL" / "₺150000" → 150.000 TL, 2026-06-07 → 07.06.2026. Kutular, kod ve data-ham işaretli alanlar dokunulmaz. */
+const RAKAM_RE = /(₺\s*)?\b(\d{4,}(?:,\d{1,2})?)(\s*(?:TL|₺)\b|\s*₺)?/g, TARIH_RE = /\d{4}-\d{2}-\d{2}/;
+function rakamDuzenMetin(t) {
+  let y = TARIH_RE.test(t) ? TRT(t) : t;
+  if (/TL|₺/.test(y)) y = y.replace(RAKAM_RE, (m, on, n, son) => (on || son) ? TLF(n) : m);
+  return y;
+}
+function rakamDuzen(kok) {
+  if (!kok) return;
+  const w = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT, { acceptNode: n => (!/\d{4}/.test(n.nodeValue) || n.parentNode.closest('script,style,code,pre,textarea,[data-ham],[contenteditable]')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const L = []; while (w.nextNode()) L.push(w.currentNode);
+  L.forEach(n => { const y = rakamDuzenMetin(n.nodeValue); if (y !== n.nodeValue) n.nodeValue = y; });
+}
+let RAKAM_BEK = 0;
+const rakamGozcu = new MutationObserver(() => { if (RAKAM_BEK) return; RAKAM_BEK = requestAnimationFrame(() => { RAKAM_BEK = 0; rakamDuzen(document.body); }); });
+document.addEventListener('DOMContentLoaded', () => { rakamDuzen(document.body); rakamGozcu.observe(document.body, { childList: true, subtree: true, characterData: true }); });
+
 const yerel = ts => new Date(new Date(ts).getTime() + 3 * 3600e3);
 const gunKey = ts => yerel(ts).toISOString().slice(0, 10);
 const haftaKey = ts => { const d = yerel(ts); const g = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - g); return d.toISOString().slice(0, 10); };
