@@ -117,6 +117,7 @@ function eksikler(o) {
   const e = o.kota.filter(q => !q.ok).map(q => `${q.h - q.v} ${EK[q.id]}`);
   return e;
 }
+const BT_T0 = Date.now();
 function vBugun(k) {
   const wk = BU(), o = ozet(k, wk), s = sonuc(wk);
   const tamam = o.kota.filter(q => q.ok).length;
@@ -129,10 +130,12 @@ function vBugun(k) {
   /* Bu haftaki kayıtlar skorbord gibi kayan şerit (Umut 15.12 "skorbord gibi kaysa, hareket olur") */
   const tumK = [...o.r].reverse().slice(0, 24);
   const kEt = x => PUAN[x.t] ? '+' + PUAN[x.t] : x.t === 'yetki' ? 'Portföy' : (x.t === 'kapanis' || x.t === 'kapora_iste' || x.t === 'kira_masasi') ? 'İşlem' : 'kota';
-  const kParca = tumK.map(x => `<span class="btoge${PUAN[x.t] ? ' puan' : ''}"><b>${esc(AD[x.t])}</b><em>${kEt(x)}</em><small>${saatYaz(x.ts)}</small></span>`).join('<i class="btay" aria-hidden="true">◆</i>');
+  const kParca = tumK.map(x => `<span class="btoge${PUAN[x.t] ? ' puan' : ''}"><b>${esc(AD[x.t])}</b><em>${kEt(x)}</em><small>${saatYaz(x.ts)}</small></span><i class="btay" aria-hidden="true">◆</i>`).join('');
+  /* akıcı ve kesintisiz: iki eş yarım, ekran yenilense de şerit kaldığı yerden devam eder (ortak başlangıç saatine göre gecikme) */
+  const btSure = Math.max(20, tumK.length * 4), btGec = -(((Date.now() - BT_T0) / 1000) % btSure).toFixed(2);
   const kayitKart = `<section class="kart bticker" aria-label="Bu haftaki kayıtların">
     <div class="btbas"><span class="btcanli"><i></i>CANLI</span><b>Bu haftaki kayıtların</b><span class="btsay">${o.r.length} kayıt · <b>${o.uretim}</b> puan</span></div>
-    ${tumK.length ? `<div class="btserit"><div class="btiz" style="--sure:${Math.max(18, tumK.length * 4)}s">${kParca}<i class="btay" aria-hidden="true">◆</i><span aria-hidden="true" class="btkopya">${kParca}<i class="btay">◆</i></span></div></div>` : '<p class="btbos">Bu hafta henüz kayıt yok. İlk kaydınla şerit hareketlenir.</p>'}
+    ${tumK.length ? `<div class="btserit"><div class="btiz" style="animation-duration:${btSure}s;animation-delay:${btGec}s"><div class="btyarim">${kParca}</div><div class="btyarim" aria-hidden="true">${kParca}</div></div></div>` : '<p class="btbos">Bu hafta henüz kayıt yok. İlk kaydınla şerit hareketlenir.</p>'}
   </section>`;
   const firsat = ['bugunVitrinKart', 'bugunGbKart', 'bugunAliciUyari', 'bugunFsboDusus', 'bugunFsboUygun', 'bugunOrtakKart', 'bugunYetkiUzat', 'bugunKiraKart', 'bugunOzelGunKart', 'bugunRefKart'].map(f).filter(Boolean);
   const ozetK = [f('bugunHaftaKart'), f('bugunPortfoyKart')].filter(Boolean);
