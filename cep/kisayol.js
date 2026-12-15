@@ -244,6 +244,11 @@ document.addEventListener('keydown', e => {
 });
 /* tıklama: kabuk.js dinleyicisinden ÖNCE çalışır (bu dosya önce yüklenir) */
 document.addEventListener('click', e => {
+  /* logo → ana sayfa: ekrandaki formda kaydedilmemiş bilgi varsa önce sorulur */
+  if (e.target.closest('[data-anasayfa]')) {
+    const dolu = [...document.querySelectorAll('#uyg form input:not([type=hidden]):not([type=checkbox]):not([type=radio]),#uyg form textarea')].some(i => i.type === 'file' ? i.files && i.files.length : String(i.value || '').trim());
+    if (dolu && !confirm('Kaydedilmemiş bilgi var. Ana sayfaya dönülsün mü?')) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  }
   const m = document.getElementById('hzSec');
   if (m && (e.target === m || e.target.closest('[data-hzsecbit]'))) { m.remove(); e.stopImmediatePropagation(); return; }
   const s = e.target.closest('[data-hzsec]'); if (s) { e.stopImmediatePropagation(); hzSecTik(s.dataset.hzsec); return; }
