@@ -105,46 +105,50 @@ function vBugun(k) {
   const uOran = Math.min(100, Math.round(o.uretim / ESIK * 100));
   const kayit = [...o.r].reverse().slice(0, 8);
   const bekleyen = S.kayitlar.filter(x => x.k === k && x.durum === 'bekliyor');
+  const f = n => typeof window[n] === 'function' ? window[n]() || '' : '';
+  const kayitKart = `<section class="kart"><h2>Bu haftaki kayıtların</h2>
+    ${kayit.length ? kayit.map(x => `<div class="satir"><div><b>${esc(AD[x.t])}</b><small>${saatYaz(x.ts)}${x.mulk ? ' · ' + esc(x.mulk) : ''}</small></div><span class="pill">${PUAN[x.t] ? '+' + PUAN[x.t] : x.t === 'yetki' ? 'Portföy' : (x.t === 'kapanis' || x.t === 'kapora_iste' || x.t === 'kira_masasi') ? 'İşlem' : 'kota'}</span></div>`).join('') : '<p class="not">Bu hafta henüz kayıt yok.</p>'}
+  </section>`;
+  const firsat = ['bugunVitrinKart', 'bugunGbKart', 'bugunAliciUyari', 'bugunFsboDusus', 'bugunFsboUygun', 'bugunOrtakKart', 'bugunYetkiUzat', 'bugunKiraKart', 'bugunOzelGunKart', 'bugunRefKart'].map(f).filter(Boolean);
+  const ozetK = [f('bugunHaftaKart'), f('bugunPortfoyKart'), kayitKart].filter(Boolean);
+  const basliklar = L => [...new Set(L.map(h => { const m = /<h2>([^<]*)/.exec(h); return m ? m[1].replace(/\$\{.*?\}/g, '').trim() : ''; }).filter(Boolean))];
+  const grup = (id, ad, ikon, L, alt) => L.length ? `<details class="bgrup" data-bgrup="${id}"${bgAcik(id) ? ' open' : ''}><summary><span class="bgik">${ikon}</span><span class="f"><b>${ad} <em>${L.length}</em></b><small>${esc(alt || basliklar(L).slice(0, 3).join(' · '))}</small></span><i class="bgok" aria-hidden="true"></i></summary><div class="bgic">${L.join('')}</div></details>` : '';
+  const yarisMini = (ad, deger, alt, kat) => `<button class="bymini" data-git="yaris" data-ysek2="${kat}"><span>${ad}</span><b>${deger}</b><em>${alt}</em></button>`;
   return `
   <header class="ust"><div class="kim">${FOTO(k, KISI[k], "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası</div><h1>Merhaba, ${esc(KISA(k))}</h1></div></div></header>
-  ${typeof kyBugunKart === 'function' ? kyBugunKart() : ''}
-  ${typeof bugunDuyuruKart === 'function' ? bugunDuyuruKart() : ''}
-  <section class="kart koyu">
-    <div class="sb"><h2>Havuz hakkı için disiplin kotası</h2><b class="num">${tamam}/5</b></div>
-    <p class="aciklama">${e.length ? 'Hakkını korumak için eksik: ' + esc(e.join(', ')) + '.' : 'Ortak kota tamam. Kategori kotanı da tamamlarsan havuz hakkı senin.'}</p>
-    <div class="halkalar">${o.kota.map(q => halka(q, true)).join('')}</div>
-  </section>
-  ${typeof bugunPlanKart === 'function' ? bugunPlanKart() : ''}
-  ${typeof bugunVitrinKart === 'function' ? bugunVitrinKart() : ''}
-  ${typeof bugunGbKart === 'function' ? bugunGbKart() : ''}
-  ${typeof bugunAliciUyari === 'function' ? bugunAliciUyari() : ''}
-  ${typeof bugunFsboDusus === 'function' ? bugunFsboDusus() : ''}
-  ${typeof bugunFsboUygun === 'function' ? bugunFsboUygun() : ''}
-  ${typeof bugunHaftaKart === 'function' ? bugunHaftaKart() : ''}
-  ${typeof bugunOrtakKart === 'function' ? bugunOrtakKart() : ''}
-  ${typeof bugunIslemKart === 'function' ? bugunIslemKart() : ''}
-  ${typeof bugunYetkiUzat === 'function' ? bugunYetkiUzat() : ''}
-  ${typeof bugunKiraKart === 'function' ? bugunKiraKart() : ''}
-  ${typeof bugunTakvimKart === 'function' ? bugunTakvimKart() : ''}
-  ${typeof bugunOzelGunKart === 'function' ? bugunOzelGunKart() : ''}
-  ${typeof bugunRefKart === 'function' ? bugunRefKart() : ''}
-  ${typeof bugunKisiKart === 'function' ? bugunKisiKart() : ''}
-  ${typeof bugunPortfoyKart === 'function' ? bugunPortfoyKart() : ''}
-  <section class="kart">
-    <div class="sb"><h2>Bu haftaki yarışım</h2><button class="link" data-git="yaris">Sıralama</button></div>
-    <div class="sb kucuk"><b>Üretim</b><span><b class="num">${o.uretim}</b> / ${ESIK} eşik · ${sira('Uretim')}</span></div>
-    <div class="bar"><i style="width:${uOran}%"></i></div>
-    <div class="not">${o.uretim >= ESIK ? 'Eşiği geçtin, şampiyonluk yarışındasın.' : 'Eşiğe ' + (ESIK - o.uretim) + ' puan: ' + Math.ceil((ESIK - o.uretim) / 10) + ' imzalı sunum yeter.'}</div>
-    <div class="ikili">
-      <div class="mini"><span>Portföy</span><b class="num">${o.yetki}</b> yetki<em>${sira('Portfoy')}</em></div>
-      <div class="mini"><span>İşlem</span><b class="num">${sayi(o.kapanis)}</b> kapanış<em>${o.surec} süreç kaydı · ${sira('Islem')}</em></div>
+  ${f('kyBugunKart')}${f('bugunDuyuruKart')}
+  <section class="kart bozet">
+    <div class="bozk">
+      <div class="sb"><h2>Disiplin kotası</h2><b class="num">${tamam}/5</b></div>
+      <div class="halkalar">${o.kota.map(q => halka(q, true)).join('')}</div>
+      <p class="aciklama">${e.length ? 'Havuz hakkı için eksik: ' + esc(e.join(', ')) + '.' : 'Ortak kota tamam. Kategori kotanı da tamamlarsan havuz hakkı senin.'}</p>
+    </div>
+    <div class="bozy">
+      <div class="sb"><h2>Yarıştaki yerin</h2><button class="link" data-git="yaris">Sıralama ›</button></div>
+      <div class="byar">
+        ${yarisMini('Üretim', `${o.uretim}<small>/${ESIK}</small>`, sira('Uretim'), 'Uretim')}
+        ${yarisMini('Portföy', `${o.yetki}<small> yetki</small>`, sira('Portfoy'), 'Portfoy')}
+        ${yarisMini('İşlem', `${sayi(o.kapanis)}<small> kapanış</small>`, sira('Islem'), 'Islem')}
+      </div>
+      <div class="bar"><i style="width:${uOran}%"></i></div>
+      <p class="not">${o.uretim >= ESIK ? 'Üretim eşiğini geçtin, şampiyonluk yarışındasın.' : 'Üretim eşiğine ' + (ESIK - o.uretim) + ' puan: ' + Math.ceil((ESIK - o.uretim) / 10) + ' imzalı sunum yeter.'}</p>
     </div>
   </section>
-  ${bekleyen.length ? `<section class="kart uyari"><h2>Kontrol bekleyen ${bekleyen.length} kayıt</h2><p class="not">Belge kontrolü bitince puanın yazılır. ${bekleyen.map(x => esc(AD[x.t])).join(', ')}</p></section>` : ''}
-  <section class="kart"><h2>Bu haftaki kayıtların</h2>
-    ${kayit.length ? kayit.map(x => `<div class="satir"><div><b>${esc(AD[x.t])}</b><small>${saatYaz(x.ts)}${x.mulk ? ' · ' + esc(x.mulk) : ''}${x.eski ? '' : ''}</small></div><span class="pill">${PUAN[x.t] ? '+' + PUAN[x.t] : x.t === 'yetki' ? 'Portföy' : (x.t === 'kapanis' || x.t === 'kapora_iste' || x.t === 'kira_masasi') ? 'İşlem' : 'kota'}</span></div>`).join('') : '<p class="not">Bu hafta henüz kayıt yok.</p>'}
-  </section>`;
+  <div class="bkol bsol">
+    <h3 class="bbas">Bugün yapılacaklar</h3>
+    ${f('bugunPlanKart')}${f('bugunTakvimKart')}${f('bugunKisiKart')}
+    ${bekleyen.length ? `<section class="kart uyari"><h2>Kontrol bekleyen ${bekleyen.length} kayıt</h2><p class="not">Belge kontrolü bitince puanın yazılır. ${bekleyen.map(x => esc(AD[x.t])).join(', ')}</p></section>` : ''}
+    ${f('bugunIslemKart')}
+  </div>
+  <div class="bkol bsag">
+    ${grup('firsat', 'Fırsatlar ve uyarılar', '🔔', firsat)}
+    ${grup('ozet', 'Haftam ve portföyüm', '📊', ozetK, 'Haftalık özet · Portföyüm · Bu haftaki kayıtlar')}
+  </div>`;
 }
+/* Bugün ekranındaki açılır başlıklar: telefonda kapalı, bilgisayarda açık başlar; kişinin seçimi hatırlanır */
+const BG_ACIK = {};
+function bgAcik(id) { return id in BG_ACIK ? BG_ACIK[id] : window.innerWidth >= 1100; }
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.bgrup')) BG_ACIK[d.dataset.bgrup] = d.open; }, true);
 function vYaris(k) {
   const wk = BU(), s = sonuc(wk), kat = S.ysekme;
   const L = s.L[kat], i = L.findIndex(o => o.k === k);
