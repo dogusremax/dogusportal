@@ -17,7 +17,8 @@
   }
   function uygun(el) {
     if (!el || el.tagName !== 'INPUT' || el.readOnly && !el.dataset.tl) return false;
-    if (el.dataset.tl === '0' || el.classList.contains('para')) return false;   // .para: sayfa kendi biçimliyor (hesaplama.html) if (el.dataset.tl != null) return true;
+    if (el.dataset.tl === '0' || el.classList.contains('para')) return false;   // .para: sayfa kendi biçimliyor (hesaplama.html)
+    if (el.dataset.tl != null) return true;
     var ty = (el.getAttribute('type') || 'text').toLowerCase(); if (ty !== 'text' && ty !== 'number' && ty !== 'tel') return false;
     if (ty === 'tel' && !/numeric|decimal/.test(el.inputMode || '')) return false;
     var t = etiket(el).slice(0, 300); if (HAYIR.test(t.replace(/\(TL\)/g, ''))) return false;
