@@ -109,7 +109,7 @@ function bugunTakvimKart() {
   const b = L.filter(r => r.tarih === bugun), y = L.filter(r => r.tarih === yarin);
   const nasil = (TK.liste || []).filter(r => r.tarih < bugun && r.kisiId && !r.bitti);
   return `<section class="kart"><div class="sb"><h2>Takvimim</h2><button class="link" data-git="takvimim">Tümü</button></div>
-    ${TK.form ? tkForm() : tkSoyleBtn()}
+    ${TK.form && S.sekme === "takvimim" ? tkForm() : ""}
     ${nasil.length ? `<h3 class="tkgun">Nasıl geçti? Not düş</h3>${nasil.map(tkSatir).join('')}` : ''}
     ${b.length ? `<h3 class="tkgun">Bugün</h3>${tkRota(bugun)}${b.map(tkSatir).join('')}` : ''}${y.length ? `<h3 class="tkgun">Yarın</h3>${y.map(tkSatir).join('')}` : ''}
     ${!L.length && !nasil.length && TK.liste && !TK.form ? '<p class="not">Bugün ve yarın için randevun yok.</p>' : ''}
