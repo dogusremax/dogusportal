@@ -1573,3 +1573,28 @@ body[data-ekran=fin] .ikincil:hover{background:#F2F5FB;border-color:#CFD6E4}
   .trmetin{font-size:14.5px}
   .trvaris{font-size:13px;top:38px}
 }
+/* Haftanın uçuşu (ucak.js, önizleme) */
+.ucsahne{position:relative;height:130px;margin-top:10px}
+.uciz{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ucizc{animation:uciz 1.4s ease-out both}
+@keyframes uciz{from{opacity:0}}
+.ucpist{position:absolute;top:calc(82% - 1px);width:9%;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 10px);opacity:.7}
+.ucpist.bas{left:0}.ucpist.son{right:0}
+.tren.vardi .ucpist.son{background:repeating-linear-gradient(90deg,#4ADE80 0 6px,transparent 6px 10px);opacity:1}
+.ucuc{position:absolute;width:64px;transform:translate(-50%,-55%) rotate(var(--egim));animation:ucsalla 2.4s ease-in-out infinite alternate,ucgir 1.6s cubic-bezier(.2,.8,.2,1) both}
+.ucuc .ucsil{display:block;width:100%;height:auto}
+@keyframes ucsalla{to{margin-top:-3px}}
+@keyframes ucgir{from{opacity:0;left:4%;top:82%}}
+.tren.vardi .ucuc,.tren.bitti .ucuc{transform:translate(-90%,-78%);animation:ucgir 1.8s cubic-bezier(.2,.8,.2,1) both}
+.tren.vardi .ucuc{animation:ucin 1.8s cubic-bezier(.3,.6,.2,1) both}
+@keyframes ucin{0%{left:50%;top:18%;transform:translate(-50%,-55%) rotate(8deg)}100%{transform:translate(-90%,-78%) rotate(0)}}
+.ucdurak{position:static;margin:4px 0 0;padding:0 1%}
+.uclej{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.uclej button{flex-direction:column;align-items:stretch;gap:5px;border-radius:12px;padding:7px 8px;font-size:11px}
+.ucl{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
+.ucbar{display:block;height:4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.ucbar i{display:block;height:100%;border-radius:3px;animation:ucbar 1.2s .2s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+@keyframes ucbar{from{transform:scaleX(0)}}
+.tren.sabit .ucizc,.tren.sabit .ucuc,.tren.sabit .ucbar i{animation:none}
+@media (max-width:1099px){.uclej{grid-template-columns:repeat(3,minmax(0,1fr))}.ucuc{width:52px}}
+@media (min-width:1100px){.ucsahne{height:170px}.ucuc{width:84px}.uclej button{font-size:12.5px;padding:8px 12px}}

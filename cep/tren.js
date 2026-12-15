@@ -38,6 +38,7 @@ function trenKonfeti(n) {
 
 function bugunTrenKart(k) {
   if (typeof S === 'undefined' || !k) return '';
+  if (/[?&]ucak=1/.test(location.search) && typeof bugunUcakKart === 'function') return bugunUcakKart(k);   // önizleme: uçak görünümü
   const wk = BU(), o = ozet(k, wk);
   const gun = (yerel(simdi()).getUTCDay() + 6) % 7;   // 0 Pzt … 5 Cmt, 6 Paz
   const topH = o.kota.reduce((a, q) => a + q.h, 0), topV = o.kota.reduce((a, q) => a + Math.min(q.v, q.h), 0);
