@@ -36,13 +36,21 @@ function muSozOlaylar() {
   });
   return L.sort((a, b) => a.gun - b.gun);
 }
+
+/* Kompakt kişi simgeleri (Umut 15.12 "listenin sağ sonuna arama logo whatsapp logo", "üstlerinde alıcı satıcı yazabilir") */
+const MU_ARA_SVG = '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>', MU_WA_SVG = '<svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.3 5 5l1.2-1.2 1.8.8-.4 1.6c-3.5.6-8-3.6-7.6-7.4l1.6-.4.8 1.8z"/></svg>';
+function muIkon(rol, tel, waAttr) {
+  if (!tel) return '';
+  const wa = waAttr ? `<button type="button" class="kik wa" ${waAttr} aria-label="${esc(rol)} WhatsApp">${MU_WA_SVG}</button>` : `<a class="kik wa" href="${telWa(tel)}" target="_blank" rel="noopener" aria-label="${esc(rol)} WhatsApp">${MU_WA_SVG}</a>`;
+  return `<span class="muik"><small>${esc(rol)}</small><span><a class="kik" href="${telAra(tel)}" aria-label="${esc(rol)} ara">${MU_ARA_SVG}</a>${wa}</span></span>`;
+}
 function muSozSatir(o) {
   const k = o.k, yakin = o.gun <= 70, gecti = o.gun < 0;
   const ne = o.tur === 'tahliye' ? '🚪 Tahliye taahhüdü' : `🔑 Kira yenileme · ${o.y.yil}. yıl`;
   const ne2 = gecti ? `${-o.gun} gün geçti` : o.gun === 0 ? 'bugün' : `${o.gun} gün kaldı`;
-  return `<div class="krsatir"><div class="f"><b>${esc(pfKisaAdres(k.adres))}</b><small>Kiracı ${esc(k.kiraci || '-')} · Ev sahibi ${esc(k.sahip || '-')}</small>
+  return `<div class="krsatir musatir"><div class="f"><b>${esc(pfKisaAdres(k.adres))}</b><small>Kiracı ${esc(k.kiraci || '-')} · Ev sahibi ${esc(k.sahip || '-')}</small>
     <span class="krtarih" style="${yakin ? '' : 'color:#5F6676'}">${ne} · ${esc(muGunYil(o.tarih))} · ${ne2}</span></div>
-    <div class="fdbtn">${k.kiraciTel && o.tur === 'yenileme' ? `<button class="ana" type="button" data-mukr="${esc(k.id)}|kiraci">Kiracıya mesaj</button>` : ''}${k.sahipTel ? `<button class="ana ikincil" type="button" data-mukr="${esc(k.id)}|sahip">Ev sahibine mesaj</button>` : ''}</div></div>`;
+    <div class="muikler">${muIkon('Kiracı', k.kiraciTel, o.tur === 'yenileme' ? `data-mukr="${esc(k.id)}|kiraci"` : '')}${muIkon('Ev sahibi', k.sahipTel, `data-mukr="${esc(k.id)}|sahip"`)}</div></div>`;
 }
 function muSoz() {
   if (!KR.oranlar && typeof krOranYukle === 'function') krOranYukle();
@@ -65,8 +73,8 @@ function muKap() {
   muYukle();
   if (!MU.liste) return MU.hata ? `<section class="kart"><p class="mesaj hata">${esc(MU.hata)}</p></section>` : '<section class="kart"><div class="iskelet"><i></i><i></i></div></section>';
   if (!MU.liste.length) return '<section class="kart"><p class="not">Kapanış formunda sana ait kapanış yok.</p></section>';
-  return MU.liste.map(x => { const kir = muKiralik(x); return `<section class="kart"><div class="sb"><h2>${esc(pfKisaAdres(x.adres) || 'Adres yok')}</h2><small class="not">${esc(x.tur || '')} · ${esc(muGunYil(x.tarih))}</small></div>
-    ${muKisiSatir(x.sahip, x.sahipTel, kir ? 'Ev sahibi' : 'Mülk sahibi')}${muKisiSatir(x.alici, x.aliciTel, kir ? 'Kiracı' : 'Alıcı')}</section>`; }).join('');
+  return `<section class="kart"><div class="sb"><h2>Kapanışlarım</h2><b class="num">${MU.liste.length}</b></div>${MU.liste.map(x => { const kir = muKiralik(x); return `<div class="krsatir musatir"><div class="f"><b>${esc(pfKisaAdres(x.adres) || 'Adres yok')}</b><small>${esc([kir ? 'Ev sahibi ' + (x.sahip || '-') : 'Satıcı ' + (x.sahip || '-'), (kir ? 'Kiracı ' : 'Alıcı ') + (x.alici || '-')].join(' · '))}</small><span class="krtarih" style="color:#5F6676">${esc(x.tur || '')} · ${esc(muGunYil(x.tarih))}</span></div>
+    <div class="muikler">${muIkon(kir ? 'Ev sahibi' : 'Satıcı', x.sahipTel)}${muIkon(kir ? 'Kiracı' : 'Alıcı', x.aliciTel)}</div></div>`; }).join('')}</section>`;
 }
 
 /* ── Özel gün mesajı */
@@ -110,14 +118,14 @@ function muOzel() {
   const g = muGunSec(), t = muGunTarih(g), L = muKisiler(g), gon = muGonderilen()[muAnahtar(g)] || {}, n = L.filter(k => gon[muTel10(k.tel)]).length;
   return `<div class="kseg" role="tablist" style="flex-wrap:wrap">${MU_GUNLER.map(x => `<button role="tab" data-mugun="${x.id}" aria-selected="${x.id === g.id}">${x.ad}</button>`).join('')}</div>
     <section class="kart"><div class="sb"><h2>${esc(g.ad)}</h2><small class="not">${t ? esc(pfGun(t)) + (muKalan(t) > 0 ? ' · ' + muKalan(t) + ' gün kaldı' : muKalan(t) === 0 ? ' · bugün' : '') : g.id === 'yildonumu' ? 'önümüzdeki 30 gün' : ''}</small></div>
-      <p class="not">Mesajı istediğin gibi düzelt; <b>{ad}</b> her kişinin adıyla değişir. Her kişide "Gönder"e dokununca WhatsApp o kişiye bu metinle açılır.</p>
+      <p class="not">Mesajı istediğin gibi düzelt; <b>{ad}</b> her kişinin adıyla değişir. Her kişide WhatsApp simgesine dokununca WhatsApp o kişiye bu metinle açılır.</p>
       <textarea id="muMetin" class="hmmetin" rows="5">${esc(muMetinSablon(g))}</textarea>
       ${g.id !== 'yildonumu' ? `<div class="seg" style="margin-top:10px">${[['hepsi', 'Hepsi'], ['kapanis', 'Kapanış'], ['takip', 'Müşteri Takip']].map(([id, ad]) => `<button type="button" data-mukaynak="${id}" aria-selected="${MU.kaynak === id}">${ad}</button>`).join('')}</div>` : ''}
     </section>
     <section class="kart"><div class="sb"><h2>Kime</h2><b class="num">${n}/${L.length}</b></div>
       ${!MU.liste || !K.liste ? '<p class="not">Liste yükleniyor…</p>' : ''}
       ${L.length ? L.map(k => { const tt = muTel10(k.tel), ok = gon[tt]; return `<div class="ksatir"><div class="kbil"><span class="kav">${ok ? '✓' : esc(String(k.ad || '?').trim().charAt(0).toLocaleUpperCase('tr'))}</span><span class="f"><b>${esc(k.ad || 'İsimsiz')}</b><small>${esc(k.kaynak)}${ok ? ' · gönderildi' : ''}</small></span></div>
-        <a class="ana${ok ? ' ikincil' : ''}" style="padding:8px 14px;min-height:0" href="${esc(hmWa(k.tel, muMetin(g, k)))}" target="_blank" rel="noopener" data-mugon="${tt}">${ok ? 'Tekrar' : 'Gönder'}</a></div>`; }).join('')
+        <span class="muik"><small>${ok ? 'Gönderildi' : 'Mesaj'}</small><span><a class="kik" href="${telAra(k.tel)}" aria-label="Ara">${MU_ARA_SVG}</a><a class="kik wa" href="${esc(hmWa(k.tel, muMetin(g, k)))}" target="_blank" rel="noopener" data-mugon="${tt}" aria-label="WhatsApp'tan gönder">${MU_WA_SVG}</a></span></span></div>`; }).join('')
         : MU.liste && K.liste ? `<p class="not">${g.id === 'yildonumu' ? 'Önümüzdeki 30 günde ev yıl dönümü olan alıcın yok.' : 'Telefonu kayıtlı müşteri yok.'}</p>` : ''}
     </section>`;
 }
