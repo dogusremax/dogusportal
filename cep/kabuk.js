@@ -279,6 +279,7 @@ function ciz() {
   else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, notal: vNotAl, evrak: vEvrak, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
   else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, notal: vNotAl, evrak: vEvrak, uyg: vUyg }[S.sekme] || vBugun)(O.id);
   geriSus(kok);
+  if (typeof araSus === 'function') araSus(kok);   // Umut 15.12: Bugün'de sol üstte genel arama (ara.js)
   /* Umut 15.12 "logoya basınca ana sayfaya dönsün": başlıktaki Doğuş logosu düğme */
   kok.querySelectorAll('header.ust').forEach(h => { if (!h.querySelector('.ustlogo')) h.insertAdjacentHTML('beforeend', '<button type="button" class="ustlogo" data-git="bugun" data-anasayfa="1" aria-label="Ana sayfaya dön" title="Ana sayfa"></button>'); h.classList.add('logolu'); });
   const sf = $('#soyleFab'); if (sf) sf.hidden = !!(O.isAdmin || S.goz || (S.sekme === 'takvimim' && typeof TK !== 'undefined' && TK.form) || S.sekme === 'notal');
@@ -288,8 +289,8 @@ function ciz() {
   const yeni = S.talepler.filter(t => t.k === kim && !t.not).length;
   $('#nav').className = (O.isAdmin && !S.goz) ? 'iki' : '';
   document.body.dataset.ekran = (O.isAdmin && !S.goz && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? 'yonetim' : S.sekme;
-  if (O.isAdmin && !S.goz) { $('#nav').innerHTML = NAVLOGO + [['bugun', 'Yönetim'], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad)).join('') + navGenis(); return; }
-  $('#nav').innerHTML = NAVLOGO + [['bugun', 'Bugün'], ['yaris', 'Yarış'], ['kaydet', 'Kaydet'], ['kisi', 'Kişiler' + (yeni ? ' (' + yeni + ')' : '')], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad, id === 'kaydet')).join('') + navGenis(kim);
+  if (O.isAdmin && !S.goz) { $('#nav').innerHTML = NAVLOGO + (window.NAVARA || '') + [['bugun', 'Yönetim'], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad)).join('') + navGenis(); return; }
+  $('#nav').innerHTML = NAVLOGO + (window.NAVARA || '') + [['bugun', 'Bugün'], ['yaris', 'Yarış'], ['kaydet', 'Kaydet'], ['kisi', 'Kişiler' + (yeni ? ' (' + yeni + ')' : '')], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad, id === 'kaydet')).join('') + navGenis(kim);
 }
 /* --- uygulamayı cep içinde aç --- */
 const CEP_TEMA = true;

@@ -1613,3 +1613,76 @@ body[data-ekran=fin] .ikincil:hover{background:#F2F5FB;border-color:#CFD6E4}
   .evbaslar{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 }
 body[data-ekran=mtak] #uyg>.bvip,body[data-ekran=fin] #uyg>.bvip{position:relative!important;top:auto!important}
+
+/* ===== Genel arama (Umut 15.12 "ana sayfaya bir ara alanı koy sol üst köşeye"): ara.js =====
+   Telefon: Bugün'ün en üstünde cam görünümlü alan; bilgisayar: yan menüde logonun altında. Sonuç paneli koyu lacivert. */
+.arabant{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:14px 0 -8px;padding:0 14px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:700 15px Manrope,Inter,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 6px 18px rgba(7,26,69,.18)}
+.arabant svg,.navara svg,.argir>svg,.arcip svg,.arbos .arik svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.arabant small{margin-left:auto;font:500 12.5px Manrope,Inter,sans-serif;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arabant:active{transform:scale(.99);background:rgba(255,255,255,.2)}
+@media (max-width:1099px){.arabant+header.ust{padding-top:18px}}
+#nav .navara{display:none}
+@media (min-width:1100px){
+  .arabant{display:none}
+  #nav .navara{display:flex;order:-3;flex:none;align-items:center;gap:10px;min-height:44px;margin:0 0 14px;padding:0 10px 0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#C9D5F0;font-weight:600;font-size:14px}
+  #nav .navara:hover{background:rgba(255,255,255,.14);color:#fff}
+  #nav .navara svg{width:18px!important;height:18px!important;stroke-width:2.2}
+  #nav .navara kbd{margin-left:auto;font:700 10.5px Manrope,Inter,sans-serif;color:#9FB0D6;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:2px 6px}
+}
+#araPanel{position:fixed;inset:0;z-index:10000;visibility:hidden;pointer-events:none}
+#araPanel.acik{visibility:visible;pointer-events:auto}
+body.arada{overflow:hidden}
+.arkap{position:absolute;inset:0;background:rgba(7,26,69,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .18s}
+#araPanel.acik .arkap{opacity:1}
+.arkutu{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#0F3A92 0%,#0A2A6B 55%,#071A45 100%);color:#fff;font-family:Manrope,Inter,sans-serif;padding-top:env(safe-area-inset-top);transform:translateY(12px);opacity:0;transition:transform .2s ease-out,opacity .18s}
+#araPanel.acik .arkutu{transform:none;opacity:1}
+.arust{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
+.argir{flex:1;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px 0 14px;border-radius:16px;background:#fff;color:#0A2A6B;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.argir input{flex:1;border:0;outline:0;background:none;font:700 16px Manrope,Inter,sans-serif;color:#0F172A;min-height:44px;-webkit-appearance:none;appearance:none}
+.argir input::-webkit-search-cancel-button{display:none}
+.argir input::placeholder{color:#8A94A8;font-weight:600}
+.artemiz{width:34px;height:34px;border:0;border-radius:50%;background:#EEF1F6;color:#5B6475;font:700 20px/1 Inter,sans-serif;cursor:pointer;flex:none}
+.arvaz{border:0;background:none;color:#fff;font:700 15px Manrope,Inter,sans-serif;padding:10px 4px;cursor:pointer}
+.arkbd{display:none}
+#araSonuc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 14px calc(24px + env(safe-area-inset-bottom))}
+.argrup{margin-top:14px}
+.arbas{display:flex;align-items:center;gap:8px;padding:0 4px 8px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9FB0D6}
+.arbas em{font-style:normal;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:1px 7px;letter-spacing:0}
+.arsil{margin-left:auto;border:0;background:none;color:#9FB0D6;font:700 12px Manrope,Inter,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}
+.arsat{display:flex;align-items:center;gap:6px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:6px;transition:background .12s}
+.arbtn{flex:1;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border:0;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.arbtn .f{display:flex;flex-direction:column;gap:1px;flex:1}
+.arbtn b{font-size:15px;font-weight:700;line-height:1.3;color:#fff}
+.arbtn small{font-size:12.5px;color:#B4C3E6;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.arbtn mark{background:none;color:#8FC1FF;font-weight:800}
+.arbtn small mark{color:#D7E7FF}
+.arbtn .av{width:38px;height:38px;flex:none}
+.arik{width:38px;height:38px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2F6BE8,#1546B8);color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.arik svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.arik.kisi{background:linear-gradient(135deg,#E8283E,#B30E26)}.arik.pf{background:linear-gradient(135deg,#1F9D6B,#13704B)}.arik.tk{background:linear-gradient(135deg,#F59E0B,#C26A05)}
+.arik.not{background:linear-gradient(135deg,#7C5CE0,#5638B8)}.arik.ev{background:linear-gradient(135deg,#0EA5C6,#0A7590)}.arik.mu{background:linear-gradient(135deg,#E8283E,#B30E26)}.arik.yar{background:rgba(255,255,255,.16);box-shadow:none}
+.artel{width:40px;height:40px;margin-right:8px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#fff}
+.artel svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.artum{width:100%;min-height:40px;border:1px dashed rgba(255,255,255,.22);border-radius:12px;background:none;color:#C9D5F0;font:700 13px Manrope,Inter,sans-serif;cursor:pointer}
+.arcip{display:flex;flex-wrap:wrap;gap:8px}
+.arcip button{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 14px 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:600 14px Manrope,Inter,sans-serif;cursor:pointer}
+.arcip svg{width:15px;height:15px;color:#9FB0D6}
+.aruyg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.aruyg button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;font:600 12px/1.25 Manrope,Inter,sans-serif;text-align:center;cursor:pointer;padding:4px 0}
+.aruyg .arik{width:50px;height:50px;border-radius:16px}.aruyg .arik svg{width:24px;height:24px}
+.aripucu{margin:22px 4px 0;font-size:13px;line-height:1.5;color:#9FB0D6}
+.arbos{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:48px 20px;color:#C9D5F0}
+.arbos .arik{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.1);box-shadow:none;margin-bottom:6px}
+.arbos b{color:#fff;font-size:16px}.arbos small{font-size:13px}
+@media (min-width:700px){
+  .arkutu{inset:10vh auto auto 50%;width:min(680px,calc(100vw - 48px));max-height:76vh;transform:translate(-50%,12px);border-radius:24px;box-shadow:0 30px 80px rgba(7,26,69,.5);padding-top:0}
+  #araPanel.acik .arkutu{transform:translate(-50%,0)}
+  .arust{padding:16px 16px 6px}
+  .arvaz{display:none}
+  .arkbd{display:block;font:700 11px Manrope,Inter,sans-serif;color:#9FB0D6;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px 7px}
+  #araSonuc{padding:4px 16px 18px}
+  .arsat.sec{background:rgba(255,255,255,.14);box-shadow:inset 3px 0 0 var(--kir)}
+  .arbtn:hover{background:rgba(255,255,255,.05);border-radius:14px}
+}
+@media (min-width:1100px){.arkutu{left:calc(50% + var(--yan) / 2)}}
+@media (prefers-reduced-motion:reduce){.arkutu,.arkap{transition:none}}
