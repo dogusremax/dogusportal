@@ -7,6 +7,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Doğuş Posta</title>
 <link rel="apple-touch-icon" href="assets/app-ikon-180.png">
+<!-- Hız: Apps Script sunucusuna (ve yönlendirdiği adrese) bağlantı sayfa yüklenirken açılsın -->
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#0b0f2a;--kart:#111738;--kart2:#161c44;--cizgi:rgba(255,255,255,.08);--soluk:rgba(255,255,255,.55);--red:#DC1C2E;--coral:#FB5160}
@@ -335,6 +338,9 @@ let AKTIF = depo('posta_aktif') || '';   // açık posta kutusu: '' = kendi kutu
 // Bildirimden açılış: posta.html?m=<id>&hesap=<kutu> → o kutuya geçip postayı açar
 const URLP = new URLSearchParams(location.search);
 let ACILACAK = URLP.get('m') || '';
+// Bildirim linki konu/gönderen/özeti de taşır (Eposta.js): yeni posta listede yokken başlık sunucu beklenmeden görünür
+const BILDIRIM_OZET = ACILACAK && URLP.has('k') ? { id: ACILACAK, konu: URLP.get('k') || '', ozet: URLP.get('o') || '',
+  kimden: { ad: URLP.get('f') || '', adres: URLP.get('fa') || '' }, tarih: Number(URLP.get('t')) || Date.now() } : null;
 if (URLP.has('m') && OTURUM) { const h = URLP.get('hesap') || ''; AKTIF = h === KIM ? '' : h; depo('posta_aktif', AKTIF || null); }
 function onbellekAnahtar() { return 'posta_onbellek_' + KIM + (AKTIF ? '_' + AKTIF : ''); }
 function onbellekOku() { try { ONBELLEK = JSON.parse(depo(onbellekAnahtar()) || '{}') || {}; } catch (e) { ONBELLEK = {}; } }
@@ -700,7 +706,7 @@ document.addEventListener('keydown', e => {
 // ── Okuma ────────────────────────────────────────────────
 async function oku(id) {
   SECILI = id; $('ana').classList.add('oku');
-  const m = MESAJLAR.find(x => x.id === id), okunmamisti = !!(m && m.okunmamis); if (m) m.okunmamis = false; if (okunmamisti) sayiOynat(KLASOR, 0, -1);
+  const m = MESAJLAR.find(x => x.id === id) || (BILDIRIM_OZET && BILDIRIM_OZET.id === id ? BILDIRIM_OZET : null), okunmamisti = !!(m && m.okunmamis); if (m) m.okunmamis = false; if (okunmamisti) sayiOynat(KLASOR, 0, -1);
   ciz();
   const hazir = MSJ.get(id);
   const i = MESAJLAR.findIndex(x => x.id === id);
@@ -719,10 +725,12 @@ async function oku(id) {
     $('govde').srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:18px 20px;font:14px/1.5 Arial,sans-serif;color:#888">' + kac(m.ozet || '') + '<p>Yükleniyor…</p></body></html>';
   } else { $('okumaBos').hidden = false; $('okumaBos').lastChild.textContent = 'Açılıyor…'; $('okumaIc').hidden = true; }
   try {
-    const j = await servis({ islem: 'oku', id });
+    // hizli: metin gömülü görselleri beklemeden gelir, görseller ikinci çağrıyla arkada eklenir
+    const j = await servis({ islem: 'oku', id, hizli: true });
     if (SECILI !== id) return;
     if (!j.ok) { $('okumaIc').hidden = true; $('okumaBos').hidden = false; $('okumaBos').lastChild.textContent = j.error; return; }
     ACIK = j.mesaj; msjSakla(j.mesaj); okumaCiz(); listeSayiTazele();
+    if (j.mesaj.gorselEksik) servis({ islem: 'oku', id, onizle: true }).then(g => { if (g.ok) { msjSakla(g.mesaj); if (ACIK && ACIK.id === id) { ACIK = g.mesaj; okumaCiz(); } } }).catch(() => {});
   } catch (e) { if (SECILI !== id) return; $('okumaIc').hidden = true; $('okumaBos').hidden = false; $('okumaBos').lastChild.textContent = e.message; }
 }
 function listeSayiTazele() { servis({ islem: 'klasorler' }).then(j => j.ok && sayilar(j.klasorler)).catch(() => {}); }
