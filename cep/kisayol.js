@@ -33,7 +33,7 @@ const HZ_KAYDET = [['k:sunum', 'İmzalı sunum', 'sunum'], ['k:fsbo', 'FSBO aram
    müşteri notu, etki, FSBO, sunum; Kapanış, Takvimim, Not Al) */
 const HZ_VARSAYILAN = ['musteri', 'yergoster', 'posta', 'k:fsbo', 'k:etki', 'e:takvimim', 'kapanis', 'notal'];
 const HZ_VARSAYILAN_YON = ['musteri', 'posta', 'talepmasa', 'fsbo', 'finans', 'kapanis', 'duyuru', 'takvim'];
-const HZ_KISA_AD = { musteri: 'Müşteri Takip', posta: 'Posta', matbu: 'Matbu', kapanis: 'Kapanış', yergoster: 'Yer Gösterme', takvim: 'Ofis Takvimi', dtskor: 'Skorbord', skor: 'Canlı Skorbord', talepmasa: 'Talep Masası', duyuru: 'Duyuru Gönder', koc: 'Koç', finans: 'Finans', odeme: 'Kapora İste', kira: 'Kira Masası', hesap: 'Hesaplama', kart: 'Kartım', yorum: 'Yorumlar', karusel: 'Karusel', kibrisburda: 'Kıbrıs Burda' };
+const HZ_KISA_AD = { musteri: 'Müşteri Takip', posta: 'Posta', matbu: 'Matbu', kapanis: 'Kapanış', yergoster: 'Yer Gösterme', takvim: 'Ofis Takvimi', dtskor: 'Skorbord', skor: 'Canlı Skorbord', talepmasa: 'Talep Masası', duyuru: 'Duyuru Gönder', koc: 'Koç', finans: 'Finans', odeme: 'Kapora İste', kira: 'Kira Masası', hesap: 'Hesaplama', kart: 'Kartım', yorum: 'Yorumlar', karusel: 'Karusel', kibrisburda: 'Kıbrıs Burda', kibrisyon: 'Kıbrıs sunumları' };
 
 const hzK = () => window.cepKs;
 const hzO = () => (window.cepOturum ? window.cepOturum() : null);
