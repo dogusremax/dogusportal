@@ -74,10 +74,10 @@ function pfKartTamamla() {
   PF_KART_ISTEK.add(x.anahtar);
   pfApi('cepIlanKart', { anahtar: x.anahtar, url: x.ilan }).then(r => { if (r && r.success && r.ilanKart) { x.ilanKart = r.ilanKart; pfSakla(); if (S.sekme === 'portfoy') ciz(); } pfKartTamamla(); }).catch(() => {});
 }
-function pfKatalog(p) {
+function pfKatalog(p, ofis) {
   const n = (p.gosterim || []).length, img = pfResim(p), k = p.ilanKart || {}, fiyat = TLF(k.fiyat || p.bedel), oz = pfOzellik(p);
-  return `<button class="pfkatalog" data-pf="${esc(p.anahtar)}"><span class="pfkres ${img ? '' : 'yok'}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('yok');this.remove()">` : ''}<span class="pfkbos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><small>${p.ilan ? 'İlan fotoğrafı bekleniyor · kapak fotoğrafı ekle' : 'İlan linki ya da fotoğraf ekle'}</small></span><span class="pfktur ${p.tur === 'Kiralık' ? 'kir' : ''}">${esc(p.tur || 'Portföy')}</span>${fiyat ? `<b class="pfkfiyat">${esc(fiyat)}</b>` : ''}${p.durum !== 'Yayında' ? `<em class="pfkdur">${esc(p.durum)}</em>` : ''}</span>
-    <span class="pfkgov"><b>${esc(k.baslik || pfKisaAdres(p.adres))}</b>${oz.length ? `<span class="pfkoz">${oz.map(o => `<i>${esc(o)}</i>`).join('')}</span>` : ''}<small>📍 ${esc(pfKisaAdres(p.adres))}</small><span class="pfalt">${pfYetkiRozet(p)}<em class="pfroz gos">${n} gösterim</em>${k.site ? `<em class="pfroz">${esc(k.site.replace(/\.com(\.tr)?$/, ''))}</em>` : ''}</span></span></button>`;
+  return `<button class="pfkatalog" ${ofis ? `data-pfofis="${esc(p.dId + '|' + p.anahtar)}"` : `data-pf="${esc(p.anahtar)}"`}><span class="pfkres ${img ? '' : 'yok'}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('yok');this.remove()">` : ''}<span class="pfkbos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><small>${ofis ? 'Fotoğraf yok' : p.ilan ? 'İlan fotoğrafı bekleniyor · kapak fotoğrafı ekle' : 'İlan linki ya da fotoğraf ekle'}</small></span><span class="pfktur ${p.tur === 'Kiralık' ? 'kir' : ''}">${esc(p.tur || 'Portföy')}</span>${fiyat ? `<b class="pfkfiyat">${esc(fiyat)}</b>` : ''}${p.durum !== 'Yayında' ? `<em class="pfkdur">${esc(p.durum)}</em>` : ''}</span>
+    <span class="pfkgov"><b>${esc(k.baslik || pfKisaAdres(p.adres))}</b>${oz.length ? `<span class="pfkoz">${oz.map(o => `<i>${esc(o)}</i>`).join('')}</span>` : ''}<small>📍 ${esc(pfKisaAdres(p.adres))}</small><span class="pfalt">${ofis ? `<em class="pfroz">👤 ${esc(p.danisman)}</em>` : `${pfYetkiRozet(p)}<em class="pfroz gos">${n} gösterim</em>`}${k.site ? `<em class="pfroz">${esc(k.site.replace(/\.com(\.tr)?$/, ''))}</em>` : ''}</span></span></button>`;
 }
 function pfSatir(p, duz) {
   const n = (p.gosterim || []).length;
@@ -93,7 +93,7 @@ function vPortfoy(k) {
   const L = PF.liste || [];
   const seg = `<div class="kseg" role="tablist"><button role="tab" data-pfseg="benim" aria-selected="${PF.seg === 'benim'}">Benim${L.length ? ` <span>${L.length}</span>` : ''}</button><button role="tab" data-pfseg="ofis" aria-selected="${PF.seg === 'ofis'}">Ofis${PF.ofis.length ? ` <span>${PF.ofis.length}</span>` : ''}</button></div>`;
   if (PF.seg === 'ofis') return `<header class="ust"><div><div class="alt">Müşterine ofisin bütün portföyleri</div><h1>Portföyler</h1></div></header>${seg}
-  <section class="kart kliste">${!PF.liste ? '<div class="iskelet"><i></i><i></i><i class="h"></i></div>' : PF.ofis.length ? PF.ofis.map(pfOfisSatir).join('') : '<p class="not">Diğer danışmanların yayında portföyü yok.</p>'}</section>
+  <section class="kart kliste">${!PF.liste ? '<div class="iskelet"><i></i><i></i><i class="h"></i></div>' : PF.ofis.length ? `<div class="pfkizgara">${PF.ofis.map(p => pfKatalog(p, 1)).join('')}</div>` : '<p class="not">Diğer danışmanların yayında portföyü yok.</p>'}</section>
   <p class="not pfbilgi">Diğer danışmanların süresi dolmamış yetkileri. Mal sahibi bilgisi gösterilmez; müşterin ilgilenirse sorumlu danışmanla konuş.</p>`;
   return `<header class="ust"><div><div class="alt">Yetkilerin ve gösterimlerin</div><h1>Portföyüm</h1></div></header>${seg}
   <section class="kart kliste">
@@ -237,7 +237,7 @@ function vOfisDetay(p) {
   const k = pfKalan(p);
   const bilgi = [['Tür', p.tur], ['Bedel', p.bedel && TLF(p.bedel)], ['Sorumlu danışman', p.danisman], ['Yetki bitişi', p.bitis && pfGun(p.bitis) + (k !== null ? ` (${k} gün)` : '')]].filter(x => x[1]);
   return `<div class="kgeri"><button class="link" data-pfkapat="1">‹ Portföyler</button></div>
-  <section class="kart kdetay"><div class="kbas"><span class="pfik buyuk ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><div><h2 class="pfbaslik">${esc(pfAdres(p.adres))}</h2><small>Ofis portföyü · ${esc(p.danisman)}</small></div></div>
+  <section class="kart kdetay">${pfResim(p) ? `<div class="pfhero"><img src="${esc(pfResim(p))}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><span class="pfktur ${p.tur === 'Kiralık' ? 'kir' : ''}">${esc(p.tur || 'Portföy')}</span>${TLF((p.ilanKart || {}).fiyat || p.bedel) ? `<b class="pfkfiyat">${esc(TLF((p.ilanKart || {}).fiyat || p.bedel))}</b>` : ''}</div>` : ''}<div class="kbas"><span class="pfik buyuk ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><div><h2 class="pfbaslik">${esc(pfAdres(p.adres))}</h2>${(p.ilanKart || {}).baslik ? `<small>${esc(p.ilanKart.baslik)}</small><br>` : ''}${pfOzellik(p).length ? `<span class="pfkoz">${pfOzellik(p).map(o => `<i>${esc(o)}</i>`).join('')}</span>` : ''}<small>Ofis portföyü · ${esc(p.danisman)}</small></div></div>
     <dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
     ${p.ilan ? `<div class="ikili-b"><a class="ana" href="${esc(p.ilan)}" target="_blank" rel="noopener" style="grid-column:1/-1">İlanı aç</a></div>` : '<p class="not">İlan linki eklenmemiş. Fotoğraf ve detay için sorumlu danışmanla konuş.</p>'}
     <p class="not">Mal sahibi bilgisi sorumlu danışmandadır. Müşterine göstermek için önce onunla konuş.</p>
