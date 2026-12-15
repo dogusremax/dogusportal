@@ -31,7 +31,7 @@ const hmWa = (tel, metin) => (tel ? telWa(tel) : 'https://wa.me/') + '?text=' + 
 function hmAc(kisi, geri) { HM.kisi = kisi || {}; HM.geri = geri || 'uyg'; HM.sec = null; HM.metin = ''; S.sekme = 'mesaj'; ciz(); window.scrollTo(0, 0); }
 
 function vMesaj() {
-  const k = HM.kisi, ust = `<div class="kgeri"><button class="link" data-hmgeri="1">‹ ${HM.geri === 'kisi' ? 'Kişi' : HM.geri === 'portfoy' ? 'Portföy' : HM.geri === 'bugun' ? 'Bugün' : 'Uygulamalar'}</button></div>`;
+  const k = HM.kisi, ust = `<div class="kgeri"><button class="link" data-hmgeri="1">‹ ${HM.geri === 'kisi' ? 'Kişi' : HM.geri === 'portfoy' ? 'Portföy' : HM.geri === 'bugun' ? 'Bugün' : HM.geri === 'mkap' ? 'Müşterilerim' : 'Uygulamalar'}</button></div>`;
   if (HM.sec) {
     const s = hmBul(HM.sec);
     return `${ust}<section class="kart"><h2>${esc(s ? s[1] : HM.sec === 'kira' ? 'Kira yenileme' : HM.sec === 'yetkiuzat' ? 'Yetki uzatma' : 'Mesaj')}</h2>
