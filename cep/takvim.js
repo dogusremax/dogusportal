@@ -208,6 +208,16 @@ function tkDetay() {
     ${r.not && r.not !== r.baslik ? `<p class="alinti">${esc(r.not)}</p>` : ''}
     <div class="tkdbtn"><button class="ana ${r.bitti ? 'ikincil' : ''}" data-tkbitti="${esc(r.id)}">${r.bitti ? 'Yapılmadı olarak işaretle' : '✓ Yapıldı'}</button>${r.kisiId && !r.bitti && tkGecti(r) ? `<button class="ana ikincil" data-tknot="${esc(r.id)}">Nasıl geçti? Not düş</button>` : ''}<a class="ana ikincil" href="${tkGcal(r)}" target="_blank" rel="noopener">Telefon takvimine ekle</a><button class="ana ikincil kirmizi" data-tksil="${esc(r.id)}">Sil</button></div></section>`;
 }
+/* bilgisayarda Google Takvim gibi sol panel: küçük ay takvimi, renk açıklaması (Söyle düğmesi her ekranda sağ altta) */
+function tkYan() {
+  const g = TK.gun, g1 = g.slice(0, 8) + '01', bas = tkEk(g1, -tkHg(g1)), bugun = bugunYmd(), ay = g.slice(5, 7), hb = tkEk(g, -tkHg(g)), hs = tkEk(hb, 7);
+  const H = Array.from({ length: 42 }, (_, i) => tkEk(bas, i)), n = H[35].slice(5, 7) !== ay ? 35 : 42;
+  return `<aside class="tkyan">
+  <div class="tkmini"><div class="tkminib"><b>${tkAyAd(g)} ${g.slice(0, 4)}</b><span><button class="tkok" data-tkmini="-1" aria-label="Önceki ay">‹</button><button class="tkok" data-tkmini="1" aria-label="Sonraki ay">›</button></span></div>
+  <div class="tkminig">${TK_GK.map(x => `<small>${x.charAt(0)}</small>`).join('')}${H.slice(0, n).map(d => `<button data-tkgun="${d}" class="${d.slice(5, 7) !== ay ? 'dis' : ''}${d === bugun ? ' bugun' : ''}${d === g ? ' sec' : ''}${TK.gor === 'hafta' && d >= hb && d < hs ? ' hf' : ''}${tkGunL(d).length ? ' var' : ''}">${+d.slice(8)}</button>`).join('')}</div></div>
+  <div class="tklej"><small>Randevu türleri</small>${Object.entries(TK_TUR).map(([k, ad]) => `<span><i style="background:${TK_RENK[k] || TK_RENK.diger}"></i>${ad}</span>`).join('')}</div>
+  <p class="tkyanbilgi">Ofisin ortak takvimi (nöbet, toplantı, oda) Uygulamalar › Ofis Takvimi'nde.</p></aside>`;
+}
 function vTakvimim() {
   if (S.goz) return `<header class="ust"><div><div class="alt">Kişisel takvim gizli</div><h1>Takvimim</h1></div></header><section class="kart"><p class="not">Danışman gözüyle bakarken kişisel takvim gösterilmez.</p></section>`;
   if (!TK.liste) tkYukle();
@@ -219,9 +229,10 @@ function vTakvimim() {
   const serit = TK.gor === 'gun' ? `<div class="tkserit">${Array.from({ length: 7 }, (_, i) => tkEk(haftaBas, i)).map(d => `<button data-tkgun="${d}" class="${d === bugunYmd() ? 'bugun' : ''}${d === g ? ' sec' : ''}"><small>${TK_GK[tkHg(d)]}</small><b>${+d.slice(8)}</b>${tkGunL(d).length ? '<i></i>' : ''}</button>`).join('')}</div>` : '';
   const govde = TK.hata && !TK.liste ? `<p class="mesaj hata">${esc(TK.hata)}</p>` : !TK.liste ? '<div class="iskelet"><i></i><i></i><i class="h"></i></div>'
     : TK.gor === 'ay' ? tkAyGor() : TK.gor === 'plan' ? tkPlanGor() : (TK.gor === 'gun' ? tkRota(g) : '') + tkIzgara(gunler);
+  const yan = tkGenis() && !TK.form ? tkYan() : '';
   return `<header class="ust"><div><div class="alt">Randevuların ve hatırlatmaların</div><h1>Takvimim</h1></div></header>
-  <section class="kart tkust">${TK.form ? tkForm() : `<div class="tkarac"><button class="tkbugun" data-tkgit="0">Bugün</button>${TK.gor !== 'plan' ? '<button class="tkok" data-tkgit="-1" aria-label="Önceki">‹</button><button class="tkok" data-tkgit="1" aria-label="Sonraki">›</button>' : ''}<b class="tkbaslik">${esc(baslik)}</b><div class="tkgor" role="tablist">${[['gun', 'Gün'], ['hafta', 'Hafta'], ['ay', 'Ay'], ['plan', 'Plan']].map(([id, ad]) => `<button role="tab" data-tkgor="${id}" aria-selected="${TK.gor === id}">${ad}</button>`).join('')}</div></div>${TK.son ? `<p class="mesaj iyi tkson">✓ Takvime yazıldı. <a href="${tkGcal(TK.son)}" target="_blank" rel="noopener">Telefon takvimine de ekle ›</a></p>` : ''}`}
-  ${TK.form ? '' : serit + govde}</section>
+  <section class="kart tkust${yan ? ' tkg' : ''}">${yan}${yan ? '<div class="tkana">' : ''}${TK.form ? tkForm() : `<div class="tkarac"><button class="tkbugun" data-tkgit="0">Bugün</button>${TK.gor !== 'plan' ? '<button class="tkok" data-tkgit="-1" aria-label="Önceki">‹</button><button class="tkok" data-tkgit="1" aria-label="Sonraki">›</button>' : ''}<b class="tkbaslik">${esc(baslik)}</b><div class="tkgor" role="tablist">${[['gun', 'Gün'], ['hafta', 'Hafta'], ['ay', 'Ay'], ['plan', 'Plan']].map(([id, ad]) => `<button role="tab" data-tkgor="${id}" aria-selected="${TK.gor === id}">${ad}</button>`).join('')}</div></div>${TK.son ? `<p class="mesaj iyi tkson">✓ Takvime yazıldı. <a href="${tkGcal(TK.son)}" target="_blank" rel="noopener">Telefon takvimine de ekle ›</a></p>` : ''}`}
+  ${TK.form ? '' : serit + govde}${yan ? '</div>' : ''}</section>
   ${TK.form ? '' : tkDetay()}
   ${TK.form ? '' : `<button class="tkfab" data-tksoyle="1" aria-label="Söyle, takvime yazsın"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Söyle, yazsın</span></button>`}
   <p class="not pfbilgi">Ofisin ortak takvimi (nöbet, toplantı, oda) Uygulamalar › Ofis Takvimi'nde.</p>`;
@@ -234,8 +245,9 @@ function tkFormAc(dinle) {
 /* olaylar */
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.tksoyle) { if (S.goz) return; tkFormAc(true); }
+  if (d.tksoyle) { if (S.goz || !CO() || CO().isAdmin) return; if ($('#cerceve').classList.contains('acik')) uygKapat(); if (S.sekme !== 'takvimim') { S.sekme = 'takvimim'; window.scrollTo(0, 0); } tkFormAc(true); }
   else if (d.tkgor) { TK.gor = d.tkgor; TK.acik = null; ciz(); }
+  else if (d.tkmini) { const x = new Date(TK.gun.slice(0, 8) + '01T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + +d.tkmini); TK.gun = tkYmd(x); ciz(); }
   else if (d.tkgit) { const n = +d.tkgit; if (!n) TK.gun = bugunYmd(); else if (TK.gor === 'ay') { const x = new Date(TK.gun.slice(0, 8) + '01T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + n); TK.gun = tkYmd(x); } else TK.gun = tkEk(TK.gun || bugunYmd(), n * (TK.gor === 'hafta' ? 7 : 1)); ciz(); }
   else if (d.tkgun) { TK.gun = d.tkgun; if (d.tkgor2 && !tkGenis()) TK.gor = 'gun'; else if (d.tkgor2) TK.gor = 'hafta'; ciz(); }
   else if ('tkac' in d) { TK.acik = d.tkac && TK.acik !== d.tkac ? d.tkac : null; ciz(); if (TK.acik) setTimeout(() => { const k = document.querySelector('.tkdetay'); if (k && !tkGenis()) k.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 30); }

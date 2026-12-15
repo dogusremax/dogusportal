@@ -575,6 +575,7 @@ button.pill.fubtn { border: 0; font: inherit; font-size: 12px; font-weight: 700;
   #uyg>.kliste>:not(.pfsatir){grid-column:1/-1}
   .hmliste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
   .vtekle{max-width:150px}
+  #uyg:not(:has(>.kart~.kart))>.kgeri+form.kart{max-width:760px}
   #uyg>.ana[data-isyeni]{width:auto!important;align-self:flex-start;padding:0 28px}
   /* ayrıntı ekranları (portföy, kişi, işlem): solda özet kartı sabit, sağda diğer kartlar */
   #uyg:has(>.kgeri+.kart~.kart){display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:24px;row-gap:0;align-items:start}
@@ -676,12 +677,12 @@ button.pill.fubtn { border: 0; font: inherit; font-size: 12px; font-weight: 700;
   .tkfab{right:40px;bottom:32px}
   .tkgor{width:auto;margin-left:auto}.tkgor button{padding:0 16px}
   .tkbaslik{font-size:22px;flex:0 1 auto}
-  body[data-ekran=takvimim] #uyg{display:grid!important;columns:auto!important;grid-template-columns:minmax(0,1fr) 360px;align-items:start;gap:20px}
-  body[data-ekran=takvimim] #uyg>*{margin:0!important}
-  body[data-ekran=takvimim] #uyg>.ust,body[data-ekran=takvimim] #uyg>.pfbilgi{grid-column:1/-1}
-  body[data-ekran=takvimim] #uyg>.tkust{grid-column:1;grid-row:2/span 3}
-  body[data-ekran=takvimim] #uyg>.tkdetay{grid-column:2;grid-row:2;position:sticky;top:20px}
-  body[data-ekran=takvimim] #uyg:not(:has(.tkdetay))>.tkust{grid-column:1/-1}
+  /* Google Takvim düzeni: solda panel, sağda takvim; ayrıntı açılır pencere */
+  .tkust.tkg{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0;padding:0;overflow:hidden}
+  .tkana{padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px;min-width:0;border-left:1px solid #E8EDF5}
+  .tkfab{display:none}
+  body[data-ekran=takvimim] #uyg>.pfbilgi{display:none}
+  #uyg>.tkdetay{position:fixed;left:auto;right:48px;top:150px;width:390px!important;margin:0!important;max-height:calc(100vh - 136px);overflow:auto;z-index:30;box-shadow:0 24px 60px rgba(10,30,80,.28),0 2px 8px rgba(10,30,80,.12)}
   .tkayh{min-height:104px}
 }
 .tkayh i span{display:none}
@@ -696,3 +697,43 @@ button.pill.fubtn { border: 0; font: inherit; font-size: 12px; font-weight: 700;
 
 /* Hesap menüsü: fotoğrafa dokununca çıkış (15.12) */
 header.ust .kim .av,.navkim{cursor:pointer}
+
+/* ---- Takvimim sol panel (bilgisayar) ---- */
+.tkyan{display:flex;flex-direction:column;gap:22px;padding:18px 14px 18px 16px;background:#FAFBFE}
+.tkolustur{align-self:flex-start;display:flex;align-items:center;gap:12px;border:0;border-radius:18px;background:#fff;padding:0 22px 0 10px;height:56px;font:800 15px Manrope,sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(14,27,51,.18),0 4px 14px rgba(14,27,51,.10);transition:box-shadow .15s}
+.tkolustur:hover{box-shadow:0 2px 6px rgba(14,27,51,.2),0 10px 24px rgba(14,27,51,.14)}
+.tkolustur span{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#E8283E,#B30E26);display:flex;align-items:center;justify-content:center}
+.tkolustur svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.tkminib{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px}.tkminib b{font:800 14px Manrope,sans-serif;color:var(--ink)}
+.tkminib .tkok{width:28px;height:28px;font-size:18px}
+.tkminig{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;text-align:center}
+.tkminig small{font:700 10.5px Manrope,sans-serif;color:var(--mut);padding:2px 0 4px}
+.tkminig button{border:0;background:none;height:28px;width:28px;justify-self:center;border-radius:50%;font:600 12px Manrope,sans-serif;color:var(--ink);cursor:pointer;position:relative}
+.tkminig button:hover{background:#EEF2F9}
+.tkminig .dis{color:#A9B2C3}
+.tkminig .hf{background:#E8EFFD;border-radius:0}
+.tkminig .var::after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--mavi)}
+.tkminig .bugun{background:var(--mavi);color:#fff;border-radius:50%}.tkminig .bugun::after{background:#fff}
+.tkminig .sec:not(.bugun){box-shadow:inset 0 0 0 2px var(--mavi);border-radius:50%;color:var(--mavi);font-weight:800}
+.tklej{display:flex;flex-direction:column;gap:8px}.tklej small{font:800 11px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.tklej span{display:flex;align-items:center;gap:10px;font:600 13.5px Manrope,sans-serif;color:var(--ink)}.tklej i{width:14px;height:14px;border-radius:4px;flex:none}
+.tkyanbilgi{margin-top:auto;font-size:12px;color:var(--mut);line-height:1.45}
+
+/* ---- Şık geri düğmesi (Umut 15.12) ---- */
+.kgeri{margin:10px 0 4px}
+.kgeri .link.geri,#cerceve .cb button.geri{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:4px 16px 4px 4px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);color:#fff;font:700 14px Manrope,sans-serif;text-decoration:none;opacity:1;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(6,20,60,.18);cursor:pointer;transition:background .15s,transform .12s}
+.kgeri .link.geri:hover,#cerceve .cb button.geri:hover{background:rgba(255,255,255,.24)}
+.kgeri .link.geri:active,#cerceve .cb button.geri:active{transform:scale(.96)}
+.gk{width:32px;height:32px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 1px 3px rgba(6,20,60,.2)}
+.gk svg{width:16px;height:16px;fill:none;stroke:var(--mavi);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- Her ekranda sağ altta: Söyle, takvime yazsın (Umut 15.12) ---- */
+.tkfab{display:none!important}
+#soyleFab{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:8px;border:0;border-radius:18px;padding:0 18px 0 14px;height:54px;background:linear-gradient(135deg,#E8283E,#B30E26);color:#fff;font:800 15px Manrope,sans-serif;box-shadow:0 10px 26px rgba(215,25,47,.4);cursor:pointer;transition:transform .15s,box-shadow .15s}
+#soyleFab[hidden],body.girisde #soyleFab{display:none}
+#soyleFab:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(215,25,47,.45)}
+#soyleFab svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* bir uygulama açıkken düğme yalnız simge olur, uygulamanın düğmelerini kapatmasın */
+#cerceve.acik~#soyleFab,#soyleFab:has(~#cerceve.acik){width:54px;padding:0;justify-content:center;border-radius:50%;bottom:calc(18px + env(safe-area-inset-bottom))}
+#cerceve.acik~#soyleFab span,#soyleFab:has(~#cerceve.acik) span{display:none}
+@media (min-width:1100px){#soyleFab{right:40px;bottom:32px;height:58px;padding:0 22px 0 16px}}
