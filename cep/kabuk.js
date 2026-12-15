@@ -156,7 +156,7 @@ const NAVEK = [['portfoy', 'Portföyüm', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 
 function navGenis(kim) {
   const ek = kim ? `<div class="navek"><small>Kısayollar</small>${NAVEK.map(([id, ad, ik]) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ik}</svg>${ad}</button>`).join('')}</div>` : '';
   const ad = (S.goz && KISI[S.goz]) || O.name || '';
-  return ek + `<div class="navkim">${FOTO(kim || O.id, ad)}<div><b>${esc(ad)}</b><small>${O.isAdmin && !S.goz ? 'Yönetici' : 'Danışman'}</small></div></div>`;
+  return ek + `<div class="navkim">${FOTO(kim || O.id, ad)}<div><b>${esc(ad)}</b><small>${O.isAdmin && !S.goz ? 'Yönetici' : 'Danışman'}</small></div><button type="button" data-hcikis="1" title="Çıkış yap" aria-label="Çıkış yap" style="margin-left:auto;background:rgba(255,255,255,.12);border:0;border-radius:10px;color:#fff;font:700 12px Manrope,Inter,sans-serif;padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Çıkış</button></div>`;
 }
 /* Bugün halkaları: dolarak açılır, rakam sayarak artar. Aynı değerler yeniden çizilince tekrar oynamaz. */
 let sonAnim = '';
@@ -373,6 +373,7 @@ document.addEventListener('click', e => {
   const h = document.getElementById('hesapMenu');
   if (h && (e.target.closest('[data-hmkapat]') || e.target === h)) { h.remove(); return; }
   if (h && e.target.closest('#hesapCikis')) { h.remove(); cikis(); window.scrollTo(0, 0); return; }
+  if (e.target.closest('[data-hcikis]')) { if (h) h.remove(); cikis(); window.scrollTo(0, 0); return; }
   if (!O || h || !e.target.closest('header.ust .kim .av, .navkim')) return;
   const ad = (S.goz && KISI[S.goz]) || O.name || '';
   const m = document.createElement('div'); m.id = 'hesapMenu';
