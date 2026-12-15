@@ -51,17 +51,17 @@ const ARA_EKRAN = [
   ['talep', 'Talepler', 'Site talepleri', 'talep site havuz form']
 ];
 const ARA_KAYDET = [
-  ['sunum', 'İmzalı sunum kaydet', '+10 puan', 'sunum imzalı form fotoğraf puan'],
+  ['sunum', 'Sunum kaydet (1. / 2.)', '+10 puan · kişi ve adres', 'sunum 1. 2. birinci ikinci müşteri mal sahibi adres puan'],
   ['kibris', 'Kıbrıs sunumu kaydet', '+8 puan · müşteri ve proje', 'kıbrıs sunum proje müşteri puan'],
   ['fsbo', 'FSBO araması', 'Arama sonucu işaretlenir', 'fsbo sahibinden ilan arama'],
   ['etki', 'Etki çevresi kaydı', 'Ad, soyad, telefon', 'etki çevresi tanıdık arama'],
   ['yetki', 'Yetkiyi elle yükle', 'Techsign dışı yetki belgesi', 'yetki sözleşme pdf yükle techsign'],
   ['oto', 'Otomatik gelenler', 'Yetki, gösterim, story, kapora', 'otomatik story post içerik kapora nöbet']
 ];
-const ARA_UYG_EK = { odeme: 'kapora iban ödeme link', kira: 'kira kontrat kiracı', kapanis: 'kapanış satış kiralama ciro', matbu: 'sözleşme form belge yetki evrak', yergoster: 'yer gösterme gösterim imza', musteri: 'müşteri talep', posta: 'mail e-posta eposta', takvim: 'nöbet toplantı oda', karusel: 'instagram facebook ilan', kart: 'dijital kart qr web site', yorum: 'google yorum', dtskor: 'skorbord', skor: 'skorbord ciro', notal: 'not defter', kibrisyon: 'kıbrıs sunum müşteri proje liste', finans: 'gelir gider nakit fatura' };
+const ARA_UYG_EK = { odeme: 'kapora iban ödeme link', kira: 'kira kontrat kiracı', kapanis: 'kapanış satış kiralama ciro', matbu: 'sözleşme form belge yetki evrak', yergoster: 'yer gösterme gösterim imza', musteri: 'müşteri talep', posta: 'mail e-posta eposta', takvim: 'nöbet toplantı oda', karusel: 'instagram facebook ilan', kart: 'dijital kart qr web site', yorum: 'google yorum', dtskor: 'skorbord', skor: 'skorbord ciro', notal: 'not defter', kibrisyon: 'kıbrıs sunum müşteri proje liste', sunumyon: 'sunum kayıt liste 1. 2. mal sahibi', finans: 'gelir gider nakit fatura' };
 /* Kısa cevaplar: danışmanın en çok sorduğu kurallar (kılavuzdan) */
 const ARA_SSS = [
-  ['Puan nasıl yazılır?', 'İmzalı sunum 10, Kıbrıs sunumu 8, imzalı gösterim 5, kapora 20, nöbet 5 puan. Kanıtı olmayan iş puan getirmez.', 'kaydet', 'puan üretim kural'],
+  ['Puan nasıl yazılır?', '1. ve 2. sunum 10, Kıbrıs sunumu 8, imzalı gösterim 5, kapora 20, nöbet 5 puan. Kanıtı olmayan iş puan getirmez.', 'kaydet', 'puan üretim kural'],
   ['Haftalık kota nedir?', '5 müşteri takip, 5 story/post, 3 içerik, FSBO araması ve 5 aktif gün. Hafta pazartesi başlar.', 'bugun', 'kota haftalık disiplin'],
   ['Havuz hakkı nasıl alınır?', 'Kategoride birinci olup ortak kotayı ve kategori kotasını tamamlayan, siteden gelen müşteriyi alır.', 'yaris', 'havuz hak müşteri dağıtım'],
   ['Gösterim puanı nasıl düşer?', 'Matbu yer gösterme belgesi müşteriye imzalatılınca gösterim kendiliğinden yazılır (+5).', 'ac:yergoster', 'gösterim yer gösterme matbu'],

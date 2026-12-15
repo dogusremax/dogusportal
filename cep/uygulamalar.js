@@ -36,6 +36,7 @@ window.CEP_UYG = [
     ['evrak', 'Evraklar', 'Şirket ve işe başlama evrakları', '/sirket-evraklari.html'],
     ['kariyer', 'Doğuş Kariyer', 'Eğitim ve gelişim', 'https://dogusremax.github.io/kariyer/'],
     ['ekran', 'Ekranlar', "Ofis TV'leri", '/ekranlar.html'],
+    ['sunumyon', 'Sunum kayıtları', '1. ve 2. sunum: kime, hangi mülk', '/cep/'],
     ['kibrisyon', 'Kıbrıs sunumları', 'Kime, hangi proje anlatıldı', '/cep/'],
     ['yoklamasonuc', 'Kıbrıs yoklama sonucu', 'Danışmana göre liste', '/kibris-yoklama-sonuc.html'],
     ['sizden', 'Sizlerden Gelenler', 'Müşteri yorum postu', '/sizlerden-gelenler.html'],
