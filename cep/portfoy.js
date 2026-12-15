@@ -8,6 +8,10 @@ const PF_DURUM = ['Yayında', 'Opsiyonlu'];
 /* Portföy kapatma (Umut 15.12): kapanış sebebi seçilir; kapanan portföy listenin altına, ofis listesinden çıkar. */
 const PF_KAPAT = [['Satıldı', '🏷️'], ['Kiralandı', '🔑'], ['Kapora alındı', '💰'], ['Mal sahibi vazgeçti', '✋'], ['Mal sahibi kendisi sattı', '🏠'], ['Başka emlakçı sattı', '🏢'], ['Yetki süresi doldu', '⏳'], ['Diğer', '•']];
 const pfKapali = p => !PF_DURUM.includes(p.durum);
+/* Otomatik durum (Umut 15.12): kapanış formu / tanınan kapora adresi bu portföye net uyarsa sunucu durumu kendisi değiştirir (p.otoDurum).
+   Adres benzer ama kesin değilse yalnız soru (p.otoOneri): danışman onaylarsa o durum yazılır, "Hayır" Yayında olarak kalır. */
+const pfOtoSoru = p => { const o = p.otoOneri; if (!o || pfKapali(p)) return '';
+  return `<div class="pfotosoru"><b>${o.k === 'kapanis' ? 'Bu portföy kapandı mı?' : 'Bu kapora bu portföy için mi?'}</b><span>${o.k === 'kapanis' ? 'Kapanış formunda benzer adres var' : 'Bankaya kapora düştü'}${o.musteri ? ` (${esc(o.musteri)})` : ''}: “${esc(o.adres)}” · ${esc(pfGun(o.tarih))}</span><div class="ikili-b"><button class="ana" type="button" data-pfdurum="${esc(o.durum)}">Evet, ${esc(o.durum.toLocaleLowerCase('tr'))}</button><button class="ana ikincil" type="button" data-pfdurum="Yayında">Hayır, başka ev</button></div></div>`; };
 
 async function pfApi(action, veri) {
   const r = await fetch(PF_API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token: CO().token, ...(veri || {}) }) });
@@ -76,7 +80,7 @@ function pfKartTamamla() {
 }
 function pfKatalog(p, ofis) {
   const n = (p.gosterim || []).length, img = pfResim(p), k = p.ilanKart || {}, fiyat = TLF(k.fiyat || p.bedel), oz = pfOzellik(p);
-  return `<button class="pfkatalog" ${ofis ? `data-pfofis="${esc(p.dId + '|' + p.anahtar)}"` : `data-pf="${esc(p.anahtar)}"`}><span class="pfkres ${img ? '' : 'yok'}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('yok');this.remove()">` : ''}<span class="pfkbos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><small>${ofis ? 'Fotoğraf yok' : p.ilan ? 'İlan fotoğrafı bekleniyor · kapak fotoğrafı ekle' : 'İlan linki ya da fotoğraf ekle'}</small></span><span class="pfktur ${p.tur === 'Kiralık' ? 'kir' : ''}">${esc(p.tur || 'Portföy')}</span>${fiyat ? `<b class="pfkfiyat">${esc(fiyat)}</b>` : ''}${p.durum !== 'Yayında' ? `<em class="pfkdur">${esc(p.durum)}</em>` : ''}</span>
+  return `<button class="pfkatalog" ${ofis ? `data-pfofis="${esc(p.dId + '|' + p.anahtar)}"` : `data-pf="${esc(p.anahtar)}"`}><span class="pfkres ${img ? '' : 'yok'}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('yok');this.remove()">` : ''}<span class="pfkbos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><small>${ofis ? 'Fotoğraf yok' : p.ilan ? 'İlan fotoğrafı bekleniyor · kapak fotoğrafı ekle' : 'İlan linki ya da fotoğraf ekle'}</small></span><span class="pfktur ${p.tur === 'Kiralık' ? 'kir' : ''}">${esc(p.tur || 'Portföy')}</span>${fiyat ? `<b class="pfkfiyat">${esc(fiyat)}</b>` : ''}${p.durum !== 'Yayında' ? `<em class="pfkdur">${esc(p.durum)}</em>` : p.otoOneri && !ofis ? '<em class="pfkdur soru">Onay bekliyor</em>' : ''}</span>
     <span class="pfkgov"><b>${esc(k.baslik || pfKisaAdres(p.adres))}</b>${oz.length ? `<span class="pfkoz">${oz.map(o => `<i>${esc(o)}</i>`).join('')}</span>` : ''}<small>📍 ${esc(pfKisaAdres(p.adres))}</small><span class="pfalt">${ofis ? `<em class="pfroz">👤 ${esc(p.danisman)}</em>` : `${pfYetkiRozet(p)}<em class="pfroz gos">${n} gösterim</em>`}${k.site ? `<em class="pfroz">${esc(k.site.replace(/\.com(\.tr)?$/, ''))}</em>` : ''}</span></span></button>`;
 }
 function pfSatir(p, duz) {
@@ -129,7 +133,7 @@ function vPortfoyDetay(p) {
     ${p.tel ? `<div class="ikili-b"><a class="ana" href="${telAra(p.tel)}">Mal sahibini ara</a><a class="ana ikincil" href="${telWa(p.tel)}" target="_blank" rel="noopener">WhatsApp</a></div>` : ''}
     <button class="hmbtn" type="button" data-hmac="pf">💬 Mal sahibine hazır mesaj</button>
     <dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
-    ${pfKapali(p) ? `<div class="pfkapali"><b>🔒 Portföy kapandı</b><span>${esc(p.durum)}${p.durumT ? ' · ' + pfGun(p.durumT) : ''}</span><button class="link" type="button" data-pfdurum="Yayında">Yeniden aç</button></div>`
+    ${pfOtoSoru(p)}${pfKapali(p) ? `<div class="pfkapali"><b>🔒 Portföy kapandı</b><span>${esc(p.durum)}${p.durumT ? ' · ' + pfGun(p.durumT) : ''}${p.otoDurum ? ` · otomatik: ${p.otoK === 'kapanis' ? 'kapanış formu' : 'kapora bankaya düştü'}` : ''}</span><button class="link" type="button" data-pfdurum="Yayında">Yeniden aç</button></div>`
       : PF.kapatSor ? `<div class="pfkapatsor"><b>Portföy neden kapanıyor?</b><div class="pfkapizgara">${PF_KAPAT.map(([d, i]) => `<button type="button" data-pfdurum="${esc(d)}"><span>${i}</span>${esc(d)}</button>`).join('')}</div><button class="link" type="button" data-pfkapavaz="1">Vazgeç</button></div>`
       : `<div class="pfdurumsatir"><div class="ksicak" id="pfDurum">${PF_DURUM.map(d => `<button data-pfdurum="${esc(d)}" aria-pressed="${p.durum === d}">${d}</button>`).join('')}</div><button class="pfkapabtn" type="button" data-pfkapa="1">Portföyü kapat</button></div>`}
     <div class="pfbag">${p.pdf ? `<a href="${esc(p.pdf)}" target="_blank" rel="noopener">📄 İmzalı yetki</a>` : '<span class="not">İmzalı yetki yüklenmemiş</span>'}${p.taslak ? `<a href="${esc(p.taslak)}" target="_blank" rel="noopener">📝 Matbu sözleşme</a>` : ''}</div>
@@ -167,7 +171,7 @@ document.addEventListener('click', async e => {
   else if (d.pfkapa) { PF.kapatSor = true; ciz(); }
   else if (d.pfkapavaz) { PF.kapatSor = false; ciz(); }
   else if (d.pfdurum !== undefined) {
-    const x = p(); if (!x || S.goz) return; x.durum = d.pfdurum; x.durumT = bugunYmd(); PF.kapatSor = false; pfSakla(); ciz();
+    const x = p(); if (!x || S.goz) return; x.durum = d.pfdurum; x.durumT = bugunYmd(); x.otoOneri = null; x.otoDurum = ""; PF.kapatSor = false; pfSakla(); ciz();
     pfApi('cepPortfoyYaz', { anahtar: x.anahtar, tur: 'durum', deger: d.pfdurum }).catch(() => {});
   }
   else if (d.pfgeri !== undefined) {
