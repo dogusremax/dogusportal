@@ -112,12 +112,6 @@ function halka(q, koyu) {
   const C = 2 * Math.PI * 22, oran = q.h === 0 ? 1 : Math.min(1, q.v / q.h);
   return `<div class="halka"><svg viewBox="0 0 56 56" role="img" aria-label="${esc(q.ad)} ${q.v} / ${q.h}"><circle cx="28" cy="28" r="22" fill="none" stroke="#E3E9F4" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="${q.ok ? '#16A34A' : '#1652D9'}" stroke-width="6" stroke-linecap="round" stroke-opacity="${oran ? 1 : 0}" stroke-dasharray="${(oran * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle">${q.v}</text></svg><div class="hk">${esc(q.kisa)}<br><span>/${q.h}${q.ok ? ' ✓' : ''}</span></div></div>`;
 }
-const KOTA_RENK = { musteri: '#3B82F6', story: '#EC4899', icerik: '#8B5CF6', fsbo: '#F59E0B', gun: '#14B8A6' };
-const EK_AD = { musteri: 'müşteri takip', story: 'story / post', icerik: 'içerik', fsbo: 'FSBO araması', gun: 'aktif gün' };
-function halkaRenk(q) {
-  const C = 2 * Math.PI * 22, oran = q.h === 0 ? 1 : Math.min(1, q.v / q.h), r = q.ok ? '#22C55E' : (KOTA_RENK[q.id] || '#5B9BFF');
-  return `<div class="halka bvh${q.ok ? ' ok' : ''}" style="--c:${r}"><svg viewBox="0 0 56 56" role="img" aria-label="${esc(q.ad)} ${q.v} / ${q.h}"><circle cx="28" cy="28" r="22" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="${r}" stroke-width="6" stroke-linecap="round" stroke-opacity="${oran ? 1 : 0}" stroke-dasharray="${(oran * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle">${q.v}</text></svg>${q.ok ? '<i class="bvok">✓</i>' : ''}<div class="hk">${esc(q.kisa)}<br><span>/${q.h}</span></div></div>`;
-}
 function eksikler(o) {
   const EK = { musteri: 'müşteri takip', story: 'story / post', icerik: 'içerik', fsbo: 'FSBO araması', gun: 'aktif gün' };
   const e = o.kota.filter(q => !q.ok).map(q => `${q.h - q.v} ${EK[q.id]}`);
@@ -147,27 +141,15 @@ function vBugun(k) {
   const ozetK = [f('bugunHaftaKart'), f('bugunPortfoyKart')].filter(Boolean);
   const basliklar = L => [...new Set(L.map(h => { const m = /<h2>([^<]*)/.exec(h); return m ? m[1].replace(/\$\{.*?\}/g, '').trim() : ''; }).filter(Boolean))];
   const grup = (id, ad, ikon, L, alt) => L.length ? `<details class="bgrup" data-bgrup="${id}"${bgAcik(id) ? ' open' : ''}><summary><span class="bgik">${ikon}</span><span class="f"><b>${ad} <em>${L.length}</em></b><small>${esc(alt || basliklar(L).slice(0, 3).join(' · '))}</small></span><i class="bgok" aria-hidden="true"></i></summary><div class="bgic">${L.join('')}</div></details>` : '';
-  const siraNo = kat => { const i = s.L[kat].findIndex(x => x.k === k); return i < 0 ? 0 : i + 1; };
-  const yarisMini = (ad, deger, alt, kat) => { const n = siraNo(kat), m = n === 1 ? 'altin' : n === 2 ? 'gumus' : n === 3 ? 'bronz' : ''; return `<button class="bymini ${m}" data-git="yaris" data-ysek2="${kat}">${n ? `<i class="bymad">${n <= 3 ? ['🥇', '🥈', '🥉'][n - 1] : n + '.'}</i>` : ''}<span>${ad}</span><b>${deger}</b><em>${alt}</em></button>`; };
-  const topH = o.kota.reduce((a, q) => a + q.h, 0), topV = o.kota.reduce((a, q) => a + Math.min(q.v, q.h), 0);
-  const toplamYuzde = topH ? Math.round(topV / topH * 100) : 0;
-  const kalanGun = 6 - ((new Date().getDay() + 6) % 7);
-  const motivasyon = toplamYuzde >= 100 ? 'Harika hafta! Kotan tamam, şimdi kategoride öne geç.' : toplamYuzde >= 70 ? 'Bitişe çok az kaldı, bu hafta senin.' : toplamYuzde >= 40 ? 'Yarıyı geçtin, ritmi bozma.' : toplamYuzde > 0 ? 'İyi başladın, her gün küçük bir adım yeter.' : 'Hafta yeni başladı, ilk adımı bugün at.';
+  const yarisMini = (ad, deger, alt, kat) => `<button class="bymini" data-git="yaris" data-ysek2="${kat}"><span>${ad}</span><b>${deger}</b><em>${alt}</em></button>`;
   return `
   <header class="ust"><div class="kim">${FOTO(k, KISI[k], "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası</div><h1>Merhaba, ${esc(KISA(k))}</h1></div></div></header>
   ${f('kyBugunKart')}${f('bugunDuyuruKart')}
-  <section class="kart bozet bvip">
+  <section class="kart bozet">
     <div class="bozk">
-      <div class="bvbas">
-        <div class="halka bvtop" style="--c:${toplamYuzde >= 100 ? '#22C55E' : '#5B9BFF'}"><svg viewBox="0 0 120 120" role="img" aria-label="Haftalık kota yüzde ${toplamYuzde}"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="11"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#bvgrad)" stroke-width="11" stroke-linecap="round" stroke-opacity="${toplamYuzde ? 1 : 0}" stroke-dasharray="${(toplamYuzde / 100 * 314.16).toFixed(1)} 314.16" transform="rotate(-90 60 60)"/><defs><linearGradient id="bvgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="${toplamYuzde >= 100 ? '#22C55E' : '#3B82F6'}"/></linearGradient></defs><text x="60" y="68" text-anchor="middle">${toplamYuzde}</text></svg><span class="bvyuz">%</span></div>
-        <div class="bvmetin">
-          <small>${haftaYaz(wk)} · ${kalanGun ? kalanGun + ' gün kaldı' : 'bugün son gün'}</small>
-          <h2>Disiplin kotası <b>${tamam}/5</b></h2>
-          <p>${esc(motivasyon)}</p>
-        </div>
-      </div>
-      <div class="halkalar bvhalkalar">${o.kota.map(q => halkaRenk(q)).join('')}</div>
-      ${e.length ? `<div class="bvcip"><small>Kalan işler</small>${o.kota.filter(q => !q.ok).map(q => `<button data-git="kaydet"><i style="background:${KOTA_RENK[q.id] || '#5B9BFF'}"></i>${q.h - q.v} ${esc(EK_AD[q.id] || q.ad)}</button>`).join('')}</div>` : '<div class="bvcip tamam">✓ Ortak kota tamam. Kategori kotanı da tamamlarsan havuz hakkı senin.</div>'}
+      <div class="sb"><h2>Disiplin kotası</h2><b class="num">${tamam}/5</b></div>
+      <div class="halkalar">${o.kota.map(q => halka(q, true)).join('')}</div>
+      <p class="aciklama">${e.length ? 'Havuz hakkı için eksik: ' + esc(e.join(', ')) + '.' : 'Ortak kota tamam. Kategori kotanı da tamamlarsan havuz hakkı senin.'}</p>
     </div>
     <div class="bozy">
       <div class="sb"><h2>Yarıştaki yerin</h2><button class="link" data-git="yaris">Sıralama ›</button></div>
@@ -176,7 +158,7 @@ function vBugun(k) {
         ${yarisMini('Portföy', `${o.yetki}<small> yetki</small>`, sira('Portfoy'), 'Portfoy')}
         ${yarisMini('İşlem', `${sayi(o.kapanis)}<small> kapanış</small>`, sira('Islem'), 'Islem')}
       </div>
-      <div class="bvesik"><div class="bar"><i style="width:${uOran}%"></i></div><span class="bvbayrak" title="Şampiyonluk eşiği">🏁 ${ESIK}</span></div>
+      <div class="bar"><i style="width:${uOran}%"></i></div>
       <p class="not">${o.uretim >= ESIK ? 'Üretim eşiğini geçtin, şampiyonluk yarışındasın.' : 'Üretim eşiğine ' + (ESIK - o.uretim) + ' puan: ' + Math.ceil((ESIK - o.uretim) / 10) + ' imzalı sunum yeter.'}</p>
     </div>
   </section>
