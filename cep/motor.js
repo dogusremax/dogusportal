@@ -155,7 +155,7 @@ function vBugun(k) {
   const motivasyon = toplamYuzde >= 100 ? 'Harika hafta! Kotan tamam, şimdi kategoride öne geç.' : toplamYuzde >= 70 ? 'Bitişe çok az kaldı, bu hafta senin.' : toplamYuzde >= 40 ? 'Yarıyı geçtin, ritmi bozma.' : toplamYuzde > 0 ? 'İyi başladın, her gün küçük bir adım yeter.' : 'Hafta yeni başladı, ilk adımı bugün at.';
   return `
   <header class="ust"><div class="kim">${FOTO(k, KISI[k], "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası</div><h1>Merhaba, ${esc(KISA(k))}</h1></div></div></header>
-  ${f('kyBugunKart')}${f('bugunDuyuruKart')}
+  ${f('kisayolKart')}${f('kyBugunKart')}${f('bugunDuyuruKart')}
   <section class="kart bozet bvip">
     <div class="bozk">
       <div class="bvbas">
