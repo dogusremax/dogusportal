@@ -187,6 +187,7 @@ function vBugun(k) {
     ${f('bugunIslemKart')}
   </div>
   <div class="bkol bsag">
+    ${firsat.length || ozetK.length ? '<h3 class="bbas">Fırsatlar ve özet</h3>' : ''}
     ${grup('firsat', 'Fırsatlar ve uyarılar', '🔔', firsat)}
     ${grup('ozet', 'Haftam ve portföyüm', '📊', ozetK, 'Haftalık özet · Portföyüm')}
   </div>`;
