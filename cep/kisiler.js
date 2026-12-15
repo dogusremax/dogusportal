@@ -25,13 +25,14 @@ function kisiOnbellek() {
 async function kisiYukle(zorla) {
   if (!CO() || CO().isAdmin || K.yukleniyor) return;
   if (!zorla && K.liste && Date.now() - K.t < 60000) return;
-  K.yukleniyor = true;
+  if (!zorla && K.hataT && Date.now() - K.hataT < 30000) return;   // sunucu/internet hatasında 30 sn bekle: ekran yeniden çiz-yükle döngüsüne girmesin
+  K.yukleniyor = true; K.hataT = 0;
   try {
     const r = await mtApi('liste');
     if (r && r.ok) { K.liste = r.musteriler || []; K.t = Date.now(); K.hata = ''; try { localStorage.setItem(KV, JSON.stringify({ id: CO().id, t: K.t, v: K.liste })); } catch (e) {} }
     else K.hata = (r && r.hata) || 'Kişiler alınamadı.';
   } catch (e) { K.hata = 'Kişiler alınamadı. İnternet bağlantını kontrol et.'; }
-  K.yukleniyor = false;
+  K.yukleniyor = false; if (K.hata) K.hataT = Date.now();
   if (S.sekme === 'kisi' || S.sekme === 'bugun') ciz();
 }
 

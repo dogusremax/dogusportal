@@ -24,13 +24,14 @@ function pfSakla() { try { localStorage.setItem(PV, JSON.stringify({ id: CO().id
 async function pfYukle(zorla) {
   if (!CO() || CO().isAdmin || PF.yukleniyor) return;
   if (!zorla && PF.liste && Date.now() - PF.t < 60000) return;
-  PF.yukleniyor = true;
+  if (!zorla && PF.hataT && Date.now() - PF.hataT < 30000) return;   // sunucu/internet hatasında 30 sn bekle: ekran yeniden çiz-yükle döngüsüne girmesin
+  PF.yukleniyor = true; PF.hataT = 0;
   try {
     const r = await pfApi('cepPortfoy');
     if (r && r.success) { PF.liste = r.portfoyler || []; PF.diger = r.digerGosterim || []; PF.ofis = r.ofis || []; PF.vitrin = r.vitrin || []; PF.t = Date.now(); PF.hata = ''; pfSakla(); }
     else PF.hata = (r && r.error) || 'Portföyler alınamadı.';
   } catch (e) { PF.hata = 'Portföyler alınamadı. İnternet bağlantını kontrol et.'; }
-  PF.yukleniyor = false;
+  PF.yukleniyor = false; if (PF.hata) PF.hataT = Date.now();
   if (S.sekme === 'portfoy' || S.sekme === 'bugun' || (S.sekme === 'kisi' && K.acik)) ciz();
 }
 
