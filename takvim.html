@@ -273,10 +273,7 @@ const TEKRAR = {'':'Tekrar yok','haftalik':'Her hafta','aylik':'Her ay (aynı g�
 const HATIRLAT = [[10,'10 dk'],[30,'30 dk'],[60,'1 saat'],[120,'2 saat'],[720,'12 saat'],[1440,'1 gün'],[2880,'2 gün'],[10080,'1 hafta']];
 const OFIS_ADRES = 'RE/MAX Doğuş, Dumlupınar, Özen Sk. Nuhoğlu Yenitepe Sitesi 2.Etap A Blok D:2, 34720 Kadıköy/İstanbul';
 
-const FOTO = {'Ayşegül Alpay':'aysegul','Aysun Yılmaz':'aysun','Evşen Özazman':'evsen','Gamze Yetkin':'gamze','Gizem Gök':'gizem',
-  'İrem Aleyna Tetik':'irem','İsmet Aydın':'ismet','Makbule Tokkuş':'makbule','Orhan Özazman':'orhan','Özlem Varol':'ozlem','Umut Tokkuş':'umut'};
-const fotoUrl = ad => { const k=Object.keys(FOTO).find(e=>e.toLocaleLowerCase('tr').split(' ')[0]===String(ad||'').toLocaleLowerCase('tr').split(' ')[0] && e.split(' ').slice(-1)[0]===String(ad||'').split(' ').slice(-1)[0]); return k?'assets/ekip/yuz/'+FOTO[k]+'.webp':''; };
-const fotoHtml = (ad, yedek) => { const u=fotoUrl(ad); return u?`<img src="${u}" alt="">`:(yedek||esc(String(ad||'?').charAt(0))); };
+// Danışman resimleri kaldırıldı; yalnızca isimler gösterilir (Umut 15 Ara)
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = (k,v) => { try { if (v===undefined) return localStorage.getItem(k)||''; localStorage.setItem(k,v); } catch(e){} return ''; };
@@ -298,16 +295,16 @@ let S = { gorunum: ls('ot_gorunum')||'ay', ay: (()=>{const d=new Date();return n
 const kisi = id => (window.IMZA_KISILER||[]).find(x=>x.id===id);
 function benAd(){ return S.ad || (kisi(S.kim)||{}).ad || ''; }
 function benFoto(){
-  const b=benAd(), u=fotoUrl(b);
-  $('benFoto').hidden=!u; if(u) $('benFoto').src=u;
-  $('benHarf').style.display=u?'none':''; $('benHarf').textContent=b?b.charAt(0):'?';
+  const b=benAd();
+  $('benFoto').hidden=true;
+  $('benHarf').style.display=''; $('benHarf').textContent=b?b.charAt(0):'?';
   $('benYazi').textContent = b ? 'Merhaba '+ilkAd(b)+(S.broker?' · Broker':'') : '';
 }
 let SECILEN = S.kim || ls('posta_son_kim') || 'umut';
 function kimlerCiz(acik){
   const sirali=(window.IMZA_KISILER||[]).slice().sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
   const k=kisi(SECILEN)||sirali[0]; SECILEN=k.id;
-  const foto=x=>`<img src="assets/imza/${x.id}.png" alt="">`;
+  const foto=()=>'';
   $('kimler').innerHTML=`<button type="button" class="kimSec">${foto(k)}<span>${esc(k.ad)}</span><span class="ok">▾</span></button>`+
     (acik?'<div class="kimListe">'+sirali.map(x=>`<button type="button" data-id="${x.id}" class="${x.id===k.id?'on':''}">${foto(x)}<span>${esc(x.ad)}<small>${esc(x.unvan)}</small></span></button>`).join('')+'</div>':'');
   $('kimler').querySelector('.kimSec').onclick=e=>{ e.stopPropagation(); kimlerCiz(!acik); };
@@ -418,11 +415,10 @@ function nobetCiz(){
   const a=(S.olaylar.find(o=>o.tur==='nobet'&&o.tarih===bugun())||{}).nobetci;
   if (!a){ $('nobetAd').textContent='—'; $('nobetFoto').classList.remove('fig','ofis'); $('nobetFoto').innerHTML='🛡️'; return; }
   $('nobetAd').textContent = a==='Ofis' ? 'Ofis' : a;
-  // Üstteki kartta kesilmemiş tam resim; ızgaradakiler aynı kalır (Umut 18 Eki)
-  const f=a==='Ofis'?OFIS_FIG:figUrl(a).replace('nobet/','nobet/tam/').replace('v=5','v=1');
+  const f=a==='Ofis'?OFIS_FIG:'';
   $('nobetFoto').classList.toggle('fig', !!f);
   $('nobetFoto').classList.toggle('ofis', a==='Ofis');   // Ofis logosu karenin ortasında (Umut 19 Eki)
-  $('nobetFoto').innerHTML = f ? `<img src="${f}" alt="">` : a!=='Ofis' ? fotoHtml(a,'🛡️') : '🏢';
+  $('nobetFoto').innerHTML = f ? `<img src="${f}" alt="">` : a!=='Ofis' ? '🛡️' : '🏢';
 }
 // Telefonda ilk ekranda bugünün etkinlikleri yazılı dursun (Umut 18 Eki); nöbet üstteki kartta
 function bugunCiz(){
@@ -449,18 +445,11 @@ function bugunCiz(){
 // Ofis (toplantı) günlerinde "Doğuş'la Gülen Yüzler" görseli (Umut 18 Eki)
 const OFIS_FIG='assets/ekip/nobet/ofis.webp?v=2';
 const ATA='<img src="assets/ekip/nobet/ataturk-kucuk.webp?v=1" alt="Atatürk">';
-const NOBET_FIG = {aysegul:1,aysun:1,evsen:1,gamze:1,gizem:1,irem:1,orhan:1,ozlem:1};
-// Nöbetçi resimleri baştan indirilsin, ızgarada sonradan belirmesin (Umut 18 Eki)
 new Image().src=OFIS_FIG;
-Object.keys(NOBET_FIG).forEach(id=>{ const i=new Image(); i.src=`assets/ekip/${innerWidth<600?'nobet/omuz':'nobet'}/${id}.webp?v=5`; });
-function figUrl(ad){ if (ad==='Ofis') return OFIS_FIG; const u=fotoUrl(ad), id=u && u.split('/').pop().replace('.webp',''); return id && NOBET_FIG[id] ? `assets/ekip/nobet/${id}.webp?v=5` : ''; }
+function figUrl(ad){ return ad==='Ofis' ? OFIS_FIG : ''; }
 function nobetFig(o){
-  if (!o || o.tur!=='nobet') return '';
-  if (o.nobetci==='Ofis') return `<img class="nfig ofis" src="${OFIS_FIG}" alt="">`;
-  const u=fotoUrl(o.nobetci), id=u && u.split('/').pop().replace('.webp','');
-  // Telefonda diğer omuz kesik görsel: el görünür, kişi kutunun sağ kenarına yaslı (Umut 18 Eki)
-  const yol=innerWidth<600?'nobet/omuz':'nobet';
-  return id && NOBET_FIG[id] ? `<img class="nfig" src="assets/ekip/${yol}/${id}.webp?v=5" alt="">` : '';
+  if (!o || o.tur!=='nobet' || o.nobetci!=='Ofis') return '';
+  return `<img class="nfig ofis" src="${OFIS_FIG}" alt="">`;
 }
 // Telefonda ay ızgarası ekranın kalanını kaplar, kutular uzun (Umut 18 Eki, seçenek A)
 function izgaraBoyut(){
@@ -540,7 +529,7 @@ function olayKart(o){
   const baslik = o.tur==='nobet' ? (o.nobetci==='Ofis'?'Ofis nöbeti':o.nobetci+' nöbette') : String(o.baslik||'').replace(t.ikon,'').trim();
   const kisi = o.tur==='nobet'||o.tur==='tatil'||o.tur==='dogumgunu' ? '' : (o.kisiler&&o.kisiler.length ? o.kisiler.map(ilkAd).join(', ') : 'Herkes');
   return `<button class="olay" data-id="${esc(o.id)}" data-t="${o.tarih}"><span class="serit" style="background:${renk(o.renk||t.renk)}"></span>
-    <span class="saat">${saat}</span><span class="ic"><span class="bas">${o.tur==='nobet'&&figUrl(o.nobetci)?`<img class="yuz fig" src="${figUrl(o.nobetci)}" alt="">`:o.tur==='nobet'&&fotoUrl(o.nobetci)?`<img class="yuz" src="${fotoUrl(o.nobetci)}" alt="">`:t.ikon} ${esc(baslik)}</span>
+    <span class="saat">${saat}</span><span class="ic"><span class="bas">${o.tur==='nobet'&&figUrl(o.nobetci)?`<img class="yuz fig" src="${figUrl(o.nobetci)}" alt="">`:t.ikon} ${esc(baslik)}</span>
     <span class="alt">${kisi?`<span>${esc(kisi)}</span>`:''}${o.meet?'<span>· Görüntülü</span>':''}${yanitOzet(o)}</span></span></button>`;
 }
 function baglaOlay(){ $('icerik').querySelectorAll('.olay').forEach(b=>b.onclick=()=>detay(b.dataset.id,b.dataset.t)); }
@@ -567,7 +556,7 @@ function detay(id, tarih){
     <div class="det"><span class="i">🕒</span><span>${zaman}${o.tekrar?`<br><span style="color:var(--dim)">↻ ${esc(TEKRAR[o.tekrar])}</span>`:''}</span></div>`;
   if (o.konum) h+=`<div class="det"><span class="i">📍</span><a href="https://maps.google.com/?q=${encodeURIComponent(o.konum)}" target="_blank" rel="noopener">${esc(o.konum)}</a></div>`;
   if (o.tur!=='nobet'&&o.tur!=='tatil'&&o.tur!=='dogumgunu'){
-    const liste=(kat||EKIP).map(a=>{ const s=y[a]; return `<span class="rozet kisirozet ${s==='evet'?'evet':s==='hayir'?'hayir':''}">${fotoUrl(a)?`<img src="${fotoUrl(a)}" alt="">`:''}${esc(a)}${s==='evet'?' ✓':s==='hayir'?' ✗':''}</span>`; }).join('');
+    const liste=(kat||EKIP).map(a=>{ const s=y[a]; return `<span class="rozet kisirozet ${s==='evet'?'evet':s==='hayir'?'hayir':''}">${esc(a)}${s==='evet'?' ✓':s==='hayir'?' ✗':''}</span>`; }).join('');
     h+=`<div class="det"><span class="i">👥</span><div><div style="margin-bottom:6px;color:var(--dim)">${kat?kat.length+' kişi':'Herkes'}</div><div class="kisi">${liste}</div></div></div>`;
   }
   if (o.hatirlatma&&o.hatirlatma.length) h+=`<div class="det"><span class="i">🔔</span><span>${o.hatirlatma.map(sureMetni).join(', ')} önce hatırlatma</span></div>`;
