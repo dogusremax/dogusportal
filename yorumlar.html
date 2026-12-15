@@ -74,6 +74,12 @@ main { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .toast.show { opacity: 1; }
 footer { text-align: center; font-size: 11px; color: var(--text-dim); margin-top: 24px; opacity: .75; }
+
+/* Cep'ten giren danışman: kendi görünümü */
+html.kendi .sec-title,html.kendi #dan{display:none}
+.sira-ben{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 4px}
+.sira-ben span{font-size:13px;color:var(--text-dim)}.sira-ben b{font-size:44px;line-height:1.05;font-weight:800;color:var(--remax-blue)}
+.sira-ben em{font-style:normal;font-size:14px;font-weight:600}.sira-ben small{margin-top:6px;font-size:13px;color:var(--text-dim)}
 </style>
 </head>
 <body>
@@ -114,6 +120,10 @@ const DANISMAN = 'data/danismanlar.json';
 const YORUM_LINKI = 'https://dogusportal.com/yorum';
 let veri = null, danismanlar = [], filtre = 0;
 let secili = new URLSearchParams(location.search).get('d') || '';
+/* Doğuş Cep'ten giren danışman (Umut 15.12): yalnız kendi yorumlarını ve yorum sıralamasındaki yerini görür; diğer danışman adları görünmez. Yönetici hepsini görür. */
+let BEN = null;
+try { const o = JSON.parse(localStorage.getItem('cep_oturum_v1') || 'null'); if (o && o.id && !o.isAdmin && o.exp > Date.now()) BEN = o.id; } catch (e) {}
+if (BEN) { secili = BEN; document.documentElement.classList.add('kendi'); }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yildiz = n => { const r = Math.round(n); return '★'.repeat(r) + '<span class="off">' + '★'.repeat(5 - r) + '</span>'; };
@@ -168,14 +178,23 @@ function ciz() {
   const chip = (id, t, n) => `<button class="chip${secili === id ? ' on' : ''}" data-d="${id}">${esc(t)}<b>${n}</b></button>`;
   document.getElementById('dan').innerHTML = chip('', 'Tümü', hepsi.length)
     + sirali.map(id => chip(id, adi(id), dSay[id])).join('');
+  if (BEN) {   // danışman: sekmeler yok, yalnız kendi sırası
+    // yarış hep danışmanlar arasında: broker/yönetici sayılmaz, yorumu olmayan danışman da listede (Umut 15.12)
+    const yarisan = danismanlar.map(d => d.id).filter(id => !['umut', 'makbule'].includes(id));
+    if (!yarisan.includes(BEN)) yarisan.push(BEN);
+    const n = dSay[BEN] || 0, sira = 1 + yarisan.filter(id => (dSay[id] || 0) > n).length;
+    document.getElementById('dan').innerHTML = '';
+    document.getElementById('bars').innerHTML = `<div class="sira-ben"><span>Yorum sıralamasında</span><b>${sira ? sira + '.' : '–'}</b><em>${yarisan.length} danışman arasında</em><small>${n ? n + ' olumlu yorumun var' : 'Henüz yorumun yok. Yorum linkini müşterine gönderebilirsin.'}</small></div>`;
+  }
   const enCok = dSay[sirali[0]] || 1;
+  if (!BEN)
   document.getElementById('bars').innerHTML = sirali.map(id =>
     `<div class="bar" data-d="${id}" style="cursor:pointer">${esc(adi(id).split(' ')[0])}<div><span style="width:${dSay[id] / enCok * 100}%"></span></div><em>${dSay[id]}</em></div>`
   ).join('') + `<div class="bars-note">Danışmanlarımıza gelen ${hepsi.length} olumlu yorum</div>`;
 
   const kume = secili ? hepsi.filter(r => (r.danismanlar || []).includes(secili)) : hepsi;
   const ort = kume.length ? kume.reduce((a, r) => a + r.puan, 0) / kume.length : 0;
-  document.getElementById('danTitle').textContent = secili ? adi(secili) : 'Tüm yorumlar';
+  document.getElementById('danTitle').textContent = BEN ? 'Senin yorumların' : secili ? adi(secili) : 'Tüm yorumlar';
   document.getElementById('danMeta').textContent = kume.length ? `${kume.length} yorum · ort. ${ort.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}★ · yeniden eskiye` : '';
 
   const kSay = [0, 0, 0, 0, 0, 0]; kume.forEach(r => kSay[r.puan]++);
@@ -193,7 +212,7 @@ function ciz() {
     const yeni = !r.tarihYaklasik && new Date(r.tarih || r.ilkGorulme) > ikiGun ? '<span class="new">YENİ</span>' : '';
     const ne = r.tarihYaklasik && r.once ? r.once : once(r.tarih);
     const ipucu = r.tarihYaklasik ? 'Google yalnızca yaklaşık tarih gösteriyor' : tarih(r.tarih);
-    const etiket = (r.danismanlar || []).filter(id => danismanlar.some(d => d.id === id)).map(id => `<button class="tag" data-d="${esc(id)}">${esc(adi(id))}</button>`).join('');
+    const etiket = (r.danismanlar || []).filter(id => danismanlar.some(d => d.id === id) && (!BEN || id === BEN)).map(id => `<button class="tag" data-d="${esc(id)}">${esc(adi(id))}</button>`).join('');
     return `<article class="rv">
       <div class="rv-head">${av}<div class="who">${ad}<div class="when" title="${esc(ipucu)}">${esc(ne)}</div></div>${yeni}</div>
       <div class="stars" style="margin-top:8px">${yildiz(r.puan)}</div>
@@ -207,7 +226,7 @@ function ciz() {
 
 function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3500); }
 document.addEventListener('click', e => {
-  const d = e.target.closest('[data-d]'); if (d) return sec(d.dataset.d);
+  const d = e.target.closest('[data-d]'); if (d) return BEN ? null : sec(d.dataset.d);
   const f = e.target.closest('[data-f]'); if (f) { filtre = +f.dataset.f; ciz(); }
 });
 document.getElementById('askBtn').addEventListener('click', async () => {

@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
 /* Doğuş Cep ortak tema: yalnız Cep içinde açılan sayfalara eklenir (html.cep-tema).
    Renk, yazı tipi, form alanı ve düğme görünümünü Cep'le aynı yapar; yerleşime ve belgelere/çıktılara dokunmaz. */
 @media screen{
@@ -23,4 +24,328 @@ html.cep-tema :where(input:not([type=checkbox]):not([type=radio]):not([type=rang
   font-family:var(--cep-font);font-size:16px;border-radius:14px;border:1.5px solid var(--cep-cizgi);background-color:#fff;color:var(--cep-yazi)}
 html.cep-tema :where(input,select,textarea):not(.sheet *):focus{outline:none;border-color:var(--cep-mavi);box-shadow:0 0 0 3px rgba(22,82,217,.15)}
 html.cep-tema :where(button,.btn,a.btn):not(.sheet *){font-family:var(--cep-font);border-radius:12px}
+}
+
+/* ================= Tek bütün görünüm (Umut 15.12: "logolar, butonlar, yazılar, başlıklar, tasarım hepsi bir bütün") =================
+   Cep içinde açılan her sayfa Cep ekranları gibi görünür: Manrope yazı, açık zemin, Cep mavi gradyan bant ve düğmeler,
+   beyaz yuvarlak kartlar. Doğuş logosu yalnız Cep'in üst çubuğunda durur. Sayfanın kendi logo/rozetleri gizlenir.
+   html.cep-yalin: içinde tasarım/çıktı önizlemesi olan sayfalar (karusel, dijital kart, gazete…); yazı tipi ve logo kuralları onlara uygulanmaz. */
+@media screen{
+html.cep-tema{--cep-grad:linear-gradient(160deg,#1652D9 0%,#0A2A6B 100%);--cep-golge:0 10px 30px rgba(14,27,51,.08)}
+html.cep-tema:not(.cep-yalin) body :not(svg):not(svg *):not(.sheet *):not(.belge *):not(.sayfa *):not(.a4 *):not(.onizleme *){font-family:var(--cep-font)!important}
+html.cep-tema body{font-family:var(--cep-font)!important}
+html.cep-tema:not(.cep-yalin) :is(h1,h2,h3):not(.sheet *):not(.belge *){letter-spacing:-.02em}
+html.cep-tema:not(.cep-yalin) h1:not(.sheet *):not(.belge *){font-weight:800}
+/* logo yalnız Cep çubuğunda */
+html.cep-tema:not(.cep-yalin) img:is([src*="dogus-logo"],[src*="logo-beyaz"],[src*="logo-cep"],.logo):not(.sheet *):not(.belge *){display:none!important}
+/* Cep düğmesi ve bant */
+html.cep-tema{--cep-btn-bg:var(--cep-grad)}
+}
+@media screen{
+/* ---- ortak parçalar ---- */
+html.cep-tema .cep-bant,
+html[data-cep-uyg=odeme] .ust,
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) body>header, html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) .wrap>header,
+html:is([data-cep-uyg=dtskor],[data-cep-uyg=skor]) .hero,
+html[data-cep-uyg=karusel] body>header,
+html[data-cep-uyg=talepmasa] .ust,
+html[data-cep-uyg=yoklamasonuc] .top{background:var(--cep-grad)!important;color:#fff!important;box-shadow:0 10px 30px rgba(10,42,107,.18)!important}
+html[data-cep-uyg=odeme] .ust::before,html[data-cep-uyg=odeme] .ust::after,
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) header::after,
+html:is([data-cep-uyg=dtskor],[data-cep-uyg=skor]) .hero::before,html:is([data-cep-uyg=dtskor],[data-cep-uyg=skor]) .hero::after{display:none!important}
+/* birincil düğme = Cep .ana */
+html[data-cep-uyg=odeme] .btn:not(.wa):not(.ikincil):not(.kck),
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) .ana,
+html[data-cep-uyg=hesap] .cips button.on,
+html[data-cep-uyg=kart] .btn:not(.g):not(.b),
+html:is([data-cep-uyg=dtskor],[data-cep-uyg=skor]) .pin-kutu button,
+html[data-cep-uyg=talepmasa] .btn-ana,
+html[data-cep-uyg=karusel] .btn:not(.ghost):not(.ig),
+html[data-cep-uyg=yoklamasonuc] .btn,
+html[data-cep-uyg=takvim] :is(.giris .btn,.btn.ana){background:var(--cep-grad)!important;color:#fff!important;border:0!important;border-radius:16px!important;font-weight:800!important;box-shadow:0 10px 24px rgba(22,82,217,.28)!important}
+/* numaralı adım rozetleri, seçili sekmeler: kırmızı yerine Cep mavisi */
+html[data-cep-uyg=odeme] .bolum .no{background:var(--cep-grad)!important;box-shadow:0 4px 10px rgba(22,82,217,.28)!important}
+/* sayfa içi "portala dön" bağlantıları Cep'te gereksiz */
+html.cep-tema a:is([href="/"],[href="index.html"],[href="/index.html"],[href="https://dogusportal.com/"]){display:none!important}
+/* karusel: krem zemin yerine Cep zemini */
+html[data-cep-uyg=karusel] body{background:var(--cep-zemin)!important}
+/* Talep Masası girişi */
+html[data-cep-uyg=talepmasa] #giris{background:var(--cep-grad)!important}
+/* Kıbrıs yoklama sonucu: açık zemin */
+html[data-cep-uyg=yoklamasonuc] body{background:var(--cep-zemin)!important;color:var(--cep-yazi)!important}
+}
+
+@media screen{
+/* posta: koyu tasarım → Cep açık (otomatik dönüştürüldü) */
+html[data-cep-uyg=posta],html[data-cep-uyg=posta] body{background:var(--cep-zemin)!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] body{background:var(--cep-zemin)!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] button.ghost{background:rgba(14,27,51,0.08)!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] button.ghost:hover{background:rgba(14,27,51,0.14)!important}
+html[data-cep-uyg=posta] input,html[data-cep-uyg=posta] select{background:var(--cep-zemin)!important;color:var(--cep-yazi)!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=posta] .durum{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .kimSec{background:#FFFFFF!important;color:var(--cep-yazi)!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=posta] #giris .kimler img{background:var(--cep-zemin)!important}
+html[data-cep-uyg=posta] .kimListe{background:#FFFFFF!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=posta] .kimListe button{color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] .kimListe button:hover,html[data-cep-uyg=posta] .kimListe button.on{background:#E6EDFD!important}
+html[data-cep-uyg=posta] #kurulum label{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .kutular button{background:#FFFFFF!important;color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .kutular button.on{background:#E6EDFD!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] .klasor{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .klasor:hover{background:rgba(14,27,51,0.06)!important}
+html[data-cep-uyg=posta] .klasor.on{background:#E6EDFD!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] .klasor .top{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .yan .hesap{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .m{color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] .m:hover{background:rgba(14,27,51,0.04)!important}
+html[data-cep-uyg=posta] .m.on{background:#E6EDFD!important}
+html[data-cep-uyg=posta] .m .kutu{border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=posta] .secbar{background:#F1F4FA!important}
+html[data-cep-uyg=posta] .tumSec{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .tumSec .kutu{color:var(--cep-yazi)!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=posta] .tumSec:hover{color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] .m .kim{color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] .m .tar{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .m .konu{color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] .m .oz{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .m.yeni .kim,html[data-cep-uyg=posta] .m.yeni .konu{color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] .bos{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .okuma{background:#FFFFFF!important}
+html[data-cep-uyg=posta] .okuma .ust{background:#FFFFFF!important}
+html[data-cep-uyg=posta] .okuma .kisi{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .okuma .kisi b{color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] .ek{background:#F1F4FA!important}
+html[data-cep-uyg=posta] .okuma .yer{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] #yazPen{background:#FFFFFF!important}
+html[data-cep-uyg=posta] .pen{background:#FFFFFF!important}
+html[data-cep-uyg=posta] .alan span{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .alan .kucuk{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .arac button{color:var(--cep-yazi)!important}
+html[data-cep-uyg=posta] .arac button:hover{background:rgba(14,27,51,0.08)!important}
+html[data-cep-uyg=posta] .arac .ayrac{background:rgba(14,27,51,0.08)!important}
+html[data-cep-uyg=posta] .emojiler{background:#F1F4FA!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=posta] .emojiler .bk{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .eklist .ek button{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] .imzaSec{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] #ayarPen label{color:var(--cep-soluk)!important}
+html[data-cep-uyg=posta] #ayarPen .imzaCerceve{border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=posta] #ayarPen{background:#FFFFFF!important}
+html[data-cep-uyg=posta] .bildirim{background:#FFFFFF!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=posta] .yan{background:#FFFFFF!important}
+/* fsbo: koyu tasarım → Cep açık (otomatik dönüştürüldü) */
+html[data-cep-uyg=fsbo],html[data-cep-uyg=fsbo] body{background:var(--cep-zemin)!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=fsbo] body{background:var(--cep-zemin)!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=fsbo] button,html[data-cep-uyg=fsbo] select,html[data-cep-uyg=fsbo] input,html[data-cep-uyg=fsbo] textarea{color:var(--cep-yazi)!important}
+html[data-cep-uyg=fsbo] button.g{background:rgba(14,27,51,0.10)!important}
+html[data-cep-uyg=fsbo] .ust{background:var(--cep-zemin)!important}
+html[data-cep-uyg=fsbo] .ust h1 small{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .mod{background:#F1F4FA!important}
+html[data-cep-uyg=fsbo] .mod button{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .sekme button{background:#F1F4FA!important;color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .huni div{background:#FFFFFF!important}
+html[data-cep-uyg=fsbo] .huni span{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .k{background:#FFFFFF!important}
+html[data-cep-uyg=fsbo] .k .alt{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .k .oz{background:#F1F4FA!important}
+html[data-cep-uyg=fsbo] .et{background:rgba(14,27,51,0.10)!important}
+html[data-cep-uyg=fsbo] .et.hazir{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .et.yazildi,html[data-cep-uyg=fsbo] .et.red{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .et.telefon_bekliyor,html[data-cep-uyg=fsbo] .et.telefonsuz{background:rgba(14,27,51,0.10)!important;color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .ks span{background:rgba(14,27,51,0.05)!important;color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .ks span.is{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .bos{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .perde{background:#FFFFFF!important}
+html[data-cep-uyg=fsbo] .sayfa{background:#FFFFFF!important}
+html[data-cep-uyg=fsbo] .sayfa .kapat{background:rgba(14,27,51,0.12)!important}
+html[data-cep-uyg=fsbo] .sayfa .alt{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .dug a,html[data-cep-uyg=fsbo] .dug button{background:rgba(14,27,51,0.10)!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=fsbo] .blok>label{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .sohbet{background:#FFFFFF!important}
+html[data-cep-uyg=fsbo] .m.o{background:#FFFFFF!important}
+html[data-cep-uyg=fsbo] .gecmis{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .gecmis b{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .form input,html[data-cep-uyg=fsbo] .form select,html[data-cep-uyg=fsbo] .form textarea{background:#F1F4FA!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=fsbo] .sss .s{background:#FFFFFF!important}
+html[data-cep-uyg=fsbo] .sss input,html[data-cep-uyg=fsbo] .sss textarea{background:#F1F4FA!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=fsbo] .sss .sa{color:var(--cep-soluk)!important}
+html[data-cep-uyg=fsbo] .giris input{background:#F1F4FA!important}
+/* duyuru: koyu tasarım → Cep açık (otomatik dönüştürüldü) */
+html[data-cep-uyg=duyuru],html[data-cep-uyg=duyuru] body{background:var(--cep-zemin)!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=duyuru] body{background:var(--cep-zemin)!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=duyuru] .top{border-bottom-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=duyuru] .kutu{background:#FFFFFF!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=duyuru] .kutu h2{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] input[type=text],html[data-cep-uyg=duyuru] textarea{background:var(--cep-zemin)!important;color:var(--cep-yazi)!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=duyuru] label.et{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] .say{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] .kisi{background:#FFFFFF!important}
+html[data-cep-uyg=duyuru] .kisi .s{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] button.ghost{background:rgba(14,27,51,0.10)!important}
+html[data-cep-uyg=duyuru] .ipucu{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] .durum{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] .kilit{background:var(--cep-zemin)!important}
+html[data-cep-uyg=duyuru] .gon{border-top-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=duyuru] .gon .alt2{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] .tablo th{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] .tablo td{border-top-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=duyuru] .tablo td.ok{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] .tablo td.yok{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] .tablo .blm{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] .ozet2{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] .zy{border-top-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=duyuru] .zy span{color:var(--cep-soluk)!important}
+html[data-cep-uyg=duyuru] #giris input{background:#FFFFFF!important;color:var(--cep-yazi)!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=duyuru] .tm-nav{background:rgba(14,27,51,0.10)!important}
+html[data-cep-uyg=duyuru] .tm-nav a{color:var(--cep-soluk)!important}
+/* koc: koyu tasarım → Cep açık (otomatik dönüştürüldü) */
+html[data-cep-uyg=koc],html[data-cep-uyg=koc] body{background:var(--cep-zemin)!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=koc] body{background:var(--cep-zemin)!important;color:var(--cep-soluk)!important}
+html[data-cep-uyg=koc] .login input{background:#FFFFFF!important;color:var(--cep-yazi)!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=koc] .login h2{color:var(--cep-yazi)!important}
+html[data-cep-uyg=koc] .top-bar select{background:#FFFFFF!important;color:var(--cep-yazi)!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=koc] .pbtn{background:#FFFFFF!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=koc] .exit-btn{background:#FFFFFF!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=koc] .profile{background:var(--cep-zemin)!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=koc] .profile .info h2{color:var(--cep-yazi)!important}
+html[data-cep-uyg=koc] .stat{background:#FFFFFF!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=koc] .card{background:#FFFFFF!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=koc] .card h3{color:var(--cep-yazi)!important}
+html[data-cep-uyg=koc] .act-row .bar-bg{background:#FFFFFF!important}
+html[data-cep-uyg=koc] .act-row .bar-target{border-right-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=koc] .act-row .acount{color:var(--cep-yazi)!important}
+html[data-cep-uyg=koc] .comp-row .b2{background:#FFFFFF!important}
+html[data-cep-uyg=koc] .comp-row .cv{color:var(--cep-yazi)!important}
+html[data-cep-uyg=koc] .trend-bar .wval{color:var(--cep-yazi)!important}
+html[data-cep-uyg=koc] .insight.warn{background:#FFFFFF!important;color:var(--cep-soluk)!important}
+html[data-cep-uyg=koc] .insight.bad{background:#FFFFFF!important}
+html[data-cep-uyg=koc] .roadmap{background:#FFFFFF!important;color:var(--cep-soluk)!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=koc] .roadmap h4{color:var(--cep-yazi)!important}
+html[data-cep-uyg=koc] .rm-week{background:#FFFFFF!important}
+html[data-cep-uyg=koc] .roadmap li{color:var(--cep-soluk)!important}
+html[data-cep-uyg=koc] .sayac-overlay{background:#FFFFFF!important}
+html[data-cep-uyg=koc] .sayac-box{background:#FFFFFF!important}
+html[data-cep-uyg=koc] .sayac-box h3{color:var(--cep-yazi)!important}
+html[data-cep-uyg=koc] .sayac-row{color:var(--cep-soluk)!important;border-bottom-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=koc] .sayac-row .name{color:var(--cep-yazi)!important}
+html[data-cep-uyg=koc] .sayac-detail{border-bottom-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=koc] .tm-nav{background:rgba(14,27,51,0.08)!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=koc] .tm-nav a{color:var(--cep-soluk)!important}
+/* ekran: koyu tasarım → Cep açık (otomatik dönüştürüldü) */
+html[data-cep-uyg=ekran],html[data-cep-uyg=ekran] body{background:var(--cep-zemin)!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=ekran] body{background:var(--cep-zemin)!important;color:var(--cep-soluk)!important}
+html[data-cep-uyg=ekran] .yenile{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .mod.kapat{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .tv{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .tv.acik{background:var(--cep-zemin)!important}
+html[data-cep-uyg=ekran] .ekran{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .guc{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .ses{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .hap{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .ayar select{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .log{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .log em{color:var(--cep-soluk)!important}
+html[data-cep-uyg=ekran] .kurulum{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .adim i{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .adim b{color:var(--cep-soluk)!important}
+html[data-cep-uyg=ekran] .alan{background:#FFFFFF!important;color:var(--cep-soluk)!important}
+html[data-cep-uyg=ekran] .iskelet{background:var(--cep-zemin)!important}
+html[data-cep-uyg=ekran] .videoBtn.bagla{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .perde{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .sayfa{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .girdi input{background:#FFFFFF!important;color:var(--cep-soluk)!important}
+html[data-cep-uyg=ekran] .girdi button{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .adimlar b{color:var(--cep-soluk)!important}
+html[data-cep-uyg=ekran] .vk:active{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .vr{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .vr i{background:#FFFFFF!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=ekran] .vy b{color:var(--cep-soluk)!important}
+html[data-cep-uyg=ekran] .sayfaUst{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .kapatX{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .ytHata pre{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .ytHata button{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .gonderBar{background:#FFFFFF!important;border-color:var(--cep-cizgi)!important}
+html[data-cep-uyg=ekran] .gonderBar .gr{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .gonderBar b{color:var(--cep-soluk)!important}
+html[data-cep-uyg=ekran] .sesK{background:#FFFFFF!important}
+html[data-cep-uyg=ekran] .acRozet{background:#FFFFFF!important;color:var(--cep-yazi)!important}
+html[data-cep-uyg=ekran] .acRozet .donen{border-color:var(--cep-cizgi)!important}
+}
+@media screen{
+html.cep-tema a[href="https://dogusportal.com"]{display:none!important}
+html[data-cep-uyg=karusel] body>header img{display:none!important}
+}
+@media screen{
+/* koyu sayfaların birincil düğmeleri (yalnız sayfanın genel "button" kuralını ezer, özel düğmelere dokunmaz) */
+:where(html:is([data-cep-uyg=posta],[data-cep-uyg=fsbo],[data-cep-uyg=duyuru])) button,
+:where(html[data-cep-uyg=koc]) .login button,
+:where(html[data-cep-uyg=koc]) .pbtn.active{background:var(--cep-grad);color:#fff;border:0}
+html[data-cep-uyg=duyuru] [style*="#6ee7a0"]{color:#16794A!important}
+html[data-cep-uyg=duyuru] [style*="#ff8a95"]{color:#B3122A!important}
+}
+@media screen{html.cep-tema:not(.cep-yalin) img:is(#loginlogo,#barlogo){display:none!important}}
+
+/* ================= Geniş ekran: uygulama sayfaları ekrana yayılır (Umut 15.12) =================
+   Cep bilgisayarda uygulamayı ~1180px genişlikte açar; dar telefon sütunu yerine üst bant tam genişlik,
+   içerik iki sütunlu düzen. Telefon görünümüne (980px altı) dokunmaz. */
+@media screen and (min-width:980px){
+/* ortak: tam genişlik bant + geniş içerik */
+html:is([data-cep-uyg=odeme],[data-cep-uyg=kira],[data-cep-uyg=evrak]) .wrap{max-width:1180px!important}
+html[data-cep-uyg=odeme] .ust,
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) .wrap>header{margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;border-radius:0!important;
+  padding-left:max(32px,calc(50vw - 590px))!important;padding-right:max(32px,calc(50vw - 590px))!important}
+html[data-cep-uyg=odeme] .ust{padding-top:34px!important;padding-bottom:84px!important}
+html[data-cep-uyg=odeme] .ust h1,html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) header h1{font-size:34px!important}
+html[data-cep-uyg=odeme] .ust p{max-width:640px!important}
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) header{padding-top:30px!important;padding-bottom:34px!important}
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) :is(.ust-satir,.baslik){max-width:none!important}
+
+/* Kapora İste: adımlar iki sütun, gönder düğmesi altta tam genişlik */
+html[data-cep-uyg=odeme] #hazirla:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+html[data-cep-uyg=odeme] #hazirla>.bolum{margin:0!important}
+html[data-cep-uyg=odeme] #hazirla>.bolum:nth-of-type(1){grid-column:1;grid-row:1}
+html[data-cep-uyg=odeme] #hazirla>.bolum:nth-of-type(2){grid-column:1;grid-row:2}
+html[data-cep-uyg=odeme] #hazirla>.bolum:nth-of-type(3){grid-column:2;grid-row:1/span 2}
+html[data-cep-uyg=odeme] #hazirla>.bolum:nth-of-type(4){grid-column:1/-1}
+html[data-cep-uyg=odeme] #hazirla>:not(.bolum){grid-column:1/-1}
+html[data-cep-uyg=odeme] .gonderBar{margin:0!important;display:flex;justify-content:center;background:none!important}
+html[data-cep-uyg=odeme] .gonderBar .btn{max-width:460px}
+html[data-cep-uyg=odeme] :is(#sonuc,#musteri,#yukleniyor){max-width:680px;margin-left:auto;margin-right:auto}
+
+/* Kira Masası / Evraklar: dosya listesi ızgara, formlar iki sütun */
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) #icerik{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;align-items:start}
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) #icerik>*{grid-column:1/-1;margin-bottom:0!important}
+html[data-cep-uyg=kira] #icerik>.satir{grid-column:auto;background:#fff;border-radius:18px;padding:14px 16px!important;box-shadow:0 6px 18px rgba(14,27,51,.06);border:0!important;cursor:pointer}
+html[data-cep-uyg=kira] #icerik>.kart:is(:nth-of-type(n+2)){grid-column:auto}
+html[data-cep-uyg=kira] #icerik>.ana#yeni{grid-column:1;justify-self:start;padding-left:28px;padding-right:28px;width:auto}
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) .onizleKart{max-width:none}
+/* giriş kartları ortada, rahat genişlikte */
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) #icerik>.kart:only-child{grid-column:1/-1;max-width:520px;justify-self:center;width:100%}
+
+/* Hesaplama Araçları: geniş */
+html[data-cep-uyg=hesap] .wrap{max-width:1120px!important}
+}
+@media screen{
+/* seçili durumlar Cep'teki gibi mavi (kırmızı yalnız uyarı/zorunlu alan) */
+html[data-cep-uyg=odeme] .cipler input:checked+span{border-color:var(--cep-mavi)!important;background:var(--cep-mavi)!important;box-shadow:0 4px 12px rgba(22,82,217,.25)!important}
+html[data-cep-uyg=odeme] .islemSec input:checked+span{border-color:var(--cep-mavi)!important;background:#E6EDFD!important}
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) .ust-satir{justify-content:flex-end!important}
+}
+@media screen and (min-width:980px){
+html[data-cep-uyg=odeme] #hazirla:not([hidden]){grid-template-rows:auto 1fr}
+html[data-cep-uyg=odeme] #hazirla>.bolum:nth-of-type(2){align-self:start}
+}
+@media screen{
+html[data-cep-uyg=kira] .kart[style*="var(--kirmizi)"]{border-color:var(--cep-mavi)!important}
+}
+@media screen and (min-width:980px){
+/* diğer dar sayfalar: geniş içerik */
+html[data-cep-uyg=yorum] main{max-width:1120px!important}
+html[data-cep-uyg=yorum] #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+html[data-cep-uyg=yorum] #list>*{margin:0!important}
+html[data-cep-uyg=bildirim] main{max-width:900px!important}
+html[data-cep-uyg=takvim] .wrap{max-width:1120px!important}
+html[data-cep-uyg=karusel] .wrap{max-width:1120px!important}
+html[data-cep-uyg=yoklamasonuc] main{max-width:960px!important}
+html[data-cep-uyg=duyuru] main{max-width:960px!important}
+html[data-cep-uyg=koc] .dash{max-width:1120px!important}
 }
