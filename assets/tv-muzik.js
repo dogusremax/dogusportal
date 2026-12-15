@@ -29,12 +29,12 @@
     document.body.appendChild(kap);
     var vid = (ayar.videolar || [])[0];
     var pv = { autoplay: 1, loop: 1, controls: 0, playsinline: 1 };
-    if (ayar.liste) { pv.listType = 'playlist'; pv.list = ayar.liste; pv.shuffle = 1; } else pv.playlist = vid;
+    if (ayar.liste) { pv.listType = 'playlist'; pv.list = ayar.liste; } else pv.playlist = vid;
     oyn = new YT.Player('tvMuzik', {
       videoId: ayar.liste ? undefined : vid,
       playerVars: pv,
       events: {
-        onReady: function () { hazir = true; if (saatte()) { sesAc(); setTimeout(sessizYedek, 4000); } },
+        onReady: function () { hazir = true; if (ayar.liste) { try { oyn.setShuffle(true); } catch (e) {} } if (saatte()) { sesAc(); setTimeout(sessizYedek, 4000); } },
         onError: function () {   // video kaldırıldı / gömülemez → sıradaki
           if (ayar.liste) { try { oyn.nextVideo(); } catch (e) {} return; }
           if (!ayar.videolar || !ayar.videolar.length) return;
