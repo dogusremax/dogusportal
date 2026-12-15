@@ -179,9 +179,12 @@ function ciz() {
   document.getElementById('dan').innerHTML = chip('', 'Tümü', hepsi.length)
     + sirali.map(id => chip(id, adi(id), dSay[id])).join('');
   if (BEN) {   // danışman: sekmeler yok, yalnız kendi sırası
-    const sira = sirali.indexOf(BEN) + 1, n = dSay[BEN] || 0;
+    // yarış hep danışmanlar arasında: broker/yönetici sayılmaz, yorumu olmayan danışman da listede (Umut 15.12)
+    const yarisan = danismanlar.map(d => d.id).filter(id => !['umut', 'makbule'].includes(id));
+    if (!yarisan.includes(BEN)) yarisan.push(BEN);
+    const n = dSay[BEN] || 0, sira = 1 + yarisan.filter(id => (dSay[id] || 0) > n).length;
     document.getElementById('dan').innerHTML = '';
-    document.getElementById('bars').innerHTML = `<div class="sira-ben"><span>Yorum sıralamasında</span><b>${sira ? sira + '.' : '–'}</b><em>${sirali.length} danışman arasında</em><small>${n ? n + ' olumlu yorumun var' : 'Henüz yorumun yok. Yorum linkini müşterine gönderebilirsin.'}</small></div>`;
+    document.getElementById('bars').innerHTML = `<div class="sira-ben"><span>Yorum sıralamasında</span><b>${sira ? sira + '.' : '–'}</b><em>${yarisan.length} danışman arasında</em><small>${n ? n + ' olumlu yorumun var' : 'Henüz yorumun yok. Yorum linkini müşterine gönderebilirsin.'}</small></div>`;
   }
   const enCok = dSay[sirali[0]] || 1;
   if (!BEN)
