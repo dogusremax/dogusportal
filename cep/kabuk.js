@@ -291,10 +291,11 @@ function onYukle() {
   if (onYuklendi) return; onYuklendi = true;
   const c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
   const calis = () => CEP_UYG.filter(g => !g.yon).forEach(g => g.l.forEach(u => {
-    if (!u[3].startsWith('/') || AGIR.includes(u[0])) return;
-    const href = ayniSrc(u[3]).split('#')[0], l = document.createElement('link');
+    const dis = u[3].startsWith('https://dogusremax.github.io/');   // Kapanış ve Matbu da (Umut 15.12 "geç açılıyor")
+    if ((!u[3].startsWith('/') && !dis) || AGIR.includes(u[0])) return;
+    const href = dis ? u[3] : ayniSrc(u[3]).split('#')[0], l = document.createElement('link');
     if (l.relList && l.relList.supports && l.relList.supports('prefetch')) { l.rel = 'prefetch'; l.as = 'document'; l.href = href; document.head.appendChild(l); }   // Android/Chrome
-    else fetch(href).catch(() => {});   // iPhone/Safari: tarayıcı önbelleğini ısıtır (GitHub Pages 10 dk önbellekler)
+    else fetch(href, dis ? { mode: 'no-cors' } : {}).catch(() => {});   // iPhone/Safari: tarayıcı önbelleğini ısıtır (GitHub Pages 10 dk önbellekler)
   }));
   (window.requestIdleCallback || (f => setTimeout(f, 1500)))(calis, { timeout: 4000 });
 }
@@ -325,7 +326,7 @@ $('#cIf').addEventListener('load', () => {
     if (cepGonderTimer) clearInterval(cepGonderTimer);
     let n = 0;
     $('#cerceve').classList.add('bekle', 'yukle');   // Umut 15.12: PIN ekranı hiç görünmesin; giriş onayı (cepTamam) gelene kadar sayfa gizli
-    const gonder = () => { try { f.contentWindow.postMessage({ cepGiris: { pin: O.pin }, cepTema: CEP_TEMA ? 1 : 0 }, 'https://dogusremax.github.io'); } catch (x) {} if (++n >= 12 && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; cepBekleBitir(); } };
+    const gonder = () => { try { f.contentWindow.postMessage({ cepGiris: { pin: O.pin, ad: O.name || '', admin: !!O.isAdmin }, cepTema: CEP_TEMA ? 1 : 0 }, 'https://dogusremax.github.io'); } catch (x) {} if (++n >= 12 && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; cepBekleBitir(); } };
     gonder(); cepGonderTimer = setInterval(gonder, 700);
     return;
   }
