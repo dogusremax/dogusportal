@@ -7,6 +7,8 @@ let O = null;
 window.cepOturum = () => O;   // kisiler.js okur
 // 1 Ocak 2027 08:00 (TR) PIN yenileme: bu andan önce açılmış oturumlar eski PIN'i taşır, yeniden giriş istenir
 const PIN_DEGISIM = Date.parse('2027-01-01T05:00:00Z');
+// Çıkış adresi (Umut 15.12 'çıkamıyorum'): dogusportal.com/cep/?cikis=1 oturumu kapatır
+try { if (/[?&]cikis=1/.test(location.search)) { ['cep_oturum_v1', 'cep_veri_v1', 'cep_kisi_v1', 'cep_portfoy_v1', 'cep_takvim_v1', 'cep_musteri_v1', 'cep_kira_v1'].forEach(k => localStorage.removeItem(k)); history.replaceState(null, '', location.pathname); } } catch (e) {}
 try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2 || (Date.now() >= PIN_DEGISIM && !(O.t >= PIN_DEGISIM)))) O = null; } catch (e) {}
 const api = async (action, veri) => {
   const r = await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token: O && O.token, ...veri }) });
