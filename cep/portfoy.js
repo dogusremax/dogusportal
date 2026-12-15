@@ -31,7 +31,16 @@ async function pfYukle(zorla) {
 }
 
 const pfKalan = p => p.bitis ? -gunFark(p.bitis) : null;
-const pfKisaAdres = a => { const s = String(a || '').replace(/\s+/g, ' ').trim(); return s.length > 58 ? s.slice(0, 56) + '…' : s; };
+/* Adres görünümü tek biçim (Umut 15.12): Matbu'da serbest yazılan "ÇEŞME SOK 14ETAP A BLOK DAİRE 93" → "Çeşme Sk. 14. Etap A Blok D.93" */
+const PF_KISA = { MAH: 'Mah.', MAHALLESİ: 'Mah.', CAD: 'Cad.', CADDESİ: 'Cad.', CD: 'Cad.', SOK: 'Sk.', SOKAĞI: 'Sk.', SK: 'Sk.', APT: 'Apt.', NO: 'No:', MANDRA: 'Mandıra' };
+function pfAdres(a) {
+  let s = String(a || '').replace(/\s+/g, ' ').trim(); if (!s) return '';
+  s = s.replace(/(\d+)\s*\.?\s*ETAP/gi, '$1. Etap').replace(/\bDA[İI]RE\s*[:.]?\s*(\d+)/gi, 'D.$1').replace(/\bD\s*[:.]\s*(\d+)/g, 'D.$1')
+    .replace(/\bKAT\s*[:.]?\s*(\d+)/gi, 'Kat $1').replace(/\b([A-ZÇĞİÖŞÜ]\d?)\s*BLO[KG]\b/gi, (m, b) => b.toLocaleUpperCase('tr') + ' Blok');
+  if (s === s.toLocaleUpperCase('tr') || /[A-ZÇĞİÖŞÜ]{4,}/.test(s)) s = s.split(' ').map(w => { const k = w.replace(/[.,:]+$/, '').toLocaleUpperCase('tr'); if (PF_KISA[k]) return PF_KISA[k]; if (/^[A-ZÇĞİÖŞÜ]\d?$/.test(w) || /\d/.test(w) || w === 'Blok' || w === 'Etap') return w; return w.charAt(0).toLocaleUpperCase('tr') + w.slice(1).toLocaleLowerCase('tr'); }).join(' ');
+  return s.replace(/\s+([,.])/g, '$1').replace(/\s+/g, ' ').trim();
+}
+const pfKisaAdres = a => { const s = pfAdres(a); return s.length > 58 ? s.slice(0, 56) + '…' : s; };
 const pfGun = ymd => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd || ''); return m ? `${+m[3]} ${['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'][+m[2] - 1]}` : ''; };
 function pfYetkiRozet(p) {
   const k = pfKalan(p); if (k === null) return '';
@@ -116,7 +125,7 @@ function vPortfoyDetay(p) {
   const G = p.gosterim || [];
   return `<div class="kgeri"><button class="link" data-pfkapat="1">‹ Portföyüm</button></div>
   ${pfResim(p) ? `<div class="pfhero"><img src="${esc(pfResim(p))}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><span class="pfktur ${p.tur === 'Kiralık' ? 'kir' : ''}">${esc(p.tur || 'Portföy')}</span>${TLF((p.ilanKart || {}).fiyat || p.bedel) ? `<b class="pfkfiyat">${esc(TLF((p.ilanKart || {}).fiyat || p.bedel))}</b>` : ''}</div>` : ''}
-  <section class="kart kdetay">${p.ilanKart && p.ilanKart.baslik ? `<h3 class="pfkbaslik">${esc(p.ilanKart.baslik)}</h3>` : ''}${pfOzellik(p).length ? `<div class="pfkoz">${pfOzellik(p).map(o => `<i>${esc(o)}</i>`).join('')}</div>` : ''}<div class="kbas"><span class="pfik buyuk ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><div><h2 class="pfbaslik">${esc(p.adres)}</h2><small>${pfYetkiRozet(p) || 'Yetki tarihi yok'}</small></div></div>
+  <section class="kart kdetay">${p.ilanKart && p.ilanKart.baslik ? `<h3 class="pfkbaslik">${esc(p.ilanKart.baslik)}</h3>` : ''}${pfOzellik(p).length ? `<div class="pfkoz">${pfOzellik(p).map(o => `<i>${esc(o)}</i>`).join('')}</div>` : ''}<div class="kbas"><span class="pfik buyuk ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><div><h2 class="pfbaslik">${esc(pfAdres(p.adres))}</h2><small>${pfYetkiRozet(p) || 'Yetki tarihi yok'}</small></div></div>
     ${p.tel ? `<div class="ikili-b"><a class="ana" href="${telAra(p.tel)}">Mal sahibini ara</a><a class="ana ikincil" href="${telWa(p.tel)}" target="_blank" rel="noopener">WhatsApp</a></div>` : ''}
     <button class="hmbtn" type="button" data-hmac="pf">💬 Mal sahibine hazır mesaj</button>
     <dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
@@ -228,7 +237,7 @@ function vOfisDetay(p) {
   const k = pfKalan(p);
   const bilgi = [['Tür', p.tur], ['Bedel', p.bedel && TLF(p.bedel)], ['Sorumlu danışman', p.danisman], ['Yetki bitişi', p.bitis && pfGun(p.bitis) + (k !== null ? ` (${k} gün)` : '')]].filter(x => x[1]);
   return `<div class="kgeri"><button class="link" data-pfkapat="1">‹ Portföyler</button></div>
-  <section class="kart kdetay"><div class="kbas"><span class="pfik buyuk ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><div><h2 class="pfbaslik">${esc(p.adres)}</h2><small>Ofis portföyü · ${esc(p.danisman)}</small></div></div>
+  <section class="kart kdetay"><div class="kbas"><span class="pfik buyuk ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><div><h2 class="pfbaslik">${esc(pfAdres(p.adres))}</h2><small>Ofis portföyü · ${esc(p.danisman)}</small></div></div>
     <dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
     ${p.ilan ? `<div class="ikili-b"><a class="ana" href="${esc(p.ilan)}" target="_blank" rel="noopener" style="grid-column:1/-1">İlanı aç</a></div>` : '<p class="not">İlan linki eklenmemiş. Fotoğraf ve detay için sorumlu danışmanla konuş.</p>'}
     <p class="not">Mal sahibi bilgisi sorumlu danışmandadır. Müşterine göstermek için önce onunla konuş.</p>
