@@ -565,9 +565,11 @@ button.pill.fubtn { border: 0; font: inherit; font-size: 12px; font-weight: 700;
   .ust::after{display:none}
   .kart{padding:22px}
   /* Bugün ve Yarış: bağımsız kartlar üç sütuna akar; başlık, sekmeler ve kota kartı tam satır */
-  body[data-ekran=yaris] #uyg{display:block;columns:3 300px;column-gap:20px}
-  body[data-ekran=yaris] #uyg>*{break-inside:avoid;margin:0 0 20px;display:flex}
-  body[data-ekran=yaris] #uyg>:is(.ust,.gozbant,.seg,.kseg,.kgeri){column-span:all}
+  /* Yarış: üstte başlık + sekmeler tam satır; solda kürsü, sağda geçen hafta ve havuz; tepeler hizalı (Umut 15.12) */
+  body[data-ekran=yaris] #uyg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:24px;row-gap:20px;align-items:start}
+  body[data-ekran=yaris] #uyg>:not(.ykursu,.ysag){grid-column:1/-1}
+  body[data-ekran=yaris] .ykursu{align-self:stretch;display:flex;flex-direction:column}
+  body[data-ekran=yaris] .ykurs{margin-top:auto;padding-top:26px}
   /* Bugün: üstte tam genişlik özet, altında iki sütun (solda bugün yapılacaklar, sağda fırsatlar ve özet) */
   body[data-ekran=bugun] #uyg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:24px;row-gap:20px;align-items:start}
   body[data-ekran=bugun] #uyg>:not(.bkol){grid-column:1/-1}
@@ -900,3 +902,111 @@ header.ust .kim .av,.navkim{cursor:pointer}
 .bvbayrak{font:800 12px Manrope,sans-serif;color:#DCE6FF;white-space:nowrap}
 @media (min-width:1100px){.bvip .bozy{border-left-color:rgba(255,255,255,.12)}.bvtop{width:124px}.bvtop svg{max-width:124px}}
 @media (prefers-reduced-motion:reduce){.bvip::before,.bvh.ok svg,.bymad,.bvesik .bar i{animation:none}}
+
+/* ===== Yarış ekranı (Umut 15.12 "yeniden tasarla, kişiler aynı hizada değil") ===== */
+.ysekme{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ysk{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:1.5px solid #E1E7F2;background:#fff;text-align:left;cursor:pointer;font:inherit;color:#0A1F55;position:relative;transition:transform .15s,box-shadow .15s,border-color .15s;min-width:0}
+.ysk:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(10,31,85,.08)}
+.ysk .f{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.ysk b{font:800 14px Manrope,sans-serif}.ysk small{font:600 11.5px Manrope,sans-serif;color:#6B7895;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ysk i{font-style:normal;margin-left:auto;font-size:20px;flex:none}
+.yskik{width:34px;height:34px;border-radius:12px;background:#EEF3FD;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.ysk.sec{border-color:transparent;color:#fff;background:linear-gradient(135deg,#1D4FD8,#0A1F55);box-shadow:0 10px 24px rgba(10,31,85,.28)}
+.ysk.sec small{color:#B9CCF5}.ysk.sec .yskik{background:rgba(255,255,255,.16)}
+.ykursu{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#1D4FD8 0%,#0E2F86 38%,#0A1F55 100%);box-shadow:0 18px 40px rgba(10,31,85,.35)}
+.ykursu::before{content:"";position:absolute;width:420px;height:420px;right:-160px;top:-220px;border-radius:50%;background:radial-gradient(circle,rgba(125,211,252,.26),transparent 65%);pointer-events:none;animation:bvparla 8s ease-in-out infinite alternate}
+.ykursu>*{position:relative}
+.ykursu .sb{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ykursu h2{color:#fff;margin:0}
+.ygeri{font:700 12px Manrope,sans-serif;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 11px;white-space:nowrap;color:#DCE6FF}
+.ykurs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;margin-top:18px}
+.ykb{display:flex;flex-direction:column;align-items:center;min-width:0}
+.ykbas{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding-bottom:10px;min-width:0;width:100%}
+.ykbas .av{width:60px;height:60px;font-size:22px;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.ykb.y1 .ykbas .av{width:78px;height:78px;font-size:28px;box-shadow:0 0 0 3px #FACC15,0 0 24px rgba(250,204,21,.45)}
+.ykb.y2 .ykbas .av{box-shadow:0 0 0 3px #CBD5E1}
+.ykb.y3 .ykbas .av{box-shadow:0 0 0 3px #F59E0B}
+.ykb.ben .ykbas .av{outline:3px solid #86EFAC;outline-offset:3px}
+.ykbas b{font:800 14px Manrope,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.ykb.ben .ykbas b{color:#86EFAC}
+.ykbas small{font:700 12px Manrope,sans-serif;color:#B9CCF5}
+.ykbas em{font:800 10.5px Manrope,sans-serif;font-style:normal;letter-spacing:.04em;background:#FACC15;color:#0A1F55;border-radius:999px;padding:3px 8px;margin-top:3px;white-space:nowrap}
+.ykfoto{position:relative;display:inline-flex}
+.ykmad{position:absolute;right:-6px;bottom:-5px;font-size:22px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));animation:bvmad 3s ease-in-out infinite}
+.ykb.y1 .ykmad{font-size:27px;right:-6px;bottom:-5px}
+.ykblok{width:100%;border-radius:14px 14px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.14);border-bottom:none}
+.ykblok b{font:900 24px Manrope,sans-serif;color:rgba(255,255,255,.85)}
+.ykb.y1 .ykblok{height:96px;background:linear-gradient(180deg,rgba(250,204,21,.4),rgba(250,204,21,.06));border-color:rgba(250,204,21,.5)}
+.ykb.y2 .ykblok{height:66px;background:linear-gradient(180deg,rgba(203,213,225,.32),rgba(203,213,225,.05))}
+.ykb.y3 .ykblok{height:48px;background:linear-gradient(180deg,rgba(245,158,11,.34),rgba(245,158,11,.05))}
+.ykb.bos .ykblok{opacity:.35}
+.ybenn{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(134,239,172,.12);border:1.5px solid rgba(134,239,172,.5)}
+.ybenn .f{display:flex;flex-direction:column;flex:1;min-width:0}.ybenn b{font:800 14px Manrope,sans-serif;color:#86EFAC}.ybenn small{color:#DCE6FF;font-size:12.5px}
+.ybenn em{font:700 12px Manrope,sans-serif;font-style:normal;color:#DCE6FF;text-align:right;max-width:40%}
+.ybenn.yok{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18)}.ybenn.yok b{color:#fff}
+.ysira{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;font:900 14px Manrope,sans-serif;flex:none}
+.ynot,.ybos{color:#B9C8EC;font-size:13px;margin:12px 0 0}
+.ysag{display:flex;flex-direction:column;gap:20px;min-width:0}
+.ysag>.kart{margin:0}
+.yeski h2 small{display:block;font:600 12px Manrope,sans-serif;color:#6B7895;margin-top:2px}
+.yesk{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #EEF1F6}
+.yesk:first-of-type{border-top:none}
+.yesk .f{flex:1;display:flex;flex-direction:column;min-width:0}.yesk .f small{font:700 11px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6B7895}.yesk .f b{font:800 14px Manrope,sans-serif;color:#0A1F55}
+.yhavuz ol{list-style:none;margin:6px 0 0;padding:0;counter-reset:yh;display:flex;flex-direction:column;gap:12px}
+.yhavuz li{counter-increment:yh;display:grid;grid-template-columns:30px 1fr;column-gap:12px;row-gap:2px}
+.yhavuz li::before{content:counter(yh);grid-row:span 2;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#1D4FD8,#0A1F55);color:#fff;font:800 13px/30px Manrope,sans-serif;text-align:center}
+.yhavuz li b{font:800 14px Manrope,sans-serif;color:#0A1F55}.yhavuz li span{font-size:13px;color:#5B6680}
+@media (max-width:600px){.ybenn{flex-wrap:wrap}.ybenn em{max-width:none;width:100%;text-align:left;padding-left:44px}}
+@media (max-width:420px){.ysk{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}.ysk i{position:absolute;top:8px;right:8px}.ysk small{font-size:11px}.ykbas .av{width:50px;height:50px}.ykb.y1 .ykbas .av{width:64px;height:64px}}
+@media (min-width:1100px){.ykursu{padding:26px 28px}.ykurs{gap:18px;max-width:620px;margin:26px auto 0}.ykbas .av{width:76px;height:76px}.ykb.y1 .ykbas .av{width:98px;height:98px}.ykb.y1 .ykblok{height:120px}.ykb.y2 .ykblok{height:84px}.ykb.y3 .ykblok{height:60px}.ykbas b{font-size:15.5px}}
+@media (prefers-reduced-motion:reduce){.ykursu::before,.ykmad{animation:none}}
+
+/* Yarış hareketleri (Umut 15.12 "hareketli ve animasyonlu") */
+.ypar{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ypar b{position:absolute;bottom:-10px;width:6px;height:6px;border-radius:50%;background:#FACC15;opacity:0;animation:ypar 7s linear infinite}
+.ypar b:nth-child(3n){background:#7DD3FC;width:4px;height:4px}.ypar b:nth-child(3n+1){background:#fff;width:3px;height:3px}
+.ypar b:nth-child(1){left:9%;animation-delay:0.00s;animation-duration:6s}
+.ypar b:nth-child(2){left:46%;animation-delay:0.53s;animation-duration:7s}
+.ypar b:nth-child(3){left:83%;animation-delay:1.06s;animation-duration:8s}
+.ypar b:nth-child(4){left:20%;animation-delay:1.59s;animation-duration:9s}
+.ypar b:nth-child(5){left:57%;animation-delay:2.12s;animation-duration:6s}
+.ypar b:nth-child(6){left:94%;animation-delay:2.65s;animation-duration:7s}
+.ypar b:nth-child(7){left:31%;animation-delay:3.18s;animation-duration:8s}
+.ypar b:nth-child(8){left:68%;animation-delay:3.71s;animation-duration:9s}
+.ypar b:nth-child(9){left:5%;animation-delay:4.24s;animation-duration:6s}
+.ypar b:nth-child(10){left:42%;animation-delay:4.77s;animation-duration:7s}
+.ypar b:nth-child(11){left:79%;animation-delay:5.30s;animation-duration:8s}
+.ypar b:nth-child(12){left:16%;animation-delay:5.83s;animation-duration:9s}
+.ypar b:nth-child(13){left:53%;animation-delay:6.36s;animation-duration:6s}
+.ypar b:nth-child(14){left:90%;animation-delay:6.89s;animation-duration:7s}
+@keyframes ypar{0%{transform:translateY(0) scale(1);opacity:0}10%{opacity:.9}80%{opacity:.5}100%{transform:translateY(-560px) translateX(20px) scale(.4);opacity:0}}
+.ykursu>.sb,.ykursu>.ykurs,.ykursu>.ybenn,.ykursu>.ynot{z-index:1}
+/* sürekli: altın halka nabzı, birinci kürsüde ışık süzülmesi, "Sen" satırı parıltısı */
+.ykb.y1 .ykbas .av{animation:yaltin 2.4s ease-in-out infinite}
+@keyframes yaltin{0%,100%{box-shadow:0 0 0 3px #FACC15,0 0 18px rgba(250,204,21,.35)}50%{box-shadow:0 0 0 4px #FDE047,0 0 36px rgba(250,204,21,.7)}}
+.ykblok{position:relative;overflow:hidden}
+.ykb.y1 .ykblok::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:yisik 3.2s ease-in-out infinite 1.6s}
+@keyframes yisik{60%,100%{transform:translateX(120%)}}
+.ybenn{animation:yben 2.8s ease-in-out infinite}
+@keyframes yben{50%{box-shadow:0 0 0 4px rgba(134,239,172,.18),0 0 22px rgba(134,239,172,.25)}}
+.ykmad{transform-origin:50% 0}
+.ykbas em{animation:yaday 2.4s ease-in-out infinite}
+@keyframes yaday{50%{transform:scale(1.07)}}
+/* giriş: kürsü yükselir, kişiler 3-2-1 sırayla düşer, madalya sallanarak gelir */
+.ygir .ykblok{transform-origin:bottom;animation:ykalk .7s cubic-bezier(.2,.9,.3,1.25) both}
+.ygir .ykb.y3 .ykblok{animation-delay:.05s}.ygir .ykb.y2 .ykblok{animation-delay:.2s}.ygir .ykb.y1 .ykblok{animation-delay:.35s}
+@keyframes ykalk{from{transform:scaleY(0)}}
+.ygir .ykbas{animation:ydus .6s cubic-bezier(.2,.9,.3,1.3) both}
+.ygir .ykb.y3 .ykbas{animation-delay:.45s}.ygir .ykb.y2 .ykbas{animation-delay:.65s}.ygir .ykb.y1 .ykbas{animation-delay:.9s}
+@keyframes ydus{from{opacity:0;transform:translateY(-40px) scale(.7)}}
+.ygir .ykmad{animation:ymadgel .8s cubic-bezier(.2,.9,.3,1.4) both,bvmad 3s ease-in-out 1.9s infinite}
+.ygir .ykb.y3 .ykmad{animation-delay:.9s,1.9s}.ygir .ykb.y2 .ykmad{animation-delay:1.1s,1.9s}.ygir .ykb.y1 .ykmad{animation-delay:1.35s,1.9s}
+@keyframes ymadgel{from{opacity:0;transform:scale(0) rotate(-180deg)}}
+.ygir .ybenn{animation:ykay .6s ease-out 1.4s both,yben 2.8s ease-in-out 2s infinite}
+@keyframes ykay{from{opacity:0;transform:translateY(16px)}}
+.ysag>.kart{animation:ykay .5s ease-out both}.ysag>.kart+.kart{animation-delay:.12s}
+.yesk{animation:ykay .45s ease-out both}.yesk:nth-of-type(2){animation-delay:.1s}.yesk:nth-of-type(3){animation-delay:.2s}
+.ysk.sec .yskik{animation:yzip 1.8s ease-in-out infinite}
+@keyframes yzip{50%{transform:translateY(-3px) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.ypar,.ykb.y1 .ykbas .av,.ykb.y1 .ykblok::after,.ybenn,.ykbas em,.ygir *,.ysag>.kart,.yesk,.ysk.sec .yskik{animation:none!important}}
+@media (max-width:600px){.ykmad{font-size:18px;right:-5px;bottom:-4px}.ykb.y1 .ykmad{font-size:21px;right:-5px;bottom:-4px}}
