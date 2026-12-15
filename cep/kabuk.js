@@ -93,7 +93,7 @@ function vTalep(k) {
 function vYonetim() {
   const wk = BU(), s = sonuc(wk), gs = sonuc(ekle(wk, -7));
   const hucre = q => `<td class="${q.ok ? 'ok' : q.v === 0 ? 'sifir' : ''}">${q.v}/${q.h}</td>`;
-  return `<header class="ust"><div><div class="alt">${haftaYaz(wk)} haftası · canlı</div><h1>Yönetim</h1></div></header>
+  return `<header class="ust"><div class="kim">${FOTO(O.id, O.name, "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası · canlı</div><h1>Yönetim</h1></div></div></header>
   <section class="kart"><h2>👁 Danışman gözüyle gör</h2><p class="not">Bir danışman seç, Cep'te onun gördüğü ekranı aç. Önizlemedir, kayıt yapılmaz.</p><div class="gozliste">${IDS.map(k => `<button class="satir arac" data-goz="${k}">${FOTO(k)}<div class="f"><b>${esc(KISI[k] || k)}</b></div><span class="ok-ic" aria-hidden="true">›</span></button>`).join('')}</div></section>
   <div class="kpi"><div><b class="num">${s.O.filter(o => o.ortakOk).length}/${IDS.length}</b><span>ortak kotayı tutan</span></div><div><b class="num">${s.O.reduce((t, o) => t + o.r.filter(x => x.t !== 'etki' && x.t !== 'yorum').length, 0)}</b><span>bu hafta kayıt</span></div></div>
   ${typeof yonetimDuyuruKart === 'function' ? yonetimDuyuruKart() : ''}
@@ -366,3 +366,20 @@ async function surumKontrol() {
 setTimeout(surumKontrol, 1500);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') surumKontrol(); });
 }
+
+/* Hesap menüsü (Umut 15.12 "sol köşede resim var ya oraya bir çıkış yap"): başlıktaki fotoğrafa ya da geniş ekranda
+   yan menüdeki kullanıcı satırına dokununca ad + Çıkış yap. */
+document.addEventListener('click', e => {
+  const h = document.getElementById('hesapMenu');
+  if (h && (e.target.closest('[data-hmkapat]') || e.target === h)) { h.remove(); return; }
+  if (h && e.target.closest('#hesapCikis')) { h.remove(); cikis(); window.scrollTo(0, 0); return; }
+  if (!O || h || !e.target.closest('header.ust .kim .av, .navkim')) return;
+  const ad = (S.goz && KISI[S.goz]) || O.name || '';
+  const m = document.createElement('div'); m.id = 'hesapMenu';
+  m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(14,27,51,.35);display:flex;align-items:flex-end;justify-content:center;padding:16px';
+  m.innerHTML = `<div class="kart" role="dialog" aria-label="Hesap" style="width:100%;max-width:420px;margin:0 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:12px">${FOTO(O.id, O.name)}<div><b>${esc(O.name || '')}</b><br><small class="not">${O.isAdmin ? 'Yönetici' : 'Danışman'}${S.goz ? ' · ' + esc(ad) + ' gözüyle' : ''}</small></div></div>
+    <button class="ana" id="hesapCikis" type="button" style="background:#C81E2A">Çıkış yap</button>
+    <button class="ana ikincil" type="button" data-hmkapat="1">Vazgeç</button></div>`;
+  document.body.appendChild(m);
+});
