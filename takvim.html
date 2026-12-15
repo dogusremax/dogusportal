@@ -227,7 +227,7 @@ body{padding-bottom:0}
   </header>
 
   <div class="nobet" id="nobetKart">
-    <div class="nfoto" id="nobetFoto">🛡️</div>
+    <div class="nfoto" id="nobetFoto" hidden></div>
     <div style="min-width:0"><span>Bugün nöbette</span><b id="nobetAd">—</b></div>
     <div class="nikon">
       <a class="ikonbtn" href="oda.html" title="Oda ayır (toplantı ve nöbet odası)" aria-label="Oda ayır">🚪</a>
@@ -413,12 +413,9 @@ function ciz(){
 }
 function nobetCiz(){
   const a=(S.olaylar.find(o=>o.tur==='nobet'&&o.tarih===bugun())||{}).nobetci;
-  if (!a){ $('nobetAd').textContent='—'; $('nobetFoto').classList.remove('fig','ofis'); $('nobetFoto').innerHTML='🛡️'; return; }
+  if (!a){ $('nobetAd').textContent='—'; return; }
   $('nobetAd').textContent = a==='Ofis' ? 'Ofis' : a;
-  const f=a==='Ofis'?OFIS_FIG:'';
-  $('nobetFoto').classList.toggle('fig', !!f);
-  $('nobetFoto').classList.toggle('ofis', a==='Ofis');   // Ofis logosu karenin ortasında (Umut 19 Eki)
-  $('nobetFoto').innerHTML = f ? `<img src="${f}" alt="">` : a!=='Ofis' ? '🛡️' : '🏢';
+  // Yalnızca isim yazılır, resim/simge yok (Umut 15 Ara)
 }
 // Telefonda ilk ekranda bugünün etkinlikleri yazılı dursun (Umut 18 Eki); nöbet üstteki kartta
 function bugunCiz(){
@@ -442,15 +439,8 @@ function bugunCiz(){
   $('bugunKutu').querySelectorAll('.olay').forEach(b=>b.onclick=()=>detay(b.dataset.id,b.dataset.t));
 }
 // Nöbetçinin dekupe fotoğrafı kutunun sağ altında, yazıların arkasında (Umut 18 Eki); Ofis günlerinde yok
-// Ofis (toplantı) günlerinde "Doğuş'la Gülen Yüzler" görseli (Umut 18 Eki)
-const OFIS_FIG='assets/ekip/nobet/ofis.webp?v=2';
 const ATA='<img src="assets/ekip/nobet/ataturk-kucuk.webp?v=1" alt="Atatürk">';
-new Image().src=OFIS_FIG;
-function figUrl(ad){ return ad==='Ofis' ? OFIS_FIG : ''; }
-function nobetFig(o){
-  if (!o || o.tur!=='nobet' || o.nobetci!=='Ofis') return '';
-  return `<img class="nfig ofis" src="${OFIS_FIG}" alt="">`;
-}
+function nobetFig(){ return ''; }
 // Telefonda ay ızgarası ekranın kalanını kaplar, kutular uzun (Umut 18 Eki, seçenek A)
 function izgaraBoyut(){
   const hc=[...document.querySelectorAll('.hucre')], ic=document.querySelector('.hucreler');
@@ -529,7 +519,7 @@ function olayKart(o){
   const baslik = o.tur==='nobet' ? (o.nobetci==='Ofis'?'Ofis nöbeti':o.nobetci+' nöbette') : String(o.baslik||'').replace(t.ikon,'').trim();
   const kisi = o.tur==='nobet'||o.tur==='tatil'||o.tur==='dogumgunu' ? '' : (o.kisiler&&o.kisiler.length ? o.kisiler.map(ilkAd).join(', ') : 'Herkes');
   return `<button class="olay" data-id="${esc(o.id)}" data-t="${o.tarih}"><span class="serit" style="background:${renk(o.renk||t.renk)}"></span>
-    <span class="saat">${saat}</span><span class="ic"><span class="bas">${o.tur==='nobet'&&figUrl(o.nobetci)?`<img class="yuz fig" src="${figUrl(o.nobetci)}" alt="">`:t.ikon} ${esc(baslik)}</span>
+    <span class="saat">${saat}</span><span class="ic"><span class="bas">${o.tur==='nobet'?'':t.ikon+' '}${esc(baslik)}</span>
     <span class="alt">${kisi?`<span>${esc(kisi)}</span>`:''}${o.meet?'<span>· Görüntülü</span>':''}${yanitOzet(o)}</span></span></button>`;
 }
 function baglaOlay(){ $('icerik').querySelectorAll('.olay').forEach(b=>b.onclick=()=>detay(b.dataset.id,b.dataset.t)); }
