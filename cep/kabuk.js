@@ -253,7 +253,7 @@ $('#cIf').addEventListener('load', () => {
   if (CEP_TEMA) {   // ortak tema: her uygulama Cep'le tek bütün (Umut 15.12); belgelere/çıktılara dokunmaz
     d.documentElement.classList.add('cep-tema'); d.documentElement.dataset.cepUyg = f.dataset.uyg;
     if (TEMA_YALIN.includes(f.dataset.uyg)) d.documentElement.classList.add('cep-yalin');
-    [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'], ['/cep/tema.css?v=4']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
+    [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'], ['/cep/tema.css?v=5']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
   }
   let deneme = 0;
   const otoGiris = () => {

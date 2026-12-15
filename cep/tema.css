@@ -283,3 +283,69 @@ html[data-cep-uyg=duyuru] [style*="#6ee7a0"]{color:#16794A!important}
 html[data-cep-uyg=duyuru] [style*="#ff8a95"]{color:#B3122A!important}
 }
 @media screen{html.cep-tema:not(.cep-yalin) img:is(#loginlogo,#barlogo){display:none!important}}
+
+/* ================= Geniş ekran: uygulama sayfaları ekrana yayılır (Umut 15.12) =================
+   Cep bilgisayarda uygulamayı ~1180px genişlikte açar; dar telefon sütunu yerine üst bant tam genişlik,
+   içerik iki sütunlu düzen. Telefon görünümüne (980px altı) dokunmaz. */
+@media screen and (min-width:980px){
+/* ortak: tam genişlik bant + geniş içerik */
+html:is([data-cep-uyg=odeme],[data-cep-uyg=kira],[data-cep-uyg=evrak]) .wrap{max-width:1180px!important}
+html[data-cep-uyg=odeme] .ust,
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) .wrap>header{margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;border-radius:0!important;
+  padding-left:max(32px,calc(50vw - 590px))!important;padding-right:max(32px,calc(50vw - 590px))!important}
+html[data-cep-uyg=odeme] .ust{padding-top:34px!important;padding-bottom:84px!important}
+html[data-cep-uyg=odeme] .ust h1,html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) header h1{font-size:34px!important}
+html[data-cep-uyg=odeme] .ust p{max-width:640px!important}
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) header{padding-top:30px!important;padding-bottom:34px!important}
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) :is(.ust-satir,.baslik){max-width:none!important}
+
+/* Kapora İste: adımlar iki sütun, gönder düğmesi altta tam genişlik */
+html[data-cep-uyg=odeme] #hazirla:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+html[data-cep-uyg=odeme] #hazirla>.bolum{margin:0!important}
+html[data-cep-uyg=odeme] #hazirla>.bolum:nth-of-type(1){grid-column:1;grid-row:1}
+html[data-cep-uyg=odeme] #hazirla>.bolum:nth-of-type(2){grid-column:1;grid-row:2}
+html[data-cep-uyg=odeme] #hazirla>.bolum:nth-of-type(3){grid-column:2;grid-row:1/span 2}
+html[data-cep-uyg=odeme] #hazirla>.bolum:nth-of-type(4){grid-column:1/-1}
+html[data-cep-uyg=odeme] #hazirla>:not(.bolum){grid-column:1/-1}
+html[data-cep-uyg=odeme] .gonderBar{margin:0!important;display:flex;justify-content:center;background:none!important}
+html[data-cep-uyg=odeme] .gonderBar .btn{max-width:460px}
+html[data-cep-uyg=odeme] :is(#sonuc,#musteri,#yukleniyor){max-width:680px;margin-left:auto;margin-right:auto}
+
+/* Kira Masası / Evraklar: dosya listesi ızgara, formlar iki sütun */
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) #icerik{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;align-items:start}
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) #icerik>*{grid-column:1/-1;margin-bottom:0!important}
+html[data-cep-uyg=kira] #icerik>.satir{grid-column:auto;background:#fff;border-radius:18px;padding:14px 16px!important;box-shadow:0 6px 18px rgba(14,27,51,.06);border:0!important;cursor:pointer}
+html[data-cep-uyg=kira] #icerik>.kart:is(:nth-of-type(n+2)){grid-column:auto}
+html[data-cep-uyg=kira] #icerik>.ana#yeni{grid-column:1;justify-self:start;padding-left:28px;padding-right:28px;width:auto}
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) .onizleKart{max-width:none}
+/* giriş kartları ortada, rahat genişlikte */
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) #icerik>.kart:only-child{grid-column:1/-1;max-width:520px;justify-self:center;width:100%}
+
+/* Hesaplama Araçları: geniş */
+html[data-cep-uyg=hesap] .wrap{max-width:1120px!important}
+}
+@media screen{
+/* seçili durumlar Cep'teki gibi mavi (kırmızı yalnız uyarı/zorunlu alan) */
+html[data-cep-uyg=odeme] .cipler input:checked+span{border-color:var(--cep-mavi)!important;background:var(--cep-mavi)!important;box-shadow:0 4px 12px rgba(22,82,217,.25)!important}
+html[data-cep-uyg=odeme] .islemSec input:checked+span{border-color:var(--cep-mavi)!important;background:#E6EDFD!important}
+html:is([data-cep-uyg=kira],[data-cep-uyg=evrak]) .ust-satir{justify-content:flex-end!important}
+}
+@media screen and (min-width:980px){
+html[data-cep-uyg=odeme] #hazirla:not([hidden]){grid-template-rows:auto 1fr}
+html[data-cep-uyg=odeme] #hazirla>.bolum:nth-of-type(2){align-self:start}
+}
+@media screen{
+html[data-cep-uyg=kira] .kart[style*="var(--kirmizi)"]{border-color:var(--cep-mavi)!important}
+}
+@media screen and (min-width:980px){
+/* diğer dar sayfalar: geniş içerik */
+html[data-cep-uyg=yorum] main{max-width:1120px!important}
+html[data-cep-uyg=yorum] #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+html[data-cep-uyg=yorum] #list>*{margin:0!important}
+html[data-cep-uyg=bildirim] main{max-width:900px!important}
+html[data-cep-uyg=takvim] .wrap{max-width:1120px!important}
+html[data-cep-uyg=karusel] .wrap{max-width:1120px!important}
+html[data-cep-uyg=yoklamasonuc] main{max-width:960px!important}
+html[data-cep-uyg=duyuru] main{max-width:960px!important}
+html[data-cep-uyg=koc] .dash{max-width:1120px!important}
+}
