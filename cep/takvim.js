@@ -27,10 +27,11 @@ function tkSakla() { try { localStorage.setItem(TV, JSON.stringify({ id: CO().id
 async function tkYukle(zorla) {
   if (!CO() || CO().isAdmin || TK.yukleniyor) return;
   if (!zorla && TK.liste && Date.now() - TK.t < 60000) return;
-  TK.yukleniyor = true;
+  if (!zorla && TK.hataT && Date.now() - TK.hataT < 30000) return;   // sunucu/internet hatasında 30 sn bekle: ekran yeniden çiz-yükle döngüsüne girmesin
+  TK.yukleniyor = true; TK.hataT = 0;
   try { const r = await tkApi('cepTakvim'); if (r && r.success) { TK.liste = r.randevular || []; TK.t = Date.now(); TK.hata = ''; tkSakla(); } else TK.hata = (r && r.error) || 'Takvim alınamadı.'; }
   catch (e) { TK.hata = 'Takvim alınamadı.'; }
-  TK.yukleniyor = false;
+  TK.yukleniyor = false; if (TK.hata) TK.hataT = Date.now();
   if (S.sekme === 'bugun' || S.sekme === 'takvimim') ciz();
 }
 
