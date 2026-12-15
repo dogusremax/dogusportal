@@ -180,6 +180,7 @@ function vBugun(k) {
       <p class="not">${o.uretim >= ESIK ? 'Üretim eşiğini geçtin, şampiyonluk yarışındasın.' : 'Üretim eşiğine ' + (ESIK - o.uretim) + ' puan: ' + Math.ceil((ESIK - o.uretim) / 10) + ' imzalı sunum yeter.'}</p>
     </div>
   </section>
+  ${typeof bugunTrenKart === 'function' ? bugunTrenKart(k) : ''}
   ${kayitKart}
   <div class="bkol bsol">
     <h3 class="bbas">Bugün yapılacaklar</h3>
