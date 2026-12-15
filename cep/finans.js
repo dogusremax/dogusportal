@@ -16,6 +16,9 @@ const FN_TUR = ['BANKA', 'ELDEN NAKİT', 'MUHASEBE', 'AİDAT', 'İŞLEMDEN', 'D�
 const FN_PB = ['TL', 'USD', 'EUR', 'GBP', 'GR', 'CYR', 'YRM', 'TAM', 'CMH'];
 const FN_DURUM = ['Yok', 'Gecikme Var', 'İcra/Haciz', 'Ödeme Emri'];
 
+/* Umut 15.12: "finans ekranına ben ve Makbule'den başka kimse ulaşamasın" (sunucu da aynı listeyi denetler) */
+const FN_YETKILI = ['umut', 'makbule'];
+const fnYetkili = () => !!(CO() && CO().isAdmin && FN_YETKILI.includes(CO().id));
 const fnTL = v => { const n = Math.round(Number(v) || 0); return (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('tr-TR') + ' TL'; };
 const fnSay = (v, d) => (Number(v) || 0).toLocaleString('tr-TR', { maximumFractionDigits: d || 0 });
 const fnPara = (v, pb) => pb === 'TL' ? fnTL(v) : fnSay(v, 2) + ' ' + esc(pb);
@@ -32,7 +35,7 @@ function fnOnbellek() {
   try { const c = JSON.parse(localStorage.getItem(FNV)); if (c && c.id === CO().id && Date.now() - c.t < 7 * 864e5) { FN.d = c.v; FN.t = 0; } } catch (e) {}
 }
 async function fnYukle(zorla) {
-  if (!CO() || !CO().isAdmin || FN.yuk) return;
+  if (!fnYetkili() || FN.yuk) return;
   if (!zorla && FN.d && Date.now() - FN.t < 60000) return;
   FN.yuk = true; if (S.sekme === 'fin') fnCiz();
   try {
@@ -50,11 +53,11 @@ function fnCiz() {
   ciz();
 }
 /* Girişten sonra boşta veri ısıtılır: Finans açılınca beklenmez */
-setTimeout(() => { const f = () => { if (CO() && CO().isAdmin && !S.goz) { fnOnbellek(); fnYukle(); } }; (window.requestIdleCallback || (g => setTimeout(g, 1500)))(f, { timeout: 6000 }); }, 4000);
+setTimeout(() => { const f = () => { if (fnYetkili() && !S.goz) { fnOnbellek(); fnYukle(); } }; (window.requestIdleCallback || (g => setTimeout(g, 1500)))(f, { timeout: 6000 }); }, 4000);
 
 /* ---------- ana ekran ---------- */
 function vFinans() {
-  if (!CO() || !CO().isAdmin || S.goz) return `<header class="ust"><div><h1>Finans</h1></div></header><section class="kart"><p class="not">Finans paneli yalnız yöneticiye açık.</p></section>`;
+  if (!fnYetkili() || S.goz) return `<header class="ust"><div><h1>Finans</h1></div></header><section class="kart"><p class="not">Finans paneli yalnız Umut Bey ve Makbule Hanım'a açık.</p></section>`;
   if (FN.uid !== CO().id) { Object.assign(FN, { uid: CO().id, d: null, t: 0, hata: '', odeme: null, borcForm: false }); }
   fnOnbellek(); fnYukle();
   const ic = !FN.d ? '<section class="kart"><div class="iskelet"><i></i><i></i><i class="h"></i></div></section><section class="kart"><div class="iskelet"><i></i><i class="h"></i></div></section>'

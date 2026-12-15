@@ -163,7 +163,7 @@ function vYonetim() {
   <section class="kart"><h2>Geçen hafta (${haftaYaz(ekle(wk, -7))})</h2>${unvanListe(gs)}</section>
   <section class="kart"><h2>Çarşamba mesajı önizlemesi</h2>${s.O.filter(o => !o.ortakOk).map(o => `<div class="satir"><div class="f"><b>${esc(KISA(o.k))}</b><small>Eksik: ${esc(eksikler(o).join(', '))}</small></div></div>`).join('') || '<p class="not">Herkes kotada.</p>'}</section>`;
 }
-const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin));
+const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin)).map(g => ({ ...g, l: g.l.filter(u => u[0] !== 'finans' || (O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) }));
 const IKON = {
   odeme: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
   kira: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
@@ -303,7 +303,8 @@ function uygAc(id, eski) {
   const u = uygBul(id); if (!u) return;
   // Müşteri Takip Cep'in kendi ekranında açılır (Umut 15.12 "geç açılıyor, bizim webe gömelim"); eski sayfa "Klasik görünüm"le
   if (id === 'musteri' && !eski && typeof vMusteriTakip === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); if (typeof MT !== 'undefined') MT.acik = null; S.sekme = 'mtak'; ciz(); window.scrollTo(0, 0); return; }
-  if (id === 'finans' && !eski && typeof vFinans === 'function' && O && O.isAdmin) { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'fin'; ciz(); window.scrollTo(0, 0); return; }   // Finans da Cep'in kendi ekranı (Umut 15.12 "her şey Cep'in kendi ekranı olsun")
+  if (id === 'finans' && !(O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) return;   // Umut 15.12: Finans yalnız Umut ve Makbule
+  if (id === 'finans' && !eski && typeof vFinans === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'fin'; ciz(); window.scrollTo(0, 0); return; }   // Finans da Cep'in kendi ekranı (Umut 15.12 "her şey Cep'in kendi ekranı olsun")
   if (u[4] === 'yeni') { window.open(u[3], '_blank', 'noopener'); return; }   // kendi sitesi olan dış kartlar yeni sekmede açılır
   const ayni = u[3].startsWith('/');
   let src = u[3];
