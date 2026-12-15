@@ -8,7 +8,7 @@ const HM_SABLON = [
     ['ilk', 'İlk temas', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, ben RE/MAX Doğuş'tan ${(CO() || {}).name || ''}. ${k.bolge ? k.bolge + ' bölgesinde ' : ''}aradığınız ev için yazıyorum. Size uygun birkaç seçenek hazırladım. Bugün ya da yarın kısa bir görüşme için uygun olduğunuz bir saat var mı?`],
     ['teyit', 'Gösterim teyidi', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, ${k.zaman || 'yarın saat ___'}'de ${k.adres || '___'} adresindeki evi birlikte göreceğiz. Konumu ayrıca gönderiyorum. Bir değişiklik olursa bana buradan yazabilirsiniz.\n\n${HM_IMZA()}`],
     ['sonra', 'Gösterimden sonra', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, bugün birlikte gördüğümüz ev hakkında düşünceleriniz neler? Beğendiğiniz ve beğenmediğiniz noktaları yazarsanız aramayı ona göre daraltırım.\n\n${HM_IMZA()}`],
-    ['yeni', 'Yeni portföy', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, aradığınız özelliklere uygun yeni bir ev portföyümüze girdi${k.adres ? ': ' + k.adres : ''}${k.fiyat ? ', ' + k.fiyat + ' TL' : ''}. Fotoğrafları ve detayları göndermemi ister misiniz?\n\n${HM_IMZA()}`],
+    ['yeni', 'Yeni portföy', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, aradığınız özelliklere uygun yeni bir ev portföyümüze girdi${k.adres ? ': ' + k.adres : ''}${k.fiyat ? ', ' + TLF(k.fiyat) : ''}. Fotoğrafları ve detayları göndermemi ister misiniz?\n\n${HM_IMZA()}`],
     ['sessiz', 'Uzun süredir konuşulmayan', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, bir süredir görüşemedik. Ev arayışınız devam ediyor mu? ${k.bolge ? k.bolge + ' bölgesinde' : 'Bölgede'} yeni seçenekler var, isterseniz güncel listeyi göndereyim.\n\n${HM_IMZA()}`]
   ]],
   ['Mal sahibi', [

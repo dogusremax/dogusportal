@@ -43,6 +43,7 @@ h1{font:800 26px/1.2 Manrope,sans-serif;margin:10px 0 4px}
 <header class="ust"><div class="bar"><img src="/assets/dogus-logo-cep.webp" alt="RE/MAX Doğuş"><small id="kime"></small></div></header>
 <main class="ic" id="ic"><div class="kart yok">Yükleniyor…</div></main>
 <script>
+const tlf = v => { const s = String(v).trim(), m = s.replace(/\s*(TL|₺)\s*$/i, '').trim(); if (!/^[\d.,\s]+$/.test(m)) return s; const n = Number(m.replace(/,\d{1,2}$/, '').replace(/[^\d]/g, '')); return n ? n.toLocaleString('tr-TR') + ' TL' : s; };
 const API = 'https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec';
 const FOTOLU = new Set(['aysegul_alpay', 'aysun', 'evsen', 'gamze', 'gizem', 'irem', 'ismet', 'orhan', 'ozlem_varol']);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -62,7 +63,7 @@ const yok = m => { ic.innerHTML = `<div class="kart yok">${m}</div>`; };
     ${F.length ? `<div class="galeri" id="gal">${F.map((id, i) => `<img src="https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w1200" alt="Fotoğraf ${i + 1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div><p class="say" id="say">${F.length > 1 ? '1 / ' + F.length + ' · kaydırın' : ''}</p>` : ''}
     <section class="kart">
       ${e.tur ? `<span class="rozet ${e.tur === 'Kiralık' ? 'kir' : ''}">${esc(e.tur)}</span>` : ''}
-      <h1>${e.bedel ? esc(e.bedel) + ' TL' : 'Fiyat için arayın'}</h1>
+      <h1>${e.bedel ? esc(tlf(e.bedel)) : 'Fiyat için arayın'}</h1>
       <p class="bolge">${esc(e.bolge || '')}</p>
     </section>
     ${e.aciklama ? `<section class="kart"><p class="ack">${esc(e.aciklama)}</p></section>` : ''}

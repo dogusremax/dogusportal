@@ -10,6 +10,8 @@ const PUAN = { sunum1: 10, sunum2: 10, kibris: 8, gosterim: 5, nobet: 5, kapora:
 const AD = { sunum1: 'İmzalı 1. sunum', sunum2: 'İmzalı 2. sunum', kibris: 'Kıbrıs sunumu', gosterim: 'İmzalı gösterim', nobet: 'Emlak Konut nöbeti', kapora: 'Kapora (banka)', kapora_ortak: 'Ortak kapora', yetki: 'Yetki', kapanis: 'Kapanış', kapora_iste: 'Kapora İste linki', kira_masasi: 'Kira Masası dosyası', musteri: 'Müşteri takip', story: 'Story / post', icerik: 'Sosyal medya içerik', fsbo: 'FSBO araması', etki: 'Etki araması', yorum: 'Google yorumu' };
 const KANITLI = new Set(['sunum1', 'sunum2', 'kibris', 'gosterim', 'yetki']);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* Fiyatlar her yerde 1.000.000 TL biçiminde (Umut 15.12): sayı olarak okunamayan metin olduğu gibi kalır. */
+const TLF = v => { if (v == null || v === '') return ''; const s = String(v).trim(), m = s.replace(/\s*(TL|₺)\s*$/i, '').replace(/^₺\s*/, '').trim(); if (!/^[\d.,\s]+$/.test(m)) return s; const n = Number(m.replace(/,\d{1,2}$/, '').replace(/[^\d]/g, '')); return n ? n.toLocaleString('tr-TR') + ' TL' : s; };
 const $ = s => document.querySelector(s);
 const yerel = ts => new Date(new Date(ts).getTime() + 3 * 3600e3);
 const gunKey = ts => yerel(ts).toISOString().slice(0, 10);
