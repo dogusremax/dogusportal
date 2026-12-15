@@ -199,17 +199,31 @@ document.addEventListener('toggle', e => { const d = e.target; if (d.matches && 
 function vYaris(k) {
   const wk = BU(), s = sonuc(wk), kat = S.ysekme;
   const L = s.L[kat], i = L.findIndex(o => o.k === k);
-  const goster = L.slice(0, 3); if (i >= 3) goster.push(L[i]);
+  const kalanGun = 6 - ((new Date().getDay() + 6) % 7);
+  const KATIK = { Islem: '🤝', Portfoy: '🏠', Uretim: '⚡' };
+  /* sekmeler: her kategoride kendi sıran */
+  const sekme = ['Islem', 'Portfoy', 'Uretim'].map(x => { const n = s.L[x].findIndex(o => o.k === k) + 1; return `<button role="tab" class="ysk${x === kat ? ' sec' : ''}" aria-selected="${x === kat}" data-ysek="${x}"><span class="yskik">${KATIK[x]}</span><span class="f"><b>${KATAD[x]}</b><small>${n ? n + '. sıradasın' : 'sırada değilsin'}</small></span>${n && n <= 3 ? `<i>${['🥇', '🥈', '🥉'][n - 1]}</i>` : ''}</button>`; }).join('');
+  /* kürsü: ilk üç (2-1-3 dizilişi), altında senin satırın */
+  const kursu = [1, 0, 2].map(j => { const o = L[j]; if (!o) return `<div class="ykb bos y${j + 1}"><div class="ykbas"></div><div class="ykblok"><b>${j + 1}</b></div></div>`; const ben = o.k === k; return `<div class="ykb y${j + 1}${ben ? ' ben' : ''}"><div class="ykbas"><span class="ykmad">${['🥇', '🥈', '🥉'][j]}</span>${FOTO(o.k)}<b>${ben ? 'Sen' : esc(KISA(o.k))}</b><small>${deger(kat, o)}</small>${j === 0 && s.unvan[kat].includes(o.k) ? '<em>Şampiyon adayı</em>' : ''}</div><div class="ykblok"><b>${j + 1}</b></div></div>`; }).join('');
+  const benSatir = i >= 3 ? `<div class="ybenn"><span class="ysira">${i + 1}</span>${FOTO(k)}<div class="f"><b>Sen</b><small>${deger(kat, L[i])}</small></div><em>${i + 1 - 3} sıra sonra kürsüdesin</em></div>` : i < 0 ? `<div class="ybenn yok"><span class="ysira">–</span>${FOTO(k)}<div class="f"><b>Sen</b><small>Bu kategoride henüz kaydın yok</small></div><em>İlk kayıtla sıraya gir</em></div>` : '';
+  const gecen = sonuc(ekle(wk, -7));
   return `
   <header class="ust"><div><div class="alt">${haftaYaz(wk)} · Pazar 23:59'da kapanır</div><h1>Bu hafta</h1></div></header>
-  <div class="seg" role="tablist">${['Islem', 'Portfoy', 'Uretim'].map(x => `<button role="tab" aria-selected="${x === kat}" data-ysek="${x}">${KATAD[x]}</button>`).join('')}</div>
-  <section class="kart">
-    ${goster.length ? goster.map(o => { const j = L.indexOf(o); return `<div class="satir ${o.k === k ? 'ben' : ''}"><div class="sira">${j + 1}</div>${FOTO(o.k)}<div class="f"><b>${o.k === k ? 'Sen' : esc(KISA(o.k))}</b><small>${deger(kat, o)}</small></div>${j === 0 && s.unvan[kat].includes(o.k) ? '<span class="pill mavi">Şampiyon adayı</span>' : ''}</div>`; }).join('') : '<p class="not">Bu kategoride henüz kayıt yok.</p>'}
-    ${kat === 'Uretim' ? `<p class="not">Şampiyon olmak için en az ${ESIK} puan gerekir. ${s.unvan.Uretim.length ? '' : 'Şu an eşiği geçen yok.'}</p>` : ''}
-    ${i < 0 ? '<p class="not">Sen bu kategoride henüz sırada değilsin.</p>' : ''}
+  <div class="ysekme" role="tablist">${sekme}</div>
+  <section class="kart ykursu">
+    <div class="sb"><h2>${KATIK[kat]} ${KATAD[kat]} sıralaması</h2><span class="ygeri">⏳ ${kalanGun ? kalanGun + ' gün kaldı' : 'bugün kapanıyor'}</span></div>
+    ${L.length ? `<div class="ykurs">${kursu}</div>` : '<p class="ybos">Bu kategoride henüz kayıt yok. İlk kaydı yapan kürsüye çıkar.</p>'}
+    ${benSatir}
+    ${kat === 'Uretim' ? `<p class="ynot">Şampiyon olmak için en az ${ESIK} puan gerekir.${s.unvan.Uretim.length ? '' : ' Şu an eşiği geçen yok.'}</p>` : ''}
   </section>
-  <section class="kart"><h2>Havuz hakkı nasıl kazanılır</h2><p class="not">Kategorinde birinci ol ya da birincinin kotası eksikse sıradaki ol. Ortak kota (5 müşteri takip, 5 story, 3 içerik, FSBO, 5 aktif gün) ve kategori kotası tamam olmalı. Sıra İşlem → Portföy → Üretim, bir kişi haftada bir hak alır.</p></section>
-  <section class="kart koyu"><h2>Geçen haftanın şampiyonları (${haftaYaz(ekle(wk, -7))})</h2>${unvanListe(sonuc(ekle(wk, -7)))}</section>`;
+  <div class="ysag">
+    <section class="kart yeski"><h2>🏆 Geçen haftanın şampiyonları <small>${haftaYaz(ekle(wk, -7))}</small></h2>
+      ${['Islem', 'Portfoy', 'Uretim'].map(x => { const u = gecen.unvan[x], h = gecen.hak[x]; return `<div class="yesk"><span class="yskik">${KATIK[x]}</span><div class="f"><small>${KATAD[x]}</small><b>${u.length ? esc(u.map(KISA).join(' / ')) : x === 'Uretim' ? 'Eşiği geçen yok' : 'Kayıt yok'}</b></div><span class="pill ${h ? 'yesil' : ''}">${h ? 'Hak: ' + esc(KISA(h)) : 'hak yok'}</span></div>`; }).join('')}
+    </section>
+    <section class="kart yhavuz"><h2>Havuz hakkı nasıl kazanılır</h2>
+      <ol><li><b>Kategorinde birinci ol</b><span>Birincinin kotası eksikse hak sıradakine geçer.</span></li><li><b>Ortak kotayı tamamla</b><span>5 müşteri takip, 5 story, 3 içerik, FSBO, 5 aktif gün.</span></li><li><b>Kategori kotası</b><span>Sıra İşlem → Portföy → Üretim; bir kişi haftada bir hak alır.</span></li></ol>
+    </section>
+  </div>`;
 }
 function unvanListe(s) {
   return ['Islem', 'Portfoy', 'Uretim'].map(kat => `<div class="satir"><div class="f"><b>${KATAD[kat]}</b><small>${s.unvan[kat].length ? esc(s.unvan[kat].map(KISA).join(' / ')) : kat === 'Uretim' ? 'eşiği geçen yok' : 'kayıt yok'}</small></div><span class="pill ${s.hak[kat] ? 'yesil' : ''}">${s.hak[kat] ? 'Hak: ' + esc(KISA(s.hak[kat])) : 'hak yok'}</span></div>`).join('');}
