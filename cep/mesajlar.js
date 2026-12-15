@@ -43,7 +43,7 @@ function vMesaj() {
       <button class="link" data-hmsec="">‹ Başka mesaj seç</button></section>`;
   }
   return `${ust}<header class="ust"><div><div class="alt">${k.ad ? esc(k.ad) + (k.tel ? ' · ' + esc(k.tel) : '') : 'Tek dokunuşla, kişiye özel'}</div><h1>Hazır mesajlar</h1></div></header>
-    ${k.ad ? '' : `<section class="kart"><label>Kime? <span class="ipucu">isteğe bağlı, mesajdaki isim</span><input id="hmAd" autocomplete="off" placeholder="Ad" value="${esc(k.adElle || '')}"></label></section>`}
+    ${k.ad ? '' : `<section class="kart form"><label>Kime? <span class="ipucu">isteğe bağlı, mesajdaki isim</span><input id="hmAd" autocomplete="off" placeholder="Ad" value="${esc(k.adElle || '')}"></label></section>`}
     ${HM_SABLON.map(([g, l]) => `<section class="kart"><h2>${g}</h2><div class="hmliste">${l.map(([id, ad, f]) => `<button type="button" class="hmsatir" data-hmsec="${id}"><b>${ad}</b><small>${esc(f(Object.assign({}, k, { ad: k.ad || k.adElle || '' })).replace(/\s+/g, ' ').slice(0, 90))}…</small></button>`).join('')}</div></section>`).join('')}`;
 }
 

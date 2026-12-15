@@ -181,6 +181,23 @@ function halkaAnim() {
     requestAnimationFrame(say);
   });
 }
+/* Şık geri düğmesi (Umut 15.12 "her sayfada şık bir geri butonu olmalı"): ana ekran dışındaki her ekranda,
+   geldiğin ekrana döner; ekranların kendi geri bağlantıları da aynı görünüme getirilir. */
+const EKRAN_AD = { bugun: 'Bugün', yaris: 'Yarış', kaydet: 'Kaydet', talep: 'Talepler', kisi: 'Kişiler', portfoy: 'Portföyüm', takvimim: 'Takvimim', mesaj: 'Hazır mesajlar', hesap: 'Hesaplayıcı', bolge: 'Bölge fiyatı', itiraz: 'İtirazlar', hafta: 'Haftalık özet', islem: 'İşlemlerim', mkap: 'Müşterilerim', uyg: 'Uygulamalar' };
+const GECMIS = [];
+const GERI_IK = '<span class="gk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>';
+function geriSus(kok) {
+  if (!O || !kok) return;
+  const i = GECMIS.lastIndexOf(S.sekme);
+  if (i >= 0) GECMIS.length = i + 1; else { GECMIS.push(S.sekme); if (GECMIS.length > 20) GECMIS.shift(); }
+  if (S.sekme !== 'bugun' && !(O.isAdmin && !S.goz && S.sekme === 'yaris') && !kok.querySelector('.kgeri')) {
+    const once = GECMIS.length > 1 ? GECMIS[GECMIS.length - 2] : 'bugun';
+    const ad = once === 'bugun' && O.isAdmin && !S.goz ? 'Yönetim' : (EKRAN_AD[once] || 'Geri');
+    const h = `<div class="kgeri"><button class="link" data-git="${once}">${ad}</button></div>`, gb = kok.querySelector(':scope>.gozbant');
+    if (gb) gb.insertAdjacentHTML('afterend', h); else kok.insertAdjacentHTML('afterbegin', h);
+  }
+  kok.querySelectorAll('.kgeri .link').forEach(b => { if (b.classList.contains('geri')) return; b.classList.add('geri'); b.innerHTML = GERI_IK + '<span>' + b.innerHTML.replace(/^\s*‹\s*/, '') + '</span>'; });
+}
 function ciz() {
   const kok = $('#uyg');
   document.body.classList.toggle('girisde', !O);
@@ -189,6 +206,8 @@ function ciz() {
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
   else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
   else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, uyg: vUyg }[S.sekme] || vBugun)(O.id);
+  geriSus(kok);
+  const sf = $('#soyleFab'); if (sf) sf.hidden = !!(O.isAdmin || S.goz || (S.sekme === 'takvimim' && typeof TK !== 'undefined' && TK.form));
   halkaAnim();
   if (IDS.length) onYukle();
   const kim = (O.isAdmin && S.goz) || O.id;
