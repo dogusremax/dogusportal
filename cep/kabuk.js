@@ -8,7 +8,7 @@ window.cepOturum = () => O;   // kisiler.js okur
 // 1 Ocak 2027 08:00 (TR) PIN yenileme: bu andan önce açılmış oturumlar eski PIN'i taşır, yeniden giriş istenir
 const PIN_DEGISIM = Date.parse('2027-01-01T05:00:00Z');
 // Çıkış adresi (Umut 15.12 'çıkamıyorum'): dogusportal.com/cep/?cikis=1 oturumu kapatır
-try { if (/[?&]cikis=1/.test(location.search)) { ['cep_oturum_v1', 'cep_veri_v1', 'cep_kisi_v1', 'cep_portfoy_v1', 'cep_takvim_v1', 'cep_musteri_v1', 'cep_kira_v1', 'cep_mtak_yon_v1', 'cep_mtak_ben_v1'].forEach(k => localStorage.removeItem(k)); history.replaceState(null, '', location.pathname); } } catch (e) {}
+try { if (/[?&]cikis=1/.test(location.search)) { ['cep_oturum_v1', 'cep_veri_v1', 'cep_kisi_v1', 'cep_portfoy_v1', 'cep_takvim_v1', 'cep_musteri_v1', 'cep_kira_v1', 'cep_mtak_yon_v1', 'cep_mtak_ben_v1', 'cep_not_v1', 'cep_finans_v1'].forEach(k => localStorage.removeItem(k)); history.replaceState(null, '', location.pathname); } } catch (e) {}
 try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2 || (Date.now() >= PIN_DEGISIM && !(O.t >= PIN_DEGISIM)))) O = null; } catch (e) {}
 const api = async (action, veri) => {
   const r = await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token: O && O.token, ...veri }) });
@@ -37,7 +37,7 @@ async function veriAl() {
   } catch (e) { if (!IDS.length) hata = 'Veri alınamadı. İnternet bağlantını kontrol edip yenile.'; }
   yukleniyor = false; ciz();
 }
-function cikis() { O = null; S.goz = null; KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_mtak_yon_v1'); localStorage.removeItem('cep_mtak_ben_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; } ciz(); }
+function cikis() { O = null; S.goz = null; KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_mtak_yon_v1'); localStorage.removeItem('cep_mtak_ben_v1'); localStorage.removeItem('cep_not_v1'); localStorage.removeItem('cep_finans_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; } ciz(); }
 
 function vGiris() {
   const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
@@ -170,7 +170,7 @@ function vYonetim() {
   <section class="kart"><h2>Geçen hafta (${haftaYaz(ekle(wk, -7))})</h2>${unvanListe(gs)}</section>
   <section class="kart"><h2>Çarşamba mesajı önizlemesi</h2>${s.O.filter(o => !o.ortakOk).map(o => `<div class="satir"><div class="f"><b>${esc(KISA(o.k))}</b><small>Eksik: ${esc(eksikler(o).join(', '))}</small></div></div>`).join('') || '<p class="not">Herkes kotada.</p>'}</section>`;
 }
-const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin));
+const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin)).map(g => ({ ...g, l: g.l.filter(u => u[0] !== 'finans' || (O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) }));
 const IKON = {
   odeme: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
   kira: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
@@ -208,9 +208,10 @@ const IKON = {
   sizden: '<path d="M4 5h16v11H8l-4 4z"/><path d="M12 13s-3-1.8-3-3.6A1.6 1.6 0 0 1 12 9a1.6 1.6 0 0 1 3 .4c0 1.8-3 3.6-3 3.6z"/>',
   gazete: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/>',
   video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+  notal: '<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18M3 7h3M3 12h3M3 17h3M10 8h5M10 12h5"/>',
   foto: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'
 };
-const VURGU = { odeme: 'r', kibrisburda: 'r', kapanis: 'k', musteri: 'k' };
+const VURGU = { odeme: 'r', kibrisburda: 'r', kapanis: 'k', musteri: 'k', notal: 'r' };
 const ikon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${IKON[id] || IKON.evrak}</svg>`;
 function vUyg() {
   return `<header class="ust"><div><div class="alt">Tek platform · her şey burada</div><h1>Uygulamalar</h1></div></header>${O && !O.isAdmin ? `<button class="pfkisa" data-git="portfoy"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><b>Portföyüm</b><small>Yetkilerin, gösterimler, mal sahibine rapor</small></button><button class="pfkisa" data-git="evrak"><span class="isr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><b>Evraklarım</b><small>Yetki, yer gösterme, kontrat, dekont</small></button><button class="pfkisa" data-git="islem"><span class="isr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span><b>İşlemlerim</b><small>Kaporadan tapuya adım adım</small></button><button class="pfkisa" data-git="takvimim"><span class="tkr"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><b>Takvimim</b><small>Söyle, takvime yazsın</small></button><button class="pfkisa" data-git="mkap"><span class="isr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 3.5 6"/></svg></span><b>Müşterilerim</b><small>Kapanış müşterilerin, kira ve tahliye tarihleri, özel gün mesajı</small></button><button class="pfkisa" data-hmac="bos"><span class="hmr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><b>Hazır mesajlar</b><small>Tek dokunuşla kişiye özel WhatsApp</small></button><button class="pfkisa" data-git="hesap"><span class="hsr"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg></span><b>Alıcı hesaplayıcı</b><small>Tapu harcı, masraf, kredi, bütçe</small></button><button class="pfkisa" data-git="bolge"><span class="bfr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b>Bölge fiyatı</b><small>Sahibinden ilanlarından m² fiyatı, ev ne eder?</small></button><button class="pfkisa" data-git="itiraz"><span class="itr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h0"/></svg></span><b>İtirazlara cevap</b><small>Komisyon çok, kendim satarım, düşüneceğim…</small></button><button class="pfkisa" data-git="hafta"><span class="hfr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span><b>Haftalık özet</b><small>Bu hafta ne yaptın, önümüzdeki 7 gün</small></button>` : ''}${S.goz ? `<section class="kart"><p class="not"><b>Önizlemede uygulamalar senin hesabınla açılır.</b> ${esc(KISA(S.goz))} bunları kendi adıyla açar; örneğin Kapanış'ta panel değil, doğrudan kendi kapanış formunu görür. Danışmanın şifresi olmadan onun hesabına girilemez.</p></section>` : ''}${tumUyg().map(g => `<section class="kart"><h2>${g.grup}</h2><div class="izgara">${g.l.map(([id, ad, alt]) => `<button class="uikon" data-ac="${id}" title="${esc(alt)}"><span class="${VURGU[id] || ''}">${ikon(id)}</span>${ad}</button>`).join('')}</div></section>`).join('')}<button class="kucukbtn" id="cikisBtn" type="button">Çıkış yap</button>`;
@@ -218,7 +219,7 @@ function vUyg() {
 const NAVIK = { bugun: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', yaris: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>', kaydet: '<path d="M12 5v14M5 12h14"/>', talep: '<path d="M4 5h16v11H8l-4 4z"/>', kisi: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>', uyg: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>' };
 const navBtn = (id, ad, fab) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}" class="${fab ? 'fab' : ''}">${fab ? `<span class="fabk"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"><i aria-hidden="true">+</i></span>` : `<svg viewBox="0 0 24 24" aria-hidden="true">${NAVIK[id === 'bugun' && O && O.isAdmin && !S.goz ? 'bugun' : id]}</svg>`}${ad}</button>`;
 /* Geniş ekran (bilgisayar) yan menüsünün ek kısayolları ve kullanıcı satırı; telefonda CSS ile gizli. */
-const NAVEK = [['portfoy', 'Portföyüm', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['mkap', 'Müşterilerim', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 3.5 6"/>'], ['evrak', 'Evraklarım', '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'], ['islem', 'İşlemlerim', '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'], ['takvimim', 'Takvimim', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'], ['mesaj', 'Hazır mesajlar', '<path d="M4 5h16v11H8l-4 4z"/>'], ['hafta', 'Haftalık özet', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
+const NAVEK = [['portfoy', 'Portföyüm', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['mkap', 'Müşterilerim', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 3.5 6"/>'], ['evrak', 'Evraklarım', '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'], ['islem', 'İşlemlerim', '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'], ['notal', 'Not Al', '<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18M3 7h3M3 12h3M3 17h3M10 8h5M10 12h5"/>'], ['takvimim', 'Takvimim', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'], ['mesaj', 'Hazır mesajlar', '<path d="M4 5h16v11H8l-4 4z"/>'], ['hafta', 'Haftalık özet', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
 function navGenis(kim) {
   const ek = kim ? `<div class="navek"><small>Kısayollar</small>${NAVEK.map(([id, ad, ik]) => `<button data-git="${id}" aria-current="${S.sekme === id ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ik}</svg>${ad}</button>`).join('')}</div>` : '';
   const ad = (S.goz && KISI[S.goz]) || O.name || '';
@@ -249,7 +250,7 @@ function halkaAnim() {
 }
 /* Şık geri düğmesi (Umut 15.12 "her sayfada şık bir geri butonu olmalı"): ana ekran dışındaki her ekranda,
    geldiğin ekrana döner; ekranların kendi geri bağlantıları da aynı görünüme getirilir. */
-const EKRAN_AD = { evrak: 'Evraklarım', bugun: 'Bugün', yaris: 'Yarış', kaydet: 'Kaydet', talep: 'Talepler', kisi: 'Kişiler', portfoy: 'Portföyüm', takvimim: 'Takvimim', mesaj: 'Hazır mesajlar', hesap: 'Hesaplayıcı', bolge: 'Bölge fiyatı', itiraz: 'İtirazlar', hafta: 'Haftalık özet', islem: 'İşlemlerim', mkap: 'Müşterilerim', mtak: 'Müşteri Takip', uyg: 'Uygulamalar' };
+const EKRAN_AD = { evrak: 'Evraklarım', bugun: 'Bugün', yaris: 'Yarış', kaydet: 'Kaydet', talep: 'Talepler', kisi: 'Kişiler', portfoy: 'Portföyüm', takvimim: 'Takvimim', mesaj: 'Hazır mesajlar', hesap: 'Hesaplayıcı', bolge: 'Bölge fiyatı', itiraz: 'İtirazlar', hafta: 'Haftalık özet', islem: 'İşlemlerim', mkap: 'Müşterilerim', mtak: 'Müşteri Takip', fin: 'Finans', notal: 'Not Al', uyg: 'Uygulamalar' };
 const GECMIS = [];
 const GERI_IK = '<span class="gk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>';
 function geriSus(kok) {
@@ -270,10 +271,10 @@ function ciz() {
   if (!O) { kok.innerHTML = vGiris(); $('#nav').innerHTML = ''; noktaCiz(); return; }
   if (yukleniyor && !IDS.length) { kok.innerHTML = `<header class="ust"><div><div class="alt">Yükleniyor…</div><h1>Merhaba${O.name ? ', ' + esc(O.name.split(' ')[0]) : ''}</h1></div></header><section class="kart iskelet"><i></i><i></i><i class="h"></i></section><section class="kart iskelet"><i></i><i></i><i></i></section>`; }
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
-  else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, evrak: vEvrak, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
-  else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, evrak: vEvrak, uyg: vUyg }[S.sekme] || vBugun)(O.id);
+  else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, notal: vNotAl, evrak: vEvrak, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
+  else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, notal: vNotAl, evrak: vEvrak, uyg: vUyg }[S.sekme] || vBugun)(O.id);
   geriSus(kok);
-  const sf = $('#soyleFab'); if (sf) sf.hidden = !!(O.isAdmin || S.goz || (S.sekme === 'takvimim' && typeof TK !== 'undefined' && TK.form));
+  const sf = $('#soyleFab'); if (sf) sf.hidden = !!(O.isAdmin || S.goz || (S.sekme === 'takvimim' && typeof TK !== 'undefined' && TK.form) || S.sekme === 'notal');
   halkaAnim();
   if (IDS.length) onYukle();
   const kim = (O.isAdmin && S.goz) || O.id;
@@ -298,17 +299,21 @@ function onYukle() {
   if (onYuklendi) return; onYuklendi = true;
   const c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
   const calis = () => CEP_UYG.filter(g => !g.yon).forEach(g => g.l.forEach(u => {
-    if (!u[3].startsWith('/') || AGIR.includes(u[0])) return;
-    const href = ayniSrc(u[3]).split('#')[0], l = document.createElement('link');
+    const dis = u[3].startsWith('https://dogusremax.github.io/');   // Kapanış ve Matbu da (Umut 15.12 "geç açılıyor")
+    if ((!u[3].startsWith('/') && !dis) || AGIR.includes(u[0])) return;
+    const href = dis ? u[3] : ayniSrc(u[3]).split('#')[0], l = document.createElement('link');
     if (l.relList && l.relList.supports && l.relList.supports('prefetch')) { l.rel = 'prefetch'; l.as = 'document'; l.href = href; document.head.appendChild(l); }   // Android/Chrome
-    else fetch(href).catch(() => {});   // iPhone/Safari: tarayıcı önbelleğini ısıtır (GitHub Pages 10 dk önbellekler)
+    else fetch(href, dis ? { mode: 'no-cors' } : {}).catch(() => {});   // iPhone/Safari: tarayıcı önbelleğini ısıtır (GitHub Pages 10 dk önbellekler)
   }));
   (window.requestIdleCallback || (f => setTimeout(f, 1500)))(calis, { timeout: 4000 });
 }
 function uygAc(id, eski) {
   const u = uygBul(id); if (!u) return;
   // Müşteri Takip Cep'in kendi ekranında açılır (Umut 15.12 "geç açılıyor, bizim webe gömelim"); eski sayfa "Klasik görünüm"le
+  if (id === 'notal') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'notal'; ciz(); window.scrollTo(0, 0); return; }   // Not Al Cep'in kendi ekranı (Umut 15.12)
   if (id === 'musteri' && !eski && typeof vMusteriTakip === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); if (typeof MT !== 'undefined') MT.acik = null; S.sekme = 'mtak'; ciz(); window.scrollTo(0, 0); return; }
+  if (id === 'finans' && !(O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) return;   // Umut 15.12: Finans yalnız Umut ve Makbule
+  if (id === 'finans' && !eski && typeof vFinans === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'fin'; ciz(); window.scrollTo(0, 0); return; }   // Finans da Cep'in kendi ekranı (Umut 15.12 "her şey Cep'in kendi ekranı olsun")
   if (u[4] === 'yeni') { window.open(u[3], '_blank', 'noopener'); return; }   // kendi sitesi olan dış kartlar yeni sekmede açılır
   const ayni = u[3].startsWith('/');
   let src = u[3];
@@ -332,7 +337,7 @@ $('#cIf').addEventListener('load', () => {
     if (cepGonderTimer) clearInterval(cepGonderTimer);
     let n = 0;
     $('#cerceve').classList.add('bekle', 'yukle');   // Umut 15.12: PIN ekranı hiç görünmesin; giriş onayı (cepTamam) gelene kadar sayfa gizli
-    const gonder = () => { try { f.contentWindow.postMessage({ cepGiris: { pin: O.pin }, cepTema: CEP_TEMA ? 1 : 0 }, 'https://dogusremax.github.io'); } catch (x) {} if (++n >= 12 && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; cepBekleBitir(); } };
+    const gonder = () => { try { f.contentWindow.postMessage({ cepGiris: { pin: O.pin, ad: O.name || '', admin: !!O.isAdmin }, cepTema: CEP_TEMA ? 1 : 0 }, 'https://dogusremax.github.io'); } catch (x) {} if (++n >= 12 && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; cepBekleBitir(); } };
     gonder(); cepGonderTimer = setInterval(gonder, 700);
     return;
   }
