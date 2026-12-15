@@ -1,26 +1,34 @@
 name: Ofis TV'leri sabah şömine
-# Ekranlar'ın otomatik açılışı (hafta içi 09:00, hafta sonu 10:00) TV'leri açar:
-# ana salon 65" → Skorbord, Toplantı + Nöbet odası → YouTube.
-# Bu iş birkaç dakika sonra Toplantı ve Nöbet odasındaki TV'lerde 4K şömine videosunu başlatır.
-# GitHub zamanlaması birkaç dakika gecikebilir. Gerekli secret: EKRAN_PIN (broker PIN'i).
+# Ekranlar'ın otomatik açılışı (hafta içi 09:00, hafta sonu 10:00) TV'leri açar.
+# Bu iş ardından: Toplantı + Nöbet odası → 4K şömine, ana salon 65" → skorbord tam ekran.
+# GitHub zamanlaması gecikebilir ya da bir saati atlayabilir; bu yüzden sabah birkaç kez çalışır.
+# Betik o gün zaten ayarlanmış TV'ye tekrar dokunmaz. Gerekli secret: EKRAN_PIN (broker PIN'i).
 on:
   schedule:
-    - cron: "3 6 * * 1-5"   # Pzt–Cum 09:03 (İstanbul, UTC+3)
-    - cron: "3 7 * * 0,6"   # Cmt–Paz 10:03
+    - cron: "5,20,35,50 6 * * 1-5"    # Pzt–Cum 09:05–09:50 (İstanbul, UTC+3)
+    - cron: "10,40 7 * * 1-5"         # Pzt–Cum 10:10, 10:40 (yedek)
+    - cron: "5,20,35,50 7 * * 0,6"    # Cmt–Paz 10:05–10:50
+    - cron: "10,40 8 * * 0,6"         # Cmt–Paz 11:10, 11:40 (yedek)
   workflow_dispatch:
+    inputs:
+      zorla:
+        description: "Bugün yapılmış olsa da yeniden ayarla"
+        type: boolean
+        default: false
 concurrency:
   group: tv-somine
   cancel-in-progress: false
 jobs:
   somine:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Şömine videosunu aç
+      - name: Şömine + skorbord tam ekran
         env:
           EKRAN_PIN: ${{ secrets.EKRAN_PIN }}
+          ZORLA: ${{ github.event.inputs.zorla == 'true' && '1' || '' }}
         run: node scripts/tv-somine.js
