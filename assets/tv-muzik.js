@@ -1,6 +1,6 @@
 /* Ofis TV skorbordu: arka planda müzik (ses TV'ye bağlı Samsung soundbar'dan çıkar).
    Yalnız ofis TV'sinde çalışır (localStorage tvEkran = 1, /tv üzerinden açılınca konur); telefonda/bilgisayarda sessiz.
-   Ayarlar: /data/tv-muzik.json → acik, videolar (YouTube kimlikleri, sırayla yedek), ses (0-100), baslangic/bitis (İstanbul saati).
+   Ayarlar: /data/tv-muzik.json → acik, liste (YouTube oynatma listesi kimliği, PL…; varsa önceliklidir, karışık çalar), videolar (tek videolar, sırayla yedek), ses (0-100), baslangic/bitis (İstanbul saati).
    TV tarayıcısı sesli otomatik oynatmaya izin vermezse müzik sessiz başlar, ilk tuşta (sabah işinin gönderdiği
    "tam ekran" tuşu ya da kumandada OK) ses açılır. */
 (function () {
@@ -27,13 +27,17 @@
     kap.id = 'tvMuzik';
     kap.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:180px;pointer-events:none';
     document.body.appendChild(kap);
-    var vid = ayar.videolar[0];
+    var vid = (ayar.videolar || [])[0];
+    var pv = { autoplay: 1, loop: 1, controls: 0, playsinline: 1 };
+    if (ayar.liste) { pv.listType = 'playlist'; pv.list = ayar.liste; pv.shuffle = 1; } else pv.playlist = vid;
     oyn = new YT.Player('tvMuzik', {
-      videoId: vid,
-      playerVars: { autoplay: 1, loop: 1, playlist: vid, controls: 0, playsinline: 1 },
+      videoId: ayar.liste ? undefined : vid,
+      playerVars: pv,
       events: {
         onReady: function () { hazir = true; if (saatte()) { sesAc(); setTimeout(sessizYedek, 4000); } },
         onError: function () {   // video kaldırıldı / gömülemez → sıradaki
+          if (ayar.liste) { try { oyn.nextVideo(); } catch (e) {} return; }
+          if (!ayar.videolar || !ayar.videolar.length) return;
           sira = (sira + 1) % ayar.videolar.length;
           var v = ayar.videolar[sira];
           try { oyn.loadPlaylist({ playlist: [v], index: 0 }); oyn.setLoop(true); } catch (e) {}
@@ -64,7 +68,7 @@
   fetch('/data/tv-muzik.json?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (a) {
-      if (!a || !a.acik || !a.videolar || !a.videolar.length) return;
+      if (!a || !a.acik || (!a.liste && !(a.videolar && a.videolar.length))) return;
       ayar = a;
       if (window.YT && YT.Player) return kur();
       var onceki = window.onYouTubeIframeAPIReady;
