@@ -222,7 +222,7 @@ function vTakvimim() {
   if (S.goz) return `<header class="ust"><div><div class="alt">Kişisel takvim gizli</div><h1>Takvimim</h1></div></header><section class="kart"><p class="not">Danışman gözüyle bakarken kişisel takvim gösterilmez.</p></section>`;
   if (!TK.liste) tkYukle();
   if (!TK.gun) TK.gun = bugunYmd();
-  if (!TK.gor) TK.gor = tkGenis() ? 'hafta' : 'gun';
+  if (!TK.gor) TK.gor = 'ay';   // Umut 15.12: takvim otomatik aylık açılsın
   const g = TK.gun, haftaBas = tkEk(g, -tkHg(g));
   const gunler = TK.gor === 'hafta' ? Array.from({ length: 7 }, (_, i) => tkEk(haftaBas, i)) : [g];
   const baslik = TK.gor === 'ay' || TK.gor === 'hafta' ? `${tkAyAd(TK.gor === 'hafta' ? haftaBas : g)} ${g.slice(0, 4)}` : TK.gor === 'plan' ? 'Plan' : tkGunAdi(g) === 'Bugün' || tkGunAdi(g) === 'Yarın' ? `${tkGunAdi(g)}, ${+g.slice(8)} ${tkAyAd(g)}` : `${+g.slice(8)} ${tkAyAd(g)} ${['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][new Date(g + 'T00:00:00Z').getUTCDay()]}`;
