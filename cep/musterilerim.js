@@ -11,7 +11,7 @@ try { const c = JSON.parse(localStorage.getItem(MUV)); if (c && Date.now() - c.t
 async function muYukle(zorla) {
   if (!CO() || CO().isAdmin || S.goz || MU.yuk) return;
   if (MU.uid && MU.uid !== CO().id) MU.liste = null;
-  if (!zorla && MU.liste && Date.now() - MU.t < 10 * 60e3) return;
+  if (!zorla && Date.now() - MU.t < (MU.liste ? 10 * 60e3 : 60e3)) return;   // hata olsa da en çok dakikada bir dener
   MU.yuk = true;
   try {
     const r = await pfApi('cepMusteri');
@@ -106,7 +106,7 @@ function muMetin(g, k) {
   return muMetinSablon(g).replace(/\{ad\}/g, muIlkAd(k.ad)).replace(/Merhaba ,/g, 'Merhaba,').replace(/\{adres\}/g, k.adres || '').replace(/\{yil\}/g, k.yil || '') + '\n\n' + HM_IMZA();
 }
 function muOzel() {
-  muYukle(); if (!K.liste) kisiYukle();
+  muYukle(); if (!K.liste && Date.now() - (MU.kT || 0) > 60e3) { MU.kT = Date.now(); Promise.resolve(kisiYukle()).then(() => { if (S.sekme === 'mkap' && K.liste) ciz(); }); }
   const g = muGunSec(), t = muGunTarih(g), L = muKisiler(g), gon = muGonderilen()[muAnahtar(g)] || {}, n = L.filter(k => gon[muTel10(k.tel)]).length;
   return `<div class="kseg" role="tablist" style="flex-wrap:wrap">${MU_GUNLER.map(x => `<button role="tab" data-mugun="${x.id}" aria-selected="${x.id === g.id}">${x.ad}</button>`).join('')}</div>
     <section class="kart"><div class="sb"><h2>${esc(g.ad)}</h2><small class="not">${t ? esc(pfGun(t)) + (muKalan(t) > 0 ? ' · ' + muKalan(t) + ' gün kaldı' : muKalan(t) === 0 ? ' · bugün' : '') : g.id === 'yildonumu' ? 'önümüzdeki 30 gün' : ''}</small></div>
