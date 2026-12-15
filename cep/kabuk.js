@@ -48,18 +48,28 @@ function vGiris() {
   <form id="girisForm" class="gcam" autocomplete="on"><h1 class="gizli">Doğuş Cep</h1><p>${son && son.ad ? `Tekrar hoş geldin, <b>${esc(String(son.ad).split(' ')[0])}</b><br>` : ''}PIN'ini gir</p>
   <input id="gPin" class="gpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" aria-label="PIN" tabindex="-1">
   <div class="noktalar" id="gNokta" aria-hidden="true"></div><p id="gMesaj" class="mesaj" role="status"></p>
-  <div class="tus">${tus}<button type="button" data-tus="sil" class="tb" aria-label="Sil">Sil</button><button type="button" data-tus="0">0</button><button type="submit" class="tb gir" aria-label="Gir">Gir ›</button></div></form></div>`;
+  <div class="tus">${tus}<button type="button" data-tus="sil" class="tb" aria-label="Sil">Sil</button><button type="button" data-tus="0">0</button><span class="tb" aria-hidden="true"></span></div><button type="submit" hidden>Gir</button></form></div>`;
 }
 function noktaCiz() {
   const i = $('#gPin'), n = $('#gNokta'); if (!i || !n) return;
-  const v = i.value.length; n.innerHTML = Array.from({ length: Math.max(4, v) }, (_, j) => `<i class="${j < v ? 'd' : ''}"></i>`).join('');
+  const v = i.value.length; n.innerHTML = Array.from({ length: Math.max(PIN_UZ() || 4, v) }, (_, j) => `<i class="${j < v ? 'd' : ''}"></i>`).join('');
 }
 function tusBas(t) {
   const i = $('#gPin'); if (!i) return;
   if (t === 'sil') i.value = i.value.slice(0, -1);
   else if (i.value.length < 6) i.value += t;
   const m = $('#gMesaj'); if (m) { m.textContent = ''; m.className = 'mesaj'; }
-  noktaCiz();
+  noktaCiz(); pinOtoGir();
+}
+/* Gir düğmesi yok (Umut 15.12): bu cihazda daha önce girilen PIN uzunluğuna (ya da 6 haneye) ulaşınca hemen,
+   4-5 hanede yazmayı bırakınca 1,2 sn sonra kendiliğinden gönderilir. Ara uzunluklar sunucuya gitmez (hatalı deneme sayılmaz). */
+const PIN_UZ = () => { const n = +localStorage.getItem('cep_pin_uz'); return n >= 4 && n <= 6 ? n : 0; };
+let pinZaman = 0;
+function pinOtoGir() {
+  clearTimeout(pinZaman); const i = $('#gPin'), f = $('#girisForm'); if (!i || !f || f.classList.contains('bekle')) return;
+  const n = i.value.length, uz = PIN_UZ();
+  if (n === 6 || (uz && n === uz)) { f.requestSubmit(); return; }
+  if (n >= 4) pinZaman = setTimeout(() => { if ($('#gPin') && $('#gPin').value.length === n) f.requestSubmit(); }, uz && n < uz ? 2500 : 1200);   // PIN uzunluğu değiştiyse (1 Ocak) de girer
 }
 document.addEventListener('keydown', e => {
   if (O || !$('#gPin') || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -67,7 +77,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace') { e.preventDefault(); tusBas('sil'); }
   else if (e.key === 'Enter' && document.activeElement !== $('#gPin')) { e.preventDefault(); $('#girisForm').requestSubmit(); }
 });
-document.addEventListener('input', e => { if (e.target.id === 'gPin') noktaCiz(); });
+document.addEventListener('input', e => { if (e.target.id === 'gPin') { noktaCiz(); pinOtoGir(); } });
 document.addEventListener('change', e => { const i = e.target; if (i.type === 'file' && i.parentNode.classList.contains('dosya')) { const f = i.files && i.files[0]; i.parentNode.classList.toggle('secili', !!f); i.parentNode.querySelector('small').textContent = f ? '✓ ' + f.name : 'Henüz seçilmedi'; } });
 function vKaydet(k) {
   const t = S.tur;
@@ -333,11 +343,13 @@ document.addEventListener('submit', async e => {
   const yaz = (id, m, iyi) => { const p = $(id); if (p) { p.textContent = m; p.className = 'mesaj ' + (iyi ? 'iyi' : 'hata'); } };
   try {
     if (f.id === 'girisForm') {
-      const pin = $('#gPin').value.trim();
+      const pin = $('#gPin').value.trim(); clearTimeout(pinZaman);
+      if (pin.length < 4) { yaz('#gMesaj', 'PIN en az 4 hane'); return; }
       f.classList.add('bekle'); yaz('#gMesaj', 'Giriş yapılıyor…', 1);
       // veri: 1 → sunucu giriş cevabıyla birlikte Bugün verisini de yollar (ikinci istek beklenmez)
       const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin, veri: 1 }) })).json();
       if (!r.success) { f.classList.remove('bekle'); $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
+      try { localStorage.setItem('cep_pin_uz', String(pin.length)); } catch (x) {}
       O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() };
       try { localStorage.setItem(OT, JSON.stringify(O)); if (!O.isAdmin) localStorage.setItem('cep_son', JSON.stringify({ id: O.id, ad: O.name })); } catch (x) {}
       S.sekme = 'bugun';
