@@ -47,11 +47,29 @@ function bugunPortfoyKart() {
   const yak = yay.filter(p => { const k = pfKalan(p); return k !== null && k <= 30; }).sort((a, b) => pfKalan(a) - pfKalan(b)).slice(0, 2);
   return `<section class="kart"><div class="sb"><h2>Portföyüm</h2><button class="link" data-git="portfoy">Tümü (${PF.liste.length})</button></div>
     <div class="pfozet"><div><b class="num">${yay.length}</b><small>yayında</small></div><div><b class="num">${gos}</b><small>gösterim, 7 gün</small></div><div><b class="num">${yay.filter(p => { const k = pfKalan(p); return k !== null && k <= 30; }).length}</b><small>yetkisi yaklaşan</small></div></div>
-    ${yak.map(p => pfSatir(p)).join('')}
+    ${yak.map(p => pfSatir(p, 1)).join('')}
   </section>`;
 }
-function pfSatir(p) {
+/* İlan kartı (Umut 15.12): ilan linki girilen portföy, ilanın ana fotoğrafı ve özellikleriyle katalog kartı gibi görünür.
+   Foto ilandan gelir (og:image); site vermezse danışmanın yüklediği kapak fotoğrafı kullanılır. */
+const vtResimBuyuk = id => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w900`;
+const pfResim = p => (p.ilanKart && p.ilanKart.foto) || ((p.foto || [])[0] ? vtResimBuyuk(p.foto[0]) : '');
+const pfOzellik = p => { const k = p.ilanKart || {}; return [k.oda, k.m2 && k.m2 + ' m²', k.kat && k.kat + '. kat'].filter(Boolean); };
+const PF_KART_ISTEK = new Set();
+function pfKartTamamla() {
+  if (S.goz || !PF.liste) return;
+  const x = PF.liste.find(p => p.ilan && !p.ilanKart && !PF_KART_ISTEK.has(p.anahtar)); if (!x) return;
+  PF_KART_ISTEK.add(x.anahtar);
+  pfApi('cepIlanKart', { anahtar: x.anahtar, url: x.ilan }).then(r => { if (r && r.success && r.ilanKart) { x.ilanKart = r.ilanKart; pfSakla(); if (S.sekme === 'portfoy') ciz(); } pfKartTamamla(); }).catch(() => {});
+}
+function pfKatalog(p) {
+  const n = (p.gosterim || []).length, img = pfResim(p), k = p.ilanKart || {}, fiyat = TLF(k.fiyat || p.bedel), oz = pfOzellik(p);
+  return `<button class="pfkatalog" data-pf="${esc(p.anahtar)}"><span class="pfkres"><img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('yok');this.remove()"><span class="pfktur ${p.tur === 'Kiralık' ? 'kir' : ''}">${esc(p.tur || 'Portföy')}</span>${fiyat ? `<b class="pfkfiyat">${esc(fiyat)}</b>` : ''}${p.durum !== 'Yayında' ? `<em class="pfkdur">${esc(p.durum)}</em>` : ''}</span>
+    <span class="pfkgov"><b>${esc(k.baslik || pfKisaAdres(p.adres))}</b>${oz.length ? `<span class="pfkoz">${oz.map(o => `<i>${esc(o)}</i>`).join('')}</span>` : ''}<small>📍 ${esc(pfKisaAdres(p.adres))}</small><span class="pfalt">${pfYetkiRozet(p)}<em class="pfroz gos">${n} gösterim</em>${k.site ? `<em class="pfroz">${esc(k.site.replace(/\.com(\.tr)?$/, ''))}</em>` : ''}</span></span></button>`;
+}
+function pfSatir(p, duz) {
   const n = (p.gosterim || []).length;
+  if (!duz && pfResim(p)) return pfKatalog(p);
   return `<button class="pfsatir" data-pf="${esc(p.anahtar)}"><span class="pfik ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><span class="f"><b>${esc(pfKisaAdres(p.adres))}</b><small>${esc([p.tur, p.bedel && TLF(p.bedel), p.malSahibi].filter(Boolean).join(' · '))}</small><span class="pfalt">${pfYetkiRozet(p)}<em class="pfroz gos">${n} gösterim</em>${p.durum !== 'Yayında' ? `<em class="pfroz dur">${esc(p.durum)}</em>` : ''}</span></span></button>`;
 }
 
@@ -67,7 +85,7 @@ function vPortfoy(k) {
   <p class="not pfbilgi">Diğer danışmanların süresi dolmamış yetkileri. Mal sahibi bilgisi gösterilmez; müşterin ilgilenirse sorumlu danışmanla konuş.</p>`;
   return `<header class="ust"><div><div class="alt">Yetkilerin ve gösterimlerin</div><h1>Portföyüm</h1></div></header>${seg}
   <section class="kart kliste">
-    ${PF.hata && !PF.liste ? `<p class="mesaj hata">${esc(PF.hata)}</p><button class="ana" data-pfyenile="1">Tekrar dene</button>` : !PF.liste ? '<div class="iskelet"><i></i><i></i><i class="h"></i></div>' : L.length ? L.map(pfSatir).join('') : '<p class="not">Henüz portföyün yok. Matbu Evraklar\'da yetki sözleşmesi hazırladığında ya da imzalı yetkiyi Kaydet\'ten yüklediğinde burada kendiliğinden çıkar.</p>'}
+    ${PF.hata && !PF.liste ? `<p class="mesaj hata">${esc(PF.hata)}</p><button class="ana" data-pfyenile="1">Tekrar dene</button>` : !PF.liste ? '<div class="iskelet"><i></i><i></i><i class="h"></i></div>' : L.length ? (setTimeout(pfKartTamamla, 0), `<div class="pfkizgara">${L.map(p => pfSatir(p)).join('')}</div>`) : '<p class="not">Henüz portföyün yok. Matbu Evraklar\'da yetki sözleşmesi hazırladığında ya da imzalı yetkiyi Kaydet\'ten yüklediğinde burada kendiliğinden çıkar.</p>'}
   </section>
   <p class="not pfbilgi">Liste kendiliğinden dolar: Matbu'daki yetki sözleşmelerin ve yüklediğin imzalı yetkiler portföy, imzalı yer gösterme formların gösterim olur.</p>
   ${PF.diger && PF.diger.length ? `<section class="kart"><h2>Diğer gösterimlerin</h2><p class="not">Senin portföyüne bağlanamayan yer gösterme formları (ofis ya da başka danışman portföyü olabilir).</p>${PF.diger.slice(0, 10).map(g => `<div class="pfgos"><div class="sb"><b>${esc(g.musteri || 'Müşteri')}</b><small>${pfGun(g.tarih)}</small></div><p class="not">${esc(pfKisaAdres(g.adres))}${g.fiyat ? ' · ' + esc(TLF(g.fiyat)) : ''}</p></div>`).join('')}</section>` : ''}`;
@@ -94,7 +112,8 @@ function vPortfoyDetay(p) {
   const bilgi = [['Tür', p.tur], ['Bedel', p.bedel && TLF(p.bedel)], ['Yetki', p.imza && `${pfGun(p.imza)} → ${pfGun(p.bitis)}`], ['Kalan', k === null ? '' : k < 0 ? 'bitti' : k + ' gün'], ['Mal sahibi', p.malSahibi], ['Telefon', p.tel]].filter(x => x[1]);
   const G = p.gosterim || [];
   return `<div class="kgeri"><button class="link" data-pfkapat="1">‹ Portföyüm</button></div>
-  <section class="kart kdetay"><div class="kbas"><span class="pfik buyuk ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><div><h2 class="pfbaslik">${esc(p.adres)}</h2><small>${pfYetkiRozet(p) || 'Yetki tarihi yok'}</small></div></div>
+  ${pfResim(p) ? `<div class="pfhero"><img src="${esc(pfResim(p))}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><span class="pfktur ${p.tur === 'Kiralık' ? 'kir' : ''}">${esc(p.tur || 'Portföy')}</span>${TLF((p.ilanKart || {}).fiyat || p.bedel) ? `<b class="pfkfiyat">${esc(TLF((p.ilanKart || {}).fiyat || p.bedel))}</b>` : ''}</div>` : ''}
+  <section class="kart kdetay">${p.ilanKart && p.ilanKart.baslik ? `<h3 class="pfkbaslik">${esc(p.ilanKart.baslik)}</h3>` : ''}${pfOzellik(p).length ? `<div class="pfkoz">${pfOzellik(p).map(o => `<i>${esc(o)}</i>`).join('')}</div>` : ''}<div class="kbas"><span class="pfik buyuk ${p.tur === 'Kiralık' ? 'kir' : ''}">${p.tur === 'Kiralık' ? 'K' : 'S'}</span><div><h2 class="pfbaslik">${esc(p.adres)}</h2><small>${pfYetkiRozet(p) || 'Yetki tarihi yok'}</small></div></div>
     ${p.tel ? `<div class="ikili-b"><a class="ana" href="${telAra(p.tel)}">Mal sahibini ara</a><a class="ana ikincil" href="${telWa(p.tel)}" target="_blank" rel="noopener">WhatsApp</a></div>` : ''}
     <button class="hmbtn" type="button" data-hmac="pf">💬 Mal sahibine hazır mesaj</button>
     <dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
@@ -156,7 +175,7 @@ document.addEventListener('submit', async e => {
   const x = (PF.liste || []).find(y => y.anahtar === PF.acik); if (!x || S.goz) return;
   const v = $('#pfIlan').value.trim(), btn = e.target.querySelector('button');
   btn.disabled = true; btn.textContent = '…';
-  try { const r = await pfApi('cepPortfoyYaz', { anahtar: x.anahtar, tur: 'ilan', deger: v }); if (!r.success) throw 0; x.ilan = v; pfSakla(); ciz(); }
+  try { const r = await pfApi('cepPortfoyYaz', { anahtar: x.anahtar, tur: 'ilan', deger: v }); if (!r.success) throw 0; x.ilan = v; x.ilanKart = r.ilanKart || null; pfSakla(); ciz(); }
   catch (z) { btn.disabled = false; btn.textContent = 'Tekrar'; }
 }, true);
 
