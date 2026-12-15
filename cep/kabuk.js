@@ -81,8 +81,13 @@ document.addEventListener('input', e => { if (e.target.id === 'gPin') { noktaCiz
 function kyTemizle(f) { f.querySelectorAll('.kybelge').forEach(k => { k.classList.remove('secili'); k.querySelector('.kyon small').textContent = 'Henüz seçilmedi'; k.querySelector('.kyonik').textContent = k.querySelector('[capture]') ? '📷' : '📄'; }); const c = f.querySelector('.kycip'); if (c) c.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-checked', !i)); const em = f.querySelector('.kykaydet em'); if (em && c) em.textContent = '+10 puan'; kyDurum(); }
 function kyDurum() {
   const f = document.querySelector('.kyform'); if (!f) return;
-  f.querySelectorAll('.kyadim').forEach(a => { const i = a.querySelector('input:not([type=hidden]):not([data-hedef])'); a.classList.toggle('tamam', !i || (i.type === 'file' ? !!(i.files && i.files.length) : i.value.trim().length > 2)); });
-  f.classList.toggle('hazir', [...f.querySelectorAll('.kyadim')].every(a => a.classList.contains('tamam')));
+  /* adımdaki zorunlu kutuların hepsi dolu mu (dosya seçili, telefon 10 hane, metin data-min ya da 3 harf); "isteğe bağlı" adım seçim yapılınca yeşerir, Kaydet'i bekletmez */
+  const dolu = i => i.type === 'file' ? !!(i.files && i.files.length) : i.type === 'tel' ? i.value.replace(/\D/g, '').replace(/^90(?=\d{10}$)|^0(?=\d{10}$)/, '').length >= 10 : i.value.trim().length >= (+i.dataset.min || 3);
+  f.querySelectorAll('.kyadim').forEach(a => {
+    const R = [...a.querySelectorAll('input[required]:not([type=hidden]):not([data-hedef])')];
+    a.classList.toggle('tamam', a.dataset.istege ? !![...a.querySelectorAll('input[type=hidden], textarea')].some(i => i.value.trim()) : R.every(dolu));
+  });
+  f.classList.toggle('hazir', [...f.querySelectorAll('.kyadim:not([data-istege])')].every(a => a.classList.contains('tamam')));
 }
 document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.kyform')) kyDurum(); });
 document.addEventListener('change', e => {
@@ -98,7 +103,7 @@ document.addEventListener('change', e => {
 document.addEventListener('change', e => { const i = e.target; if (i.type === 'file' && i.parentNode.classList.contains('dosya')) { const f = i.files && i.files[0]; i.parentNode.classList.toggle('secili', !!f); i.parentNode.querySelector('small').textContent = f ? '✓ ' + f.name : 'Henüz seçilmedi'; } });
 /* Kaydet (Umut 15.12 "danışmanlar için önemli bir yer, daha şık daha kolay"): ikonlu tür kartları, bu haftanın sayısı,
    numaralı adımlar (tür → mülk → imzalı form), foto çek / galeriden seç ayrı, seçilen belgenin önizlemesi. Metinler yansız. */
-const KY_IK = { sunum: '📝', yetki: '🏠', fsbo: '📞', gosterim: '🔑', musteri: '👥', oto: '⚡' };
+const KY_IK = { sunum: '📝', yetki: '🏠', fsbo: '📞', etki: '📇', gosterim: '🔑', musteri: '👥', oto: '⚡' };
 function kyAdim(n, baslik, ic, ek = '') { return `<div class="kyadim" data-ky="${n}"><span class="kyno"><b>${n}</b><i aria-hidden="true">✓</i></span><div class="kyic"><div class="kybas">${baslik}</div>${ic}</div>${ek}</div>`; }
 function kyBelge(id, acc, kamera) {
   return `<div class="kybelge"><input id="${id}" type="file" accept="${acc}" required tabindex="-1" aria-hidden="true">
@@ -112,6 +117,7 @@ function vKaydet(k) {
   const nOto = nGos + nYet;
   /* Umut 15.12: yetki (Techsign) ve imzalı gösterim (Matbu) kendiliğinden düşer → "Otomatik gelenler"de; elle girilen yalnız sunum, FSBO sonucu, müşteri takip */
   const tipler = [['sunum', 'İmzalı sunum', '+10 puan · Kıbrıs +8', nSun ? `Bu hafta ${nSun}` : ''], ['fsbo', 'FSBO araması', 'Arama sonucu işaretlenir', kq('fsbo').h ? `${kq('fsbo').v}/${kq('fsbo').h}` : ''],
+    ['etki', 'Etki çevresi', 'Ad, soyad, telefon', typeof etHafta === 'function' && etHafta(k) ? `Bu hafta ${etHafta(k)}` : ''],
     ['musteri', 'Müşteri takip', 'Haftalık kota', kq('musteri').h ? `${kq('musteri').v}/${kq('musteri').h}` : ''], ['oto', 'Otomatik gelenler', 'Yetki, gösterim, story, kapora…', nOto ? `Bu hafta ${nOto}` : '']];
   let g = '';
   if (t === 'sunum') g = `<form id="sunumForm" class="kart form kyform" novalidate>
@@ -129,6 +135,7 @@ function vKaydet(k) {
     <button class="ana kykaydet" type="submit"><span>Yükle ve kontrol et</span><em>Portföy +1</em></button>
     <p id="yMesaj" class="mesaj" role="status"></p></form>
     <aside class="kart kyyan"><h2>Kontrol edilenler</h2><ul class="kykural"><li><b>✍️ İmzalar</b><span>Mülk sahibi ve danışman imzası tam olmalı.</span></li><li><b>💰 Bedel ve süre</b><span>Satış/kira bedeli ve yetki süresi yazılı olmalı.</span></li><li><b>📅 İmza tarihi</b><span>İmza bu hafta içinde atılmış olmalı.</span></li></ul><p class="not">Kontrol yaklaşık 1 dakika sürer.</p></aside>`;
+  else if (t === 'etki' && typeof vEtkiForm === 'function') g = vEtkiForm(k);   // Umut 15.12: etki ad+soyad+telefonla (etki.js)
   else if (t === 'fsbo') {
     const bu = new Set(S.kayitlar.filter(x => x.k === k && x.t === 'fsbo' && haftaKey(x.ts) === wk).map(x => x.ilan));
     const q = kq('fsbo');
