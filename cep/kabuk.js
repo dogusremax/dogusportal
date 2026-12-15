@@ -199,7 +199,8 @@ function ciz() {
 /* --- uygulamayı cep içinde aç --- */
 const CEP_TEMA = true;
 // koyu ya da özel renkli tasarımlar temadan muaf, kendi görünümünde kalır (Umut 12.12: "postayı eskiye al")
-const TEMA_HARIC = ['posta', 'satis', 'yoklama', 'yoklamasonuc', 'duyuru', 'koc', 'sizden', 'foto', 'video', 'gazete'];
+// içinde tasarım/çıktı önizlemesi olan sayfalar: renk ve düğmeler Cep'e uyar, önizlemedeki yazı tipi ve logolara dokunulmaz
+const TEMA_YALIN = ['karusel', 'kart', 'sizden', 'foto', 'video', 'gazete'];
 const PIN_ALANLARI = ['#pin', '#pinIn', '#pinK', '#pinInput', '#pinGir', '#kapiPin', '#pnPin'];
 function uygBul(id) { for (const g of CEP_UYG) for (const u of g.l) if (u[0] === id) return u; }
 function ayniSrc(src) { const [yol, hash] = src.split('#'); return yol + (yol.includes('?') ? '&' : '?') + 'cep=1' + (hash ? '#' + hash : ''); }
@@ -249,9 +250,10 @@ $('#cIf').addEventListener('load', () => {
   const st = d.createElement('style');
   st.textContent = '.sk-nav,.tm-nav,a.geri-portal,a[href="/"],a[href="https://dogusportal.com/"],a[href="index.html"]{display:none!important}';
   d.head.appendChild(st);
-  if (CEP_TEMA && !TEMA_HARIC.includes(f.dataset.uyg)) {   // ortak tema: renk, yazı tipi, form alanları Cep'le aynı (belgelere dokunmaz)
-    d.documentElement.classList.add('cep-tema');
-    [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'], ['/cep/tema.css?v=3']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
+  if (CEP_TEMA) {   // ortak tema: her uygulama Cep'le tek bütün (Umut 15.12); belgelere/çıktılara dokunmaz
+    d.documentElement.classList.add('cep-tema'); d.documentElement.dataset.cepUyg = f.dataset.uyg;
+    if (TEMA_YALIN.includes(f.dataset.uyg)) d.documentElement.classList.add('cep-yalin');
+    [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'], ['/cep/tema.css?v=4']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
   }
   let deneme = 0;
   const otoGiris = () => {
