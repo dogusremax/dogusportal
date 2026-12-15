@@ -28,6 +28,10 @@
     kap.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:180px;pointer-events:none';
     document.body.appendChild(kap);
     var vid = (ayar.videolar || [])[0];
+    if (ayar.liste) {   // music.youtube.com / youtube.com liste linki ya da kimliği (VL öneki atılır)
+      var m = String(ayar.liste).match(/[?&]list=([\w-]+)/);
+      ayar.liste = (m ? m[1] : String(ayar.liste).trim()).replace(/^VL/, '');
+    }
     var pv = { autoplay: 1, loop: 1, controls: 0, playsinline: 1 };
     if (ayar.liste) { pv.listType = 'playlist'; pv.list = ayar.liste; } else pv.playlist = vid;
     oyn = new YT.Player('tvMuzik', {
