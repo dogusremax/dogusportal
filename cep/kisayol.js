@@ -28,12 +28,12 @@ const HZ_EKRAN = [
   ['e:islem', 'İşlemlerim', 'islem'], ['e:mesaj', 'Hazır mesajlar', 'mesaj'], ['e:kisi', 'Kişiler', 'kisi'], ['e:bolge', 'Bölge fiyatı', 'bolge'],
   ['e:itiraz', 'İtirazlara cevap', 'itiraz'], ['e:hafta', 'Haftalık özet', 'hafta'], ['e:yaris', 'Yarış', 'yaris']
 ];
-const HZ_KAYDET = [['k:sunum', 'İmzalı sunum', 'sunum'], ['k:fsbo', 'FSBO araması', 'fsbo'], ['k:etki', 'Etki araması', 'etki']];
+const HZ_KAYDET = [['k:sunum', 'Sunum kaydet', 'sunum'], ['k:fsbo', 'FSBO araması', 'fsbo'], ['k:etki', 'Etki araması', 'etki']];
 /* Varsayılan: Umut'un saydıkları (Müşteri Takip, Posta, Yer Gösterme) + gerçek kullanıma göre (Aktiviteler, son 30 gün:
    müşteri notu, etki, FSBO, sunum; Kapanış, Takvimim, Not Al) */
 const HZ_VARSAYILAN = ['musteri', 'yergoster', 'posta', 'k:fsbo', 'k:etki', 'e:takvimim', 'kapanis', 'notal'];
 const HZ_VARSAYILAN_YON = ['musteri', 'posta', 'talepmasa', 'fsbo', 'finans', 'kapanis', 'duyuru', 'takvim'];
-const HZ_KISA_AD = { musteri: 'Müşteri Takip', posta: 'Posta', matbu: 'Matbu', kapanis: 'Kapanış', yergoster: 'Yer Gösterme', takvim: 'Ofis Takvimi', dtskor: 'Skorbord', skor: 'Canlı Skorbord', talepmasa: 'Talep Masası', duyuru: 'Duyuru Gönder', koc: 'Koç', finans: 'Finans', odeme: 'Kapora İste', kira: 'Kira Masası', hesap: 'Hesaplama', kart: 'Kartım', yorum: 'Yorumlar', karusel: 'Karusel', kibrisburda: 'Kıbrıs Burda', kibrisyon: 'Kıbrıs sunumları' };
+const HZ_KISA_AD = { musteri: 'Müşteri Takip', posta: 'Posta', matbu: 'Matbu', kapanis: 'Kapanış', yergoster: 'Yer Gösterme', takvim: 'Ofis Takvimi', dtskor: 'Skorbord', skor: 'Canlı Skorbord', talepmasa: 'Talep Masası', duyuru: 'Duyuru Gönder', koc: 'Koç', finans: 'Finans', odeme: 'Kapora İste', kira: 'Kira Masası', hesap: 'Hesaplama', kart: 'Kartım', yorum: 'Yorumlar', karusel: 'Karusel', kibrisburda: 'Kıbrıs Burda', kibrisyon: 'Kıbrıs sunumları', sunumyon: 'Sunum kayıtları' };
 
 const hzK = () => window.cepKs;
 const hzO = () => (window.cepOturum ? window.cepOturum() : null);

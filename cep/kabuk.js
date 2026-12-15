@@ -21,7 +21,7 @@ const VK = 'cep_veri_v1';
 function veriUygula(v) {
   KISI = v.danismanlar; IDS = Object.keys(KISI);
   S.kayitlar = v.kayitlar.filter(x => TUR[x.t] || x.t === 'kapanis').map(x => ({ ...x, o: x.t, t: TUR[x.t] || x.t }));   // o: tablodaki asıl tür
-  S.iade = v.iade || {}; S.fsboAranabilir = v.fsboAranabilir || {}; S.fsboListe = v.fsboListe || []; S.fsboDusen = v.fsboDusen || []; S.talepler = v.talepler || []; S.kibris = v.kibris || null;
+  S.iade = v.iade || {}; S.fsboAranabilir = v.fsboAranabilir || {}; S.fsboListe = v.fsboListe || []; S.fsboDusen = v.fsboDusen || []; S.talepler = v.talepler || []; S.kibris = v.kibris || null; S.sunum = v.sunum || null;
 }
 function veriSakla(v) { try { localStorage.setItem(VK, JSON.stringify({ id: O.id, t: Date.now(), v })); } catch (e) {} }
 function onbellekYukle() {
@@ -102,7 +102,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('change', e => { const i = e.target; if (i.type === 'file' && i.parentNode.classList.contains('dosya')) { const f = i.files && i.files[0]; i.parentNode.classList.toggle('secili', !!f); i.parentNode.querySelector('small').textContent = f ? '✓ ' + f.name : 'Henüz seçilmedi'; } });
 /* Kaydet (Umut 15.12 "danışmanlar için önemli bir yer, daha şık daha kolay"): ikonlu tür kartları, bu haftanın sayısı,
-   numaralı adımlar (tür → mülk → imzalı form), foto çek / galeriden seç ayrı, seçilen belgenin önizlemesi. Metinler yansız. */
+   numaralı adımlar. Sunum 16.12'den beri kişi + adresle kayıtlı (sunum.js; Umut: "müşteriden imza almıyoruz"). Metinler yansız. */
 const KY_IK = { sunum: '📝', kibris: '🏝', yetki: '🏠', fsbo: '📞', etki: '📇', gosterim: '🔑', musteri: '👥', oto: '⚡' };
 function kyAdim(n, baslik, ic, ek = '') { return `<div class="kyadim" data-ky="${n}"><span class="kyno"><b>${n}</b><i aria-hidden="true">✓</i></span><div class="kyic"><div class="kybas">${baslik}</div>${ic}</div>${ek}</div>`; }
 function kyBelge(id, acc, kamera) {
@@ -116,18 +116,11 @@ function vKaydet(k) {
   const nSun = say(x => /^(sunum1|sunum2)$/.test(x)), nKb = say(x => x === 'kibris_sunum'), nGos = say(x => x === 'gosterim_imza'), nYet = say(x => x === 'yetki');
   const nOto = nGos + nYet;
   /* Umut 15.12: yetki (Techsign) ve imzalı gösterim (Matbu) kendiliğinden düşer → "Otomatik gelenler"de; elle girilen yalnız sunum, FSBO sonucu, müşteri takip */
-  const tipler = [['sunum', 'İmzalı sunum', '+10 puan', nSun ? `Bu hafta ${nSun}` : ''], ['kibris', 'Kıbrıs sunumu', '+8 puan · müşteri ve proje', nKb ? `Bu hafta ${nKb}` : ''], ['fsbo', 'FSBO araması', 'Arama sonucu işaretlenir', kq('fsbo').h ? `${kq('fsbo').v}/${kq('fsbo').h}` : ''],
+  const tipler = [['sunum', 'Sunum', '+10 puan · kişi ve adres', nSun ? `Bu hafta ${nSun}` : ''], ['kibris', 'Kıbrıs sunumu', '+8 puan · müşteri ve proje', nKb ? `Bu hafta ${nKb}` : ''], ['fsbo', 'FSBO araması', 'Arama sonucu işaretlenir', kq('fsbo').h ? `${kq('fsbo').v}/${kq('fsbo').h}` : ''],
     ['etki', 'Etki çevresi', 'Ad, soyad, telefon', typeof etHafta === 'function' && etHafta(k) ? `Bu hafta ${etHafta(k)}` : ''],
     ['musteri', 'Müşteri takip', 'Haftalık kota', kq('musteri').h ? `${kq('musteri').v}/${kq('musteri').h}` : ''], ['oto', 'Otomatik gelenler', 'Yetki, gösterim, story, kapora…', nOto ? `Bu hafta ${nOto}` : '']];
   let g = '';
-  if (t === 'sunum') g = `<form id="sunumForm" class="kart form kyform" novalidate>
-    <div class="kyust"><span class="kyik">📝</span><div><h2>İmzalı sunum</h2><small>Üç adımda kaydedilir, puan hemen yazılır.</small></div></div>
-    ${kyAdim(1, 'Sunum türü', `<input type="hidden" id="sTur" value="sunum1"><div class="kycip" role="radiogroup">${[['sunum1', '1. sunum', '+10'], ['sunum2', '2. sunum, aynı mülk', '+10']].map(([v, a, p], i) => `<button type="button" role="radio" aria-checked="${!i}" data-sturu="${v}">${a}<em>${p}</em></button>`).join('')}</div>`)}
-    ${kyAdim(2, 'Mülk adresi ya da ilan linki', `<input id="sMulk" data-ses required placeholder="Örn: 3. Etap A3 Blok D:12 ya da sahibinden linki" autocomplete="off">`)}
-    ${kyAdim(3, 'İmzalı sunum formu', `<small class="kyalt">Mülk sahibinin imzaladığı form</small>${kyBelge('sDosya', 'image/*,application/pdf', 1)}`)}
-    <button class="ana kykaydet" type="submit"><span>Kaydet</span><em>+10 puan</em></button>
-    <p id="sMesaj" class="mesaj" role="status"></p></form>
-    <aside class="kart kyyan"><h2>Puan nasıl yazılır</h2><ul class="kykural"><li><b>📸 Kanıt şart</b><span>İmzalı form fotoğrafı olmadan sunum puan getirmez.</span></li><li><b>⏱ 48 saat</b><span>Kayıt, sunumdan sonraki 48 saat içinde girilmeli.</span></li><li><b>🔁 Tek kullanım</b><span>Aynı fotoğraf ikinci kez kabul edilmez.</span></li><li><b>🏆 Üretim</b><span>Sunum 10, Kıbrıs sunumu 8, imzalı gösterim 5, kapora 20 puan. Şampiyonluk için en az ${ESIK} puan.</span></li></ul></aside>`;
+  if (t === 'sunum' && typeof snForm === 'function') g = snForm(k);   // Umut 16.12: 1./2. sunum kişi, telefon, adresle (sunum.js); imzalı form yok
   else if (t === 'yetki') g = `<form id="yetkiForm" class="kart form kyform" novalidate>
     <div class="kyust"><span class="kyik">🏠</span><div><h2>Yetkiyi elle yükle</h2><small>Techsign ile imzalanan yetki kendiliğinden düşer. Bu form, otomatik düşmeyen yetki belgesi içindir.</small></div></div>
     ${kyAdim(1, 'Mülk adresi', `<input id="yAd" data-ses required placeholder="Örn: Koşuyolu Katip Salih Sk. 12/4" autocomplete="off">`)}
@@ -172,7 +165,7 @@ function vYonetim() {
   <section class="kart"><h2>Geçen hafta (${haftaYaz(ekle(wk, -7))})</h2>${unvanListe(gs)}</section>
   <section class="kart"><h2>Çarşamba mesajı önizlemesi</h2>${s.O.filter(o => !o.ortakOk).map(o => `<div class="satir"><div class="f"><b>${esc(KISA(o.k))}</b><small>Eksik: ${esc(eksikler(o).join(', '))}</small></div></div>`).join('') || '<p class="not">Herkes kotada.</p>'}</section>`;
 }
-const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin)).map(g => ({ ...g, l: g.l.filter(u => !['finans', 'kibrisyon'].includes(u[0]) || (O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) }));
+const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin)).map(g => ({ ...g, l: g.l.filter(u => !['finans', 'kibrisyon', 'sunumyon'].includes(u[0]) || (O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) }));
 const IKON = {
   odeme: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
   kira: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
@@ -193,6 +186,7 @@ const IKON = {
   kibris: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   kibrisburda: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   kibrislink: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  sunumyon: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   kibrisyon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 11l2 2 4-4"/>',
   kibrispanel: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 11l2 2 4-4"/>',
   yoklama: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
@@ -278,8 +272,8 @@ function ciz() {
   if (!O) { kok.innerHTML = vGiris(); $('#nav').innerHTML = ''; noktaCiz(); return; }
   if (yukleniyor && !IDS.length) { kok.innerHTML = `<header class="ust"><div><div class="alt">Yükleniyor…</div><h1>Merhaba${O.name ? ', ' + esc(O.name.split(' ')[0]) : ''}</h1></div></header><section class="kart iskelet"><i></i><i></i><i class="h"></i></section><section class="kart iskelet"><i></i><i></i><i></i></section>`; }
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
-  else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, notal: vNotAl, evrak: vEvrak, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
-  else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, notal: vNotAl, evrak: vEvrak, uyg: vUyg }[S.sekme] || vBugun)(O.id);
+  else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, notal: vNotAl, evrak: vEvrak, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
+  else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, notal: vNotAl, evrak: vEvrak, uyg: vUyg }[S.sekme] || vBugun)(O.id);
   geriSus(kok);
   if (typeof araSus === 'function') araSus(kok);   // Umut 15.12: Bugün'de sol üstte genel arama (ara.js)
   /* Umut 15.12 "logoya basınca ana sayfaya dönsün": başlıktaki Doğuş logosu düğme */
@@ -322,7 +316,8 @@ function uygAc(id, eski) {
   // Müşteri Takip Cep'in kendi ekranında açılır (Umut 15.12 "geç açılıyor, bizim webe gömelim"); eski sayfa "Klasik görünüm"le
   if (id === 'notal') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'notal'; ciz(); window.scrollTo(0, 0); return; }   // Not Al Cep'in kendi ekranı (Umut 15.12)
   if (id === 'musteri' && !eski && typeof vMusteriTakip === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); if (typeof MT !== 'undefined') MT.acik = null; S.sekme = 'mtak'; ciz(); window.scrollTo(0, 0); return; }
-  if ((id === 'finans' || id === 'kibrisyon') && !(O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) return;   // Umut 15.12: Finans ve Kıbrıs müşteri listesi yalnız Umut ve Makbule
+  if ((id === 'finans' || id === 'kibrisyon' || id === 'sunumyon') && !(O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) return;   // Umut 15.12: Finans ve Kıbrıs müşteri listesi yalnız Umut ve Makbule
+  if (id === 'sunumyon' && typeof vSunumYon === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'snyon'; ciz(); window.scrollTo(0, 0); return; }   // Umut 16.12: sunum kayıtları yalnız Umut ve Makbule
   if (id === 'kibrisyon' && typeof vKibrisYon === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'kbyon'; ciz(); window.scrollTo(0, 0); return; }   // Umut 15.12: Finans yalnız Umut ve Makbule
   if (id === 'finans' && !eski && typeof vFinans === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'fin'; ciz(); window.scrollTo(0, 0); return; }   // Finans da Cep'in kendi ekranı (Umut 15.12 "her şey Cep'in kendi ekranı olsun")
   if (u[4] === 'yeni') { window.open(u[3], '_blank', 'noopener'); return; }   // kendi sitesi olan dış kartlar yeni sekmede açılır
@@ -436,14 +431,6 @@ document.addEventListener('submit', async e => {
       if (onbellekYukle()) ciz();
       await veriAl(); return;
     }
-    if (f.id === 'sunumForm') {
-      const dosya = $('#sDosya').files[0]; if (!dosya) return;
-      if (dosya.size > 8e6) { yaz('#sMesaj', 'Dosya çok büyük (en çok 8 MB).'); return; }
-      yaz('#sMesaj', 'Yükleniyor…', 1);
-      const r = await api('cepSunum', { tur: $('#sTur').value, mulk: $('#sMulk').value.trim(), ad: dosya.name, mime: dosya.type, dosya: await dosyaOku(dosya) });
-      if (!r.success) { yaz('#sMesaj', r.error || 'Kaydedilemedi'); return; }
-      yaz('#sMesaj', 'Kaydedildi. Puan yazıldı.', 1); f.reset(); kyTemizle(f); await veriAl(); yaz('#sMesaj', '✓ Kaydedildi. Puan yazıldı.', 1);
-    }
     if (f.id === 'yetkiForm') {
       const dosya = $('#yDosya').files[0]; if (!dosya) return;
       yaz('#yMesaj', 'Claude kontrol ediyor, 1 dakika sürebilir…', 1);
@@ -451,7 +438,7 @@ document.addEventListener('submit', async e => {
       if (!r.success) { yaz('#yMesaj', r.error || 'Kabul edilmedi'); return; }
       yaz('#yMesaj', 'Yetki kabul edildi.', 1); f.reset(); kyTemizle(f); veriAl();
     }
-  } catch (x) { yaz(f.id === 'girisForm' ? '#gMesaj' : f.id === 'sunumForm' ? '#sMesaj' : '#yMesaj', 'Bağlantı hatası, tekrar dene.'); }
+  } catch (x) { yaz(f.id === 'girisForm' ? '#gMesaj' : '#yMesaj', 'Bağlantı hatası, tekrar dene.'); }
   finally { if (btn) btn.disabled = false; }
 });
 if (O) { onbellekYukle(); kisiOnbellek(); pfOnbellek(); tkOnbellek(); }
