@@ -192,11 +192,11 @@ async function toYukle() {
   TO.yuk = false;
 }
 const toGun = y => (TO.g && TO.g[y]) || null;
-/* nöbetçi etiketi (ay kutusu ve hafta başlığı): ilk ad; kendi nöbeti kırmızı "Nöbet" (bilgisayarda "Nöbet sizde") */
+/* nöbetçi etiketi (ay kutusu ve hafta başlığı): ilk ad; kendi nöbeti kırmızı "Nöbet" (bilgisayarda "Nöbet günüm") */
 function toNb(y, bosYer) {
   const o = toGun(y);
   if (!o || !o.nb) return bosYer ? '<span class="tknb bos" aria-hidden="true">·</span>' : '';
-  return toBen(o.nb) ? `<span class="tknb ben" title="Bu gün nöbet sizde">Nöbet<span class="g"> sizde</span></span>`
+  return toBen(o.nb) ? `<span class="tknb ben" title="Nöbet günüm">Nöbet<span class="g"> günüm</span></span>`
     : `<span class="tknb" title="Nöbetçi: ${esc(o.nb)}">${esc(toIlk(o.nb))}</span>`;
 }
 /* toplantı ve doğum günü etiketleri; etiket = 'i' (ay kutusu) ya da 'span' (tüm gün satırı) */
@@ -211,7 +211,7 @@ function toEt(y, etiket) {
 /* gün görünümünde ızgaranın üstünde: nöbetçi, toplantı, doğum günü */
 function toGunSerit(y) {
   const o = toGun(y); if (!o || (!o.nb && !o.tp.length && !o.dg.length)) return '';
-  const nb = o.nb ? (toBen(o.nb) ? `<span class="tknb ben">${y === bugunYmd() ? 'Bugün nöbet' : 'Nöbet'} sizde</span>` : `<span class="tknb">Nöbetçi: ${esc(o.nb)}</span>`) : '';
+  const nb = o.nb ? (toBen(o.nb) ? `<span class="tknb ben">Nöbet günüm</span>` : `<span class="tknb">Nöbetçi: ${esc(o.nb)}</span>`) : '';
   return `<div class="tkofis">${nb}${o.tp.map(t => `<span class="tkcip tko" style="--c:#0F2A5F">👥 ${t.bas ? esc(t.bas) + ' ' : ''}${esc(t.baslik)}</span>`).join('')}${o.dg.map(a => `<span class="tkcip tko" style="--c:#D81B60">🎁 ${esc(a)}: doğum günü</span>`).join('')}</div>`;
 }
 const TK_RENK = { gosterim: '#1652D9', toplanti: '#8E24AA', arama: '#0B8043', gorusme: '#F4511E', hatirlatma: '#E4A800', diger: '#039BE5' };
@@ -278,7 +278,7 @@ function tkYan() {
   <div class="tkmini"><div class="tkminib"><b>${tkAyAd(g)} ${g.slice(0, 4)}</b><span><button class="tkok" data-tkmini="-1" aria-label="Önceki ay">‹</button><button class="tkok" data-tkmini="1" aria-label="Sonraki ay">›</button></span></div>
   <div class="tkminig">${TK_GK.map(x => `<small>${x.charAt(0)}</small>`).join('')}${H.slice(0, n).map(d => `<button data-tkgun="${d}" class="${d.slice(5, 7) !== ay ? 'dis' : ''}${d === bugun ? ' bugun' : ''}${d === g ? ' sec' : ''}${TK.gor === 'hafta' && d >= hb && d < hs ? ' hf' : ''}${tkGunL(d).length ? ' var' : ''}">${+d.slice(8)}</button>`).join('')}</div></div>
   <div class="tklej"><small>Randevu türleri</small>${Object.entries(TK_TUR).map(([k, ad]) => `<span><i style="background:${TK_RENK[k] || TK_RENK.diger}"></i>${ad}</span>`).join('')}</div>
-  <div class="tklej"><small>Ofis</small><span><span class="tknb">Ad</span>Günün nöbetçisi</span><span><span class="tknb ben">Nöbet sizde</span>Kendi nöbetiniz</span><span>👥 Ofis toplantısı</span><span>🎁 Ekipten doğum günü</span></div>
+  <div class="tklej"><small>Ofis</small><span><span class="tknb">Ad</span>Günün nöbetçisi</span><span><span class="tknb ben">Nöbet günüm</span>Kendi nöbetiniz</span><span>👥 Ofis toplantısı</span><span>🎁 Ekipten doğum günü</span></div>
   <p class="tkyanbilgi">Nöbetçi, ofis toplantısı ve ekibin doğum günleri takvimde. Oda ve diğer ofis etkinlikleri Uygulamalar › Ofis Takvimi'nde.</p></aside>`;
 }
 function vTakvimim() {
