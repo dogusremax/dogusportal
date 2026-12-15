@@ -36,7 +36,7 @@ function vIslem() {
   return ust + `<header class="ust"><div><div class="alt">Kaporadan anahtar teslimine</div><h1>İşlemlerim</h1></div></header>
     <button class="ana" type="button" data-isyeni="1" style="width:100%;margin-bottom:12px">+ Yeni işlem başlat</button>
     ${!IS.liste ? `<section class="kart"><p class="not">${IS.hata ? esc(IS.hata) : 'Yükleniyor…'}</p></section>` : ''}
-    ${IS.liste && !L.length ? '<section class="kart"><p class="not">Henüz işlem yok. Kapora aldığında "Yeni işlem başlat"a dokun, adımlar hazır gelir.</p></section>' : ''}
+    ${IS.liste && !L.length ? '<section class="kart"><p class="not">Henüz işlem yok. Kapora alındığında "Yeni işlem başlat" ile adımlar hazır gelir.</p></section>' : ''}
     ${sur.length ? `<section class="kart"><h2>Süren işlemler</h2>${sur.map(isSatir).join('')}</section>` : ''}
     ${bit.length ? `<section class="kart"><h2>Tamamlananlar</h2>${bit.map(isSatir).join('')}</section>` : ''}`;
 }
