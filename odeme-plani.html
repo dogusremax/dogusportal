@@ -207,7 +207,9 @@ tr.tt td.a{font-size:19px;font-weight:700}
     if(tip==='wa')return window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
     var a=document.createElement('a');a.href='mailto:?subject='+encodeURIComponent((D.p||'')+' ödeme planı · RE/MAX Doğuş')+'&body='+encodeURIComponent(t);a.target='_blank';document.body.appendChild(a);a.click();a.remove();}
   function paylas(tip){
-    if(yabanci||!window.html2pdf){mesajAc(tip,ozet());return;}
+    // portal çerçevesinde dosya paylaşılamıyor: plan yeni sekmede açılır, oradan PDF gönderilir (uzun linkli mesaj gitmez)
+    if(yabanci){sekme('x');dur('Plan yeni sekmede açıldı; rica etsem oradan '+(tip==='wa'?'WhatsApp':'E-posta')+' düğmesine basar mısınız?');return;}
+    if(!window.html2pdf){dur('PDF aracı yüklenemedi. Sayfayı yenileyip tekrar dener misiniz?');return;}
     var paylasir=mobil&&navigator.share&&navigator.canShare;
     if(paylasir){
       if(!HAZIR){dur('PDF hazırlanıyor…');hazirla().then(function(){dur('PDF hazır. Rica etsem '+(tip==='wa'?'WhatsApp':'E-posta')+' düğmesine bir kez daha dokunur musunuz?');},function(){dur('PDF hazırlanamadı. “PDF indir” ile indirip elle gönderebilirsiniz.');});return;}
