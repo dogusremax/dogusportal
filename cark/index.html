@@ -1,15 +1,14 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Meslek Çarkıfelek | RE/MAX Doğuş</title>
-<meta name="robots" content="noindex">
+<title>Meslek Çarkıfelek | RE/MAX Doğuş</title><meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;background:radial-gradient(120% 80% at 50% 0%,#12206b,#050A30 60%);display:flex;flex-direction:column;align-items:center;padding:14px 12px 40px}
 h1{font-size:22px;margin:4px 0 10px;font-weight:800;letter-spacing:.3px}
 h1 span{color:#FB5160}
-#stage{position:relative;width:min(92vw,520px);aspect-ratio:1;margin-top:18px}
+#stage{position:relative;width:min(76vw,44vh,520px);aspect-ratio:1;margin-top:26px}
 #wheelWrap{position:absolute;inset:0;border-radius:50%;box-shadow:0 24px 40px rgba(0,0,0,.55),0 0 0 10px #910B19,0 0 0 16px #DC1C2E,0 0 0 18px #050A30}
 canvas{width:100%;height:100%;display:block;border-radius:50%}
 #lights{position:absolute;inset:-26px;pointer-events:none}
@@ -99,7 +98,7 @@ summary{font-weight:700;cursor:pointer}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Kariyer DNA'n · Kendini keşfet. Potansiyelini gör.</title>
+<title>Meslek Çarkıfelek | RE/MAX Doğuş</title><meta name="robots" content="noindex">
 <meta name="description" content="İş hayatındaki karakterini tanıyor musun? 12 soru, yaklaşık 3 dakika. Kariyer DNA'nı keşfet, sonucunu arkadaşlarınla karşılaştır.">
 <meta name="theme-color" content="#0A0A0B">
 <meta property="og:type" content="website">
@@ -1679,6 +1678,14 @@ function bell(f,t,vol){const o1=ac.createOscillator(),o2=ac.createOscillator(),g
 function riser(){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(520,t+4.5);
  f.type='lowpass';f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(2600,t+4.5);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+4);g.gain.exponentialRampToValueAtTime(.0001,t+4.8);o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+4.9)}
 function thump(v){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(45,t+.15);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(master);o.start(t);o.stop(t+.22)}
+// Orijinal "doğru" zili (aynı notalar, aynı zarf), yalnızca süresi k kat uzatıldı
+const ZK=1.18,ZIL=(.18+1.4)*ZK;
+function zilYa(){try{const t=ac.currentTime+.002,k=ZK,N=m=>440*Math.pow(2,(m-69)/12),out=ac.createGain();out.gain.value=1.78;out.connect(master);
+ [72,76,79,84].forEach((m,j)=>{const ts=t+j*.06*k;[[N(m),'triangle',.16,1.4],[N(m+12),'sine',.06,.8]].forEach(([f,ty,v,d])=>{d*=k;const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,ts);g.gain.exponentialRampToValueAtTime(v,ts+.008);g.gain.exponentialRampToValueAtTime(.0001,ts+d);o.connect(g).connect(out);o.start(ts);o.stop(ts+d+.05)})});
+ const n=ac.createBufferSource();n.buffer=noiseBuf;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=7000;const ng=ac.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.12,t+.003);ng.gain.exponentialRampToValueAtTime(.0001,t+1.4*k);n.connect(hp).connect(ng).connect(out);n.start(t,Math.random(),1.4*k+.05);
+ const q=ac.createOscillator(),qg=ac.createGain();q.frequency.setValueAtTime(150,t);q.frequency.exponentialRampToValueAtTime(42,t+.28*k);qg.gain.setValueAtTime(.0001,t);qg.gain.exponentialRampToValueAtTime(.8,t+.003);qg.gain.exponentialRampToValueAtTime(.0001,t+.28*k);q.connect(qg).connect(out);q.start(t);q.stop(t+.3*k);
+ window.__snd={start:t,end:t+ZIL}}catch(e){}}
 function winSound(){try{const t=ac.currentTime;[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>bell(f,t+i*.11,.28));
  [523.25,659.25,783.99].forEach(f=>bell(f,t+.6,.2))}catch(e){}}
 function loseSound(){try{const t=ac.currentTime;[[392,0],[349,.28],[311,.56],[247,.84]].forEach(([f,d],i)=>{const o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain();
@@ -1744,7 +1751,7 @@ function spin(){
  hold=false;rights--;spinning=true;showRights();res.className='';res.innerHTML='';
  const step=2*Math.PI/n,ti0=a.indexOf(TARGET),ti=ti0>=0?ti0:Math.floor(Math.random()*n),start=rot;
  let fin=-ti*step;while(start-fin<2*Math.PI*7)fin-=2*Math.PI;
- const P=4.1,DM=4800,D0=1.6,TT=1.6,dF=-.12-Math.random()*.16; // TT: yavaşlama fazının süresi = sonuç zilinin süresi
+ const P=4.1,DM=4800,D0=1.6,TT=ZIL,dF=-.12-Math.random()*.16; // TT: yavaşlama fazının süresi = sonuç zilinin süresi
  const v0=2*(D0-dF)/TT; // adım/sn: son fazda sabit yavaşlamayla tam TT sürede durmak için gereken giriş hızı
  const totalOf=ts=>(start-fin-D0*step)/(1-Math.pow(1-ts,P)),vsOf=ts=>totalOf(ts)*P*Math.pow(1-ts,P-1)*ts/(DM/1000)/step;
  let lo=.3,hi=.97;for(let k=0;k<50;k++){const mid=(lo+hi)/2;if(vsOf(mid)>v0)lo=mid;else hi=mid}
@@ -1760,9 +1767,9 @@ function spin(){
   else{if(!cut){cut=true;try{YZS.durdur(.6)}catch(e){}}const i=Math.floor((el-DM)/1000*240);let d;if(i>=tail.length-1){d=tail[tail.length-1];done=true}else d=tail[i];
    const nr=fin+d*step;sp=Math.abs(nr-rot)/Math.max(dt,.001);rot=nr;inHump=humpF(d,.5,.12)}
   spd=sp;humSet(sp);cvs.style.filter=sp>5?'blur('+Math.min(2.6,(sp-5)*.12).toFixed(2)+'px)':'none';
-  if(el>DM*.6&&!susOn){susOn=true;try{YZS.hizlan();YZS.efekt('gerilim',0,Math.max(2,(DM*.4)/1000+tail.length/240-.2))}catch(e){}}
+  if(el>DM*.6&&!susOn){susOn=true;try{YZS.hizlan();YZS.efekt('gerilim',0,Math.max(2,((DM*.4)/1000+tail.length/240)/.9))}catch(e){}}
   if(el>DM*.6&&!done&&now-hb>(420+Math.min(900,(el-DM*.6)/6))){hb=now;try{YZS.efekt('kalp',0,[.55,.2])}catch(e){}}
-  if(!snd&&el>=DM){snd=true;window.__zilAt=performance.now();try{YZS.efekt('dogru')}catch(e){}} // orijinal sonuç zili: yavaşlama fazının başında başlar, durma anında biter
+  if(!snd&&el>=DM){snd=true;window.__zilAt=performance.now();zilYa()} // orijinal sonuç zili (süresi %18 uzatıldı): yavaşlama fazının başında başlar, durma anında biter
   const idx=idxNow(n);
   if(idx!==pegIdx){pegIdx=idx;if(!done){clack(Math.max(sp,2));flv+=Math.min(40,8+sp*2.2);flare()}}
   if(inHump>0){fl=Math.min(.8,inHump*.9);flv=0}
