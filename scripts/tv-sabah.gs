@@ -37,13 +37,16 @@ function sabah() { calis_(false); kilit_(); }
 // Skorbord sayfasından gelen nabız: ...exec?nabiz=1
 function doGet(e) {
   if (e && e.parameter && e.parameter.nabiz) {
-    PropertiesService.getScriptProperties().setProperty('NABIZ', String(Date.now()));
+    var pr = PropertiesService.getScriptProperties();
+    pr.setProperty('NABIZ', String(Date.now()));
+    if (e.parameter.sh) pr.setProperty('EKRAN', JSON.stringify(e.parameter));   // tam ekran tespiti için ölçüler
   }
   return ContentService.createTextOutput('ok');
 }
 function nabizDurumu() {
   var n = Number(PropertiesService.getScriptProperties().getProperty('NABIZ') || 0);
-  Logger.log(n ? 'Son nabız: ' + Math.round((Date.now() - n) / 60000) + ' dk önce' : 'Hiç nabız gelmedi');
+  Logger.log('Ekran: ' + (PropertiesService.getScriptProperties().getProperty('EKRAN') || '-'));
+  Logger.log(n ? 'Son nabız: ' + Math.round((Date.now() - n) / 1000) + ' sn önce' : 'Hiç nabız gelmedi');
 }
 function simdiDene() { calis_(true); }   // pencere dışında elle denemek için (bugün yapılmış TV'yi atlar)
 function zorlaDene() { calis_(true, true); }   // her şeyi baştan yapar (deneme)
