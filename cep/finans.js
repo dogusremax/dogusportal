@@ -7,7 +7,7 @@
 const FN_API = 'https://script.google.com/macros/s/AKfycby5Di9UF9u2EQtIxliP7k0e0MI1tNB8zEwhzMx39lZzcKNElHUVO__6OAFaw00Wr8Lc/exec';
 const FNV = 'cep_finans_v1';
 const FN = { seg: 'ozet', d: null, t: 0, yuk: false, hata: '', bf: 'all', odeme: null, borcForm: false, kay: false,
-  f: { q: '', k: '', kat: '', o: '', t1: '', t2: '', m1: '', m2: '', s: 't-', limit: 150, acik: false }, a: { yil: '', tur: 'brut', ay: null }, r: { yil: '', ay: null } };
+  f: { q: '', k: '', kat: '', o: '', t1: '', t2: '', m1: '', m2: '', s: 't-', limit: 150, acik: false }, a: { yil: '', tur: 'brut', ay: null }, r: { yil: '', ay: null, form: false } };
 const FN_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const FN_KAT = { YANGIN: ['Yangın', '#DC2626', 'İcra, ödeme emri, gecikme ya da aylık faiz %4 ve üstü'], PAHALI: ['Pahalı', '#D97706', 'Aylık faiz %2,5–4'], UCUZ: ['Ucuz', '#059669', 'Aylık faiz %2,5 altı'] };
 const FN_OD = { paid: ['Ödendi', '#059669'], unpaid: ['Ödenmedi', '#DC2626'], partially_paid: ['Kısmi ödendi', '#B45309'], overdue: ['Gecikmiş', '#DC2626'] };
@@ -327,6 +327,7 @@ const FN_PLT = { instagram: ['Instagram', '#E1306C'], facebook: ['Facebook', '#1
 function fnReklam() {
   const R = (FN.d.reklam && FN.d.reklam.satirlar) || [], yillar = [...new Set(R.map(r => r[0].slice(0, 4)))].sort().reverse();
   const buYil = String(new Date().getFullYear()), yil = FN.r.yil || (yillar.includes('2027') ? '2027' : yillar[0] || buYil), once = String(+yil - 1);
+  const B = ((FN.d.reklam && FN.d.reklam.butce) || []).filter(r => r[0].slice(0, 4) === yil).sort((a, b) => b[0] < a[0] ? -1 : 1);
   const Y = R.filter(r => r[0].slice(0, 4) === yil), O = R.filter(r => r[0].slice(0, 4) === once);
   const top = Y.reduce((s, r) => s + r[3], 0), sonAy = Y.length ? Math.max(...Y.map(r => +r[0].slice(5, 7))) : 0;
   const oDon = O.filter(r => +r[0].slice(5, 7) <= sonAy).reduce((s, r) => s + r[3], 0), fark = oDon ? (top - oDon) / oDon * 100 : null;
@@ -349,7 +350,31 @@ function fnReklam() {
     ${pl.map(p => `<div class="fnkat">${fnSatir(`<i class="fnnok" style="background:${FN_PLT[p.k][1]}"></i>${FN_PLT[p.k][0]}`, fnTL(p.t), `%${fnSay(p.t / (top || 1) * 100)} · ${p.n} ödeme · son ${gun(p.son)}`)}${fnCubuk(p.t / (pl[0].t || 1), FN_PLT[p.k][1])}</div>`).join('') || '<p class="not">Kayıt yok.</p>'}
   </section>
   <section class="kart"><div class="sb"><h2>${secAy == null ? 'Son ödemeler' : FN_AY[secAy] + ' ' + yil + ' ödemeleri'}</h2><small class="fnrnot">${fnTL(liste.reduce((s, r) => s + r[3], 0))}</small></div>
-    ${liste.slice(0, secAy == null ? 8 : 200).map(r => fnSatir(`<i class="fnnok" style="background:${(FN_PLT[r[1]] || FN_PLT.diger)[1]}"></i>${(FN_PLT[r[1]] || FN_PLT.diger)[0]}`, fnTL(r[3]), `${gun(r[0])} · ${esc(r[2])} · ${r[4] === 'elle' ? 'elle eklendi' : 'makbuz e-postası'}`)).join('') || '<p class="not">Ödeme yok.</p>'}
-    <p class="not fnrkay">Makbuzlar her gece e-postadan okunur${FN.d.reklam && FN.d.reklam.guncelleme ? ' · son okuma ' + esc(FN.d.reklam.guncelleme) : ''}. Ajans ya da nakit ödemeyi <button class="link">elle ekleyin</button>.</p>
-  </section></div>`;
+    ${liste.slice(0, secAy == null ? 8 : 200).map(r => fnSatir(`<i class="fnnok" style="background:${(FN_PLT[r[1]] || FN_PLT.diger)[1]}"></i>${(FN_PLT[r[1]] || FN_PLT.diger)[0]}`, fnTL(r[3]), `${gun(r[0])} · ${esc(r[2])} · ${r[4] === 'elle' ? 'elle eklendi' : r[4] === 'claude' ? 'ofis müdürü kaydı' : 'makbuz'}`)).join('') || '<p class="not">Ödeme yok.</p>'}
+    <p class="not fnrkay">Reklam ödemelerini ofis müdürü (Claude) makbuzlardan kaydeder${FN.d.reklam && FN.d.reklam.guncelleme ? ' · son kayıt ' + esc(FN.d.reklam.guncelleme) : ''}. Ajans ya da nakit ödemeyi <button class="link" data-fnrform="1">elle ekleyin</button>.</p>
+    ${FN.r.form ? fnReklamForm() : ''}
+  </section>
+  ${B.length ? `<section class="kart fngenis"><div class="sb"><h2>Kampanyalar ve bütçeler</h2><small class="fnrnot">kurulumda kaydedilir</small></div>
+    ${B.slice(0, 12).map(r => fnSatir(`<i class="fnnok" style="background:${(FN_PLT[r[1]] || FN_PLT.diger)[1]}"></i>${esc(r[2])}`, fnTL(r[3]), `${gun(r[0])} · ${(FN_PLT[r[1]] || FN_PLT.diger)[0]}${r[4] ? ' · ' + esc(r[4]) : ''}`)).join('')}
+  </section>` : ''}</div>`;
 }
+
+function fnReklamForm() {
+  return `<form class="fnform" data-fnrkform="1" style="margin-top:10px;display:grid;gap:8px">
+    <label>Tarih<input name="tarih" type="date" value="${bugunYmd()}" required></label>
+    <label>Platform<select name="platform">${Object.keys(FN_PLT).map(k => `<option value="${k}">${FN_PLT[k][0]}</option>`).join('')}</select></label>
+    <label>Hesap / açıklama<input name="hesap" maxlength="80" placeholder="ör. Video çekim ajansı"></label>
+    <label>Tutar (TL)<input name="tutar" inputmode="decimal" required></label>
+    <div style="display:flex;gap:8px"><button class="btn" type="submit"${FN.kay ? ' disabled' : ''}>Kaydet</button><button class="link" type="button" data-fnrform="0">Vazgeç</button></div></form>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-fnrform]'); if (!b || S.sekme !== 'fin') return; FN.r.form = b.dataset.fnrform === '1'; ciz(); });
+document.addEventListener('submit', async e => {
+  const f = e.target; if (S.sekme !== 'fin' || !f.matches('[data-fnrkform]')) return;
+  e.preventDefault(); if (FN.kay) return;
+  const v = n => f.elements[n].value, t = fnOku(v('tutar'));
+  if (!(t > 0)) { kyToast('Geçerli bir tutar yazın.'); return; }
+  FN.kay = true;
+  try { const r = await fnApi('reklam', { tarih: v('tarih'), platform: v('platform'), hesap: v('hesap'), tutar: t }); FN.kay = false;
+    if (r && r.ok) { FN.r.form = false; kyToast('Reklam harcaması kaydedildi.'); FN.t = 0; await fnYukle(true); } else { kyToast((r && r.hata) || 'Kaydedilemedi.'); ciz(); }
+  } catch (x) { FN.kay = false; kyToast('Bağlantı yok, kaydedilemedi.'); ciz(); }
+});
