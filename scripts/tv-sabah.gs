@@ -66,7 +66,10 @@ function somine_(tv) {
   throw new Error('YouTube hazır olmadı');
 }
 
-function skorbord_(tv) {
+function skorbord_(tv, log) {
+  // 65" kilitli skorbord: tarayıcının ana sayfası skorbord. Sunucu bu sabah skorbordu zaten açtıysa
+  // tarayıcıyı yeniden başlatmaz (açık sayfayı bozmasın), yalnız tam ekran tuşunu bir kez gönderir.
+  var acildi = bugunYapildi_(log, tv, 'skorbord');
   for (var i = 0; i < 12; i++) {
     var t = api_({ islem: 'durum' }).tvler.filter(function (x) { return x.id === tv.id; })[0];
     if (t && t.acik) break;
@@ -74,8 +77,7 @@ function skorbord_(tv) {
     Utilities.sleep(5000);
     if (i === 11) throw new Error('TV açılmadı');
   }
-  Utilities.sleep(10000);
-  api_({ islem: 'komut', tv: tv.id, ne: 'skorbord' });
+  if (!acildi) { Utilities.sleep(10000); api_({ islem: 'komut', tv: tv.id, ne: 'skorbord' }); }
   Utilities.sleep(25000);
   api_({ islem: 'komut', tv: tv.id, ne: 'tamEkran' });
 }
@@ -95,7 +97,7 @@ function calis_(zorla, hepsi) {
     });
     skorTv.forEach(function (tv) {
       if (!hepsi && bugunYapildi_(durum.log, tv, 'tam ekran')) return;
-      try { skorbord_(tv); Logger.log(tv.ad + ': skorbord tam ekran ✓'); } catch (e) { Logger.log(tv.ad + ': ' + e.message); }
+      try { skorbord_(tv, durum.log); Logger.log(tv.ad + ': skorbord tam ekran ✓'); } catch (e) { Logger.log(tv.ad + ': ' + e.message); }
     });
   } finally { lock.releaseLock(); }
 }
