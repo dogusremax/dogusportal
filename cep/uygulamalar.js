@@ -5,10 +5,12 @@ window.CEP_UYG = [
     ['kira', 'Kira Masası', 'Form linki, evrak ve kontrat', '/kira-dosya.html'],
     ['kapanis', 'Kapanış Formu', 'Satış ve kiralama kapanışı', 'https://dogusremax.github.io/kapanis/'],
     ['hesap', 'Hesaplama Araçları', 'Kira artışı, harç, kredi', '/hesaplama.html'],
-    ['matbu', 'Matbu Evraklar', 'Sözleşme, form, yer gösterme', 'https://dogusremax.github.io/matbuevraklar/']
+    ['matbu', 'Matbu Evrak Arşivim', 'Sözleşme, form, yer gösterme', 'https://dogusremax.github.io/matbuevraklar/'],
+    ['yergoster', 'Yer Gösterme', 'Müşteriye imzalat, gösterim puanı', 'https://dogusremax.github.io/matbuevraklar/yer-gosterme.html']
   ]},
   { grup: 'Müşteri ve takvim', l: [
     ['musteri', 'Müşteri Takip', 'Müşteri ve talep yönetimi', 'https://script.google.com/macros/s/AKfycbxO_8XnwUg88hl54DVwovsWRQmPF7_4kLuNNCsUXCrgDAEjZigdC_26ITobSAaAU2lG/exec'],
+    ['notal', 'Not Al', 'Kareli defter, klavyeyle ya da sesle', '#notal'],
     ['takvim', 'Ofis Takvimi', 'Nöbet, toplantı, oda', '/takvim.html?v=3'],
     ['bildirim', 'Bildirimler', 'Hatırlatmalar', '/bildirimlerim.html'],
     ['posta', 'Doğuş Posta', 'Kurumsal e-posta', '/posta.html']
@@ -20,6 +22,9 @@ window.CEP_UYG = [
   ]},
   { grup: 'Kıbrıs', l: [
     ['kibrisburda', 'Kıbrıs Burda', 'kibrisburda.com', 'https://kibrisburda.com/', 'yeni']
+  ]},
+  { grup: 'Destek', l: [
+    ['moral', 'Psikoloğum', 'Zor bir günde konuşmak için, gizli', '#moral']
   ]},
   { grup: 'Skor', l: [
     ['dtskor', 'Danışman Takip Skorbordu', 'Hafta, ay, çeyrek', '/danisman-skorbord.html'],
@@ -34,6 +39,8 @@ window.CEP_UYG = [
     ['evrak', 'Evraklar', 'Şirket ve işe başlama evrakları', '/sirket-evraklari.html'],
     ['kariyer', 'Doğuş Kariyer', 'Eğitim ve gelişim', 'https://dogusremax.github.io/kariyer/'],
     ['ekran', 'Ekranlar', "Ofis TV'leri", '/ekranlar.html'],
+    ['sunumyon', 'Sunum kayıtları', '1. ve 2. sunum: kime, hangi mülk', '/cep/'],
+    ['kibrisyon', 'Kıbrıs sunumları', 'Kime, hangi proje anlatıldı', '/cep/'],
     ['yoklamasonuc', 'Kıbrıs yoklama sonucu', 'Danışmana göre liste', '/kibris-yoklama-sonuc.html'],
     ['sizden', 'Sizlerden Gelenler', 'Müşteri yorum postu', '/sizlerden-gelenler.html'],
     ['gazete', 'Fikirtepe Gazetesi', 'Gazete tasarımı', '/gazete.html'],

@@ -8,7 +8,7 @@ const HM_SABLON = [
     ['ilk', 'İlk temas', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, ben RE/MAX Doğuş'tan ${(CO() || {}).name || ''}. ${k.bolge ? k.bolge + ' bölgesinde ' : ''}aradığınız ev için yazıyorum. Size uygun birkaç seçenek hazırladım. Bugün ya da yarın kısa bir görüşme için uygun olduğunuz bir saat var mı?`],
     ['teyit', 'Gösterim teyidi', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, ${k.zaman || 'yarın saat ___'}'de ${k.adres || '___'} adresindeki evi birlikte göreceğiz. Konumu ayrıca gönderiyorum. Bir değişiklik olursa bana buradan yazabilirsiniz.\n\n${HM_IMZA()}`],
     ['sonra', 'Gösterimden sonra', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, bugün birlikte gördüğümüz ev hakkında düşünceleriniz neler? Beğendiğiniz ve beğenmediğiniz noktaları yazarsanız aramayı ona göre daraltırım.\n\n${HM_IMZA()}`],
-    ['yeni', 'Yeni portföy', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, aradığınız özelliklere uygun yeni bir ev portföyümüze girdi${k.adres ? ': ' + k.adres : ''}${k.fiyat ? ', ' + k.fiyat + ' TL' : ''}. Fotoğrafları ve detayları göndermemi ister misiniz?\n\n${HM_IMZA()}`],
+    ['yeni', 'Yeni portföy', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, aradığınız özelliklere uygun yeni bir ev portföyümüze girdi${k.adres ? ': ' + k.adres : ''}${k.fiyat ? ', ' + TLF(k.fiyat) : ''}. Fotoğrafları ve detayları göndermemi ister misiniz?\n\n${HM_IMZA()}`],
     ['sessiz', 'Uzun süredir konuşulmayan', k => `Merhaba${k.ad ? ' ' + k.ad : ''}, bir süredir görüşemedik. Ev arayışınız devam ediyor mu? ${k.bolge ? k.bolge + ' bölgesinde' : 'Bölgede'} yeni seçenekler var, isterseniz güncel listeyi göndereyim.\n\n${HM_IMZA()}`]
   ]],
   ['Mal sahibi', [
@@ -31,7 +31,7 @@ const hmWa = (tel, metin) => (tel ? telWa(tel) : 'https://wa.me/') + '?text=' + 
 function hmAc(kisi, geri) { HM.kisi = kisi || {}; HM.geri = geri || 'uyg'; HM.sec = null; HM.metin = ''; S.sekme = 'mesaj'; ciz(); window.scrollTo(0, 0); }
 
 function vMesaj() {
-  const k = HM.kisi, ust = `<div class="kgeri"><button class="link" data-hmgeri="1">‹ ${HM.geri === 'kisi' ? 'Kişi' : HM.geri === 'portfoy' ? 'Portföy' : HM.geri === 'bugun' ? 'Bugün' : 'Uygulamalar'}</button></div>`;
+  const k = HM.kisi, ust = `<div class="kgeri"><button class="link" data-hmgeri="1">‹ ${HM.geri === 'kisi' ? 'Kişi' : HM.geri === 'portfoy' ? 'Portföy' : HM.geri === 'bugun' ? 'Bugün' : HM.geri === 'mkap' ? 'Müşterilerim' : 'Uygulamalar'}</button></div>`;
   if (HM.sec) {
     const s = hmBul(HM.sec);
     return `${ust}<section class="kart"><h2>${esc(s ? s[1] : HM.sec === 'kira' ? 'Kira yenileme' : HM.sec === 'yetkiuzat' ? 'Yetki uzatma' : 'Mesaj')}</h2>
@@ -43,7 +43,7 @@ function vMesaj() {
       <button class="link" data-hmsec="">‹ Başka mesaj seç</button></section>`;
   }
   return `${ust}<header class="ust"><div><div class="alt">${k.ad ? esc(k.ad) + (k.tel ? ' · ' + esc(k.tel) : '') : 'Tek dokunuşla, kişiye özel'}</div><h1>Hazır mesajlar</h1></div></header>
-    ${k.ad ? '' : `<section class="kart"><label>Kime? <span class="ipucu">isteğe bağlı, mesajdaki isim</span><input id="hmAd" autocomplete="off" placeholder="Ad" value="${esc(k.adElle || '')}"></label></section>`}
+    ${k.ad ? '' : `<section class="kart form"><label>Kime? <span class="ipucu">isteğe bağlı, mesajdaki isim</span><input id="hmAd" autocomplete="off" placeholder="Ad" value="${esc(k.adElle || '')}"></label></section>`}
     ${HM_SABLON.map(([g, l]) => `<section class="kart"><h2>${g}</h2><div class="hmliste">${l.map(([id, ad, f]) => `<button type="button" class="hmsatir" data-hmsec="${id}"><b>${ad}</b><small>${esc(f(Object.assign({}, k, { ad: k.ad || k.adElle || '' })).replace(/\s+/g, ' ').slice(0, 90))}…</small></button>`).join('')}</div></section>`).join('')}`;
 }
 

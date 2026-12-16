@@ -162,6 +162,8 @@ input.hata,select.hata{border-color:var(--kirmizi);background:rgba(220,28,46,.05
 [hidden]{display:none!important}
 </style>
 <style id="ios-zoom">/* iPhone, 16px altı yazılı kutuya dokununca sayfayı büyütür; telefonda engelle */@media (max-width:900px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}</style>
+<script src="/assets/tl-giris.js?v=1" defer></script>
+<script src="/assets/tr-bicim.js?v=1" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -312,6 +314,7 @@ input.hata,select.hata{border-color:var(--kirmizi);background:rgba(220,28,46,.05
 <div class="toast" id="toast"></div>
 
 <script src="assets/puan-jeton.js"></script>
+<script src="/assets/kimlik-filtre.js?v=2"></script>
 <script>
 var IBAN = 'TR540015700000000127965620';
 var UNVAN = 'UMT GROUP Gayrimenkul Yatırım ve Danışmanlık İnş.San.Tic.Ltd.Şti.';
@@ -519,6 +522,8 @@ if(q.get('durum')){
       $('hazirlaHata').textContent='Satılık mı kiralık mı, seçin'; return; }
     if(!$('fMusteri').value.trim()) return eksik('fMusteri','Müşteri adını yazın');
     if(tel90($('fMTel').value).length!==12) return eksik('fMTel','Müşterinin telefonunu yazın');
+    var kfH=typeof kfTelHata==='function'?kfTelHata($('fMTel').value,$('fMusteri').value.trim()):'';   // ortak kimlik filtresi (16.12)
+    if(kfH) return eksik('fMTel','Telefon: '+kfH);
     b.disabled=true; b.textContent='Gönderiliyor…'; $('hazirlaHata').textContent='';
     var u=tutarBicim(), m=$('fMusteri').value.trim(), t=secilenTur();
     api({islem:'olustur', m:m, mtel:$('fMTel').value, t:t, u:u, p:u?$('fPara').value:'',

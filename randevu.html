@@ -117,6 +117,7 @@ details.metin summary{cursor:pointer;font-weight:700}
   <div class="kart sonuc" id="sonuc" hidden></div>
 </div>
 
+<script src="/assets/kimlik-filtre.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="assets/yer-gosterme-belge.js?cb=20261103"></script>
@@ -200,6 +201,7 @@ function kontrol() {
   if (!secim) eksik = 'Saat seçin';
   else if (ad.length < 3) eksik = 'Adınızı soyadınızı yazın';
   else if (!TOKEN && $('tel').value.replace(/\D/g, '').length < 10) eksik = 'Telefonunuzu yazın';
+  else if (!TOKEN && typeof kfTelHata === 'function' && kfTelHata($('tel').value, ad)) eksik = 'Telefon numaranızı kontrol edin';
   else if (TOKEN) {
     var tc = $('tc').value.replace(/\D/g, '');
     $('tc').classList.toggle('yanlis', tc.length === 11 && !tcGecerli(tc));

@@ -6,7 +6,11 @@ const gpOku = () => { try { const c = JSON.parse(localStorage.getItem(GP_V) || '
 function gpAdaylar() {
   const A = [], ekle = (puan, id, ikon, metin, alt, git) => A.push({ puan, id, ikon, metin, alt, git });
   const bugun = bugunYmd();
-  if (typeof TK !== 'undefined' && TK.liste) TK.liste.filter(r => r.tarih === bugun && !r.bitti).sort((a, b) => String(a.saat || '99').localeCompare(String(b.saat || '99')))
+  /* Etki çevresi hatırlatması (Umut 15.12): günü gelen ya da son 7 günde kaçan; dokununca Kaydet › Etki çevresi o kişiyle açılır */
+  const etk = r => typeof ET_ONEK !== 'undefined' && String(r.baslik || '').startsWith(ET_ONEK);
+  if (typeof TK !== 'undefined' && TK.liste) TK.liste.filter(r => etk(r) && !r.bitti && r.tarih <= bugun).forEach(r =>
+    ekle(r.tarih < bugun ? 87 : 86, 'et' + r.id, '📇', `${String(r.baslik).slice(ET_ONEK.length)} ile konuş`, `Etki çevresi hatırlatması${r.tarih < bugun ? ' · ' + tarihYaz(r.tarih) + ' idi' : ''}${String(r.not || '').split(' · ')[1] ? ' · ' + String(r.not).split(' · ').slice(1).join(' · ') : ''}`, `data-etkitk="${esc(r.id)}"`));
+  if (typeof TK !== 'undefined' && TK.liste) TK.liste.filter(r => r.tarih === bugun && !r.bitti && !etk(r)).sort((a, b) => String(a.saat || '99').localeCompare(String(b.saat || '99')))
     .forEach((r, i) => ekle(100 - i, 'tk' + r.id, '📅', `${r.saat ? r.saat + ' · ' : ''}${r.baslik || 'Randevu'}`, 'Bugünkü randevun', 'data-git="takvimim"'));
   if (typeof PF !== 'undefined' && PF.liste) {
     PF.liste.forEach(p => (p.gosterim || []).forEach(g => {
