@@ -5,7 +5,7 @@ window.CEP_UYG = [
     ['kira', 'Kira Masası', 'Form linki, evrak ve kontrat', '/kira-dosya.html'],
     ['kapanis', 'Kapanış Formu', 'Satış ve kiralama kapanışı', 'https://dogusremax.github.io/kapanis/'],
     ['hesap', 'Hesaplama Araçları', 'Kira artışı, harç, kredi', '/hesaplama.html'],
-    ['matbu', 'Matbu Evraklarım', 'Sözleşme, form, yer gösterme', 'https://dogusremax.github.io/matbuevraklar/'],
+    ['matbu', 'Matbu Evrak Arşivim', 'Sözleşme, form, yer gösterme', 'https://dogusremax.github.io/matbuevraklar/'],
     ['yergoster', 'Yer Gösterme', 'Müşteriye imzalat, gösterim puanı', 'https://dogusremax.github.io/matbuevraklar/yer-gosterme.html']
   ]},
   { grup: 'Müşteri ve takvim', l: [
@@ -22,6 +22,9 @@ window.CEP_UYG = [
   ]},
   { grup: 'Kıbrıs', l: [
     ['kibrisburda', 'Kıbrıs Burda', 'kibrisburda.com', 'https://kibrisburda.com/', 'yeni']
+  ]},
+  { grup: 'Destek', l: [
+    ['moral', 'Moral Koçu', 'Zor bir günde konuşmak için, gizli', '#moral']
   ]},
   { grup: 'Skor', l: [
     ['dtskor', 'Danışman Takip Skorbordu', 'Hafta, ay, çeyrek', '/danisman-skorbord.html'],
