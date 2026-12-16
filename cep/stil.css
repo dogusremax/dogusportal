@@ -1405,7 +1405,7 @@ body[data-ekran=fin] .ikincil:hover{background:#F2F5FB;border-color:#CFD6E4}
 .ntilk svg,.ntbosic svg{width:34px;height:34px;color:var(--mavi);margin-bottom:4px}
 .ntilk b,.ntbosic b{font:800 16px Manrope,sans-serif;color:var(--ink)}
 /* defter sayfası */
-.ntsayfa{position:relative;padding:20px 22px 14px;border-radius:20px;min-height:62vh;display:flex;flex-direction:column;
+.ntsayfa{position:relative;padding:20px 22px 14px;border-radius:20px;min-height:max(62vh,var(--ntcz,0px));display:flex;flex-direction:column;overflow:hidden;
   background-color:#FFFEFA;
   background-image:linear-gradient(rgba(22,82,217,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(22,82,217,.10) 1px,transparent 1px);
   background-size:16px 16px;background-position:0 0;
@@ -1423,7 +1423,7 @@ body[data-ekran=fin] .ikincil:hover{background:#F2F5FB;border-color:#CFD6E4}
 .ntipucu{margin:0;padding:10px 14px;border-radius:14px;background:#FFF5E6;color:#8A4B00;font-size:13.5px;line-height:1.4}
 .ntipucu[hidden]{display:none}
 /* araç çubuğu: büyük mikrofon + sabitle, paylaş, sil */
-.ntarac{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:stretch;position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));z-index:3;
+.ntarac{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:8px;align-items:stretch;position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));z-index:3;
   background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:8px;border-radius:22px;box-shadow:0 12px 30px rgba(14,27,51,.14)}
 .ntmik{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border:0;border-radius:16px;cursor:pointer;color:#fff;font:800 15px Manrope,sans-serif;
   background:linear-gradient(135deg,#E8283E,#B30E26);box-shadow:0 8px 20px rgba(215,25,47,.3)}
@@ -1456,7 +1456,7 @@ body[data-ekran=fin] .ikincil:hover{background:#F2F5FB;border-color:#CFD6E4}
   .kgeri.ntg2{display:none}
   .kgeri.ntg1:has(+.kgeri.ntg2){display:block}
   .kgeri.ntg2+.ust{display:flex}
-  .ntsayfa{min-height:calc(100vh - 250px);padding:26px 40px 16px}
+  .ntsayfa{min-height:max(calc(100vh - 250px),var(--ntcz,0px));padding:26px 40px 16px}
   .ntmetin{min-height:calc(100vh - 430px);font-size:17px}
   .ntbaslik{font-size:26px}
   .ntlogo{height:24px}
@@ -1725,6 +1725,34 @@ body.arada{overflow:hidden}
 }
 @media (max-width:1099px){.snysat .kbyyer:nth-of-type(2){grid-column:1/-1;grid-row:auto}.snysat .snymulk{grid-column:1/-1}}
 
+/* ── Not Al el yazısı (Umut 16.12): sayfanın üstünde şeffaf çizim katmanı; klavye modunda dokunuşlar yazıya geçer ── */
+.ntcz{position:absolute;left:0;top:0;z-index:2;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.ntcz2{z-index:3}
+.ntsayfa[data-mod=kalem] .ntcz:not(.ntcz2){pointer-events:auto;touch-action:none;cursor:crosshair}
+.ntsayfa[data-mod=kalem]{box-shadow:0 0 0 2px rgba(0,61,165,.22),0 1px 0 #EDE8DC,0 3px 0 #FBF9F3,0 4px 0 #E6E0D2,0 6px 0 #FBF9F3,0 7px 0 #E0D9C9,0 22px 44px rgba(14,27,51,.16)}
+.ntsayfa[data-mod=kalem] .ntmetin::placeholder,.ntsayfa[data-mod=kalem] .ntbaslik::placeholder,.ntsayfa.cizimli .ntmetin::placeholder{color:transparent}
+.ntbasla{grid-template-columns:1.25fr 1fr 1fr}
+.ntbasla .ana{padding-left:8px;padding-right:8px;gap:6px}
+.ntbasla .ana.ntkalemli{background:linear-gradient(135deg,#17336E,#0B2A66);box-shadow:0 10px 24px rgba(11,42,102,.3)}
+.ntbasla .ana svg{width:19px;height:19px}
+.ntik svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ntik.ntkalembtn{color:var(--mavi)}
+.ntik:disabled{opacity:.38;cursor:default;background:#F1F4FA;color:#3A4356}
+.ntarac{grid-template-columns:minmax(0,1fr) repeat(4,auto)}
+.ntarac .ntik{min-width:52px}
+.ntarac[data-mod=kalem]{grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:6px}
+.ntarac[data-mod=kalem] .ntik{min-width:46px;padding:6px 2px}
+.ntik.ntklvbtn{background:#0B2A66;color:#fff}.ntik.ntklvbtn:hover{background:#0B2A66;color:#fff;filter:brightness(1.15)}
+.ncrenkler{display:flex;align-items:center;justify-content:center;gap:2px;background:#F1F4FA;border-radius:14px;padding:0 4px;min-width:0}
+.ncrenk{width:36px;height:44px;border:0;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.ncrenk i{width:22px;height:22px;border-radius:50%;background:var(--r);box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(14,27,51,.12);transition:transform .12s}
+.ncrenk.secili i{transform:scale(1.12);box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px var(--r)}
+.nckal i{display:block;width:var(--k);height:var(--k);border-radius:50%;background:var(--r);margin:4px 0 3px}
+.ntkcz{display:block;width:100%;height:84px;margin:2px 0 2px;pointer-events:none}
+@media (max-width:480px){.ntarac[data-mod=kalem]{gap:5px;padding:7px}.ncrenkler{padding:0 2px;gap:0}.ncrenk{width:31px}.ncrenk i{width:21px;height:21px}.ntarac[data-mod=kalem] .ntik{min-width:42px}}
+@media (max-width:370px){.ncrenk{width:27px}.ncrenk i{width:18px;height:18px}.ntarac[data-mod=kalem] .ntik{min-width:38px}.ntarac[data-mod=kalem] .ntik span{font-size:10px}}
+@media (min-width:1100px){.ntarac[data-mod=kalem] .ntik{min-width:58px}.ncrenk{width:42px}}
+@media (max-width:480px){.ntarac:not([data-mod=kalem]){gap:6px}.ntarac:not([data-mod=kalem]) .ntik{min-width:48px}.ntmik{gap:6px}}
 /* ===== Haftalık özet yeni tasarım (Umut 16.12 "haftalık özet sayfasının da tasarımını düzenleyelim") =====
    Üstte koyu lacivert kart (kota yüzdesi, gün gün şerit, kayıt/puan/aktif gün/kapanış, yarıştaki yer); altında iki sütun kart. */
 .hfust{display:flex;flex-direction:column;gap:18px}

@@ -17,8 +17,8 @@ function ntTarihKisa(ms) {
   return d.getDate() + ' ' + ntAy[d.getMonth()].slice(0, 3) + (d.getFullYear() !== b.getFullYear() ? ' ' + d.getFullYear() : '');
 }
 const ntIlkSatir = n => String(n.metin || '').split('\n').map(s => s.trim()).find(Boolean) || '';
-const ntAd = n => (n.baslik || '').trim() || ntIlkSatir(n).slice(0, 60) || 'Adsız not';
-const ntBos = n => !String(n.baslik || '').trim() && !String(n.metin || '').trim();
+const ntAd = n => (n.baslik || '').trim() || ntIlkSatir(n).slice(0, 60) || (n.cizim ? 'El yazısı not' : 'Adsız not');
+const ntBos = n => !String(n.baslik || '').trim() && !String(n.metin || '').trim() && !n.cizim;
 const ntKelime = s => (String(s || '').trim().match(/\S+/g) || []).length;
 const ntSirala = L => L.sort((a, b) => (b.sabit - a.sabit) || (b.guncel - a.guncel));
 const ntBul = id => (NT.liste || []).find(n => n.id === id);
@@ -68,12 +68,12 @@ function ntKaydet(id) {
   clearTimeout(NT.zaman); NT.zaman = null;
   if (ntBos(n) && !n.gitti) { ntSakla(); return; }   // boş yeni not sunucuya gitmez
   n.gitti = true; ntSakla();
-  ntGonder({ islem: 'yaz', id: n.id, baslik: n.baslik || '', metin: n.metin || '', olustu: n.olustu, guncel: n.guncel, sabit: !!n.sabit });
+  ntGonder({ islem: 'yaz', id: n.id, baslik: n.baslik || '', metin: n.metin || '', cizim: n.cizim || '', olustu: n.olustu, guncel: n.guncel, sabit: !!n.sabit });
 }
 /* ekrandan çıkarken bekleyen yazıyı hemen kaydet; hiç yazılmamış yeni not listeden düşer */
 function ntBirak() {
   if (NT.zaman && NT.acik) ntKaydet(NT.acik);
-  ntSesDur();
+  ntSesDur(); if (typeof ncBirak === 'function') ncBirak();
   const n = NT.acik && ntBul(NT.acik);
   if (n && ntBos(n) && !n.gitti) NT.liste = NT.liste.filter(x => x !== n);
   NT.acik = null; NT.silSor = false;
@@ -130,7 +130,7 @@ function ntSuz() {
 }
 function ntKart(n) {
   const oz = (n.baslik ? String(n.metin || '') : String(n.metin || '').split('\n').slice(1).join(' ')).replace(/\s+/g, ' ').trim();
-  return `<button class="ntkart${n.id === NT.acik ? ' secili' : ''}" data-ntac="${esc(n.id)}"><span class="ntkb"><b>${esc(ntAd(n))}</b>${n.sabit ? `<i class="ntpin" title="Sabit">${NT_IK.pin}</i>` : ''}</span>${oz ? `<span class="ntoz">${esc(oz.slice(0, 160))}</span>` : ''}<small>${esc(ntTarihKisa(n.guncel))}</small></button>`;
+  return `<button class="ntkart${n.id === NT.acik ? ' secili' : ''}" data-ntac="${esc(n.id)}"><span class="ntkb"><b>${esc(ntAd(n))}</b>${n.sabit ? `<i class="ntpin" title="Sabit">${NT_IK.pin}</i>` : ''}</span>${oz ? `<span class="ntoz">${esc(oz.slice(0, 160))}</span>` : ''}${ncOnizleHTML(n)}<small>${esc(ntTarihKisa(n.guncel))}</small></button>`;
 }
 function ntListe() {
   const L = ntSuz();
@@ -138,28 +138,25 @@ function ntListe() {
   if (!L.length) return NT.ara ? `<p class="not ntbosy">“${esc(NT.ara)}” geçen not yok.</p>` : `<div class="ntilk">${NT_IK.kalem}<b>Henüz not yok</b><span>Müşteri görüşmesi, yer gösterme sonrası izlenim, aklınıza gelen fikir… Yazın ya da söyleyin, burada dursun.</span></div>`;
   return L.map(ntKart).join('');
 }
-function ntListeYenile() { const el = document.getElementById('ntListe'); if (el) el.innerHTML = ntListe(); const s = document.getElementById('ntSay'); if (s) s.textContent = ntSay(); }
+function ntListeYenile() { const el = document.getElementById('ntListe'); if (el) { el.innerHTML = ntListe(); ncOnizle(); } const s = document.getElementById('ntSay'); if (s) s.textContent = ntSay(); }
 const ntSay = () => { const n = (NT.liste || []).filter(x => !ntBos(x)).length; return n ? n + ' not' : ''; };
 function ntDefter(n) {
-  return `<article class="ntsayfa" aria-label="Not defteri sayfası">
+  Promise.resolve().then(ncBagla);   // çizim katmanı, sayfa ekrana basılınca bağlanır (notcizim.js)
+  return `<article class="ntsayfa" data-ntid="${esc(n.id)}" data-mod="${NC.mod}" aria-label="Not defteri sayfası">
     <div class="ntust"><time>${esc(ntTarihUzun(n.olustu))}</time><img class="ntlogo" src="/assets/dogus-logo-koyu.png" alt="Doğuş" width="519" height="187"></div>
     <input id="ntBaslik" class="ntbaslik" value="${esc(n.baslik)}" placeholder="Başlık" maxlength="120" autocomplete="off" aria-label="Başlık">
     <textarea id="ntMetin" class="ntmetin" data-sesli="1" placeholder="Yazmaya başlayın ya da aşağıdaki mikrofona dokunup konuşun…" aria-label="Not">${esc(n.metin)}</textarea>
     <div class="ntalt"><span id="ntKel">${ntKelime(n.metin)} kelime</span><span id="ntDurum" class="ntdurum"></span></div>
+    <canvas id="ntCz" class="ntcz" aria-label="El yazısı alanı"></canvas><canvas id="ntCz2" class="ntcz ntcz2" aria-hidden="true"></canvas>
   </article>
   <p id="ntIpucu" class="ntipucu" role="status" hidden></p>
-  <div class="ntarac">
-    <button id="ntMik" class="ntmik" type="button" data-ntses="1" aria-pressed="false">${NT_IK.mik}<b>Sesle yaz</b></button>
-    <button class="ntik${n.sabit ? ' acik' : ''}" type="button" data-ntsabit="1" aria-pressed="${!!n.sabit}" title="${n.sabit ? 'Sabitlemeyi kaldır' : 'Üste sabitle'}">${NT_IK.pin}<span>${n.sabit ? 'Sabit' : 'Sabitle'}</span></button>
-    <button class="ntik" type="button" data-ntpay="1" title="Paylaş">${NT_IK.pay}<span>Paylaş</span></button>
-    <button class="ntik kir" type="button" data-ntsil="1" title="Sil">${NT_IK.sil}<span>Sil</span></button>
-  </div>
+  <div class="ntarac" id="ntArac" data-mod="${NC.mod}">${ncAracHTML(n)}</div>
   ${NT.silSor ? `<div class="ntsor" role="alertdialog" aria-label="Not silinsin mi?"><b>Bu not silinsin mi?</b><span>Silinen not geri gelmez.</span><div class="ikili-b"><button class="ana ntvaz" type="button" data-ntsilvaz="1">Vazgeç</button><button class="ana ntsilbtn" type="button" data-ntsilevet="1">Sil</button></div></div>` : ''}`;
 }
 function ntBosSayfa() {
   return `<article class="ntsayfa ntbossayfa"><div class="ntust"><time>${esc(ntTarihUzun(Date.now()))}</time><img class="ntlogo" src="/assets/dogus-logo-koyu.png" alt="Doğuş" width="519" height="187"></div>
-    <div class="ntbosic">${NT_IK.kalem}<b>Soldan bir not seçin ya da yeni bir sayfa açın</b><span>Klavyeyle yazılabilir ya da mikrofona dokunup konuşulabilir; yazılan her şey kendiliğinden kaydedilir.</span>
-    <div class="ntbasla"><button class="ana" type="button" data-ntyeni="1">${NT_IK.kalem} Yeni not</button><button class="ana ntsesli" type="button" data-ntyeni="ses">${NT_IK.mik} Sesle not al</button></div></div></article>`;
+    <div class="ntbosic">${NT_IK.kalem}<b>Soldan bir not seçin ya da yeni bir sayfa açın</b><span>Klavyeyle, sesle ya da kalemle (parmakla) yazılabilir; yazılan her şey kendiliğinden kaydedilir.</span>
+    <div class="ntbasla"><button class="ana" type="button" data-ntyeni="1">${NC_IK.klavye} Yeni not</button><button class="ana ntsesli" type="button" data-ntyeni="ses">${NT_IK.mik} Sesle</button><button class="ana ntkalemli" type="button" data-ntyeni="kalem">${NC_IK.kalem} Kalemle</button></div></div></article>`;
 }
 function vNotAl() {
   if (S.goz) return `<header class="ust"><div><h1>Not Al</h1></div></header><section class="kart"><p class="not">Notlar kişiye özeldir; danışman gözüyle bakarken gösterilmez.</p></section>`;
@@ -167,11 +164,12 @@ function vNotAl() {
   ntYukle();
   const n = NT.acik && ntBul(NT.acik);
   if (NT.acik && !n) NT.acik = null;
+  Promise.resolve().then(ncOnizle);
   return `<div class="kgeri ntg1"><button class="link" data-git="uyg">Uygulamalar</button></div>${n ? '<div class="kgeri ntg2"><button class="link" data-ntgeri="1">Notlar</button></div>' : ''}
-    <header class="ust${n ? ' ntustm' : ''}"><div><div class="alt">Klavyeyle ya da sesle · yalnız siz görürsünüz</div><h1>Not Al</h1></div><span class="ntsay" id="ntSay">${ntSay()}</span></header>
+    <header class="ust${n ? ' ntustm' : ''}"><div><div class="alt">Klavye, ses ya da kalem · yalnız siz görürsünüz</div><h1>Not Al</h1></div><span class="ntsay" id="ntSay">${ntSay()}</span></header>
     <div class="ntduzen${n ? ' acik' : ''}">
       <aside class="ntsol">
-        <div class="ntbasla"><button class="ana" type="button" data-ntyeni="1">${NT_IK.kalem} Yeni not</button><button class="ana ntsesli" type="button" data-ntyeni="ses">${NT_IK.mik} Sesle not al</button></div>
+        <div class="ntbasla"><button class="ana" type="button" data-ntyeni="1">${NC_IK.klavye} Yeni not</button><button class="ana ntsesli" type="button" data-ntyeni="ses">${NT_IK.mik} Sesle</button><button class="ana ntkalemli" type="button" data-ntyeni="kalem">${NC_IK.kalem} Kalemle</button></div>
         <label class="ntarakut">${NT_IK.ara}<input id="ntAra" type="search" class="ara" placeholder="Notlarda ara" value="${esc(NT.ara)}" autocomplete="off" aria-label="Notlarda ara"></label>
         ${NT.hata ? `<p class="not">${esc(NT.hata)}</p>` : ''}
         <div id="ntListe" class="ntliste">${ntListe()}</div>
@@ -179,12 +177,14 @@ function vNotAl() {
       <section class="ntsag">${n ? ntDefter(n) : ntBosSayfa()}</section>
     </div>`;
 }
-function ntAc(id, ses) {
-  if (NT.acik !== id) ntBirak(); NT.acik = id; ciz();
+function ntAc(id, ses, kalem) {
+  if (NT.acik !== id) ntBirak(); NT.acik = id;
+  if (ses) NC.mod = 'klavye'; else if (kalem) NC.mod = 'kalem';
+  ciz(); if (kalem) ncModAyarla('kalem');
   const el = document.getElementById('ntMetin');
   if (el) { ntOtoBoy(el); if (window.innerWidth < 1100) window.scrollTo(0, 0); }
   if (ses) ntSesBaslat();
-  else if (el && !el.value && !$('#ntBaslik').value) el.focus({ preventScroll: true });
+  else if (el && NC.mod === 'klavye' && !el.value && !$('#ntBaslik').value) el.focus({ preventScroll: true });
   if (NT.durum) ntDurum(NT.durum);
 }
 
@@ -193,14 +193,15 @@ function ntAc(id, ses) {
 document.addEventListener('click', e => { if (S.sekme === 'notal' && e.target.closest('[data-git]')) ntBirak(); }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || S.sekme !== 'notal') return; const d = b.dataset;
-  if (d.ntyeni) { const n = ntYeni(); ntAc(n.id, d.ntyeni === 'ses'); }
+  if (d.ntyeni) { const n = ntYeni(); ntAc(n.id, d.ntyeni === 'ses', d.ntyeni === 'kalem'); }
   else if (d.ntac) { if (d.ntac !== NT.acik) ntAc(d.ntac); }
   else if (d.ntgeri) { ntBirak(); ciz(); window.scrollTo(0, 0); }
   else if (d.ntses) ntSesBaslat();
   else if (d.ntsabit) { const n = ntBul(NT.acik); if (!n) return; n.sabit = !n.sabit; n.guncel = Date.now(); ntSirala(NT.liste); ntKaydet(n.id); b.classList.toggle('acik', n.sabit); b.setAttribute('aria-pressed', n.sabit); b.querySelector('span').textContent = n.sabit ? 'Sabit' : 'Sabitle'; ntListeYenile(); }
   else if (d.ntpay) {
     const n = ntBul(NT.acik); if (!n || ntBos(n)) { ntIpucu('Paylaşmak için önce bir şey yazın.'); return; }
-    const metin = (n.baslik ? n.baslik + '\n\n' : '') + (n.metin || '');
+    const metin = ((n.baslik ? n.baslik + '\n\n' : '') + (n.metin || '')).trim();
+    if (n.cizim) { ncPaylas(n, metin); return; }   // el yazısı varsa sayfa görsel olarak gider
     if (navigator.share) navigator.share({ title: ntAd(n), text: metin }).catch(() => {});
     else window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener');
   }
@@ -220,10 +221,14 @@ document.addEventListener('input', e => {
   if (e.target.id === 'ntMetin') { n.metin = e.target.value; ntOtoBoy(e.target); const k = document.getElementById('ntKel'); if (k) k.textContent = ntKelime(n.metin) + ' kelime'; }
   else n.baslik = e.target.value;
   n.guncel = Date.now();
+  ntDegisti(n);
+});
+/* her değişiklikte (klavye, ses, kalem): kısa bekleyip kaydet, listeyi canlı güncelle */
+function ntDegisti(n) {
   ntDurum('yaz'); clearTimeout(NT.zaman); NT.zaman = setTimeout(() => ntKaydet(n.id), 900);
   // listedeki kart canlı güncellenir (yeni not ilk harfle listede görünür)
   if (NT.liste[0] !== n && !n.sabit) { NT.liste = ntSirala(NT.liste); }
   clearTimeout(NT.lz); NT.lz = setTimeout(ntListeYenile, 250);
-});
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden && NT.zaman && NT.acik) ntKaydet(NT.acik); });
 window.addEventListener('pagehide', () => { if (NT.zaman && NT.acik) ntKaydet(NT.acik); });
