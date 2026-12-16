@@ -104,11 +104,10 @@ function vAstro() {
       <p>Burcunuz, yükseleniniz, haftanızın enerjisi ve burç uyumu. Keyifli bir mola için Astroğum'a sorabilirsiniz.</p>
       <div id="asHarita">${asHaritaIc()}</div>
       ${asForm()}
-      <ul class="mkgiz asgiz"><li>${AS_IK.bilgi}<span>Eğlence amaçlıdır. İş kararları, kapanış ve performans yıldızlara bağlanmaz; onlar için Danışman Koçu var.</span></li><li>${AS_IK.kilit}<span>Sohbet yalnız bu telefonda durur. Ekip arkadaşlarınızın yalnız burcu konuşulur, doğum tarihleri paylaşılmaz.</span></li></ul>
-      ${AS.m.length ? '<button type="button" class="link mktemiz" data-astemiz="1">Sohbeti temizle</button>' : ''}</div>
+      <ul class="mkgiz asgiz"><li>${AS_IK.bilgi}<span>Eğlence amaçlıdır. İş kararları, kapanış ve performans yıldızlara bağlanmaz; onlar için Danışman Koçu var.</span></li><li>${AS_IK.kilit}<span>Sohbet yalnız bu telefonda durur. Ekip arkadaşlarınızın yalnız burcu konuşulur, doğum tarihleri paylaşılmaz.</span></li></ul></div>
     </section>`;
   const sohbet = `<section class="kart mksoh assoh">
-      <div class="mkust"><span class="mkav asav">${AS_IK.yildiz}</span><div><b>Astroğum</b><small>Eğlence amaçlı astroloji sohbeti</small></div></div>
+      <div class="mkust"><span class="mkav asav">${AS_IK.yildiz}</span><div><b>Astroğum</b><small>Eğlence amaçlı astroloji sohbeti</small></div>${AS.m.length ? '<button type="button" class="mksifir" data-astemiz="1" aria-label="Sohbeti sıfırla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Sohbeti sıfırla</span></button>' : ''}</div>
       <div class="mkakis asakis" id="asAkis" aria-live="polite">${asAkis()}</div>
       <form class="mkyaz" id="asYaz" autocomplete="off"><textarea id="asMetin" rows="1" placeholder="Yıldızlara sorun…" aria-label="Mesajınız" maxlength="1500"></textarea><button class="mkgit asgit" id="asGit" type="submit" aria-label="Gönder"${AS.yuk ? ' disabled' : ''}>${AS_IK.gonder}</button></form>
     </section>`;
@@ -124,7 +123,7 @@ document.addEventListener('click', e => {
   if (d.asform) { AS.form = d.asform === '1'; ciz(); return; }
   if (d.assil) { AS.dogum = null; AS.form = false; if (AS.h) { delete AS.h.yukselen; delete AS.h.ayBurcu; delete AS.h.sinirda; } asSakla(); ciz(); return; }
   if (d.astekrar) { AS.hata = ''; const son = AS.m[AS.m.length - 1]; if (son && son.rol === 'ben') { AS.m.pop(); asGonder(son.metin); } else asGonder(''); return; }
-  if (d.astemiz) { if (!confirm('Bu telefondaki sohbet silinsin mi?')) return; AS.m = []; AS.hata = ''; asSakla(); ciz(); }
+  if (d.astemiz) { if (!confirm('Sohbet sıfırlansın mı? Mesajlar bu cihazdan silinir.')) return; AS.m = []; AS.hata = ''; asSakla(); ciz(); }
 });
 document.addEventListener('submit', e => {
   if (e.target.id === 'asForm') {
