@@ -31,7 +31,13 @@
   var NABIZ = 'https://script.google.com/macros/s/AKfycbwV7xwHBZ6Dxeh9EqR1W7aX5qReRWUIG5sB47X_P0163exL40qt2875NZ2v2WTtYo2h/exec?nabiz=1';
   function nabiz() {
     if (ben !== 'skorbord' || document.hidden) return;
-    try { (new Image()).src = NABIZ + '&t=' + Date.now(); } catch (e) {}
+    var ek = '';
+    try {   // tam ekran mı? (TV tarayıcısının çubukları görünürse sayfa ekrandan kısa kalır)
+      var fs = document.fullscreenElement || document.webkitFullscreenElement ? 1 : 0;
+      ek = '&iw=' + window.innerWidth + '&ih=' + window.innerHeight + '&oh=' + window.outerHeight +
+        '&sw=' + screen.width + '&sh=' + screen.height + '&ah=' + screen.availHeight + '&fs=' + fs;
+    } catch (e) {}
+    try { (new Image()).src = NABIZ + ek + '&t=' + Date.now(); } catch (e) {}
   }
   setTimeout(nabiz, 2000);
   setInterval(nabiz, 30 * 1000);
