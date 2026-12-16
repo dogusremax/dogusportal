@@ -120,14 +120,13 @@ function vKocum() {
       <span class="mktanik">${DK_IK.koc}</span>
       <div><h2>İşinizi planlayan koç</h2>
       <p>Haftanızın rakamlarına bakar, bugün ne yapacağınızı söyler, süreç sorularınızı cevaplar, aramadan önce prova yaptırır.</p>
-      ${secici}${dkHaftaKart()}
-      ${L.length ? '<button type="button" class="link mktemiz" data-dktemiz="1">Bu sohbeti temizle</button>' : ''}</div>
+      ${secici}${dkHaftaKart()}</div>
     </section>`;
   const psiko = `<button type="button" class="pfkisa mkkisa dkpsi" data-ac="moral"><span class="mkr">${DK_IK.kalp}</span><b>Moral ve duygular için Psikoloğum</b><small>Koç işinizi konuşur; zor bir gün, isteksizlik, ruh hâli için Psikoloğum gizli ve ayrıdır.</small></button>`;
   const sekme = `<div class="dkmod" role="tablist">${DK_MOD.map(([id, ad, alt]) => `<button type="button" role="tab" aria-selected="${DK.mod === id}" class="${DK.mod === id ? 'ak' : ''}" data-dkmod="${id}"><b>${ad}</b><small>${alt}</small></button>`).join('')}</div>`;
   const kapali = yon && !DK.hedef;
   const sohbet = `<section class="kart mksoh dksoh">
-      <div class="mkust"><span class="mkav dkav">${DK_IK.koc}</span><div><b>Danışman Koçu</b><small>${kapali ? 'Önce soldan danışman seçin' : DK.mod === 'prova' && DK.senaryo ? 'Prova: ' + esc((DK_SEN.find(s => s[0] === DK.senaryo) || [])[1] || '') : yon || S.goz ? esc(KISI[dkKim()] || '') + ' gözüyle deneme' : 'Yapay zekâ destekli iş koçu'}</small></div>${DK.kalan != null && DK.kalan < 15 ? `<em class="dkkalan">Bugün ${DK.kalan} mesaj kaldı</em>` : ''}</div>
+      <div class="mkust"><span class="mkav dkav">${DK_IK.koc}</span><div><b>Danışman Koçu</b><small>${kapali ? 'Önce soldan danışman seçin' : DK.mod === 'prova' && DK.senaryo ? 'Prova: ' + esc((DK_SEN.find(s => s[0] === DK.senaryo) || [])[1] || '') : yon || S.goz ? esc(KISI[dkKim()] || '') + ' gözüyle deneme' : 'Yapay zekâ destekli iş koçu'}</small></div>${DK.kalan != null && DK.kalan < 15 ? `<em class="dkkalan">Bugün ${DK.kalan} mesaj kaldı</em>` : ''}${L.length && !kapali ? '<button type="button" class="mksifir" data-dktemiz="1" aria-label="Sohbeti sıfırla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Sohbeti sıfırla</span></button>' : ''}</div>
       ${sekme}
       <div class="mkakis" id="dkAkis" aria-live="polite">${kapali ? '<p class="not">Koçu bir danışmanın verisiyle denemek için soldan seçim yapabilirsiniz.</p>' : dkAkis()}</div>
       <form class="mkyaz" id="dkYaz" autocomplete="off"><textarea id="dkMetin" rows="1" placeholder="${DK.mod === 'prova' ? 'Müşteriye ne dersiniz?' : 'Koça yazın…'}" aria-label="Mesajınız" maxlength="2000"${kapali || (DK.mod === 'prova' && !DK.senaryo) ? ' disabled' : ''}></textarea><button class="mkgit" id="dkGit" type="submit" aria-label="Gönder"${DK.yuk || kapali ? ' disabled' : ''}>${DK_IK.gonder}</button></form>
@@ -145,7 +144,7 @@ document.addEventListener('click', e => {
   if (d.dksen) { DK.senaryo = d.dksen; DK.m.prova = []; dkSakla(); ciz(); dkGonder(''); return; }
   if (d.dksenyeni) { DK.senaryo = ''; DK.m.prova = []; dkSakla(); ciz(); return; }
   if (d.dktekrar) { DK.hata = ''; const L = DK.m[DK.mod], son = L[L.length - 1]; if (son && son.rol === 'ben') { L.pop(); dkGonder(son.metin); } else dkGonder(''); return; }
-  if (d.dktemiz) { if (!confirm('Bu sohbet bu telefondan silinsin mi?')) return; DK.m[DK.mod] = []; if (DK.mod === 'prova') DK.senaryo = ''; DK.hata = ''; dkSakla(); ciz(); }
+  if (d.dktemiz) { if (!confirm('Sohbet sıfırlansın mı? Bu sekmedeki mesajlar bu cihazdan silinir.')) return; DK.m[DK.mod] = []; if (DK.mod === 'prova') DK.senaryo = ''; DK.hata = ''; dkSakla(); ciz(); }
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'dkYaz') return;

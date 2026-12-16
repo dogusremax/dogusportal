@@ -111,11 +111,10 @@ function vMoral() {
       <div><h2>Zor bir günde konuşmak için</h2>
       <p>Morali bozuk bir gün, telefonu elinize alamadığınız bir sabah ya da hiçbir şeyin yolunda gitmediği bir hafta. Psikoloğum sizi dinler, yargılamaz; işin içinizdeki tarafını, korkuyu ve motivasyonu birlikte konuşursunuz.</p>
       <ul class="mkgiz"><li>${MK_IK.kilit}<span>Sohbet yalnız bu telefonda durur. Ofis müdürü dahil kimse göremez.</span></li><li>${MK_IK.dkoc}<span>Plan, görev ve işin tekniği için Danışman Koçu'na yönlendirir.</span></li><li>${MK_IK.kilit}<span>Yapay zekâ destekli bir sohbettir; gerçek bir psikolog değildir, tanı koymaz. Gerekirse uzman desteğine yönlendirir.</span></li></ul>
-      ${yon ? '' : `<label class="mkveri"><input type="checkbox" id="mkVeri"${MK.veri ? ' checked' : ''}><span><b>Haftalık rakamlarıma bakabilir</b><small>Kapalıyken iş verinize bakılmaz.</small></span></label>`}
-      ${MK.m.length ? '<button type="button" class="link mktemiz" data-mktemiz="1">Sohbeti temizle</button>' : ''}</div>
+      ${yon ? '' : `<label class="mkveri"><input type="checkbox" id="mkVeri"${MK.veri ? ' checked' : ''}><span><b>Haftalık rakamlarıma bakabilir</b><small>Kapalıyken iş verinize bakılmaz.</small></span></label>`}</div>
     </section>`;
   const sohbet = `<section class="kart mksoh">
-      <div class="mkust"><span class="mkav">${MK_IK.koc}</span><div><b>Psikoloğum</b><small>${yon ? 'Danışman gibi deneyebilirsiniz' : 'Gizli sohbet'}</small></div></div>
+      <div class="mkust"><span class="mkav">${MK_IK.koc}</span><div><b>Psikoloğum</b><small>${yon ? 'Danışman gibi deneyebilirsiniz' : 'Gizli sohbet'}</small></div>${MK.m.length ? '<button type="button" class="mksifir" data-mktemiz="1" aria-label="Sohbeti sıfırla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Sohbeti sıfırla</span></button>' : ''}</div>
       <div class="mkakis" id="mkAkis" aria-live="polite">${mkAkis()}</div>
       <form class="mkyaz" id="mkYaz" autocomplete="off"><textarea id="mkMetin" rows="1" placeholder="Mesajınız…" aria-label="Mesajınız" maxlength="2000"></textarea><button class="mkgit" id="mkGit" type="submit" aria-label="Gönder"${MK.yuk ? ' disabled' : ''}>${MK_IK.gonder}</button></form>
     </section>`;
@@ -130,7 +129,7 @@ document.addEventListener('click', e => {
   if (d.mkbasla) { mkGonder(d.mkbasla); return; }
   if (d.mkkoc) { mkKocAc(); return; }
   if (d.mktekrar) { MK.hata = ''; const son = MK.m[MK.m.length - 1]; if (son && son.rol === 'ben') { MK.m.pop(); mkGonder(son.metin); } else mkGonder(''); return; }
-  if (d.mktemiz) { if (!confirm('Bu telefondaki sohbet silinsin mi?')) return; MK.m = []; MK.destek = false; MK.hata = ''; MK.oturum = mkYeniOturum(); mkSakla(); ciz(); }
+  if (d.mktemiz) { if (!confirm('Sohbet sıfırlansın mı? Mesajlar bu cihazdan silinir.')) return; MK.m = []; MK.destek = false; MK.hata = ''; MK.oturum = mkYeniOturum(); mkSakla(); ciz(); }
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'mkYaz') return;
