@@ -34,7 +34,7 @@
     try { (new Image()).src = NABIZ + '&t=' + Date.now(); } catch (e) {}
   }
   setTimeout(nabiz, 2000);
-  setInterval(nabiz, 2 * 60 * 1000);
+  setInterval(nabiz, 30 * 1000);
   document.addEventListener('visibilitychange', nabiz);
   function kontrol() { sor().then(function (s) { if (s && s !== ben) git(s); }); }
   setTimeout(kontrol, 3000);
