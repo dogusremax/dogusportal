@@ -7,11 +7,11 @@
 const FN_API = 'https://script.google.com/macros/s/AKfycby5Di9UF9u2EQtIxliP7k0e0MI1tNB8zEwhzMx39lZzcKNElHUVO__6OAFaw00Wr8Lc/exec';
 const FNV = 'cep_finans_v1';
 const FN = { seg: 'ozet', d: null, t: 0, yuk: false, hata: '', bf: 'all', odeme: null, borcForm: false, kay: false,
-  f: { q: '', k: '', kat: '', o: '', t1: '', t2: '', m1: '', m2: '', s: 't-', limit: 150, acik: false }, a: { yil: '', tur: 'brut', ay: null } };
+  f: { q: '', k: '', kat: '', o: '', t1: '', t2: '', m1: '', m2: '', s: 't-', limit: 150, acik: false }, a: { yil: '', tur: 'brut', ay: null }, r: { yil: '', ay: null } };
 const FN_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const FN_KAT = { YANGIN: ['Yangın', '#DC2626', 'İcra, ödeme emri, gecikme ya da aylık faiz %4 ve üstü'], PAHALI: ['Pahalı', '#D97706', 'Aylık faiz %2,5–4'], UCUZ: ['Ucuz', '#059669', 'Aylık faiz %2,5 altı'] };
 const FN_OD = { paid: ['Ödendi', '#059669'], unpaid: ['Ödenmedi', '#DC2626'], partially_paid: ['Kısmi ödendi', '#B45309'], overdue: ['Gecikmiş', '#DC2626'] };
-const FN_SEG = [['ozet', 'Özet'], ['fatura', 'Faturalar'], ['aylik', 'Aylık'], ['gelir', 'Gelir'], ['gider', 'Giderler'], ['borc', 'Borçlar'], ['kur', 'Kurlar']];
+const FN_SEG = [['ozet', 'Özet'], ['fatura', 'Faturalar'], ['aylik', 'Aylık'], ['gelir', 'Gelir'], ['gider', 'Giderler'], ['reklam', 'Reklam'], ['borc', 'Borçlar'], ['kur', 'Kurlar']];
 const FN_TUR = ['BANKA', 'ELDEN NAKİT', 'MUHASEBE', 'AİDAT', 'İŞLEMDEN', 'DİĞER'];
 const FN_PB = ['TL', 'USD', 'EUR', 'GBP', 'GR', 'CYR', 'YRM', 'TAM', 'CMH'];
 const FN_DURUM = ['Yok', 'Gecikme Var', 'İcra/Haciz', 'Ödeme Emri'];
@@ -61,7 +61,7 @@ function vFinans() {
   if (FN.uid !== CO().id) { Object.assign(FN, { uid: CO().id, d: null, t: 0, hata: '', odeme: null, borcForm: false }); }
   fnOnbellek(); fnYukle();
   const ic = !FN.d ? '<section class="kart"><div class="iskelet"><i></i><i></i><i class="h"></i></div></section><section class="kart"><div class="iskelet"><i></i><i class="h"></i></div></section>'
-    : FN.seg === 'fatura' ? fnFatura() : FN.seg === 'aylik' ? fnAylik() : FN.seg === 'gelir' ? fnGelir() : FN.seg === 'gider' ? fnGider() : FN.seg === 'borc' ? fnBorc() : FN.seg === 'kur' ? fnKur() : fnOzet();
+    : FN.seg === 'fatura' ? fnFatura() : FN.seg === 'aylik' ? fnAylik() : FN.seg === 'gelir' ? fnGelir() : FN.seg === 'gider' ? fnGider() : FN.seg === 'reklam' ? fnReklam() : FN.seg === 'borc' ? fnBorc() : FN.seg === 'kur' ? fnKur() : fnOzet();
   return `${fnHero()}
   <nav class="mtseg fnseg" role="tablist">${FN_SEG.map(([id, ad]) => `<button role="tab" data-fnseg="${id}" aria-selected="${FN.seg === id}"><span>${ad}</span></button>`).join('')}</nav>
   ${ic}
@@ -266,7 +266,7 @@ function fnKur() {
 /* ---------- olaylar ---------- */
 document.addEventListener('click', e => {
   if (S.sekme !== 'fin') return;
-  const b = e.target.closest('[data-fnseg],[data-fnyenile],[data-fneski],[data-fnbf],[data-fnodeme],[data-fnborcyeni],[data-fndaha],[data-fntemiz],[data-fncsv],[data-fnayac],[data-fnayfat]');
+  const b = e.target.closest('[data-fnseg],[data-fnyenile],[data-fneski],[data-fnbf],[data-fnodeme],[data-fnborcyeni],[data-fndaha],[data-fntemiz],[data-fncsv],[data-fnayac],[data-fnayfat],[data-fnryil],[data-fnray]');
   if (!b) return;
   const d = b.dataset;
   if (d.fnseg) { FN.seg = d.fnseg; ciz(); const sb = document.querySelector('.fnseg [aria-selected=true]'); if (sb) sb.parentElement.scrollLeft = sb.offsetLeft - (sb.parentElement.clientWidth - sb.offsetWidth) / 2; return; }
@@ -277,6 +277,8 @@ document.addEventListener('click', e => {
   if (d.fnborcyeni != null) { FN.borcForm = d.fnborcyeni !== '0'; ciz(); return; }
   if (d.fndaha) { FN.f.limit += 300; const l = $('#fnSonuc'); if (l) l.innerHTML = fnFatSonuc(); return; }
   if (d.fntemiz) { Object.assign(FN.f, { q: '', k: '', kat: '', o: '', t1: '', t2: '', m1: '', m2: '', s: 't-', limit: 150 }); ciz(); return; }
+  if (d.fnryil) { FN.r.yil = d.fnryil; FN.r.ay = null; ciz(); return; }
+  if (d.fnray != null) { const i = +d.fnray; FN.r.ay = FN.r.ay === i ? null : i; ciz(); return; }
   if (d.fncsv) { fnCsv(); return; }
   if (d.fnayac != null) { const i = +d.fnayac; FN.a.ay = FN.a.ay === i ? null : i; ciz(); return; }
   if (d.fnayfat) { const ay = d.fnayfat, son = new Date(+ay.slice(0, 4), +ay.slice(5), 0).getDate(); Object.assign(FN.f, { t1: ay + '-01', t2: ay + '-' + String(son).padStart(2, '0'), limit: 150, acik: true }); FN.seg = 'fatura'; ciz(); window.scrollTo(0, 0); }
@@ -317,3 +319,37 @@ document.addEventListener('submit', async e => {
     else { kyToast((r && r.hata) || 'Kaydedilemedi.'); ciz(); }
   } catch (x) { FN.kay = false; kyToast('Bağlantı yok, kaydedilemedi. Biraz sonra tekrar deneyin.'); ciz(); }
 });
+
+/* ---------- Reklam (Umut 16.12 "2027'de ne kadar sosyal medya bütçesi harcamışım görmeliyim, insta face vs. diğerleri")
+   Kaynak: Meta / Instagram / Google Ads / TikTok / LinkedIn makbuz e-postaları her gece okunur (sunucu 'reklam' alanı),
+   elle eklenen harcamalar (ajans, nakit) aynı listeye düşer. Satır: [tarih yyyy-mm-dd, platform, hesap, tutar TL, kaynak] */
+const FN_PLT = { instagram: ['Instagram', '#E1306C'], facebook: ['Facebook', '#1877F2'], google: ['Google Ads', '#FBBC04'], tiktok: ['TikTok', '#111827'], linkedin: ['LinkedIn', '#0A66C2'], diger: ['Diğer', '#94A3B8'] };
+function fnReklam() {
+  const R = (FN.d.reklam && FN.d.reklam.satirlar) || [], yillar = [...new Set(R.map(r => r[0].slice(0, 4)))].sort().reverse();
+  const buYil = String(new Date().getFullYear()), yil = FN.r.yil || (yillar.includes('2027') ? '2027' : yillar[0] || buYil), once = String(+yil - 1);
+  const Y = R.filter(r => r[0].slice(0, 4) === yil), O = R.filter(r => r[0].slice(0, 4) === once);
+  const top = Y.reduce((s, r) => s + r[3], 0), sonAy = Y.length ? Math.max(...Y.map(r => +r[0].slice(5, 7))) : 0;
+  const oDon = O.filter(r => +r[0].slice(5, 7) <= sonAy).reduce((s, r) => s + r[3], 0), fark = oDon ? (top - oDon) / oDon * 100 : null;
+  const pl = Object.keys(FN_PLT).map(k => { const L = Y.filter(r => r[1] === k); return { k, t: L.reduce((s, r) => s + r[3], 0), n: L.length, son: L.map(r => r[0]).sort().pop() || '' }; }).filter(p => p.t > 0).sort((a, b) => b.t - a.t);
+  const ay = FN_AY.map((a, i) => { const L = Y.filter(r => +r[0].slice(5, 7) === i + 1), p = {}; L.forEach(r => { p[r[1]] = (p[r[1]] || 0) + r[3]; }); return { a, i, t: L.reduce((s, r) => s + r[3], 0), p, o: O.filter(r => +r[0].slice(5, 7) === i + 1).reduce((s, r) => s + r[3], 0) }; });
+  const mx = Math.max(1, ...ay.map(a => Math.max(a.t, a.o))), gun = d => { const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? +m[3] + ' ' + FN_AY[+m[2] - 1].slice(0, 3) : ''; };
+  const secAy = FN.r.ay, liste = Y.filter(r => secAy == null || +r[0].slice(5, 7) === secAy + 1).sort((a, b) => b[0] < a[0] ? -1 : 1);
+  return `<div class="fnizgara">
+  <section class="kart fngenis fnrk"><div class="sb"><h2>Reklam ve sosyal medya harcaması</h2><div class="fnryil">${[...new Set([yil, ...yillar, buYil])].sort().reverse().slice(0, 3).map(y => `<button data-fnryil="${y}" aria-pressed="${y === yil}">${y}</button>`).join('')}</div></div>
+    <div class="fnrtop"><div><b>${fnTL(top)}</b><span>${yil} toplam${sonAy ? ' · Ocak–' + FN_AY[sonAy - 1] : ''}</span></div>
+      <div><b>${fnTL(sonAy ? top / sonAy : 0)}</b><span>aylık ortalama</span></div>
+      <div><b style="color:${fark == null ? 'inherit' : fark > 0 ? '#DC2626' : '#059669'}">${fark == null ? '–' : (fark > 0 ? '+' : '−') + '%' + fnSay(Math.abs(fark))}</b><span>${once} aynı döneme göre${oDon ? ' (' + fnTL(oDon) + ')' : ''}</span></div></div>
+    ${top ? `<div class="mthdag fnrdag">${pl.map(p => `<span style="flex:${p.t};background:${FN_PLT[p.k][1]}" title="${FN_PLT[p.k][0]} ${fnTL(p.t)}"></span>`).join('')}</div>` : '<p class="not">Bu yıl henüz reklam ödemesi yok. 1 Ocak\'tan itibaren her ödeme makbuzu buraya kendiliğinden düşer.</p>'}
+  </section>
+  <section class="kart fngenis"><div class="sb"><h2>Ay ay</h2><small class="fnrnot">Aya dokunun, o ayın ödemeleri açılır</small></div>
+    <div class="fnay6 fnray">${ay.map(a => `<button class="fnay${secAy === a.i ? ' sec' : ''}" data-fnray="${a.i}"><div class="fnayb"><i class="fnro" style="height:${Math.round(a.o / mx * 100)}%" title="${once}: ${fnTL(a.o)}"></i><span class="fnryig" style="height:${Math.round(a.t / mx * 100)}%">${Object.keys(FN_PLT).filter(k => a.p[k]).map(k => `<i style="flex:${a.p[k]};background:${FN_PLT[k][1]}"></i>`).join('')}</span></div><small>${a.a.slice(0, 3)}</small><b>${a.t ? fnKisa(a.t) : '&nbsp;'}</b></button>`).join('')}</div>
+    <div class="fnlej">${Object.keys(FN_PLT).map(k => `<span><i style="background:${FN_PLT[k][1]}"></i>${FN_PLT[k][0]}</span>`).join('')}<span><i class="fnro"></i>${once}</span></div>
+  </section>
+  <section class="kart"><div class="sb"><h2>Platformlar</h2><small class="fnrnot">${yil}</small></div>
+    ${pl.map(p => `<div class="fnkat">${fnSatir(`<i class="fnnok" style="background:${FN_PLT[p.k][1]}"></i>${FN_PLT[p.k][0]}`, fnTL(p.t), `%${fnSay(p.t / (top || 1) * 100)} · ${p.n} ödeme · son ${gun(p.son)}`)}${fnCubuk(p.t / (pl[0].t || 1), FN_PLT[p.k][1])}</div>`).join('') || '<p class="not">Kayıt yok.</p>'}
+  </section>
+  <section class="kart"><div class="sb"><h2>${secAy == null ? 'Son ödemeler' : FN_AY[secAy] + ' ' + yil + ' ödemeleri'}</h2><small class="fnrnot">${fnTL(liste.reduce((s, r) => s + r[3], 0))}</small></div>
+    ${liste.slice(0, secAy == null ? 8 : 200).map(r => fnSatir(`<i class="fnnok" style="background:${(FN_PLT[r[1]] || FN_PLT.diger)[1]}"></i>${(FN_PLT[r[1]] || FN_PLT.diger)[0]}`, fnTL(r[3]), `${gun(r[0])} · ${esc(r[2])} · ${r[4] === 'elle' ? 'elle eklendi' : 'makbuz e-postası'}`)).join('') || '<p class="not">Ödeme yok.</p>'}
+    <p class="not fnrkay">Makbuzlar her gece e-postadan okunur${FN.d.reklam && FN.d.reklam.guncelleme ? ' · son okuma ' + esc(FN.d.reklam.guncelleme) : ''}. Ajans ya da nakit ödemeyi <button class="link">elle ekleyin</button>.</p>
+  </section></div>`;
+}
