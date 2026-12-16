@@ -42,6 +42,10 @@
   setTimeout(nabiz, 2000);
   setInterval(nabiz, 30 * 1000);
   document.addEventListener('visibilitychange', nabiz);
+  // tam ekran açılıp kapanınca hemen bildir
+  window.addEventListener('resize', function () { setTimeout(nabiz, 1500); });
+  document.addEventListener('fullscreenchange', function () { setTimeout(nabiz, 500); });
+  document.addEventListener('webkitfullscreenchange', function () { setTimeout(nabiz, 500); });
   function kontrol() { sor().then(function (s) { if (s && s !== ben) git(s); }); }
   setTimeout(kontrol, 3000);
   setInterval(kontrol, 3 * 60 * 1000);
