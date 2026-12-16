@@ -5,6 +5,10 @@
  * Ekranlar sunucusunu (ekranlar.html'in kullandığı) çağırır. 10 dakikada bir çalışır; yalnız sabah
  * penceresinde iş yapar, o gün zaten ayarlanmış TV'ye dokunmaz (sunucu kaydına bakar).
  *
+ * 65" KİLİT: skorbord sayfası (TV'de) 2 dk'da bir bu projenin web uygulamasına "nabız" gönderir.
+ * Mesai saatinde TV açıkken 8 dk'dan uzun nabız gelmezse (biri başka uygulama/kanal açtıysa) skorbordu
+ * yeniden açar ve tam ekran yapar. Aynı kurtarmayı en fazla 15 dk'da bir dener.
+ *
  * Kurulum (bir kez):
  *   1) Proje Ayarları › Komut dosyası özellikleri › EKRAN_PIN = broker PIN'i
  *   2) Üstten "kur" işlevini seçip Çalıştır, izin ver.
@@ -16,16 +20,31 @@ var SOMINE = ['toplantı', 'nöbet'];
 var SKORBORD = ['65', 'giriş'];
 // İstanbul saatiyle pencere: hafta içi 09:03–11:00, hafta sonu 10:03–12:00
 var PENCERE = { hafta: ['09:03', '11:00'], haftaSonu: ['10:03', '12:00'] };
+// 65" kilidinin çalıştığı mesai (sunucunun otomatik açılışıyla aynı)
+var MESAI = { hafta: ['09:10', '18:00'], haftaSonu: ['10:10', '17:00'] };
+var NABIZ_DK = 8, KURTARMA_DK = 15;
 
 function kur() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('sabah').timeBased().everyMinutes(10).create();
+  ScriptApp.newTrigger('sabah').timeBased().everyMinutes(5).create();
   if (!pin_()) throw new Error('Önce Proje Ayarları › Komut dosyası özellikleri › EKRAN_PIN ekleyin');
   var d = api_({ islem: 'durum' });
   Logger.log('Kuruldu. TV\'ler: ' + d.tvler.map(function (t) { return t.ad; }).join(', '));
 }
 
-function sabah() { calis_(false); }
+function sabah() { calis_(false); kilit_(); }
+
+// Skorbord sayfasından gelen nabız: ...exec?nabiz=1
+function doGet(e) {
+  if (e && e.parameter && e.parameter.nabiz) {
+    PropertiesService.getScriptProperties().setProperty('NABIZ', String(Date.now()));
+  }
+  return ContentService.createTextOutput('ok');
+}
+function nabizDurumu() {
+  var n = Number(PropertiesService.getScriptProperties().getProperty('NABIZ') || 0);
+  Logger.log(n ? 'Son nabız: ' + Math.round((Date.now() - n) / 60000) + ' dk önce' : 'Hiç nabız gelmedi');
+}
 function simdiDene() { calis_(true); }   // pencere dışında elle denemek için (bugün yapılmış TV'yi atlar)
 function zorlaDene() { calis_(true, true); }   // her şeyi baştan yapar (deneme)
 
@@ -40,12 +59,34 @@ function api_(govde) {
   return d;
 }
 
-function pencerede_() {
+function pencerede_(P) {
+  P = P || PENCERE;
   var tz = 'Europe/Istanbul', now = new Date();
   var gun = Number(Utilities.formatDate(now, tz, 'u'));   // 1=Pzt … 7=Paz
   var s = Utilities.formatDate(now, tz, 'HH:mm');
-  var p = gun >= 6 ? PENCERE.haftaSonu : PENCERE.hafta;
+  var p = gun >= 6 ? P.haftaSonu : P.hafta;
   return s >= p[0] && s < p[1];
+}
+
+// 65" başka bir şeye geçtiyse skorborda geri döndür
+function kilit_() {
+  if (!pencerede_(MESAI)) return;
+  var pr = PropertiesService.getScriptProperties();
+  var nabiz = Number(pr.getProperty('NABIZ') || 0), son = Number(pr.getProperty('KURTARMA') || 0), simdi = Date.now();
+  if (simdi - nabiz < NABIZ_DK * 60000 || simdi - son < KURTARMA_DK * 60000) return;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    var tv = (api_({ islem: 'durum' }).tvler || []).filter(function (t) {
+      return SKORBORD.some(function (w) { return kucuk_(t.ad).indexOf(w) >= 0; }) && !SOMINE.some(function (w) { return kucuk_(t.ad).indexOf(w) >= 0; });
+    })[0];
+    if (!tv || !tv.acik) return;   // TV kapalıysa dokunma
+    pr.setProperty('KURTARMA', String(simdi));
+    api_({ islem: 'komut', tv: tv.id, ne: 'skorbord' });
+    Utilities.sleep(25000);
+    api_({ islem: 'komut', tv: tv.id, ne: 'tamEkran' });
+    Logger.log(tv.ad + ': skorbord geri açıldı (son nabız ' + Math.round((simdi - nabiz) / 60000) + ' dk önce)');
+  } finally { lock.releaseLock(); }
 }
 
 function kucuk_(s) { return String(s || '').toLocaleLowerCase('tr'); }
