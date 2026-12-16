@@ -189,20 +189,35 @@ tr.tt td.a{font-size:19px;font-weight:700}
   if(/[#&]pdf=1/.test(location.hash))window.addEventListener('load',function(){setTimeout(function(){$('bPdf').click();},600);});
   if(/[#&]yaz=1/.test(location.hash))window.addEventListener('load',function(){setTimeout(yazdir,600);});
   $('bYaz').onclick=function(){if(yabanci)sekme('yaz');else yazdir();};
-  $('bPdf').onclick=function(){if(yabanci){sekme('pdf');return;}dur('PDF hazırlanıyor…');
+  $('bPdf').onclick=function(){if(yabanci){sekme('pdf');return;}if(HAZIR&&!mobil){indir(HAZIR);return;}dur('PDF hazırlanıyor…');
     try{pdf().save().then(function(){dur('');},function(){dur('');cssYaz();});}catch(e){dur('');cssYaz();}};
-  // Telefonda dosya paylaşımı varsa PDF'in kendisi gönderilir; yoksa plan bağlantısıyla mesaj açılır
-  var direkt=false;
+  // PDF dosyası önceden hazırlanır: telefonda paylaşım menüsü ancak dokunuşun hemen ardından açılabiliyor (iPhone, uzun PDF üretiminden sonra reddediyordu).
+  // Telefonda PDF'in kendisi paylaşılır; bilgisayarda PDF indirilir ve WhatsApp/e-posta kısa bir mesajla açılır, dosya ataçla eklenir.
+  var HAZIR=null,HAZ=null,hzT=0;
+  function hazirla(){if(HAZ)return HAZ;if(!window.html2pdf)return Promise.reject('yok');var ad=dosyaAdi();
+    HAZ=Promise.resolve().then(function(){return pdf().outputPdf('blob');}).then(function(b){HAZ=null;if(ad!==dosyaAdi())return hazirla();HAZIR=new File([b],ad,{type:'application/pdf'});return HAZIR;},function(e){HAZ=null;throw e;});
+    return HAZ;}
+  function yenile(){HAZIR=null;clearTimeout(hzT);hzT=setTimeout(function(){hazirla().catch(function(){});},900);}
+  window.addEventListener('load',function(){if(!yabanci)setTimeout(function(){hazirla().catch(function(){});},400);});
+  $('iMus').addEventListener('input',yenile);
+  function kisa(){var mus=$('iMus').value.trim(),dn=danis();
+    return (mus?'Sayın '+mus+',\n\n':'Merhaba,\n\n')+(D.p||'')+' ödeme planınızı PDF olarak ekte gönderiyorum.'+(D.u?'\n'+D.u:'')+'\nListe fiyatı: '+para(D.fy)+'\n\n'+(dn?dn.ad+' · '+dn.tel+'\n':'')+'RE/MAX Doğuş · +90 216 315 15 15';}
+  function indir(f){var u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},60000);}
+  function mesajAc(tip,t){
+    if(tip==='wa')return window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+    var a=document.createElement('a');a.href='mailto:?subject='+encodeURIComponent((D.p||'')+' ödeme planı · RE/MAX Doğuş')+'&body='+encodeURIComponent(t);a.target='_blank';document.body.appendChild(a);a.click();a.remove();}
   function paylas(tip){
-    var dosyaOlur=!direkt&&!yabanci&&navigator.canShare&&window.File&&window.html2pdf&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-    if(dosyaOlur){dur('PDF hazırlanıyor…');
-      return Promise.resolve().then(function(){return pdf().outputPdf('blob');}).then(function(b){var f=new File([b],dosyaAdi(),{type:'application/pdf'});
-        if(!navigator.canShare({files:[f]}))throw 0;dur('');return navigator.share({files:[f],title:(D.p||'')+' ödeme planı',text:ozet()});})
-        .catch(function(e){if(e&&e.name==='AbortError'){dur('');return;}direkt=true;dur('PDF dosyası paylaşılamadı. Tekrar dokunun, plan bağlantısıyla gönderilir.');});}
-    ac(tip);}
-  function ac(tip){var t=ozet();
-    if(tip==='wa')window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
-    else{var a=document.createElement('a');a.href='mailto:?subject='+encodeURIComponent((D.p||'')+' ödeme planı · RE/MAX Doğuş')+'&body='+encodeURIComponent(t);a.target='_blank';document.body.appendChild(a);a.click();a.remove();}}
+    if(yabanci||!window.html2pdf){mesajAc(tip,ozet());return;}
+    var paylasir=mobil&&navigator.share&&navigator.canShare;
+    if(paylasir){
+      if(!HAZIR){dur('PDF hazırlanıyor…');hazirla().then(function(){dur('PDF hazır. Rica etsem '+(tip==='wa'?'WhatsApp':'E-posta')+' düğmesine bir kez daha dokunur musunuz?');},function(){dur('PDF hazırlanamadı. “PDF indir” ile indirip elle gönderebilirsiniz.');});return;}
+      var veri={files:[HAZIR],title:(D.p||'')+' ödeme planı'};
+      if(navigator.canShare(veri)){dur('');navigator.share(veri).catch(function(e){if(e&&e.name==='AbortError')return;indir(HAZIR);dur('Paylaşım açılamadı; PDF indirildi, oradan gönderebilirsiniz.');});return;}
+    }
+    // bilgisayar (ya da dosya paylaşımı olmayan telefon): PDF'i indir, kısa mesajı aç
+    mesajAc(tip,kisa());
+    if(HAZIR){indir(HAZIR);dur('PDF indirildi. Rica etsem açılan '+(tip==='wa'?'WhatsApp sohbetine':'e-postaya')+' indirilen PDF\'i ataç ile ekler misiniz?');return;}
+    dur('PDF hazırlanıyor…');hazirla().then(function(f){indir(f);dur('PDF indirildi. Rica etsem açılan '+(tip==='wa'?'WhatsApp sohbetine':'e-postaya')+' indirilen PDF\'i ataç ile ekler misiniz?');},function(){dur('PDF hazırlanamadı. “PDF indir” ile tekrar deneyebilirsiniz.');});}
   $('bWa').onclick=function(){paylas('wa');};
   $('bMail').onclick=function(){paylas('mail');};
 })();
