@@ -1,4 +1,4 @@
-/* Doğuş Cep · Evraklarım (Umut 15.12): Drive'daki "RE-MAX Doğuş - <ad>" klasörü Cep içinde, alt klasörler alt başlık.
+/* Doğuş Cep · Evrak Arşivim (Umut 15.12): Drive'daki "RE-MAX Doğuş - <ad>" klasörü Cep içinde, alt klasörler alt başlık.
    Liste ve dosya Danışman Takip sunucusundan gelir (Evrak.js: cepEvrak / cepEvrakAc); Drive paylaşımı gerekmez.
    Danışman yalnız kendi klasörünü görür; yönetici danışman seçer. */
 const EV = { veri: null, kim: '', yuk: false, ara: '', hata: '', acilan: '', bol: '' };
@@ -39,8 +39,8 @@ function vEvrak() {
       <div class="evbol">${L.length ? L.map(d => `<button type="button" class="evdos" data-evac="${esc(d.id)}"><span class="evtip">${/pdf/.test(d.tip) ? 'PDF' : /image/.test(d.tip) ? 'FOTO' : 'DOSYA'}</span><span class="f"><b>${esc(evAd(d.ad, kisi))}</b><small>${esc([TRT(String(d.t).slice(0, 10)), d.yol, d.b ? evBoy(d.b) : ''].filter(Boolean).join(' · '))}</small></span>${EV.acilan === d.id ? '<i class="evyuk">Açılıyor…</i>' : '<i class="evok">›</i>'}</button>`).join('') : `<p class="not">${q ? 'Aramaya uyan evrak yok.' : 'Bu klasör boş.'}</p>`}</div>
       ${b.adet > b.dosyalar.length ? `<p class="not">Son ${b.dosyalar.length} evrak gösteriliyor.</p>` : ''}`;
   }
-  const ust = b ? `<div class="kgeri"><button class="link" type="button" data-evbol="">‹ Evraklarım</button></div>` : '';
-  return `${ust}<header class="ust"><div><div class="alt">${b ? `${evIkon(b.ad)} ${b.adet} evrak` : 'Drive\'a girmeden tüm işlem evrakların'}</div><h1>${b ? esc(b.ad) : 'Evraklarım'}</h1></div></header>
+  const ust = b ? `<div class="kgeri"><button class="link" type="button" data-evbol="">‹ Evrak Arşivim</button></div>` : '';
+  return `${ust}<header class="ust"><div><div class="alt">${b ? `${evIkon(b.ad)} ${b.adet} evrak` : 'Drive\'a girmeden tüm işlem evrakların'}</div><h1>${b ? esc(b.ad) : 'Evrak Arşivim'}</h1></div></header>
   <section class="kart evkart">${sec}${govde}</section>`;
 }
 async function evAc(id) {

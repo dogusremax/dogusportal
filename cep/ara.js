@@ -39,7 +39,7 @@ const ARA_EKRAN = [
   ['kaydet', 'Yeni kayıt', 'Kaydet ekranı', 'kaydet kayıt puan ekle'],
   ['kisi', 'Kişiler', 'Müşterilerin, bugün aranacaklar', 'müşteri rehber arama aranacak sessiz'],
   ['portfoy', 'Portföyüm', 'Yetkilerin, gösterimler, mal sahibine rapor', 'portföy yetki ilan ev daire mal sahibi rapor'],
-  ['evrak', 'Evraklarım', 'Yetki, yer gösterme, kontrat, dekont', 'evrak belge drive klasör pdf dekont kontrat'],
+  ['evrak', 'Evrak Arşivim', 'Yetki, yer gösterme, kontrat, dekont', 'evrak belge drive klasör pdf dekont kontrat'],
   ['islem', 'İşlemlerim', 'Kaporadan tapuya adım adım', 'işlem tapu kapora süreç kredi'],
   ['takvimim', 'Takvimim', 'Randevular, söyle takvime yazsın', 'takvim randevu ajanda plan hatırlatma'],
   ['mkap', 'Müşterilerim', 'Kapanışlar, kira ve tahliye tarihleri, özel gün', 'kapanış kira sözleşme tahliye özel gün bayram yılbaşı'],
