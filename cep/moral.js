@@ -4,16 +4,14 @@
    Ofise yalnız isimsiz eğilim gider (gün, konu, ruh hâli). Yönetici (Umut/Makbule) o eğilimi görür ve koçu dener.
    Sunucu: dogus-whatsapp-service MoralKoc.js (action moralKoc). */
 const MK_V = 'cep_moral_v1';
-const MK = { rnd: null, rndZaman: 'yarin', rndKime: '', rndYuk: false, rndHata: '', ayar: null, m: null, oturum: '', t: 0, veri: false, yuk: false, hata: '', destek: false, kalan: null, eg: null, egYuk: false, egHata: '' };
+const MK = { m: null, oturum: '', t: 0, veri: false, yuk: false, hata: '', destek: false, kalan: null, eg: null, egYuk: false, egHata: '' };
 const MK_BASLA = ['Moralim bozuk', 'FSBO araması yapamıyorum, moralim çok bozuk', 'Reddedilmekten yoruldum', 'Bugün ofise gelmek istemiyorum', 'Uzun süredir işlem çıkmıyor', 'Sadece biraz dertleşmek istiyorum'];
-const MK_ZAMAN = [['bugun', 'Bugün'], ['yarin', 'Yarın'], ['hafta', 'Bu hafta']];
 const MK_KONU = { motivasyon: 'Motivasyon düşüklüğü', yorgunluk: 'Yorgunluk, tükenmişlik', 'kapanis-yok': 'Uzun süre işlem çıkmaması', musteri: 'Müşteri kaynaklı stres', 'ofis-ekip': 'Ofis ve ekip', 'ozel-hayat': 'Özel hayat', para: 'Maddi kaygı', ozguven: 'Özgüven', diger: 'Diğer' };
 const MK_IK = {
   gonder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>',
   kilit: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   koc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 13.2s-3-1.8-3-3.6A1.6 1.6 0 0 1 12 8.8a1.6 1.6 0 0 1 3 .8c0 1.8-3 3.6-3 3.6z"/></svg>',
-  takvim: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
-  ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  dkoc: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M17.5 6.5L21 3M18 3h3v3"/></svg>',
   tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>'
 };
 const mkAdmin = () => { const o = CO(); return !!(o && o.isAdmin && ['umut', 'makbule'].includes(o.id)); };
@@ -36,36 +34,11 @@ async function mkGonder(metin) {
   if (metin) MK.m.push({ rol: 'ben', metin, ts: Date.now() });
   MK.t = Date.now(); MK.yuk = true; MK.hata = ''; mkSakla(); mkAkisYenile();
   try {
-    const r = await mkApi({ islem: 'sohbet', oturum: MK.oturum, veri: MK.veri, mesajlar: MK.m.filter(x => x.rol !== 'sistem').map(x => ({ rol: x.rol, metin: x.metin })) });
-    if (r && r.ok) { MK.m.push({ rol: 'koc', metin: r.metin, ts: Date.now(), destek: !!r.destek, kocY: !!r.koc, rndT: !!r.randevu }); if (r.destek) MK.destek = true; MK.kalan = r.kalan; }
+    const r = await mkApi({ islem: 'sohbet', oturum: MK.oturum, veri: MK.veri, mesajlar: MK.m.map(x => ({ rol: x.rol, metin: x.metin })) });
+    if (r && r.ok) { MK.m.push({ rol: 'koc', metin: r.metin, ts: Date.now(), destek: !!r.destek, kocY: !!r.koc }); if (r.destek) MK.destek = true; MK.kalan = r.kalan; }
     else MK.hata = (r && r.error) || 'Şu an cevap gelmedi, rica etsem birazdan tekrar dener misiniz?';
   } catch (e) { MK.hata = navigator.onLine ? 'Bağlantı kurulamadı, birazdan tekrar deneyebilirsiniz.' : 'İnternet yok. Bağlantı gelince yeniden deneyebilirsiniz.'; }
   MK.yuk = false; MK.t = Date.now(); mkSakla(); mkAkisYenile();
-}
-async function mkAyarYukle() {
-  if (MK.ayar || MK.ayarYuk) return;
-  MK.ayarYuk = true;
-  try { const r = await mkApi({ islem: 'ayar' }); if (r && r.ok) { MK.ayar = r.koc; mkAkisYenile(); } } catch (e) {}
-  MK.ayarYuk = false;
-}
-const mkKocAd = ad => ad === 'Makbule Tokkuş' ? 'Makbule Hanım' : 'Umut Bey';
-/* Danışman Koçu ile görüşme: yalnız danışmanın onayıyla, yalnız "görüşme talebi var" bilgisi gider (Umut 16.12) */
-async function mkRandevuGonder() {
-  if (MK.rndYuk) return;
-  MK.rndYuk = true; MK.rndHata = ''; mkAkisYenile();
-  try {
-    const r = await mkApi({ islem: 'randevu', zaman: MK.rndZaman, kime: MK.rndKime });
-    if (r && r.ok) { MK.rnd = 'tamam'; MK.m.push({ rol: 'sistem', metin: `Görüşme talebiniz ${mkKocAd(r.kime)}'e iletildi (${(MK_ZAMAN.find(z => z[0] === MK.rndZaman) || [, ''])[1].toLowerCase()}). Size kendisi ulaşacak. Burada konuştuklarımız iletilmedi.`, ts: Date.now() }); mkSakla(); }
-    else MK.rndHata = (r && r.error) || 'Talep gönderilemedi, birazdan tekrar deneyebilirsiniz.';
-  } catch (e) { MK.rndHata = 'Bağlantı kurulamadı, birazdan tekrar deneyebilirsiniz.'; }
-  MK.rndYuk = false; mkAkisYenile();
-}
-/* İş/görev soruları yapay zekâ Danışman Koçu'na (koc.html) */
-function mkKocAc() {
-  const src = ayniSrc('/koc.html');
-  $('#cBaslik').textContent = 'Danışman Koçu';
-  const f = $('#cIf'); f.dataset.ayni = '1'; f.dataset.uyg = 'koc'; f.src = src;
-  $('#cerceve').classList.add('acik', 'yukle'); history.pushState({ uyg: 'koc' }, '');
 }
 async function mkEgilimYukle() {
   if (MK.egYuk || (MK.eg && Date.now() - MK.eg.t < 10 * 60000)) return;
@@ -77,28 +50,17 @@ async function mkEgilimYukle() {
 
 /* ---- görünüm ---- */
 const mkParagraf = t => esc(t).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+/* İş/görev konusu açılınca Danışman Koçu'na yönlendirme (Umut 16.12: roller karışmasın; insanla randevu yok) */
 function mkBalon(x, i, L) {
-  if (x.rol === 'sistem') return `<div class="mksis">${MK_IK.ok}<span>${esc(x.metin)}</span></div>`;
   if (x.rol !== 'koc') return `<div class="mkb ben"><div class="mkic">${mkParagraf(x.metin)}</div></div>`;
-  const son = i === L.length - 1, ai = !MK.ayar || MK.ayar.yapayZeka;
-  let ek = '';
-  if (son && x.kocY && ai) ek += `<button type="button" class="mkyon koc" data-mkkoc="1">${MK_IK.koc}<span><b>Danışman Koçu'na sor</b><small>İşin tekniği, arama metni, plan</small></span></button>`;
-  if (son && (x.rndT || (x.kocY && !ai)) && !MK.rnd) ek += `<button type="button" class="mkyon" data-mkrnd="ac">${MK_IK.takvim}<span><b>Koçumla görüşmek istiyorum</b><small>Yalnız talep gider, sohbet gitmez</small></span></button>`;
-  return `<div class="mkb koc"><span class="mkav">${MK_IK.koc}</span><div class="mkic">${mkParagraf(x.metin)}</div></div>${ek ? `<div class="mkyonlar">${ek}</div>` : ''}`;
+  const yon = x.kocY && i === L.length - 1
+    ? `<div class="mkyonlar"><button type="button" class="mkyon" data-mkkoc="1">${MK_IK.dkoc}<span><b>Danışman Koçu ile konuş</b><small>Plan, yapılacaklar, arama metni, prova</small></span></button></div>` : '';
+  return `<div class="mkb koc"><span class="mkav">${MK_IK.koc}</span><div class="mkic">${mkParagraf(x.metin)}</div></div>${yon}`;
 }
-function mkRandevuKart() {
-  if (MK.rnd !== 'form') return '';
-  const A = MK.ayar || { kisiler: ['Umut Tokkuş'], secim: false };
-  if (!MK.rndKime || !A.kisiler.includes(MK.rndKime)) MK.rndKime = A.kisiler[0];
-  return `<div class="mkrnd" role="group" aria-label="Danışman Koçu ile görüşme">
-    <div class="mkrndb">${MK_IK.takvim}<b>Danışman Koçu ile görüşme</b></div>
-    ${A.secim ? `<div class="mkrndk">${A.kisiler.map(k => `<button type="button" class="${MK.rndKime === k ? 'on' : ''}" data-mkkime="${esc(k)}">${esc(mkKocAd(k))}</button>`).join('')}</div>` : `<p class="mkrndkim">Koçunuz: <b>${esc(mkKocAd(A.kisiler[0]))}</b></p>`}
-    <small class="mkrndl">Ne zaman uygun?</small>
-    <div class="mkrndk">${MK_ZAMAN.map(([k, a]) => `<button type="button" class="${MK.rndZaman === k ? 'on' : ''}" data-mkzaman="${k}">${a}</button>`).join('')}</div>
-    <p class="mkrndgiz">${MK_IK.kilit}<span>Koçunuza yalnız adınız ve "görüşmek istiyor" bilgisi gider. Burada konuştuklarımız gitmez.</span></p>
-    ${MK.rndHata ? `<p class="mkhata" style="padding:0">${esc(MK.rndHata)}</p>` : ''}
-    <div class="mkrndal"><button type="button" class="link" data-mkrnd="vazgec">Vazgeç</button><button type="button" class="ana" data-mkrnd="gonder"${MK.rndYuk ? ' disabled' : ''}>${MK.rndYuk ? 'Gönderiliyor…' : 'Talep gönder'}</button></div>
-  </div>`;
+function mkKocAc() {
+  if (typeof uygAc === 'function' && typeof vKocum === 'function') { uygAc('dkoc'); return; }
+  const f = $('#cIf'); $('#cBaslik').textContent = 'Danışman Koçu'; f.dataset.ayni = '1'; f.dataset.uyg = 'koc'; f.src = ayniSrc('/koc.html');
+  $('#cerceve').classList.add('acik', 'yukle'); history.pushState({ uyg: 'koc' }, '');
 }
 function mkAkis() {
   const ilk = CO() && String(CO().name || '').split(/\s+/)[0];
@@ -106,7 +68,7 @@ function mkAkis() {
   const basla = !MK.m.length ? `<div class="mkbasla">${MK_BASLA.map(s => `<button type="button" data-mkbasla="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : '';
   const yaziyor = MK.yuk ? `<div class="mkb koc"><span class="mkav">${MK_IK.koc}</span><div class="mkic mkyaz" aria-label="Yazıyor"><i></i><i></i><i></i></div></div>` : '';
   const hata = MK.hata ? `<p class="mkhata">${esc(MK.hata)} <button type="button" class="link" data-mktekrar="1">Tekrar dene</button></p>` : '';
-  return karsila + MK.m.map(mkBalon).join('') + mkRandevuKart() + yaziyor + hata + basla;
+  return karsila + MK.m.map(mkBalon).join('') + yaziyor + hata + basla;
 }
 function mkDestekKart() {
   return `<section class="kart mkdestek" role="note"><h2>Yalnız değilsiniz</h2><p>Kendinizi şu an çok zor bir yerde hissediyorsanız, güvendiğiniz birine hemen ulaşmanız çok iyi gelir. Acil bir durumda 112'yi arayabilirsiniz. Bir psikolog ya da psikiyatristten destek almak da güçlü bir adımdır.</p><a class="ana mkara" href="tel:112">${MK_IK.tel} 112'yi ara</a></section>`;
@@ -143,15 +105,13 @@ function vMoral() {
   if (!MK.m) mkOnbellek();
   const yon = mkAdmin();
   if (yon) mkEgilimYukle();
-  mkAyarYukle();
   Promise.resolve().then(() => { const a = document.getElementById('mkAkis'); if (a) a.scrollTop = a.scrollHeight; });
   const tanit = `<section class="kart bvip mktan">
       <span class="mktanik">${MK_IK.koc}</span>
       <div><h2>Zor bir günde konuşmak için</h2>
       <p>Morali bozuk bir gün, telefonu elinize alamadığınız bir sabah ya da hiçbir şeyin yolunda gitmediği bir hafta. Psikoloğum sizi dinler, yargılamaz; işin içinizdeki tarafını, korkuyu ve motivasyonu birlikte konuşursunuz.</p>
-      <ul class="mkgiz"><li>${MK_IK.kilit}<span>Sohbet yalnız bu telefonda durur. Ofis müdürü dahil kimse göremez.</span></li><li>${MK_IK.koc}<span>İşin tekniği, plan ve görevler için Danışman Koçu'na yönlendirir; isterseniz koçunuzla görüşme talebi iletir.</span></li><li>${MK_IK.kilit}<span>Yapay zekâ destekli bir sohbettir; gerçek bir psikolog değildir, tanı koymaz. Gerekirse uzman desteğine yönlendirir.</span></li></ul>
+      <ul class="mkgiz"><li>${MK_IK.kilit}<span>Sohbet yalnız bu telefonda durur. Ofis müdürü dahil kimse göremez.</span></li><li>${MK_IK.dkoc}<span>Plan, görev ve işin tekniği için Danışman Koçu'na yönlendirir.</span></li><li>${MK_IK.kilit}<span>Yapay zekâ destekli bir sohbettir; gerçek bir psikolog değildir, tanı koymaz. Gerekirse uzman desteğine yönlendirir.</span></li></ul>
       ${yon ? '' : `<label class="mkveri"><input type="checkbox" id="mkVeri"${MK.veri ? ' checked' : ''}><span><b>Haftalık rakamlarıma bakabilir</b><small>Kapalıyken iş verinize bakılmaz.</small></span></label>`}
-      ${!yon && MK.rnd !== 'tamam' ? `<button type="button" class="mkrndac" data-mkrnd="ac">${MK_IK.takvim} Koçumla görüşmek istiyorum</button>` : ''}
       ${MK.m.length ? '<button type="button" class="link mktemiz" data-mktemiz="1">Sohbeti temizle</button>' : ''}</div>
     </section>`;
   const sohbet = `<section class="kart mksoh">
@@ -169,13 +129,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.mkbasla) { mkGonder(d.mkbasla); return; }
   if (d.mkkoc) { mkKocAc(); return; }
-  if (d.mkrnd === 'ac') { MK.rnd = 'form'; MK.rndHata = ''; if (S.sekme === 'moral') { ciz(); const k = document.querySelector('.mkrnd'); if (k) k.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
-  if (d.mkrnd === 'vazgec') { MK.rnd = null; mkAkisYenile(); return; }
-  if (d.mkrnd === 'gonder') { mkRandevuGonder(); return; }
-  if (d.mkzaman) { MK.rndZaman = d.mkzaman; mkAkisYenile(); return; }
-  if (d.mkkime) { MK.rndKime = d.mkkime; mkAkisYenile(); return; }
   if (d.mktekrar) { MK.hata = ''; const son = MK.m[MK.m.length - 1]; if (son && son.rol === 'ben') { MK.m.pop(); mkGonder(son.metin); } else mkGonder(''); return; }
-  if (d.mktemiz) { if (!confirm('Bu telefondaki sohbet silinsin mi?')) return; MK.m = []; MK.destek = false; MK.rnd = null; MK.hata = ''; MK.oturum = mkYeniOturum(); mkSakla(); ciz(); }
+  if (d.mktemiz) { if (!confirm('Bu telefondaki sohbet silinsin mi?')) return; MK.m = []; MK.destek = false; MK.hata = ''; MK.oturum = mkYeniOturum(); mkSakla(); ciz(); }
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'mkYaz') return;
