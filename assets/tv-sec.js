@@ -20,13 +20,18 @@
     return;
   }
   var tv = ben === 'nobet';
+  // Samsung (Tizen) TV tarayıcısı: adres doğrudan yazılmış olsa da TV ekranı say
+  if (/Tizen|SMART-TV|SmartTV/i.test(navigator.userAgent || '')) {
+    tv = true;
+    try { localStorage.setItem('tvEkran', '1'); } catch (e) {}
+  }
   try { tv = tv || localStorage.getItem('tvEkran') === '1'; } catch (e) {}
   if (!tv) return;   // telefondan/bilgisayardan açılan skorbord yönlendirilmez
   // 65" kilidi: skorbord ekranda açıkken "buradayım" der; gelmezse sabah zamanlayıcısı skorbordu geri açar
   var NABIZ = 'https://script.google.com/macros/s/AKfycbwV7xwHBZ6Dxeh9EqR1W7aX5qReRWUIG5sB47X_P0163exL40qt2875NZ2v2WTtYo2h/exec?nabiz=1';
   function nabiz() {
     if (ben !== 'skorbord' || document.hidden) return;
-    try { fetch(NABIZ + '&t=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).catch(function () {}); } catch (e) {}
+    try { (new Image()).src = NABIZ + '&t=' + Date.now(); } catch (e) {}
   }
   setTimeout(nabiz, 2000);
   setInterval(nabiz, 2 * 60 * 1000);
