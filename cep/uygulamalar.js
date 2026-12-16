@@ -23,7 +23,8 @@ window.CEP_UYG = [
   { grup: 'Kıbrıs', l: [
     ['kibrisburda', 'Kıbrıs Burda', 'kibrisburda.com', 'https://kibrisburda.com/', 'yeni']
   ]},
-  { grup: 'Destek', l: [
+  { grup: 'Koç ve destek', l: [
+    ['dkoc', 'Danışman Koçu', 'Plan, yapılacaklar, süreç, prova', '#dkoc'],
     ['moral', 'Psikoloğum', 'Zor bir günde konuşmak için, gizli', '#moral']
   ]},
   { grup: 'Skor', l: [
