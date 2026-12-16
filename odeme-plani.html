@@ -168,9 +168,19 @@ tr.tt td.a{font-size:19px;font-weight:700}
   function dosyaAdi(){return ('Odeme-Plani-'+(D.p||'')+'-'+($('iMus').value.trim()||'')).replace(/[^\wğüşöçıİĞÜŞÖÇ-]+/g,'-').replace(/-+$/,'')+'.pdf';}
   // sayfanın ortalı görünümü PDF'i kaydırmasın diye A4 genişliğinde bir kopya üzerinden çizilir
   function pdf(){if(!window.html2pdf)throw 'yok';
-    var k=$('sheet').cloneNode(true);k.removeAttribute('id');k.style.cssText='width:794px;max-width:none;min-height:1120px;margin:0;border-radius:0;box-shadow:none';
-    var w=html2pdf().set({margin:0,filename:dosyaAdi(),image:{type:'jpeg',quality:.92},html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0,windowWidth:Math.max(innerWidth,800)},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(k);
+    var k=$('sheet').cloneNode(true);k.removeAttribute('id');k.classList.add('pdfk');k.style.cssText='width:794px;max-width:none;min-height:1120px;margin:0;border-radius:0;box-shadow:none';
+    var w=html2pdf().set({margin:0,filename:dosyaAdi(),image:{type:'jpeg',quality:.92},html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0,windowWidth:Math.max(innerWidth,800),onclone:yay},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(k);
     return w;}
+  // içerik A4'ün üst yarısına yığılmasın: kalan boşluk kapak görseline, satır aralarına ve başlık boşluklarına paylaştırılır (alt şerit en altta kalır)
+  function yay(doc){try{var k=doc.querySelector('.pdfk');if(!k)return;var mh=k.style.minHeight;k.style.minHeight='0';var h=k.scrollHeight;k.style.minHeight=mh;
+    var bos=1110-h;if(bos<30)return;
+    var cv=k.querySelector('.cv'),c=Math.min(bos*.3,150);if(cv){cv.style.height=(cv.offsetHeight+c)+'px';bos-=c;}
+    var td=k.querySelectorAll('.bd td'),tr=k.querySelectorAll('.bd tr').length||1,p=Math.min(bos*.55/tr,14);
+    [].forEach.call(td,function(x){x.style.paddingTop=(5+p/2)+'px';x.style.paddingBottom=(5+p/2)+'px';});bos-=p*tr;
+    var bl=k.querySelectorAll('.bd h3,.bd .top,.bd .gt,.bd .nt'),m=Math.min(bos*.8/(bl.length||1),28);
+    [].forEach.call(bl,function(x){var cs=doc.defaultView.getComputedStyle(x);x.style.marginTop=(parseFloat(cs.marginTop)+m)+'px';});
+    var bd=k.querySelector('.bd');if(bd)bd.style.paddingTop=(16+Math.min(m,20))+'px';
+  }catch(e){}}
   function cssYaz(){try{window.focus();window.print();}catch(e){window.open(link(),'_blank');}}
   // Yazdır, indirilen PDF'in aynısını basar: sayfa baskısında tarayıcı (özellikle Safari) kendi kenar boşluğunu ekleyebiliyor
   var safari=/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent),mobil=/iphone|ipad|ipod|android/i.test(navigator.userAgent);
