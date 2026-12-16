@@ -603,6 +603,12 @@ span.cnt{display:inline!important;font:inherit!important;opacity:1!important;mar
 .msp input{width:20px;height:20px;accent-color:var(--navy)}
 .msp label span{font:500 19px/1.25 var(--fb);letter-spacing:0;text-transform:none;color:var(--ink)}
 .fyo.det .fyX{display:none}
+/* telefon dik tutulunca katalog sunum sahnesiyle birlikte küçülmesin: tam ekran, 1000px tasarım genişliğinde ölçeklenir */
+body.dik #fyo{position:fixed;left:0;top:0;right:auto;bottom:auto;width:1000px;height:var(--fh,100vh);transform:scale(var(--fk,1));transform-origin:0 0;z-index:60}
+body.dik .kt{padding:56px 36px 120px}body.dik .kt h2{font-size:64px;padding-right:200px}body.dik .fyX{right:28px;top:40px}
+body.dik .kts,body.dik .ktg{grid-template-columns:repeat(2,1fr)}body.dik .ktc .kq input{width:300px}
+body.dik .ktm{padding:28px 0 80px}body.dik .ktp{width:auto;margin:0 18px}body.dik .ktp .kgl h3{font-size:64px}body.dik .ktp .kbx{padding:32px 28px 40px}
+body.dik .ksp{grid-template-columns:minmax(0,1fr)}body.dik .ksr{position:static}
 .msp .kft{display:flex;justify-content:flex-end;border-top:1px solid var(--sand2);margin-top:6px;padding:8px 8px 2px}
 .msp .kft button{color:var(--red);font:700 16px/1 var(--fb)}
 .ktg{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:34px}
@@ -1608,6 +1614,12 @@ span.cnt{display:inline!important;font:inherit!important;opacity:1!important;mar
   function fit(){
     var w=$('wrap').clientWidth,h=$('wrap').clientHeight,k=Math.min(w/1920,h/1080);
     deck.style.transform='translate('+(-960*k)+'px,'+(-540*k)+'px) scale('+k+')';
+    // dik telefon: katalog katmanı sahneden çıkarılıp tam ekran gösterilir; yan çevrilince sahneye geri döner
+    var fy=$('fyo');if(!fy)return;var dik=innerHeight>innerWidth*1.1&&innerWidth<900;
+    if(!fit.yer)fit.yer=[fy.parentNode,fy.nextSibling];
+    document.body.classList.toggle('dik',dik);
+    if(dik){var fk=innerWidth/1000;fy.style.setProperty('--fk',fk);fy.style.setProperty('--fh',(innerHeight/fk)+'px');if(fy.parentNode!==document.body)document.body.appendChild(fy);}
+    else if(fy.parentNode===document.body)fit.yer[0].insertBefore(fy,fit.yer[1]);
   }
   window.addEventListener('resize',fit);
   $('wrap').addEventListener('transitionend',fit);
