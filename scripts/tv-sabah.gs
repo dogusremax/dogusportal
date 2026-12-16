@@ -5,9 +5,9 @@
  * Ekranlar sunucusunu (ekranlar.html'in kullandığı) çağırır. 10 dakikada bir çalışır; yalnız sabah
  * penceresinde iş yapar, o gün zaten ayarlanmış TV'ye dokunmaz (sunucu kaydına bakar).
  *
- * 65" KİLİT: skorbord sayfası (TV'de) 2 dk'da bir bu projenin web uygulamasına "nabız" gönderir.
- * Mesai saatinde TV açıkken 8 dk'dan uzun nabız gelmezse (biri başka uygulama/kanal açtıysa) skorbordu
- * yeniden açar ve tam ekran yapar. Aynı kurtarmayı en fazla 15 dk'da bir dener.
+ * 65" KİLİT: skorbord sayfası (TV'de) 30 sn'de bir bu projenin web uygulamasına "nabız" gönderir.
+ * Mesai saatinde TV açıkken 2 dk'dan uzun nabız gelmezse (biri başka uygulama/kanal açtıysa) skorbordu
+ * yeniden açar ve tam ekran yapar. Aynı kurtarmayı en fazla 3 dk'da bir dener.
  *
  * Kurulum (bir kez):
  *   1) Proje Ayarları › Komut dosyası özellikleri › EKRAN_PIN = broker PIN'i
@@ -22,11 +22,11 @@ var SKORBORD = ['65', 'giriş'];
 var PENCERE = { hafta: ['09:03', '11:00'], haftaSonu: ['10:03', '12:00'] };
 // 65" kilidinin çalıştığı mesai (sunucunun otomatik açılışıyla aynı)
 var MESAI = { hafta: ['09:10', '18:00'], haftaSonu: ['10:10', '17:00'] };
-var NABIZ_DK = 8, KURTARMA_DK = 15;
+var NABIZ_DK = 2, KURTARMA_DK = 3;
 
 function kur() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('sabah').timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger('sabah').timeBased().everyMinutes(1).create();
   if (!pin_()) throw new Error('Önce Proje Ayarları › Komut dosyası özellikleri › EKRAN_PIN ekleyin');
   var d = api_({ islem: 'durum' });
   Logger.log('Kuruldu. TV\'ler: ' + d.tvler.map(function (t) { return t.ad; }).join(', '));
