@@ -5,12 +5,13 @@
    Sunucu: dogus-whatsapp-service MoralKoc.js (action moralKoc). */
 const MK_V = 'cep_moral_v1';
 const MK = { m: null, oturum: '', t: 0, veri: false, yuk: false, hata: '', destek: false, kalan: null, eg: null, egYuk: false, egHata: '' };
-const MK_BASLA = ['Moralim bozuk', 'Bugün ofise gelmek istemiyorum', 'Uzun süredir işlem çıkmıyor', 'Motivasyona ihtiyacım var', 'Bir müşteri canımı sıktı', 'Sadece biraz dertleşmek istiyorum'];
+const MK_BASLA = ['Moralim bozuk', 'FSBO araması yapamıyorum, moralim çok bozuk', 'Reddedilmekten yoruldum', 'Bugün ofise gelmek istemiyorum', 'Uzun süredir işlem çıkmıyor', 'Sadece biraz dertleşmek istiyorum'];
 const MK_KONU = { motivasyon: 'Motivasyon düşüklüğü', yorgunluk: 'Yorgunluk, tükenmişlik', 'kapanis-yok': 'Uzun süre işlem çıkmaması', musteri: 'Müşteri kaynaklı stres', 'ofis-ekip': 'Ofis ve ekip', 'ozel-hayat': 'Özel hayat', para: 'Maddi kaygı', ozguven: 'Özgüven', diger: 'Diğer' };
 const MK_IK = {
   gonder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>',
   kilit: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   koc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 13.2s-3-1.8-3-3.6A1.6 1.6 0 0 1 12 8.8a1.6 1.6 0 0 1 3 .8c0 1.8-3 3.6-3 3.6z"/></svg>',
+  dkoc: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M17.5 6.5L21 3M18 3h3v3"/></svg>',
   tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>'
 };
 const mkAdmin = () => { const o = CO(); return !!(o && o.isAdmin && ['umut', 'makbule'].includes(o.id)); };
@@ -34,7 +35,7 @@ async function mkGonder(metin) {
   MK.t = Date.now(); MK.yuk = true; MK.hata = ''; mkSakla(); mkAkisYenile();
   try {
     const r = await mkApi({ islem: 'sohbet', oturum: MK.oturum, veri: MK.veri, mesajlar: MK.m.map(x => ({ rol: x.rol, metin: x.metin })) });
-    if (r && r.ok) { MK.m.push({ rol: 'koc', metin: r.metin, ts: Date.now(), destek: !!r.destek }); if (r.destek) MK.destek = true; MK.kalan = r.kalan; }
+    if (r && r.ok) { MK.m.push({ rol: 'koc', metin: r.metin, ts: Date.now(), destek: !!r.destek, kocY: !!r.koc }); if (r.destek) MK.destek = true; MK.kalan = r.kalan; }
     else MK.hata = (r && r.error) || 'Şu an cevap gelmedi, rica etsem birazdan tekrar dener misiniz?';
   } catch (e) { MK.hata = navigator.onLine ? 'Bağlantı kurulamadı, birazdan tekrar deneyebilirsiniz.' : 'İnternet yok. Bağlantı gelince yeniden deneyebilirsiniz.'; }
   MK.yuk = false; MK.t = Date.now(); mkSakla(); mkAkisYenile();
@@ -49,10 +50,17 @@ async function mkEgilimYukle() {
 
 /* ---- görünüm ---- */
 const mkParagraf = t => esc(t).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
-function mkBalon(x) {
-  return x.rol === 'koc'
-    ? `<div class="mkb koc"><span class="mkav">${MK_IK.koc}</span><div class="mkic">${mkParagraf(x.metin)}</div></div>`
-    : `<div class="mkb ben"><div class="mkic">${mkParagraf(x.metin)}</div></div>`;
+/* İş/görev konusu açılınca Danışman Koçu'na yönlendirme (Umut 16.12: roller karışmasın; insanla randevu yok) */
+function mkBalon(x, i, L) {
+  if (x.rol !== 'koc') return `<div class="mkb ben"><div class="mkic">${mkParagraf(x.metin)}</div></div>`;
+  const yon = x.kocY && i === L.length - 1
+    ? `<div class="mkyonlar"><button type="button" class="mkyon" data-mkkoc="1">${MK_IK.dkoc}<span><b>Danışman Koçu ile konuş</b><small>Plan, yapılacaklar, arama metni, prova</small></span></button></div>` : '';
+  return `<div class="mkb koc"><span class="mkav">${MK_IK.koc}</span><div class="mkic">${mkParagraf(x.metin)}</div></div>${yon}`;
+}
+function mkKocAc() {
+  if (typeof uygAc === 'function' && typeof vKocum === 'function') { uygAc('dkoc'); return; }
+  const f = $('#cIf'); $('#cBaslik').textContent = 'Danışman Koçu'; f.dataset.ayni = '1'; f.dataset.uyg = 'koc'; f.src = ayniSrc('/koc.html');
+  $('#cerceve').classList.add('acik', 'yukle'); history.pushState({ uyg: 'koc' }, '');
 }
 function mkAkis() {
   const ilk = CO() && String(CO().name || '').split(/\s+/)[0];
@@ -101,8 +109,8 @@ function vMoral() {
   const tanit = `<section class="kart bvip mktan">
       <span class="mktanik">${MK_IK.koc}</span>
       <div><h2>Zor bir günde konuşmak için</h2>
-      <p>Morali bozuk bir gün, ofise gelmek istemediğiniz bir sabah ya da hiçbir şeyin yolunda gitmediği bir hafta. Psikoloğum sizi dinler, yargılamaz ve birlikte küçük bir adım bulur.</p>
-      <ul class="mkgiz"><li>${MK_IK.kilit}<span>Sohbet yalnız bu telefonda durur. Ofis müdürü dahil kimse göremez.</span></li><li>${MK_IK.kilit}<span>Yapay zekâ destekli bir sohbettir; gerçek bir psikolog değildir, tanı koymaz. Gerekirse uzman desteğine yönlendirir.</span></li></ul>
+      <p>Morali bozuk bir gün, telefonu elinize alamadığınız bir sabah ya da hiçbir şeyin yolunda gitmediği bir hafta. Psikoloğum sizi dinler, yargılamaz; işin içinizdeki tarafını, korkuyu ve motivasyonu birlikte konuşursunuz.</p>
+      <ul class="mkgiz"><li>${MK_IK.kilit}<span>Sohbet yalnız bu telefonda durur. Ofis müdürü dahil kimse göremez.</span></li><li>${MK_IK.dkoc}<span>Plan, görev ve işin tekniği için Danışman Koçu'na yönlendirir.</span></li><li>${MK_IK.kilit}<span>Yapay zekâ destekli bir sohbettir; gerçek bir psikolog değildir, tanı koymaz. Gerekirse uzman desteğine yönlendirir.</span></li></ul>
       ${yon ? '' : `<label class="mkveri"><input type="checkbox" id="mkVeri"${MK.veri ? ' checked' : ''}><span><b>Haftalık rakamlarıma bakabilir</b><small>Kapalıyken iş verinize bakılmaz.</small></span></label>`}
       ${MK.m.length ? '<button type="button" class="link mktemiz" data-mktemiz="1">Sohbeti temizle</button>' : ''}</div>
     </section>`;
@@ -120,6 +128,7 @@ document.addEventListener('click', e => {
   if (S.sekme !== 'moral') return;
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.mkbasla) { mkGonder(d.mkbasla); return; }
+  if (d.mkkoc) { mkKocAc(); return; }
   if (d.mktekrar) { MK.hata = ''; const son = MK.m[MK.m.length - 1]; if (son && son.rol === 'ben') { MK.m.pop(); mkGonder(son.metin); } else mkGonder(''); return; }
   if (d.mktemiz) { if (!confirm('Bu telefondaki sohbet silinsin mi?')) return; MK.m = []; MK.destek = false; MK.hata = ''; MK.oturum = mkYeniOturum(); mkSakla(); ciz(); }
 });
