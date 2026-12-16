@@ -59,7 +59,7 @@ async function dkGonder(metin) {
   DK.yuk = true; DK.hata = ''; dkSakla(); dkAkisYenile();
   try {
     const r = await dkApi({ islem: 'sohbet', mod: DK.mod, senaryo: DK.senaryo, ozet: DK.mod === 'prova' ? null : dkOzet(), mesajlar: L.map(x => ({ rol: x.rol, metin: x.metin })) });
-    if (r && r.ok) { L.push({ rol: 'koc', metin: r.metin, ts: Date.now() }); DK.kalan = r.kalan; }
+    if (r && r.ok) { L.push({ rol: 'koc', metin: r.metin, ts: Date.now(), psiko: !!r.psiko }); DK.kalan = r.kalan; }
     else DK.hata = (r && r.error) || 'Koç şu an cevap vermedi, rica etsem birazdan tekrar dener misiniz?';
   } catch (e) { DK.hata = navigator.onLine ? 'Bağlantı kurulamadı, birazdan tekrar deneyebilirsiniz.' : 'İnternet yok. Bağlantı gelince yeniden deneyebilirsiniz.'; }
   DK.yuk = false; dkSakla(); dkAkisYenile();
@@ -74,7 +74,7 @@ async function dkNotYukle() {
 const dkParagraf = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
 function dkBalon(x) {
   return x.rol === 'koc'
-    ? `<div class="mkb koc"><span class="mkav dkav">${DK_IK.koc}</span><div class="mkic">${dkParagraf(x.metin)}</div></div>`
+    ? `<div class="mkb koc"><span class="mkav dkav">${DK_IK.koc}</span><div class="mkic">${dkParagraf(x.metin)}${x.psiko ? `<button type="button" class="dkpsiac" data-ac="moral">${DK_IK.kalp}<span>Psikoloğum'u aç</span></button>` : ''}</div></div>`
     : `<div class="mkb ben"><div class="mkic">${dkParagraf(x.metin.replace(/^\[(DEĞERLENDİR|TEKRAR)\]$/, s => s === '[TEKRAR]' ? 'Baştan alalım' : 'Değerlendirir misiniz?'))}</div></div>`;
 }
 function dkKarsila() {
