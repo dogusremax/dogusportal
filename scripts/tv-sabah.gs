@@ -39,7 +39,10 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.nabiz) {
     var pr = PropertiesService.getScriptProperties();
     pr.setProperty('NABIZ', String(Date.now()));
-    if (e.parameter.sh) pr.setProperty('EKRAN', JSON.stringify(e.parameter));   // tam ekran tespiti için ölçüler
+    if (e.parameter.sh) {   // tam ekran tespiti için ölçüler
+      pr.setProperty('EKRAN', JSON.stringify(e.parameter));
+      pr.setProperty('EKRAN_T', String(Date.now()));
+    }
   }
   return ContentService.createTextOutput('ok');
 }
@@ -71,12 +74,38 @@ function pencerede_(P) {
   return s >= p[0] && s < p[1];
 }
 
+// Skorbord açık ama tam ekran değilse (sayfa yenilenince tarayıcı tam ekrandan çıkar) tam ekran tuşunu gönder.
+// Ölçüm: tam ekranda fs=1 ve sayfa yüksekliği ekran oranına eşit; değilse tarayıcı çubukları görünür.
+function tamEkranDegil_(m) {
+  if (!m || !m.sh) return false;
+  if (m.fs === '1') return false;
+  var tam = Number(m.iw) * Number(m.sh) / Number(m.sw);
+  return Number(m.ih) < tam - 20;
+}
+function tamEkranKoru_(pr, simdi) {
+  var m = null;
+  try { m = JSON.parse(pr.getProperty('EKRAN') || 'null'); } catch (e) {}
+  var olcT = Number(pr.getProperty('EKRAN_T') || 0), gonT = Number(pr.getProperty('TAMEKRAN') || 0);
+  if (!tamEkranDegil_(m)) return;
+  if (simdi - olcT > 2 * 60000) return;        // ölçü eski
+  if (olcT < gonT + 10000) return;             // son tuştan sonra yeni ölçü gelmedi (tuş çift basılmasın)
+  if (simdi - gonT < 2 * 60000) return;        // en fazla 2 dk'da bir
+  var tv = (api_({ islem: 'durum' }).tvler || []).filter(function (t) {
+    return SKORBORD.some(function (w) { return kucuk_(t.ad).indexOf(w) >= 0; }) && !SOMINE.some(function (w) { return kucuk_(t.ad).indexOf(w) >= 0; });
+  })[0];
+  if (!tv || !tv.acik) return;
+  pr.setProperty('TAMEKRAN', String(simdi));
+  api_({ islem: 'komut', tv: tv.id, ne: 'tamEkran' });
+  Logger.log(tv.ad + ': tam ekrandan çıkmış, tam ekran tuşu gönderildi');
+}
+
 // 65" başka bir şeye geçtiyse skorborda geri döndür
 function kilit_() {
   if (!pencerede_(MESAI)) return;
   var pr = PropertiesService.getScriptProperties();
   var nabiz = Number(pr.getProperty('NABIZ') || 0), son = Number(pr.getProperty('KURTARMA') || 0), simdi = Date.now();
-  if (simdi - nabiz < NABIZ_DK * 60000 || simdi - son < KURTARMA_DK * 60000) return;
+  if (simdi - nabiz < NABIZ_DK * 60000) { tamEkranKoru_(pr, simdi); return; }
+  if (simdi - son < KURTARMA_DK * 60000) return;
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
   try {
@@ -87,6 +116,7 @@ function kilit_() {
     pr.setProperty('KURTARMA', String(simdi));
     api_({ islem: 'komut', tv: tv.id, ne: 'skorbord' });
     Utilities.sleep(25000);
+    pr.setProperty('TAMEKRAN', String(Date.now()));
     api_({ islem: 'komut', tv: tv.id, ne: 'tamEkran' });
     Logger.log(tv.ad + ': skorbord geri açıldı (son nabız ' + Math.round((simdi - nabiz) / 60000) + ' dk önce)');
   } finally { lock.releaseLock(); }
@@ -123,6 +153,7 @@ function skorbord_(tv, log) {
   }
   if (!acildi) { Utilities.sleep(10000); api_({ islem: 'komut', tv: tv.id, ne: 'skorbord' }); }
   Utilities.sleep(25000);
+  PropertiesService.getScriptProperties().setProperty('TAMEKRAN', String(Date.now()));
   api_({ islem: 'komut', tv: tv.id, ne: 'tamEkran' });
 }
 
