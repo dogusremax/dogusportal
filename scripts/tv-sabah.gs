@@ -26,7 +26,8 @@ function kur() {
 }
 
 function sabah() { calis_(false); }
-function simdiDene() { calis_(true); }   // pencere dışında elle denemek için
+function simdiDene() { calis_(true); }   // pencere dışında elle denemek için (bugün yapılmış TV'yi atlar)
+function zorlaDene() { calis_(true, true); }   // her şeyi baştan yapar (deneme)
 
 function pin_() { return PropertiesService.getScriptProperties().getProperty('EKRAN_PIN') || ''; }
 
@@ -79,7 +80,7 @@ function skorbord_(tv) {
   api_({ islem: 'komut', tv: tv.id, ne: 'tamEkran' });
 }
 
-function calis_(zorla) {
+function calis_(zorla, hepsi) {
   if (!zorla && !pencerede_()) return;
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
@@ -89,11 +90,11 @@ function calis_(zorla) {
     var bul = function (k) { return tvler.filter(function (t) { return k.some(function (w) { return kucuk_(t.ad).indexOf(w) >= 0; }); }); };
     var somTv = bul(SOMINE), skorTv = bul(SKORBORD).filter(function (t) { return somTv.indexOf(t) < 0; });
     somTv.forEach(function (tv) {
-      if (bugunYapildi_(durum.log, tv, BASLIK)) return;
+      if (!hepsi && bugunYapildi_(durum.log, tv, BASLIK)) return;
       try { somine_(tv); Logger.log(tv.ad + ': şömine ✓'); } catch (e) { Logger.log(tv.ad + ': ' + e.message); }
     });
     skorTv.forEach(function (tv) {
-      if (bugunYapildi_(durum.log, tv, 'tam ekran')) return;
+      if (!hepsi && bugunYapildi_(durum.log, tv, 'tam ekran')) return;
       try { skorbord_(tv); Logger.log(tv.ad + ': skorbord tam ekran ✓'); } catch (e) { Logger.log(tv.ad + ': ' + e.message); }
     });
   } finally { lock.releaseLock(); }
