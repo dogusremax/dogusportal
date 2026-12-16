@@ -25,7 +25,8 @@ window.CEP_UYG = [
   ]},
   { grup: 'Koç ve destek', l: [
     ['dkoc', 'Danışman Koçu', 'Plan, yapılacaklar, süreç, prova', '#dkoc'],
-    ['moral', 'Psikoloğum', 'Zor bir günde konuşmak için, gizli', '#moral']
+    ['moral', 'Psikoloğum', 'Zor bir günde konuşmak için, gizli', '#moral'],
+    ['astro', 'Astroğum', 'Burç ve yıldızlar, eğlence amaçlı', '#astro']
   ]},
   { grup: 'Skor', l: [
     ['dtskor', 'Danışman Takip Skorbordu', 'Hafta, ay, çeyrek', '/danisman-skorbord.html'],
