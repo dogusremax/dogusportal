@@ -133,9 +133,25 @@ function vKaydet(k) {
   else if (t === 'fsbo') {
     const bu = new Set(S.kayitlar.filter(x => x.k === k && x.t === 'fsbo' && haftaKey(x.ts) === wk).map(x => x.ilan));
     const q = kq('fsbo');
-    g = `<section class="kart"><div class="sb"><h2>📞 FSBO listesi</h2><b class="num">${q.v}/${q.h}</b></div><p class="not">İlan aranır, sonucu işaretlenir. Aranan ilan bir daha listeye gelmez; "İstemiyor" herkesin listesinden düşer, "Randevu" Müşteri Takip'e mülk sahibi olarak geçer.</p>
-    ${fsboKaydetListe().length ? fsboKaydetListe().map(f => `<div class="ilan ${bu.has(f.id) ? 'soluk' : ''}"><div class="sb"><b>${esc(f.baslik)}</b><span class="pill ${f.tur === 'Kiralık' ? 'turuncu' : 'mavi'}">${esc(f.tur)}</span></div>${f.dusus ? `<span class="fdrozet">📉 Fiyat düştü: <s>${esc(TLF(f.eskiFiyat))}</s> → <b>${esc(TLF(f.fiyat))}</b></span>` : ''}<small>${esc(TLF(f.fiyat))} · ${esc(f.tarih || '')}${f.tel ? ' · ' + esc(f.tel) : ''}</small>${f.baskasi ? `<span class="fsbaska">👥 Ekipten biri aradı · ${esc(f.baskasi.s)} · ${esc(tarihYaz(f.baskasi.t))}</span>` : ''}${f.link ? `<a class="link" href="${esc(f.link)}" target="_blank" rel="noopener">İlanı aç</a>` : ''}
-    ${bu.has(f.id) ? '<div class="not">Bu hafta arandı ✓</div>' : `<div class="dortlu">${['Ulaşıldı', 'Ulaşılamadı', 'Randevu', 'İstemiyor'].map(s => `<button data-fsbo="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div>`}</div>`).join('') : '<p class="not">Bu hafta aranacak ilan yok; FSBO kotası tamam sayılır.</p>'}</section>`;
+    const L = fsboKaydetListe(), yuz = q.h ? Math.min(100, Math.round(q.v / q.h * 100)) : 100;
+    const telL = x => String(x || '').replace(/[^\d+]/g, '');
+    const SON = [['Ulaşıldı', ''], ['Ulaşılamadı', ''], ['Randevu', 'yesil'], ['İstemiyor', 'kirmizi']];
+    /* Umut 16.12 "diğerlerinin tasarımı gibi": Kaydet'in öteki formlarıyla aynı dil (kyust başlık, adım kartları, sağda kurallar) */
+    g = `<section class="kart form kyform fsform">
+    <div class="kyust"><span class="kyik">📞</span><div><h2>FSBO araması</h2><small>Sahibinden ilan sahibini arayın, sonucu tek dokunuşla işaretleyin.</small></div></div>
+    <div class="fsilerleme"><div class="sb"><span>Bu haftaki kota</span><b>${q.v}/${q.h}</b></div><i><em style="width:${yuz}%"></em></i></div>
+    ${L.length ? L.map(f => {
+      const ar = bu.has(f.id), meta = [f.site, f.oda, f.m2 && f.m2 + ' m²'].filter(Boolean).join(' · ');
+      return `<article class="fsilan ${ar ? 'soluk' : ''}">
+      <div class="fsbas"><b>${esc(f.baslik)}</b><span class="pill ${f.tur === 'Kiralık' ? 'turuncu' : 'mavi'}">${esc(f.tur)}</span></div>
+      ${meta ? `<small class="fsmeta">${esc(meta)}</small>` : ''}
+      <div class="fsfiyat"><b>${esc(TLF(f.fiyat))}</b>${f.tarih ? `<span>${esc(tarihYaz(f.tarih))} tarihinde eklendi</span>` : ''}</div>
+      ${f.dusus || f.baskasi ? `<div class="fsrozet">${f.dusus ? `<span class="kirmizi">Fiyat düştü · <s>${esc(TLF(f.eskiFiyat))}</s></span>` : ''}${f.baskasi ? `<span class="mavi">Ekipten biri aradı · ${esc(f.baskasi.s)} · ${esc(tarihYaz(f.baskasi.t))}</span>` : ''}</div>` : ''}
+      <div class="fseylem">${f.tel ? `<a class="fsara" href="tel:${esc(telL(f.tel))}">Ara · ${esc(f.tel)}</a>` : '<span class="fstelyok">Telefon henüz okunmadı</span>'}${f.link ? `<a class="fsac" href="${esc(f.link)}" target="_blank" rel="noopener">İlanı aç</a>` : ''}</div>
+      ${ar ? '<div class="fsarandi">✓ Bu hafta arandı, kotaya sayıldı</div>' : `<div class="fssonuc"><span>Arama sonucu</span><div>${SON.map(([s, c]) => `<button class="${c}" data-fsbo="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div></div>`}
+    </article>`; }).join('') : '<p class="not">Bu hafta aranacak ilan yok; FSBO kotası tamam sayılır.</p>'}
+    </section>
+    <aside class="kart kyyan"><h2>Nasıl işler</h2><ul class="kykural"><li><b>Bir kez sayılır</b><span>Aradığınız ilan bir daha listenize gelmez, kotaya iki kez sayılmaz.</span></li><li><b>İstemiyor</b><span>İlan herkesin listesinden düşer.</span></li><li><b>Randevu</b><span>Mülk sahibi Müşteri Takip'e sizin adınıza geçer, ilan sizin olur.</span></li><li><b>Ekipten biri aradı</b><span>Başka bir danışmanın aradığı ilan etiketle görünür.</span></li></ul></aside>`;
   } else if (t === 'gosterim') g = `<section class="kart kyyon"><span class="kyik">🔑</span><h2>İmzalı gösterim</h2><p class="not">Matbu Evraklar'daki yer gösterme belgesi müşteriye tabletten ya da telefondan imzalatılınca gösterim kendiliğinden yazılır (+5 puan).</p><button class="ana" data-ac="matbu">Yer gösterme belgesini aç</button></section>`;
   else if (t === 'musteri') g = `<section class="kart kyyon"><span class="kyik">👥</span><h2>Müşteri takip</h2><p class="not">Yeni müşteri ya da takip notu Müşteri Takip'ten girilir ve haftalık kotaya sayılır.</p><button class="ana" data-ac="musteri">Müşteri Takip'i aç</button></section>`;
   else g = `<section class="kart kyoto"><h2>⚡ Bunlar kendiliğinden yazılır</h2><p class="not">Elle kayıt gerekmez; belge imzalanınca ya da iş yapılınca puan ve kota kendiliğinden düşer.</p>${[
