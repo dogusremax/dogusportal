@@ -24,7 +24,7 @@ window.CEP_UYG = [
     ['kibrisburda', 'Kıbrıs Burda', 'kibrisburda.com', 'https://kibrisburda.com/', 'yeni']
   ]},
   { grup: 'Destek', l: [
-    ['moral', 'Moral Koçu', 'Zor bir günde konuşmak için, gizli', '#moral']
+    ['moral', 'Psikoloğum', 'Zor bir günde konuşmak için, gizli', '#moral']
   ]},
   { grup: 'Skor', l: [
     ['dtskor', 'Danışman Takip Skorbordu', 'Hafta, ay, çeyrek', '/danisman-skorbord.html'],

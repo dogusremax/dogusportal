@@ -93,7 +93,7 @@ function mkEgilimKart() {
 }
 function vMoral() {
   const geri = `<div class="kgeri"><button class="link" data-git="uyg">‹ Uygulamalar</button></div>`;
-  if (S.goz) return geri + `<header class="ust"><div><h1>Moral Koçu</h1></div></header><section class="kart"><p class="not">Moral Koçu sohbetleri kişiye özeldir; danışman gözüyle bakarken gösterilmez.</p></section>`;
+  if (S.goz) return geri + `<header class="ust"><div><h1>Psikoloğum</h1></div></header><section class="kart"><p class="not">Psikoloğum sohbetleri kişiye özeldir; danışman gözüyle bakarken gösterilmez.</p></section>`;
   if (!MK.m) mkOnbellek();
   const yon = mkAdmin();
   if (yon) mkEgilimYukle();
@@ -101,17 +101,17 @@ function vMoral() {
   const tanit = `<section class="kart bvip mktan">
       <span class="mktanik">${MK_IK.koc}</span>
       <div><h2>Zor bir günde konuşmak için</h2>
-      <p>Morali bozuk bir gün, ofise gelmek istemediğiniz bir sabah ya da hiçbir şeyin yolunda gitmediği bir hafta. Moral Koçu sizi dinler, yargılamaz ve birlikte küçük bir adım bulur.</p>
-      <ul class="mkgiz"><li>${MK_IK.kilit}<span>Sohbet yalnız bu telefonda durur. Ofis müdürü dahil kimse göremez.</span></li><li>${MK_IK.kilit}<span>Koç psikolog değildir; tanı koymaz. Gerekirse uzman desteğine yönlendirir.</span></li></ul>
-      ${yon ? '' : `<label class="mkveri"><input type="checkbox" id="mkVeri"${MK.veri ? ' checked' : ''}><span><b>Haftalık rakamlarıma bakabilir</b><small>Kapalıyken koç iş verinizi görmez.</small></span></label>`}
+      <p>Morali bozuk bir gün, ofise gelmek istemediğiniz bir sabah ya da hiçbir şeyin yolunda gitmediği bir hafta. Psikoloğum sizi dinler, yargılamaz ve birlikte küçük bir adım bulur.</p>
+      <ul class="mkgiz"><li>${MK_IK.kilit}<span>Sohbet yalnız bu telefonda durur. Ofis müdürü dahil kimse göremez.</span></li><li>${MK_IK.kilit}<span>Yapay zekâ destekli bir sohbettir; gerçek bir psikolog değildir, tanı koymaz. Gerekirse uzman desteğine yönlendirir.</span></li></ul>
+      ${yon ? '' : `<label class="mkveri"><input type="checkbox" id="mkVeri"${MK.veri ? ' checked' : ''}><span><b>Haftalık rakamlarıma bakabilir</b><small>Kapalıyken iş verinize bakılmaz.</small></span></label>`}
       ${MK.m.length ? '<button type="button" class="link mktemiz" data-mktemiz="1">Sohbeti temizle</button>' : ''}</div>
     </section>`;
   const sohbet = `<section class="kart mksoh">
-      <div class="mkust"><span class="mkav">${MK_IK.koc}</span><div><b>Moral Koçu</b><small>${yon ? 'Danışman gibi deneyebilirsiniz' : 'Gizli sohbet'}</small></div></div>
+      <div class="mkust"><span class="mkav">${MK_IK.koc}</span><div><b>Psikoloğum</b><small>${yon ? 'Danışman gibi deneyebilirsiniz' : 'Gizli sohbet'}</small></div></div>
       <div class="mkakis" id="mkAkis" aria-live="polite">${mkAkis()}</div>
       <form class="mkyaz" id="mkYaz" autocomplete="off"><textarea id="mkMetin" rows="1" placeholder="Mesajınız…" aria-label="Mesajınız" maxlength="2000"></textarea><button class="mkgit" id="mkGit" type="submit" aria-label="Gönder"${MK.yuk ? ' disabled' : ''}>${MK_IK.gonder}</button></form>
     </section>`;
-  return geri + `<header class="ust"><div><div class="alt">${yon ? 'İsimsiz eğilim · koçu deneme' : 'Yalnız siz görürsünüz'}</div><h1>Moral Koçu</h1></div></header>
+  return geri + `<header class="ust"><div><div class="alt">${yon ? 'İsimsiz eğilim · deneme' : 'Yalnız siz görürsünüz'}</div><h1>Psikoloğum</h1></div></header>
     <div class="mkduzen${MK.m.length ? ' dolu' : ''}"><div class="mksol">${yon ? mkEgilimKart() : ''}${tanit}</div><div class="mksag"><div id="mkDestek">${MK.destek ? mkDestekKart() : ''}</div>${sohbet}</div></div>`;
 }
 
