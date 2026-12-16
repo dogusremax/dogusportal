@@ -14,6 +14,9 @@ const api = async (action, veri) => {
   const r = await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token: O && O.token, ...veri }) });
   return r.json();
 };
+/* Umut 16.12: randevu ilanı kimseye ait kılmaz; yetki alınana kadar herkes görür, "Ofisten biri görüşüyor" işaretiyle */
+const fsBaska = b => !b ? '' : b.s === 'Randevu' ? `<span class="turuncu">Ofisten biri görüşüyor · randevu ${esc(tarihYaz(b.t))}</span>` : `<span class="mavi">Ekipten biri aradı · ${esc(b.s)} · ${esc(tarihYaz(b.t))}</span>`;
+const fsSimdi = () => { const d = new Date(Date.now() + 3 * 36e5); return d.toISOString().slice(0, 10) + ' ' + d.toISOString().slice(11, 16); };
 const TUR = { sunum1: 'sunum1', sunum2: 'sunum2', kibris_sunum: 'kibris', gosterim_imza: 'gosterim', gosterim_coop: 'gosterim', gosterim: 'gosterim', emlak_nobet: 'nobet', kapora: 'kapora', kapora_ortak: 'kapora_ortak', yetki: 'yetki', kapora_iste: 'kapora_iste', kira_masasi: 'kira_masasi', musteri_not: 'musteri', musteri_kayit: 'musteri', story: 'story', story_ortak: 'story', sosyal_medya: 'icerik', sosyal_medya_ortak: 'icerik', fzbo: 'fsbo', etki: 'etki', yorum: 'yorum' };
 let yukleniyor = false, hata = '';
 /* Son veri telefonda saklanır: Cep açılınca ekran anında gelir, güncel veri arkadan yüklenir. */
@@ -21,7 +24,7 @@ const VK = 'cep_veri_v1';
 function veriUygula(v) {
   KISI = v.danismanlar; IDS = Object.keys(KISI);
   S.kayitlar = v.kayitlar.filter(x => TUR[x.t] || x.t === 'kapanis').map(x => ({ ...x, o: x.t, t: TUR[x.t] || x.t }));   // o: tablodaki asıl tür
-  S.iade = v.iade || {}; S.fsboAranabilir = v.fsboAranabilir || {}; S.fsboListe = v.fsboListe || []; S.fsboDusen = v.fsboDusen || []; S.talepler = v.talepler || []; S.kibris = v.kibris || null; S.sunum = v.sunum || null;
+  S.iade = v.iade || {}; S.fsboAranabilir = v.fsboAranabilir || {}; S.fsboListe = v.fsboListe || []; S.fsboDusen = v.fsboDusen || []; S.fsboTakip = v.fsboTakip || []; S.talepler = v.talepler || []; S.kibris = v.kibris || null; S.sunum = v.sunum || null;
 }
 function veriSakla(v) { try { localStorage.setItem(VK, JSON.stringify({ id: O.id, t: Date.now(), v })); } catch (e) {} }
 function onbellekYukle() {
@@ -133,9 +136,40 @@ function vKaydet(k) {
   else if (t === 'fsbo') {
     const bu = new Set(S.kayitlar.filter(x => x.k === k && x.t === 'fsbo' && haftaKey(x.ts) === wk).map(x => x.ilan));
     const q = kq('fsbo');
-    g = `<section class="kart"><div class="sb"><h2>📞 FSBO listesi</h2><b class="num">${q.v}/${q.h}</b></div><p class="not">İlan aranır, sonucu işaretlenir. Aynı ilan haftada bir kez sayılır.</p>
-    ${fsboKaydetListe().length ? fsboKaydetListe().map(f => `<div class="ilan ${bu.has(f.id) ? 'soluk' : ''}"><div class="sb"><b>${esc(f.baslik)}</b><span class="pill ${f.tur === 'Kiralık' ? 'turuncu' : 'mavi'}">${esc(f.tur)}</span></div>${f.dusus ? `<span class="fdrozet">📉 Fiyat düştü: <s>${esc(TLF(f.eskiFiyat))}</s> → <b>${esc(TLF(f.fiyat))}</b></span>` : ''}<small>${esc(TLF(f.fiyat))} · ${esc(f.tarih || '')}${f.tel ? ' · ' + esc(f.tel) : ''}</small>${f.link ? `<a class="link" href="${esc(f.link)}" target="_blank" rel="noopener">İlanı aç</a>` : ''}
-    ${bu.has(f.id) ? '<div class="not">Bu hafta arandı ✓</div>' : `<div class="dortlu">${['Ulaşıldı', 'Ulaşılamadı', 'Randevu', 'İstemiyor'].map(s => `<button data-fsbo="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div>`}</div>`).join('') : '<p class="not">Bu hafta aranacak ilan yok; FSBO kotası tamam sayılır.</p>'}</section>`;
+    const tk = S.fsboTakip || [], tkId = new Set(tk.map(x => x.id));
+    const L = fsboKaydetListe().filter(f => !bu.has(f.id) && !tkId.has(f.id)), yuz = q.h ? Math.min(100, Math.round(q.v / q.h * 100)) : 100;
+    const telL = x => String(x || '').replace(/[^\d+]/g, '');
+    const SON = [['Ulaşıldı', ''], ['Ulaşılamadı', ''], ['Randevu', 'yesil'], ['İstemiyor', 'kirmizi']], FS_RENK = { 'Randevu': 'yesil', 'İstemiyor': 'kirmizi', 'Ulaşıldı': 'mavi', 'Ulaşılamadı': 'gri' };
+    /* Umut 16.12 "diğerlerinin tasarımı gibi": Kaydet'in öteki formlarıyla aynı dil (kyust başlık, adım kartları, sağda kurallar) */
+    g = `<section class="kart form kyform fsform">
+    <div class="kyust"><span class="kyik">📞</span><div><h2>FSBO araması</h2><small>Sahibinden ilan sahibini arayın, sonucu tek dokunuşla işaretleyin.</small></div></div>
+    <div class="fsilerleme"><div class="sb"><span>Bu haftaki kota</span><b>${q.v}/${q.h}</b></div><i><em style="width:${yuz}%"></em></i></div>
+    ${L.length ? L.map(f => {
+      const ar = false, meta = [f.site, f.oda, f.m2 && f.m2 + ' m²'].filter(Boolean).join(' · ');
+      return `<article class="fsilan ${ar ? 'soluk' : ''}">
+      <div class="fsbas"><b>${esc(f.baslik)}</b><span class="pill ${f.tur === 'Kiralık' ? 'turuncu' : 'mavi'}">${esc(f.tur)}</span></div>
+      ${meta ? `<small class="fsmeta">${esc(meta)}</small>` : ''}
+      <div class="fsfiyat"><b>${esc(TLF(f.fiyat))}</b>${f.tarih ? `<span>${esc(tarihYaz(f.tarih))} tarihinde eklendi</span>` : ''}</div>
+      ${f.dusus || f.baskasi ? `<div class="fsrozet">${f.dusus ? `<span class="kirmizi">Fiyat düştü · <s>${esc(TLF(f.eskiFiyat))}</s></span>` : ''}${fsBaska(f.baskasi)}</div>` : ''}
+      <div class="fseylem">${f.tel ? `<a class="fsara" href="tel:${esc(telL(f.tel))}">Ara · ${esc(f.tel)}</a>` : '<span class="fstelyok">Telefon henüz okunmadı</span>'}${f.link ? `<a class="fsac" href="${esc(f.link)}" target="_blank" rel="noopener">İlanı aç</a>` : ''}</div>
+      ${ar ? '<div class="fsarandi">✓ Bu hafta arandı, kotaya sayıldı</div>' : `<div class="fssonuc"><span>Arama sonucu</span><div class="fsbtn">${SON.map(([s, c]) => `<button class="${c}" data-fsbo="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div></div>`}
+    </article>`; }).join('') : '<p class="not">Bu hafta aranacak ilan yok; FSBO kotası tamam sayılır.</p>'}
+    </section>
+    <aside class="kart kyyan"><h2>Nasıl işler</h2><ul class="kykural"><li><b>İlk arama</b><span>FSBO kotasına bir kez sayılır; ilan bir daha güncel listenize gelmez.</span></li><li><b>İstemiyor</b><span>İlan "Aradığım ilanlar"da İstemiyor etiketiyle kalır, takibe devam edebilirsiniz; diğer danışmanlar da etiketiyle görür.</span></li><li><b>Randevu</b><span>Mülk sahibi Müşteri Takip'inize eklenir. Yetki alınana kadar ilan diğer danışmanlarda "Ofisten biri görüşüyor" işaretiyle görünmeye devam eder; yetki alınınca listeden düşer.</span></li><li><b>Ekipten biri aradı</b><span>Başka bir danışmanın aradığı ilan etiketle görünür.</span></li><li><b>Aradığım ilanlar</b><span>Aradığınız ilan güncel listeden çıkar, aşağıda takibe geçer. Her takip notu müşteri takip notu gibi sayılır (aynı ilana günde bir kez).</span></li></ul></aside>
+    <section class="kart fstakip"><div class="kyust"><span class="kyik">📋</span><div><h2>Aradığım ilanlar <em class="fssay">${tk.length}</em></h2><small>Aradığınız ilanlar burada kalır; mülk sahibi fikrini değiştirebilir, takibi bırakmayın.</small></div></div>
+    ${tk.length ? `<div class="fstkliste">${tk.map(f => {
+      const meta = [f.site, f.oda, f.m2 && f.m2 + ' m²'].filter(Boolean).join(' · '), sn = (f.son || {}).s || '', st = String((f.son || {}).t || '');
+      const kapali = /kalktı|Satıldı|Kiralandı/i.test(f.durum || '');
+      return `<article class="fsilan fstk">
+      <div class="fsbas"><b>${esc(f.baslik)}</b><span class="fsdurum ${FS_RENK[sn] || ''}">${esc(sn || 'Arandı')}</span></div>
+      ${meta ? `<small class="fsmeta">${esc(meta)}</small>` : ''}
+      <div class="fsfiyat"><b>${esc(TLF(f.fiyat))}</b>${st ? `<span>Son arama ${esc(tarihYaz(st.slice(0, 10)))}${st.length > 10 ? ' ' + esc(st.slice(11, 16)) : ''}</span>` : ''}</div>
+      ${(f.gecmis || []).length > 1 || kapali || f.baskasi ? `<div class="fsrozet">${kapali ? `<span class="kirmizi">${esc(f.durum)}</span>` : ''}${(f.gecmis || []).length > 1 ? `<span class="gri">Geçmiş: ${f.gecmis.map(g => esc(g.s) + ' ' + esc(tarihYaz(String(g.t).slice(0, 10)))).join(' → ')}</span>` : ''}${fsBaska(f.baskasi)}</div>` : ''}
+      <div class="fseylem">${f.tel ? `<a class="fsara" href="tel:${esc(telL(f.tel))}">Ara · ${esc(f.tel)}</a>` : ''}${f.link ? `<a class="fsac" href="${esc(f.link)}" target="_blank" rel="noopener">İlanı aç</a>` : ''}</div>
+      ${(f.son || {}).n ? `<p class="fsnot"><b>Son not:</b> ${esc(f.son.n)}</p>` : ''}
+      <div class="fssonuc"><span>Takip notu ekle <em>+1 müşteri takip</em></span><textarea class="fsnotgir" id="fsnot-${esc(f.id)}" rows="2" maxlength="200" placeholder="Ne konuştunuz? Örn: Ocak'ta tekrar arayalım dedi, fiyatta esnek"></textarea><div class="fsbtn">${SON.map(([s, c]) => `<button class="${c}${s === sn ? ' secili' : ''}" data-fstakip="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div><small class="fsuyari" id="fsuy-${esc(f.id)}" role="status"></small></div>
+    </article>`; }).join('')}</div>` : '<p class="not">Henüz aradığınız ilan yok. Listeden bir ilanı arayıp sonucunu işaretlediğinizde burada takibe geçer.</p>'}
+    </section>`;
   } else if (t === 'gosterim') g = `<section class="kart kyyon"><span class="kyik">🔑</span><h2>İmzalı gösterim</h2><p class="not">Matbu Evraklar'daki yer gösterme belgesi müşteriye tabletten ya da telefondan imzalatılınca gösterim kendiliğinden yazılır (+5 puan).</p><button class="ana" data-ac="matbu">Yer gösterme belgesini aç</button></section>`;
   else if (t === 'musteri') g = `<section class="kart kyyon"><span class="kyik">👥</span><h2>Müşteri takip</h2><p class="not">Yeni müşteri ya da takip notu Müşteri Takip'ten girilir ve haftalık kotaya sayılır.</p><button class="ana" data-ac="musteri">Müşteri Takip'i aç</button></section>`;
   else g = `<section class="kart kyoto"><h2>⚡ Bunlar kendiliğinden yazılır</h2><p class="not">Elle kayıt gerekmez; belge imzalanınca ya da iş yapılınca puan ve kota kendiliğinden düşer.</p>${[
@@ -406,11 +440,30 @@ document.addEventListener('click', async e => {
   else if (d.tur) S.tur = d.tur;
   else if (b.id === 'cikisBtn') { cikis(); return; }
   else if (b.id === 'yenile') { veriAl(); return; }
+  else if (d.fstakip) {
+    if (S.goz) { b.textContent = 'Önizleme: kayıt yapılmaz'; b.disabled = true; return; }
+    const ta = document.getElementById('fsnot-' + d.fstakip), uy = document.getElementById('fsuy-' + d.fstakip), not = (ta ? ta.value : '').replace(/\s+/g, ' ').trim();
+    if (not.length < 10) { if (uy) { uy.textContent = 'Önce kısa bir takip notu yazın (en az 10 harf).'; uy.className = 'fsuyari hata'; } if (ta) ta.focus(); return; }
+    b.disabled = true;
+    const tf = (S.fsboTakip || []).find(x => x.id === d.fstakip) || {};
+    const r = await kyDene('dt', 'cepFsboTakip', { ilan: d.fstakip, sonuc: d.sonuc, not }, 'FSBO takip: ' + (tf.baslik || d.fstakip)).catch(() => ({}));
+    if (r.success) {
+      const sim = r.t || fsSimdi(); tf.son = { s: d.sonuc, t: sim, n: not }; tf.gecmis = [...(tf.gecmis || []), { s: d.sonuc, t: sim, n: not }].slice(-6); S.fsboTakip = [tf, ...(S.fsboTakip || []).filter(x => x !== tf)];
+      if (r.puan !== false) S.kayitlar.push({ id: r.id || ('fst' + Date.now()), k: O.id, t: 'musteri', o: 'musteri_not', ts: new Date().toISOString() });   // Umut 16.12: takip notu müşteri takip sayılır
+      if (typeof kyToast === 'function') kyToast(r.puan === false ? 'Not kaydedildi. Bu ilana bugün zaten takip puanı aldınız.' : 'Takip notu kaydedildi · +1 müşteri takip');
+    }
+    else { b.disabled = false; if (uy) { uy.textContent = r.error || 'Kaydedilemedi, tekrar deneyin.'; uy.className = 'fsuyari hata'; } return; }
+  }
   else if (d.fsbo) {
     b.disabled = true;
     const fi = (S.fsboListe || []).find(x => x.id === d.fsbo) || {};
     const r = await kyDene('dt', 'cepFsbo', { ilan: d.fsbo, sonuc: d.sonuc }, 'FSBO arama: ' + (fi.baslik || d.fsbo)).catch(() => ({}));
-    if (r.success) S.kayitlar.push({ id: r.id, k: O.id, t: 'fsbo', ts: new Date().toISOString(), ilan: d.fsbo });
+    if (r.success) {
+      S.kayitlar.push({ id: r.id, k: O.id, t: 'fsbo', ts: new Date().toISOString(), ilan: d.fsbo });
+      const fx = fi.id ? fi : ((S.fsboDusen || []).find(x => x.id === d.fsbo) || { id: d.fsbo, baslik: d.fsbo });
+      const sim = fsSimdi();   // Umut 16.12: aranan ilan güncel listeden çıkar, "Aradığım ilanlar"a geçer
+      S.fsboTakip = [{ ...fx, son: { s: d.sonuc, t: sim }, gecmis: [{ s: d.sonuc, t: sim }] }, ...(S.fsboTakip || []).filter(x => x.id !== d.fsbo)];
+    }
     else { b.disabled = false; b.textContent = 'Tekrar dene'; return; }
   } else return;
   ciz(); if (d.git) window.scrollTo(0, 0);
