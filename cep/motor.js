@@ -6,8 +6,8 @@ const ESIK = 40;
 /* danışman fotoğrafı (yuvarlak). Fotoğrafı olmayanda (Umut, yeni gelen) baş harf gösterilir */
 const FOTOLU = new Set(['aysegul_alpay', 'aysun', 'evsen', 'gamze', 'gizem', 'irem', 'ismet', 'orhan', 'ozlem_varol', 'umut', 'makbule']);
 const FOTO = (k, ad, cls = '') => FOTOLU.has(k) ? `<img class="av ${cls}" src="/assets/ekip/cep/${k}.webp?v=2" alt="" width="288" height="288" loading="lazy" decoding="async">` : `<span class="av bh ${cls}" aria-hidden="true">${esc(String(ad || KISI[k] || k || '?').trim().charAt(0).toLocaleUpperCase('tr'))}</span>`;
-const PUAN = { sunum1: 10, sunum2: 10, kibris: 8, gosterim: 5, nobet: 5, kapora: 20, kapora_ortak: 10 };
-const AD = { sunum1: '1. sunum', sunum2: '2. sunum', kibris: 'Kıbrıs sunumu', gosterim: 'İmzalı gösterim', nobet: 'Emlak Konut nöbeti', kapora: 'Kapora (banka)', kapora_ortak: 'Ortak kapora', yetki: 'Yetki', kapanis: 'Kapanış', kapora_iste: 'Kapora İste linki', kira_masasi: 'Kira Masası dosyası', musteri: 'Müşteri takip', story: 'Story / post', icerik: 'Sosyal medya içerik', fsbo: 'FSBO araması', etki: 'Etki araması', yorum: 'Google yorumu' };
+const PUAN = { sunum1: 10, sunum2: 10, kibris: 8, gosterim: 5, nobet: 5, kapora: 20, kapora_ortak: 10, egitim: 4 };   // egitim: Cep › Eğitimlerim'de tamamlanan eğitim (Umut 17.12)
+const AD = { sunum1: '1. sunum', sunum2: '2. sunum', kibris: 'Kıbrıs sunumu', gosterim: 'İmzalı gösterim', nobet: 'Emlak Konut nöbeti', kapora: 'Kapora (banka)', kapora_ortak: 'Ortak kapora', yetki: 'Yetki', kapanis: 'Kapanış', kapora_iste: 'Kapora İste linki', kira_masasi: 'Kira Masası dosyası', musteri: 'Müşteri takip', story: 'Story / post', icerik: 'Sosyal medya içerik', fsbo: 'FSBO araması', etki: 'Etki araması', yorum: 'Google yorumu', egitim: 'Eğitim' };
 const KANITLI = new Set(['sunum1', 'sunum2', 'kibris', 'gosterim', 'yetki']);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* Fiyatlar her yerde 1.000.000 TL biçiminde (Umut 15.12): sayı olarak okunamayan metin olduğu gibi kalır. */

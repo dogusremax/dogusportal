@@ -24,6 +24,7 @@ window.CEP_UYG = [
     ['kibrisburda', 'Kıbrıs Burda', 'kibrisburda.com', 'https://kibrisburda.com/', 'yeni']
   ]},
   { grup: 'Koç ve destek', l: [
+    ['egitim', 'Eğitimlerim', 'Atanan eğitimler, izleme, puan', '#egitim'],
     ['dkoc', 'Danışman Koçu', 'Plan, yapılacaklar, süreç, prova', '#dkoc'],
     ['moral', 'Psikoloğum', 'Zor bir günde konuşmak için, gizli', '#moral'],
     ['astro', 'Astroloğum', 'Burç ve yıldızlar, eğlence amaçlı', '#astro']
@@ -41,6 +42,7 @@ window.CEP_UYG = [
     ['evrak', 'Evraklar', 'Şirket ve işe başlama evrakları', '/sirket-evraklari.html'],
     ['kariyer', 'Doğuş Kariyer', 'Eğitim ve gelişim', 'https://dogusremax.github.io/kariyer/'],
     ['ekran', 'Ekranlar', "Ofis TV'leri", '/ekranlar.html'],
+    ['egitimyon', 'Eğitimler', 'Eğitim ata, kim izledi', '/cep/'],
     ['sunumyon', 'Sunum kayıtları', '1. ve 2. sunum: kime, hangi mülk', '/cep/'],
     ['kibrisyon', 'Kıbrıs sunumları', 'Kime, hangi proje anlatıldı', '/cep/'],
     ['yoklamasonuc', 'Kıbrıs yoklama sonucu', 'Danışmana göre liste', '/kibris-yoklama-sonuc.html'],
