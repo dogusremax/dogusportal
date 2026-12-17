@@ -55,7 +55,7 @@ function vGiris() {
 }
 function noktaCiz() {
   const i = $('#gPin'), n = $('#gNokta'); if (!i || !n) return;
-  const v = i.value.length; n.innerHTML = Array.from({ length: Math.max(PIN_UZ() || 4, v) }, (_, j) => `<i class="${j < v ? 'd' : ''}"></i>`).join('');
+  const v = i.value.length; n.innerHTML = Array.from({ length: Math.max(4, v) }, (_, j) => `<i class="${j < v ? 'd' : ''}"></i>`).join('');
 }
 function tusBas(t) {
   const i = $('#gPin'); if (!i) return;
@@ -72,7 +72,7 @@ function pinOtoGir() {
   clearTimeout(pinZaman); const i = $('#gPin'), f = $('#girisForm'); if (!i || !f || f.classList.contains('bekle')) return;
   const n = i.value.length, uz = PIN_UZ();
   if (n === 6 || (uz && n === uz)) { f.requestSubmit(); return; }
-  if (n >= 4) pinZaman = setTimeout(() => { if ($('#gPin') && $('#gPin').value.length === n) f.requestSubmit(); }, uz && n < uz ? 2500 : 1200);   // PIN uzunluğu değiştiyse (1 Ocak) de girer
+  if (n >= 4) pinZaman = setTimeout(() => { if ($('#gPin') && $('#gPin').value.length === n) f.requestSubmit(); }, 1200);   // Umut 17.12: cihaz 6 haneyi hatırlasa da 4 haneli PIN 1,2 sn'de girer (eskiden 2,5 sn bekliyordu)
 }
 document.addEventListener('keydown', e => {
   if (O || !$('#gPin') || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -185,21 +185,55 @@ function vTalep(k) {
   const L = S.talepler.filter(t => t.k === k);
   return `<header class="ust"><div><div class="alt">Site talepleri</div><h1>Talepler</h1></div></header>${L.length ? L.map(t => `<section class="kart"><div class="sb"><b>${esc(t.ad)}</b><small>${esc(t.tarih || '')}</small></div><p class="not">${esc(t.tur || '')}</p><p class="alinti">${esc(t.mesaj || '')}</p><div class="not">Telefon: <b>${esc(t.tel || '')}</b></div><button class="ana" data-ac="musteri">Müşteri Takip'e not düş</button></section>`).join('') : '<section class="kart"><p class="not">Sana atanmış talep yok. Site talepleri o haftanın havuz hakkı sahiplerine sırayla düşer.</p></section>'}`;
 }
+/* Yönetim ana sayfası (Umut 17.12 "bir broker için nasıl gözükmesi gerekiyorsa öyle yap"): danışman gözü listesi kaldırıldı.
+   Sıra: haftanın ofis özeti → dikkat isteyenler → danışman tablosu → havuz hakları → müşteri takibi → duyuru. Yalnız 9 danışman sayılır (IDS). */
 function vYonetim() {
   const wk = BU(), s = sonuc(wk), gs = sonuc(ekle(wk, -7));
+  const top = (L, f) => L.reduce((t, o) => t + f(o), 0);
+  const kayit = o => o.r.filter(x => x.t !== 'etki' && x.t !== 'yorum').length;
+  const kalanGun = Math.max(0, 6 - ((yerel(simdi()).getUTCDay() + 6) % 7));
+  const met = [
+    ['Kotayı tutan', s.O.filter(o => o.ortakOk).length + '/' + IDS.length, gs.O.filter(o => o.ortakOk).length + '/' + IDS.length],
+    ['İşlem', sayi(top(s.O, o => o.kapanis)), sayi(top(gs.O, o => o.kapanis)), top(s.O, o => o.surec) ? top(s.O, o => o.surec) + ' süreçte' : ''],
+    ['Yetki', top(s.O, o => o.yetki), top(gs.O, o => o.yetki)],
+    ['Sunum', top(s.O, o => o.sunum), top(gs.O, o => o.sunum)],
+    ['Kayıt', top(s.O, kayit), top(gs.O, kayit)]
+  ];
+  const KID = ['musteri', 'story', 'icerik', 'fsbo', 'gun'];
+  const ofisKota = KID.map(id => { const L = s.O.map(o => o.kota.find(q => q.id === id)); return { ad: L[0] ? L[0].kisa : id, tut: L.filter(q => q && q.ok).length }; });
+  /* dikkat isteyenler: yalnız gerçekten bakılması gereken şeyler */
+  const uy = [];
+  const bos = s.O.filter(o => !kayit(o));
+  if (bos.length) uy.push(['kirmizi', 'Bu hafta hiç kaydı yok', bos.map(o => KISA(o.k)).join(', '), '']);
+  const uzak = s.O.filter(o => kayit(o) && o.kota.filter(q => !q.ok).length >= 4);
+  if (uzak.length) uy.push(['turuncu', 'Kotaya çok uzak', uzak.map(o => KISA(o.k)).join(', ') + (kalanGun ? ` · hafta bitimine ${kalanGun} gün` : ''), '']);
+  const bek = S.kayitlar.filter(x => IDS.includes(x.k) && x.durum === 'bekliyor');
+  if (bek.length) uy.push(['mavi', bek.length + ' kayıt belge kontrolü bekliyor', [...new Set(bek.map(x => KISA(x.k)))].join(', '), '']);
+  const tal = S.talepler.filter(t => !t.not);
+  if (tal.length) uy.push(['turuncu', tal.length + ' site talebine henüz not düşülmedi', [...new Set(tal.map(t => KISA(t.k)))].join(', '), '<button class="link" data-ac="talepmasa">Talep Masası</button>']);
+  if (typeof YT !== 'undefined' && YT.mt) { const g = YT.mt.reduce((t, x) => t + (x.geciken || 0), 0); if (g) uy.push(['turuncu', g + ' müşteri aramasının günü geçti', 'Müşteri takibi tablosunda danışman bazında', '']); }
+  const sira = [...s.O].sort((a, b) => b.kota.filter(q => q.ok).length - a.kota.filter(q => q.ok).length || b.uretim - a.uretim || kayit(b) - kayit(a));
   const hucre = q => `<td class="${q.ok ? 'ok' : q.v === 0 ? 'sifir' : ''}">${q.v}/${q.h}</td>`;
+  const hak = (x, kat) => x.hak[kat] ? `<b>${esc(KISA(x.hak[kat]))}</b>` : x.unvan[kat].length ? `<span>${esc(x.unvan[kat].map(KISA).join(' / '))}</span><small>kota eksik, hak yok</small>` : '<small>—</small>';
+  const eksik = s.O.filter(o => !o.ortakOk);
   return `<header class="ust"><div class="kim">${FOTO(O.id, O.name, "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası · canlı</div><h1>Yönetim</h1></div></div></header>
-  ${typeof kisayolKart === 'function' ? kisayolKart() : ''}
-  <section class="kart"><h2>👁 Danışman gözüyle gör</h2><p class="not">Bir danışman seç, Cep'te onun gördüğü ekranı aç. Önizlemedir, kayıt yapılmaz.</p><div class="gozliste">${IDS.map(k => `<button class="satir arac" data-goz="${k}">${FOTO(k)}<div class="f"><b>${esc(KISI[k] || k)}</b></div><span class="ok-ic" aria-hidden="true">›</span></button>`).join('')}</div></section>
-  <div class="kpi"><div><b class="num">${s.O.filter(o => o.ortakOk).length}/${IDS.length}</b><span>ortak kotayı tutan</span></div><div><b class="num">${s.O.reduce((t, o) => t + o.r.filter(x => x.t !== 'etki' && x.t !== 'yorum').length, 0)}</b><span>bu hafta kayıt</span></div></div>
-  ${typeof yonetimDuyuruKart === 'function' ? yonetimDuyuruKart() : ''}
+  <div class="ypsol">
+  <section class="kart ypozet"><div class="sb"><h2>Bu hafta ofis</h2><small>${kalanGun ? `Haftanın bitimine ${kalanGun} gün` : 'Haftanın son günü'}</small></div>
+    <div class="ypmet">${met.map(([ad, v, g, ek]) => `<div><span>${ad}</span><b class="num">${v}</b><small>${ek ? esc(ek) + ' · ' : ''}geçen hafta ${g}</small></div>`).join('')}</div>
+    <div class="ypkota"><span class="ypkb">Ortak kota, kategori bazında</span>${ofisKota.map(k => `<div><small>${esc(k.ad)}</small><i><em style="width:${Math.round(k.tut / Math.max(1, IDS.length) * 100)}%"></em></i><b>${k.tut}/${IDS.length}</b></div>`).join('')}</div>
+  </section>
+  <section class="kart ypdan"><div class="sb"><h2>Danışmanlar · bu hafta</h2><small>Kotası en dolu olan üstte</small></div><div class="scroll"><table class="t ypt"><thead><tr><th scope="col">Danışman</th><th scope="col">Kota</th><th scope="col">Müşteri</th><th scope="col">Story</th><th scope="col">İçerik</th><th scope="col">FSBO</th><th scope="col">Gün</th><th scope="col">Üretim</th><th scope="col">Yetki</th><th scope="col">İşlem</th></tr></thead><tbody>
+  ${sira.map(o => { const n = o.kota.filter(q => q.ok).length; return `<tr><th scope="row"><span class="ypad">${FOTO(o.k)}${esc(KISA(o.k))}</span></th><td class="ypk ${n === o.kota.length ? 'tam' : n === 0 ? 'yok' : ''}">${n}/${o.kota.length}</td>${o.kota.map(hucre).join('')}<td>${o.uretim}</td><td>${o.yetki}</td><td>${sayi(o.kapanis)}${o.surec ? ' +' + o.surec : ''}</td></tr>`; }).join('')}</tbody></table></div></section>
   ${typeof yonetimTakipKart === 'function' ? yonetimTakipKart() : ''}
   ${typeof yonetimFsboKendiKart === 'function' ? yonetimFsboKendiKart() : ''}
-  <section class="kart"><h2>Danışmanlar ve kotalar</h2><div class="scroll"><table class="t"><thead><tr><th scope="col">Danışman</th><th scope="col">Müşteri</th><th scope="col">Story</th><th scope="col">İçerik</th><th scope="col">FSBO</th><th scope="col">Gün</th><th scope="col">Üretim</th><th scope="col">Yetki</th><th scope="col">İşlem</th></tr></thead><tbody>
-  ${s.O.map(o => `<tr><th scope="row">${esc(KISA(o.k))}</th>${o.kota.map(hucre).join('')}<td>${o.uretim}</td><td>${o.yetki}</td><td>${sayi(o.kapanis)}${o.surec ? ' +' + o.surec : ''}</td></tr>`).join('')}</tbody></table></div></section>
-  <section class="kart koyu"><h2>Bu hafta kapansa</h2>${unvanListe(s)}</section>
-  <section class="kart"><h2>Geçen hafta (${haftaYaz(ekle(wk, -7))})</h2>${unvanListe(gs)}</section>
-  <section class="kart"><h2>Çarşamba mesajı önizlemesi</h2>${s.O.filter(o => !o.ortakOk).map(o => `<div class="satir"><div class="f"><b>${esc(KISA(o.k))}</b><small>Eksik: ${esc(eksikler(o).join(', '))}</small></div></div>`).join('') || '<p class="not">Herkes kotada.</p>'}</section>`;
+  </div>
+  <div class="ypsag">
+  <section class="kart ypuyari"><h2>Dikkat isteyenler</h2>${uy.length ? uy.map(([r, a, b, ek]) => `<div class="ypu ${r}"><i aria-hidden="true"></i><div class="f"><b>${esc(a)}</b><small>${esc(b)}</small></div>${ek}</div>`).join('') : '<p class="not">Bugün dikkat isteyen bir şey yok.</p>'}</section>
+  ${typeof kisayolKart === 'function' ? kisayolKart() : ''}
+  <section class="kart yphak"><h2>Havuz hakları</h2><p class="not">Kategori birincisi ortak kotayı da tutarsa hakkı alır.</p><table class="t"><thead><tr><th scope="col">Kategori</th><th scope="col">Bu hafta kapansa</th><th scope="col">Geçen hafta</th></tr></thead><tbody>${['Islem', 'Portfoy', 'Uretim'].map(kat => `<tr><th scope="row">${KATAD[kat]}</th><td>${hak(s, kat)}</td><td>${hak(gs, kat)}</td></tr>`).join('')}</tbody></table></section>
+  <section class="kart ypcar"><details><summary><b>Çarşamba hatırlatması</b><small>${eksik.length ? eksik.length + ' danışmana gidecek' : 'Herkes kotada'}</small></summary>${eksik.map(o => `<div class="satir"><div class="f"><b>${esc(KISA(o.k))}</b><small>Eksik: ${esc(eksikler(o).join(', '))}</small></div></div>`).join('')}</details></section>
+  ${typeof yonetimDuyuruKart === 'function' ? yonetimDuyuruKart() : ''}
+  </div>`;
 }
 const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin)).map(g => ({ ...g, l: g.l.filter(u => !['finans', 'kibrisyon', 'sunumyon'].includes(u[0]) || (O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) }));
 const IKON = {

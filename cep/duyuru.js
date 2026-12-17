@@ -23,7 +23,7 @@ function bugunDuyuruKart() {
 function yonetimDuyuruKart() {
   if (!CO() || !CO().isAdmin || S.goz) return '';
   dyYukle();
-  return `<section class="kart form dyyon"><h2>📣 Ofis duyurusu</h2>
+  return `<section class="kart form dyyon"><h2>Ofis duyurusu</h2>
     <textarea id="dyMetin" rows="3" maxlength="600" data-ses placeholder="Örn: Yarın 10:00'da ofis toplantısı var, herkes gelsin."></textarea>
     <div class="kcip">${[1, 3, 7, 14].map(g => `<button type="button" data-dygun="${g}" aria-pressed="${DY.gun === g}">${g === 1 ? '1 gün' : g + ' gün'}</button>`).join('')}<button type="button" data-dyonemli="1" aria-pressed="${DY.onemli}">❗ Önemli</button></div>
     <button class="ana" type="button" data-dyyaz="1">Duyuruyu yayınla</button><p id="dyMesaj" class="mesaj" role="status">${esc(DY.mesaj)}</p>
