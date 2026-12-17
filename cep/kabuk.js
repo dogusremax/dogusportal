@@ -55,7 +55,7 @@ function vGiris() {
 }
 function noktaCiz() {
   const i = $('#gPin'), n = $('#gNokta'); if (!i || !n) return;
-  const v = i.value.length; n.innerHTML = Array.from({ length: Math.max(PIN_UZ() || 4, v) }, (_, j) => `<i class="${j < v ? 'd' : ''}"></i>`).join('');
+  const v = i.value.length; n.innerHTML = Array.from({ length: Math.max(4, v) }, (_, j) => `<i class="${j < v ? 'd' : ''}"></i>`).join('');
 }
 function tusBas(t) {
   const i = $('#gPin'); if (!i) return;
@@ -72,7 +72,7 @@ function pinOtoGir() {
   clearTimeout(pinZaman); const i = $('#gPin'), f = $('#girisForm'); if (!i || !f || f.classList.contains('bekle')) return;
   const n = i.value.length, uz = PIN_UZ();
   if (n === 6 || (uz && n === uz)) { f.requestSubmit(); return; }
-  if (n >= 4) pinZaman = setTimeout(() => { if ($('#gPin') && $('#gPin').value.length === n) f.requestSubmit(); }, uz && n < uz ? 2500 : 1200);   // PIN uzunluğu değiştiyse (1 Ocak) de girer
+  if (n >= 4) pinZaman = setTimeout(() => { if ($('#gPin') && $('#gPin').value.length === n) f.requestSubmit(); }, 1200);   // Umut 17.12: cihaz 6 haneyi hatırlasa da 4 haneli PIN 1,2 sn'de girer (eskiden 2,5 sn bekliyordu)
 }
 document.addEventListener('keydown', e => {
   if (O || !$('#gPin') || e.metaKey || e.ctrlKey || e.altKey) return;
