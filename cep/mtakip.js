@@ -226,7 +226,7 @@ function mtDetay(k) {
     ${k.tel ? `<div class="mtdtel"><b>${esc(String(k.tel))}</b><div><a href="${telAra(k.tel)}">${MT_IK.tel}Ara</a><a class="wa" href="${telWa(k.tel)}" target="_blank" rel="noopener">${MT_IK.wa}WhatsApp</a></div></div>` : ''}
     <div class="mtdsic"><span>Sıcaklık${k.sicaklikOto ? ` <em>· otomatik olsa ${MT_SICAK[k.sicaklikOto] ? MT_SICAK[k.sicaklikOto][0] : ''}</em>` : ''}</span><div>${[['sicak', 'Sıcak'], ['ilik', 'Ilık'], ['soguk', 'Soğuk'], ['', 'Otomatik']].map(([s, a]) => `<button data-mtsicak="${s}" aria-pressed="${(k.sicaklikElle || '') === s}"${s ? ` style="--c:${MT_SICAK[s][1]}"` : ''}>${a}</button>`).join('')}</div></div>
   </section>
-  <section class="kart"><h2>Bilgiler</h2><dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${notlar ? `<p class="alinti">${esc(notlar).replace(/\n/g, '<br>')}</p>` : ''}
+  <section class="kart"><h2>Bilgiler</h2><dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${notlar ? `<p class="alinti">${esc(notlar).replace(/\n/g, '<br>')}</p>` : ''}${mtDnotKutu(k)}
     ${admin && !mtBenim() ? `<div class="mtdurum"><span>Durum</span><div>${['Yeni', 'Takipte', 'Tamamlandı'].map(s => `<button data-mtdurum="${s}" aria-pressed="${k.durum === s}">${s}</button>`).join('')}</div>${MT.sil === k.id ? `<div class="mtsilon">Kayıt kalıcı silinsin mi?<button data-mtsilvaz="1">Vazgeç</button><button class="k" data-mtsilet="1">Sil</button></div>` : '<button class="mtsil" data-mtsil="1">Kaydı sil</button>'}</div>` : ''}
   </section>
   <section class="kart mtys"><div class="sb"><h2>${MT_IK.wa}WhatsApp yazışması</h2><small>0216 315 15 15</small></div><div class="mtysakis" id="mtYs">${mtYsIc(k, ys)}</div>${ys && ys.ok && ys.wa && admin ? `<a class="link mtysgk" href="/gelen-kutusu.html?wa=${encodeURIComponent(ys.wa)}" target="_blank" rel="noopener">Gelen Kutusu'nda cevap yaz ↗</a>` : ''}</section>
@@ -244,6 +244,16 @@ function mtDetay(k) {
   </form>
   <section class="kart"><h2>Takip geçmişi <span class="mtadet">${T.length}</span></h2>${T.length ? `<ol class="mttl">${T.map(mtTakipLi).join('')}</ol>` : '<p class="not">Henüz takip notu yok.</p>'}</section>
   </div></div>`;
+}
+/* Danışman notu (Umut 17.12): danışmanın kendi yazdığı, sonradan düzenlenebilen müşteri notu. Mavi kayıt notu salt okunur kalır.
+   Yalnız müşterinin danışmanı ve broker yazar/düzenler; önceki metin sunucuda saklanır. */
+const mtDnotYetki = k => !!CO() && (CO().isAdmin || mtAnahtar(k.danisman) === mtAnahtar(CO().name));
+function mtDnotKutu(k) {
+  const dn = MT.dn && MT.dn.id === k.id ? MT.dn : null, v = String(k.danismanNotu || ''), yz = mtDnotYetki(k);
+  if (dn) return `<div class="mtdnot duz"><div class="mtdnb"><b>Danışman notu</b><small>en çok 2000 karakter</small></div><textarea id="mtDnGir" rows="5" maxlength="2000" placeholder="Örn: Okula yakın olsun, otopark şart. Eşiyle birlikte karar veriyor.">${esc(dn.v)}</textarea>
+    <div class="mtnotdb"><button type="button" class="link" data-mtdnvaz="1"${dn.kay ? ' disabled' : ''}>Vazgeç</button><button type="button" class="ana" data-mtdnkay="1"${dn.kay ? ' disabled' : ''}>${dn.kay ? 'Kaydediliyor…' : 'Kaydet'}</button></div></div>`;
+  if (v) return `<div class="mtdnot"><div class="mtdnb"><b>Danışman notu</b>${k.danismanNotuDuz ? '<small>düzenlendi</small>' : ''}</div><p>${esc(v).replace(/\n/g, '<br>')}</p>${yz ? `<button type="button" class="mtdndz" data-mtdn="1">${MT_IK.kalem}Düzenle</button>` : ''}</div>`;
+  return yz ? `<button type="button" class="mtdnekle" data-mtdn="1">${MT_IK.arti}Danışman notu yaz</button>` : '';
 }
 /* Takip notu düzenleme: yalnız notu yazan danışman ve broker; otomatik notlar ve kayıttaki müşteri notu düzenlenmez (Umut 17.12) */
 const mtAnahtar = a => { const p = String(a || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim().split(' '); return p.length > 1 ? p[0] + ' ' + p[p.length - 1] : p[0]; };
@@ -321,7 +331,7 @@ function mtYeniForm() {
     <label>Nasıl ulaşalım?</label>${cip('ilet', MT_ILET, F.ilet, 1)}
     <label>Sıcaklık <span class="ipucu">otomatik: son temasa göre hesaplanır</span></label>
     <div class="mttamseg dort">${[['', 'Otomatik'], ['sicak', 'Sıcak'], ['ilik', 'Ilık'], ['soguk', 'Soğuk']].map(([s, a]) => `<button type="button" data-mtfsicak="${s}" aria-pressed="${F.sicak === s}">${a}</button>`).join('')}</div>
-    <label>Notlar<textarea id="mfNot" rows="3" placeholder="Örn: Okula yakın olsun, otopark şart"></textarea></label>
+    <label>Danışman notu <span class="ipucu">sonradan düzenlenebilir</span><textarea id="mfNot" rows="3" maxlength="2000" placeholder="Örn: Okula yakın olsun, otopark şart"></textarea></label>
     <p id="mfHata" class="mesaj" role="status"></p>
     <button class="ana" type="submit">Müşteriyi kaydet</button>
   </section></form>`;
@@ -489,6 +499,17 @@ document.addEventListener('click', e => {
     k.sicaklikElle = d.mtsicak; k.sicaklik = d.mtsicak || k.sicaklikOto; ciz();
     mtApi('sicaklik', { id: k.id, deger: d.mtsicak }).then(r => { if (!r || !r.ok) { [k.sicaklikElle, k.sicaklik] = eski; ciz(); kyToast('Sıcaklık kaydedilemedi.'); } else kyToast('Sıcaklık: ' + (d.mtsicak ? MT_SICAK[d.mtsicak][0] : 'Otomatik')); }).catch(() => { [k.sicaklikElle, k.sicaklik] = eski; ciz(); kyToast('Bağlantı yok, sıcaklık kaydedilmedi.'); });
   }
+  else if (d.mtdn && MT.acik) { const k = mtBul(MT.acik); if (!k) return; MT.dn = { id: k.id, v: String(k.danismanNotu || '') }; ciz(); setTimeout(() => { const g = $('#mtDnGir'); if (g) { g.focus({ preventScroll: true }); g.setSelectionRange(g.value.length, g.value.length); } }, 30); }
+  else if (d.mtdnvaz) { MT.dn = null; ciz(); }
+  else if (d.mtdnkay && MT.dn) {
+    const k = mtBul(MT.dn.id); if (!k) return; const g = $('#mtDnGir'), v = (g ? g.value : MT.dn.v).trim();
+    if (v === String(k.danismanNotu || '').trim()) { MT.dn = null; ciz(); return; }
+    MT.dn.v = v; MT.dn.kay = true; ciz();
+    mtApi('dnot', { id: k.id, metin: v }).then(r => {
+      if (r && r.ok) { k.danismanNotu = r.metin != null ? r.metin : v; k.danismanNotuDuz = !!r.duzenlendi; MT.dn = null; ciz(); kyToast('Danışman notu kaydedildi.'); }
+      else { if (MT.dn) MT.dn.kay = false; ciz(); kyToast((r && r.hata) || 'Not kaydedilemedi, tekrar denenmesini rica ederim.'); }
+    }).catch(() => { if (MT.dn) MT.dn.kay = false; ciz(); kyToast('Bağlantı hatası, not kaydedilemedi.'); });
+  }
   else if (d.mttd && MT.acik) { const k = mtBul(MT.acik), t = k && (k.takipler || []).find(x => x.id === d.mttd); if (!t) return; MT.td = { tid: t.id, mid: k.id, v: String(t.detay || '') }; ciz(); setTimeout(() => { const g = $('#mtTdGir'); if (g) { g.focus({ preventScroll: true }); g.setSelectionRange(g.value.length, g.value.length); } }, 30); }
   else if (d.mttdvaz) { MT.td = null; ciz(); }
   else if (d.mttdkay && MT.td) {
@@ -528,6 +549,7 @@ document.addEventListener('input', e => {
   if (i.id === 'mtAra') { MT.ara = i.value; const l = $('#mtListeKap'); if (l) l.innerHTML = mtListeIc(); }
   else if (i.id === 'mtBrAra') { MT.br.ara = i.value; MT.br.hepsi = false; const l = $('#mtListeKap'); if (l) l.innerHTML = mtBrListeIc(); }
   else if (i.id === 'mtTdGir') { if (MT.td) MT.td.v = i.value; }
+  else if (i.id === 'mtDnGir') { if (MT.dn) MT.dn.v = i.value; }
   else if (i.id === 'mfTel') mtTelBicim(i);
   else if (i.id === 'mfAd' || i.id === 'mfBolge' || i.id === 'esBolge') mtBuyuk(i);
   else if (i.id === 'mtHatirlat') { const g = $('#mtHat'); if (g) g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.mthat === i.value ? 'true' : 'false')); }
@@ -576,10 +598,10 @@ document.addEventListener('submit', async e => {
     else if (F.tip) { bMin = say('mfBMin'); bMax = say('mfBMax'); if (!bMin && !bMax) eksik.push('bütçe'); m2Min = say('mfM2Min'); m2Max = say('mfM2Max'); if (!m2Min && !m2Max) eksik.push('m²'); }
     if (!F.oda.length) eksik.push('oda sayısı'); if (!F.ilet.length) eksik.push('iletişim tercihi');
     if (eksik.length || hata.length) { msj.innerHTML = (eksik.length ? 'Eksik: ' + esc(eksik.join(', ')) : '') + (eksik.length && hata.length ? '<br>' : '') + hata.map(esc).join('<br>'); msj.className = 'mesaj hata'; return; }
-    let notlar = g('mfNot'); if (ms) notlar = '[' + F.mulk + (F.fiyat === 'Yok' ? ' • Fiyat beklentisi: Yok' : '') + '] ' + notlar;
+    const danismanNotu = g('mfNot').slice(0, 2000), notlar = ms ? '[' + F.mulk + (F.fiyat === 'Yok' ? ' • Fiyat beklentisi: Yok' : '') + ']' : '';
     btn.disabled = true; btn.textContent = 'Kaydediliyor…'; msj.textContent = '';
     try {
-      const r = await kyDene('mt', 'yeni', { tip: F.tip, ad: g('mfAd'), tel: g('mfTel'), email: g('mfEmail'), emlak: F.emlak, bolge: g('mfBolge'), butceMin: bMin, butceMax: bMax, m2Min, m2Max, odalar: F.oda, iletisim: F.ilet, notlar, sicaklik: F.sicak }, 'Yeni müşteri: ' + g('mfAd'));
+      const r = await kyDene('mt', 'yeni', { tip: F.tip, ad: g('mfAd'), tel: g('mfTel'), email: g('mfEmail'), emlak: F.emlak, bolge: g('mfBolge'), butceMin: bMin, butceMax: bMax, m2Min, m2Max, odalar: F.oda, iletisim: F.ilet, notlar, danismanNotu, sicaklik: F.sicak }, 'Yeni müşteri: ' + g('mfAd'));
       if (!r || !r.ok) { msj.textContent = (r && r.hata) || 'Kayıt eklenemedi.'; msj.className = 'mesaj hata'; btn.disabled = false; btn.textContent = 'Müşteriyi kaydet'; return; }
       MT.form = null; MT.seg = mtAdmin() ? 'benim' : 'liste';
       if (!mtAdmin() && r.id) S.kayitlar.push({ id: r.id, k: CO().id, t: 'musteri', ts: simdi() });
