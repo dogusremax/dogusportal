@@ -81,7 +81,7 @@ summary{font-weight:700;cursor:pointer}
 #santaGo.on{opacity:1;pointer-events:auto;transform:translateX(-50%) scale(1);animation:santaNab 1.1s .5s infinite}
 @keyframes santaNab{0%,100%{box-shadow:0 8px 0 #5c0711,0 16px 30px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.85)}50%{box-shadow:0 8px 0 #5c0711,0 16px 30px rgba(0,0,0,.55),0 0 0 14px rgba(255,255,255,0)}}
 </style></head><body>
-<div id="santa"><video id="santaV" src="santa.mp4" poster="santa.jpg" autoplay muted playsinline webkit-playsinline preload="auto"></video><button id="santaSes" type="button">🔇 Sesi açmak için dokunun</button><button id="santaGec" type="button">Geç ›</button><div id="santaAlt" aria-live="polite"></div><button id="santaGo" type="button">HEMEN TIKLA 🎁</button></div>
+<div id="santa"><video id="santaV" src="santa.mp4" poster="santa.jpg" playsinline webkit-playsinline preload="auto"></video><button id="santaSes" type="button">🔊 Sesi kapat</button><button id="santaGec" type="button">Geç ›</button><div id="santaAlt" aria-live="polite"></div><button id="santaGo" type="button">HEMEN TIKLA 🎁</button></div>
 
 <button id="snd" aria-label="Sesi aç/kapat" style="position:fixed;top:10px;right:10px;z-index:40;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px">🔊</button>
 <h1>Meslek <span>Çarkıfelek</span></h1>
@@ -1825,9 +1825,10 @@ const goster=()=>go.classList.add('on');
 v.addEventListener('timeupdate',()=>{const t=v.currentTime;if(t>=TIKLA)goster();const i=ALT.findIndex(a=>t>=a[0]&&t<a[1]);if(i!==altNo){altNo=i;if(i>=0)alt.innerHTML=ALT[i][2];alt.classList.toggle('on',i>=0)}});v.addEventListener('ended',goster);
 setTimeout(goster,(TIKLA+3)*1000); // video yüklenemezse de buton çıksın
 v.addEventListener('error',goster);
-const p=v.play();if(p&&p.catch)p.catch(()=>{ses.textContent='▶︎ Oynatmak için dokunun'});
-function sesAc(){v.muted=false;if(!go.classList.contains('on'))v.currentTime=0;v.play().catch(()=>{});ses.style.display='none'}
-ses.onclick=sesAc;v.onclick=()=>{if(v.muted)sesAc()};
+function etiket(){ses.textContent=v.muted?'🔇 Sesi açmak için dokunun':'🔊 Sesi kapat'}
+v.muted=false;const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;etiket();v.play().catch(()=>{ses.textContent='▶︎ Oynatmak için dokunun'})}); // tarayıcı sesli başlatmaya izin vermezse sessiz başlar
+function sesAc(){v.muted=false;if(!go.classList.contains('on'))v.currentTime=0;v.play().catch(()=>{});etiket()}
+ses.onclick=()=>{if(v.muted||v.paused)sesAc();else{v.muted=true;etiket()}};v.onclick=()=>{if(v.muted||v.paused)sesAc()};
 function bitir(){v.pause();w.classList.add('off');setTimeout(()=>w.style.display='none',400);try{document.getElementById('fog').click()}catch(e){}}
 go.onclick=bitir;document.getElementById('santaGec').onclick=bitir;})();
 </script></body></html>
