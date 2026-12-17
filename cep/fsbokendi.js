@@ -2,8 +2,9 @@
    bizim vermediğimiz fsbo ları da kendileri ilan numarası linki bilgileri notları her ne varsa kayıt edebilmeliler").
    Kaydet › FSBO › "Kendi ilanımı ekle": ilan no ya da link zorunlu; başlık/bölge, tür, fiyat, oda, m², mal sahibi (isteğe bağlı),
    ilk arama sonucu ve not (isteğe bağlı). Sunucu: Danışman Takip CepFsboKendi.js (action cepFsboKendi), "CepFsboKendi" sayfası.
-   Eklenen ilan "Aradığım ilanlar"da "Kendi ilanım" etiketiyle takipte durur. Ofisin FSBO kotasına ve puana sayılmaz (kota yalnız
-   ofisin aranabilir listesinden). Danışman yalnız kendi eklediklerini görür; Umut ve Makbule Yönetim'de hepsini görür. */
+   Eklenen ilan "Aradığım ilanlar"da "Kendi ilanım" etiketiyle takipte durur. Umut 17.12 "kendi fsbo ekleyince fsbo yapmış kabul
+   edilecek": ilk arama sonucu FSBO kotasına bir kez sayılır (mal sahibi telefonu yazılıysa, haftada en çok 5 kendi ilan); takip notu
+   +1 müşteri takip. Danışman yalnız kendi eklediklerini görür; Umut ve Makbule Yönetim'de hepsini görür. */
 const FSK = { acik: false, gonder: false, tur: 'Satılık', sonuc: '' };
 const FSK_SONUC = [['', 'Henüz aramadım'], ['Ulaşıldı', 'Ulaşıldı'], ['Ulaşılamadı', 'Ulaşılamadı'], ['Randevu', 'Randevu'], ['İstemiyor', 'İstemiyor']];
 const fskNo = (no, link) => { const d = String(no || '').replace(/\D/g, ''); if (d.length >= 5) return d; const m = /(\d{6,12})(?:\/detay|\/?$)/.exec(String(link || '').split(/[?#]/)[0]) || /-(\d{6,12})\b/.exec(String(link || '')); return m ? m[1] : ''; };
@@ -25,8 +26,8 @@ function fskForm() {
       <div class="fskuc"><label><span>Fiyat (TL)</span><input id="fskFiyat" inputmode="numeric" autocomplete="off" placeholder="8.500.000"></label><label><span>Oda</span><input id="fskOda" maxlength="10" autocomplete="off" placeholder="3+1"></label><label><span>m²</span><input id="fskM2" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="120"></label></div>`)}
     ${ist(3, 'Mal sahibi', `<div class="fskiki"><label><span>Adı</span><input id="fskSahip" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Ahmet Bey"></label><label><span>Telefon</span><input id="fskTel" type="tel" inputmode="tel" autocomplete="off" placeholder="05xx xxx xx xx"></label></div>`)}
     ${ist(4, 'Arama ve not', `${cip('sonuc', FSK_SONUC, FSK.sonuc)}<textarea id="fskNot" rows="3" maxlength="500" placeholder="İlan ve mal sahibi hakkında ne varsa: örn. yurt dışında yaşıyor, Ocak'ta tekrar arayalım"></textarea>`)}
-    <button class="ana kykaydet" type="submit"><span>Kaydet ve takibe al</span><em>Aradığım ilanlar</em></button>
-    <p class="not fskbilgi">Kendi eklediğiniz ilan FSBO kotasına ve puana sayılmaz; kota ofisin listesinden sayılır. Randevu işaretlerseniz mal sahibi Müşteri Takip'inize eklenir.</p>
+    <button class="ana kykaydet" type="submit"><span>Kaydet ve takibe al</span><em>FSBO +1</em></button>
+    <p class="not fskbilgi">Arama sonucunu işaretlediğinizde ilan FSBO kotanıza bir kez sayılır; bunun için mal sahibinin telefonu gerekli, haftada en çok 5 kendi ilan sayılır. Randevu işaretlerseniz mal sahibi Müşteri Takip'inize eklenir.</p>
     <p id="fskMesaj" class="mesaj" role="status"></p></form>`;
 }
 /* "Aradığım ilanlar" kartı (kabuk.js'teki ofis ilanı kartıyla aynı dil, düğmeler data-fskendi) */
@@ -40,7 +41,7 @@ function fskKart(f, SON, FS_RENK, telL) {
     <div class="fsrozet"><span class="mor">Kendi ilanım</span>${f.tur ? `<span class="${f.tur === 'Kiralık' ? 'turuncu' : 'mavi'}">${esc(f.tur)}</span>` : ''}${gec.length > 1 ? `<span class="gri">Geçmiş: ${gec.map(g => esc(g.s) + ' ' + esc(tarihYaz(String(g.t).slice(0, 10)))).join(' → ')}</span>` : ''}</div>
     <div class="fseylem">${f.tel ? `<a class="fsara" href="tel:${esc(telL(f.tel))}">Ara · ${esc(f.sahip ? f.sahip + ' · ' : '')}${esc(f.tel)}</a>` : '<span class="fstelyok">Telefon yazılmadı</span>'}${f.link ? `<a class="fsac" href="${esc(f.link)}" target="_blank" rel="noopener">İlanı aç</a>` : ''}</div>
     ${(f.son || {}).n ? `<p class="fsnot"><b>Son not:</b> ${esc(f.son.n)}</p>` : f.ilkNot ? `<p class="fsnot"><b>Not:</b> ${esc(f.ilkNot)}</p>` : ''}
-    <div class="fssonuc"><span>Takip notu ekle</span><textarea class="fsnotgir" id="fsknot-${esc(f.id)}" rows="2" maxlength="200" placeholder="Ne konuştunuz? Örn: fiyatta esnek, eşiyle görüşüp dönecek"></textarea><div class="fsbtn">${SON.map(([s, c]) => `<button class="${c}${s === sn ? ' secili' : ''}" data-fskendi="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div><small class="fsuyari" id="fskuy-${esc(f.id)}" role="status"></small><button type="button" class="fskkaldir" data-fskkaldir="${esc(f.id)}">Listemden kaldır</button></div>
+    <div class="fssonuc"><span>Takip notu ekle <em>+1 müşteri takip</em></span><textarea class="fsnotgir" id="fsknot-${esc(f.id)}" rows="2" maxlength="200" placeholder="Ne konuştunuz? Örn: fiyatta esnek, eşiyle görüşüp dönecek"></textarea><div class="fsbtn">${SON.map(([s, c]) => `<button class="${c}${s === sn ? ' secili' : ''}" data-fskendi="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div><small class="fsuyari" id="fskuy-${esc(f.id)}" role="status"></small><button type="button" class="fskkaldir" data-fskkaldir="${esc(f.id)}">Listemden kaldır</button></div>
   </article>`;
 }
 /* Yönetim (Umut, Makbule): danışmanların kendi eklediği tüm FSBO ilanları */
@@ -49,7 +50,7 @@ function yonetimFsboKendiKart() {
   const L = S.fsboKendi || [];
   const R = { 'Randevu': 'yesil', 'İstemiyor': 'kirmizi', 'Ulaşıldı': 'mavi', 'Ulaşılamadı': 'gri' };
   const say = {}; L.forEach(x => { say[x.k] = (say[x.k] || 0) + 1; });
-  return `<section class="kart fskyon"><h2>Danışmanların kendi FSBO ilanları <em class="fssay">${L.length}</em></h2><p class="not">Ofis listesi dışında danışmanın kendi bulup eklediği ilanlar. Kotaya ve puana sayılmaz; yalnız takip.</p>
+  return `<section class="kart fskyon"><h2>Danışmanların kendi FSBO ilanları <em class="fssay">${L.length}</em></h2><p class="not">Ofis listesi dışında danışmanın kendi bulup eklediği ilanlar. İlk arama FSBO kotasına sayılır (telefonlu, haftada en çok 5).</p>
   ${L.length ? `<div class="fskozet">${Object.keys(say).map(k => `<span>${esc(typeof KISA === "function" ? KISA(k) : (KISI[k] || k))} <b>${say[k]}</b></span>`).join('')}</div>
   <div class="scroll"><table class="t"><thead><tr><th scope="col">Danışman</th><th scope="col">İlan</th><th scope="col">Fiyat</th><th scope="col">Son durum</th><th scope="col">Tarih</th></tr></thead><tbody>
   ${L.slice(0, 60).map(x => `<tr><th scope="row">${esc(x.dad || KISI[x.k] || x.k)}</th><td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.baslik || x.no || 'İlan')}</a>` : esc(x.baslik || x.no)}<small class="fskno">${esc([x.site, x.no && 'No ' + x.no].filter(Boolean).join(' · '))}</small></td><td>${x.fiyat ? esc(TLF(x.fiyat)) : ''}</td><td><span class="fsdurum ${R[(x.son || {}).s] || ''}">${esc((x.son || {}).s || 'Aranmadı')}</span></td><td>${esc(tarihYaz(String((x.son || {}).t || x.eklendi || '').slice(0, 10)))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="not">Henüz kendi ilanını ekleyen danışman yok.</p>'}</section>`;
@@ -91,7 +92,8 @@ document.addEventListener('click', async e => {
       const sim = r.t || fsSimdi(), g = not ? { s: d.sonuc, t: sim, n: not } : { s: d.sonuc, t: sim };
       f.son = g; f.gecmis = [...(f.gecmis || []), g].slice(-6); S.fsboKendi = [f, ...(S.fsboKendi || []).filter(x => x !== f)];
       if (r.puan) S.kayitlar.push({ id: r.id || ('fsk' + Date.now()), k: CO().id, t: 'musteri', o: 'musteri_not', ts: new Date().toISOString() });
-      ciz(); if (typeof kyToast === 'function') kyToast(d.sonuc === 'Randevu' && r.mt ? 'Kaydedildi. Mal sahibi Müşteri Takip\'inize eklendi.' : 'Takip kaydedildi.');
+      if (r.kota && r.kota.id) S.kayitlar.push({ id: r.kota.id, k: CO().id, t: 'fsbo', o: 'fzbo', ts: r.kota.ts, ilan: d.fskendi });
+      ciz(); if (typeof kyToast === 'function') kyToast(fskKotaMesaj(r.kota, r.puan, d.sonuc === 'Randevu' && r.mt));
     } else { b.disabled = false; if (uy) { uy.textContent = (r && r.error) || 'Kaydedilemedi, tekrar deneyin.'; uy.className = 'fsuyari hata'; } }
   }
 });
@@ -114,9 +116,17 @@ document.addEventListener('submit', async e => {
   try {
     const r = await pfApi('cepFsboKendi', { islem: 'ekle', ...x });
     if (!r || !r.success) { yaz((r && r.error) || 'Kaydedilemedi.'); return; }
-    S.fsboKendi = [r.ilan, ...(S.fsboKendi || [])]; FSK.acik = false; FSK.sonuc = ''; FSK.tur = 'Satılık'; ciz();
-    if (typeof kyToast === 'function') kyToast(r.mt ? 'İlan takibe alındı. Mal sahibi Müşteri Takip\'inize eklendi.' : 'İlan "Aradığım ilanlar"a eklendi.');
+    S.fsboKendi = [r.ilan, ...(S.fsboKendi || [])]; FSK.acik = false; FSK.sonuc = ''; FSK.tur = 'Satılık';
+    if (r.kota && r.kota.id) S.kayitlar.push({ id: r.kota.id, k: CO().id, t: 'fsbo', o: 'fzbo', ts: r.kota.ts, ilan: r.ilan.id });
+    ciz(); if (typeof kyToast === 'function') kyToast(fskKotaMesaj(r.kota, false, !!r.mt, 1));
     setTimeout(() => { const k = document.querySelector('.fskendi'); if (k) k.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
   } catch (z) { yaz('Bağlantı hatası, tekrar deneyin.'); }
   finally { FSK.gonder = false; }
 });
+function fskKotaMesaj(k, puan, mt, yeni) {
+  const m = [yeni ? 'İlan "Aradığım ilanlar"a eklendi.' : 'Takip kaydedildi.'];
+  if (k && k.id) m.push('FSBO +1.'); else if (k && k.yok === 'telefon') m.push('Mal sahibinin telefonu olmadığı için FSBO kotasına sayılmadı.'); else if (k && k.yok === 'sinir') m.push('Bu hafta ' + k.sinir + ' kendi ilan sayıldı; kotaya eklenmedi.');
+  if (puan) m.push('+1 müşteri takip.');
+  if (mt) m.push('Mal sahibi Müşteri Takip\'inize eklendi.');
+  return m.join(' ');
+}
