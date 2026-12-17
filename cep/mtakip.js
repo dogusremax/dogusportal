@@ -226,7 +226,7 @@ function mtDetay(k) {
     ${k.tel ? `<div class="mtdtel"><b>${esc(String(k.tel))}</b><div><a href="${telAra(k.tel)}">${MT_IK.tel}Ara</a><a class="wa" href="${telWa(k.tel)}" target="_blank" rel="noopener">${MT_IK.wa}WhatsApp</a></div></div>` : ''}
     <div class="mtdsic"><span>Sıcaklık${k.sicaklikOto ? ` <em>· otomatik olsa ${MT_SICAK[k.sicaklikOto] ? MT_SICAK[k.sicaklikOto][0] : ''}</em>` : ''}</span><div>${[['sicak', 'Sıcak'], ['ilik', 'Ilık'], ['soguk', 'Soğuk'], ['', 'Otomatik']].map(([s, a]) => `<button data-mtsicak="${s}" aria-pressed="${(k.sicaklikElle || '') === s}"${s ? ` style="--c:${MT_SICAK[s][1]}"` : ''}>${a}</button>`).join('')}</div></div>
   </section>
-  <section class="kart"><h2>Bilgiler</h2><dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${mtNotlarKutu(k, notlar)}
+  <section class="kart"><h2>Bilgiler</h2><dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${notlar ? `<p class="alinti">${esc(notlar).replace(/\n/g, '<br>')}</p>` : ''}
     ${admin && !mtBenim() ? `<div class="mtdurum"><span>Durum</span><div>${['Yeni', 'Takipte', 'Tamamlandı'].map(s => `<button data-mtdurum="${s}" aria-pressed="${k.durum === s}">${s}</button>`).join('')}</div>${MT.sil === k.id ? `<div class="mtsilon">Kayıt kalıcı silinsin mi?<button data-mtsilvaz="1">Vazgeç</button><button class="k" data-mtsilet="1">Sil</button></div>` : '<button class="mtsil" data-mtsil="1">Kaydı sil</button>'}</div>` : ''}
   </section>
   <section class="kart mtys"><div class="sb"><h2>${MT_IK.wa}WhatsApp yazışması</h2><small>0216 315 15 15</small></div><div class="mtysakis" id="mtYs">${mtYsIc(k, ys)}</div>${ys && ys.ok && ys.wa && admin ? `<a class="link mtysgk" href="/gelen-kutusu.html?wa=${encodeURIComponent(ys.wa)}" target="_blank" rel="noopener">Gelen Kutusu'nda cevap yaz ↗</a>` : ''}</section>
@@ -242,16 +242,23 @@ function mtDetay(k) {
     <input id="mtHatirlat" type="datetime-local" aria-label="Hatırlatma zamanı" class="mthatgir">
     <button class="ana" type="submit">Notu kaydet</button><p id="mtMesaj" class="mesaj" role="status"></p>
   </form>
-  <section class="kart"><h2>Takip geçmişi <span class="mtadet">${T.length}</span></h2>${T.length ? `<ol class="mttl">${T.map(t => `<li class="${mtOto(t) ? 'oto' : ''}"><i></i><div><small>${esc(TRT(String(t.tarih || '').slice(0, 16)))} · ${esc(t.yazan || '')}</small><p><b>${esc(t.kategori || 'Not')}:</b> ${esc(t.detay || '')}</p>${t.sonrakiAdim || t.hatirlat ? `<em>→ ${esc(t.sonrakiAdim || 'Hatırlatma')}${t.hatirlat ? ' · ' + esc(mtHatirYaz(t.hatirlat)) : ''}</em>` : ''}</div></li>`).join('')}</ol>` : '<p class="not">Henüz takip notu yok.</p>'}</section>
+  <section class="kart"><h2>Takip geçmişi <span class="mtadet">${T.length}</span></h2>${T.length ? `<ol class="mttl">${T.map(t => mtTakipLi(k, t)).join('')}</ol>` : '<p class="not">Henüz takip notu yok.</p>'}</section>
   </div></div>`;
 }
-/* Kayıt notu (ilk kayıtta yazılan "Notlar"): müşterinin danışmanı ve broker düzenler (Umut 17.12) */
-function mtNotlarKutu(k, notlar) {
-  const nd = MT.nd && MT.nd.id === k.id ? MT.nd : null;
-  if (nd) return `<div class="mtnotduz"><label for="mtNotlarGir">Müşteri notu</label><textarea id="mtNotlarGir" rows="5" maxlength="2000" placeholder="Örn: Okula yakın olsun, otopark şart">${esc(nd.v)}</textarea>
-    <div class="mtnotdb"><button type="button" class="link" data-mtndvaz="1"${nd.kay ? ' disabled' : ''}>Vazgeç</button><button type="button" class="ana" data-mtndkay="1"${nd.kay ? ' disabled' : ''}>${nd.kay ? 'Kaydediliyor…' : 'Kaydet'}</button></div></div>`;
-  return notlar ? `<div class="mtnotk"><p class="alinti">${esc(notlar).replace(/\n/g, '<br>')}</p><button type="button" class="mtnotdz" data-mtnd="1" aria-label="Müşteri notunu düzenle">${MT_IK.kalem}Düzenle</button></div>`
-    : `<button type="button" class="mtnotekle" data-mtnd="1">${MT_IK.arti}Müşteri notu ekle</button>`;
+/* Takip notu düzenleme (Umut 17.12): yalnız notu yazan kişi kendi takip notunu düzeltir.
+   Kayıttaki "Notlar" kutusu kalıp hâlinde gelir, salt gösterim; otomatik notlar düzenlenmez. */
+function mtNotBenim(k, t) {
+  if (!t.id || mtOto(t) || t.kategori === 'Web formu' || t.yazan === 'Web formu') return false;
+  const an = x => { const p = String(x || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim().split(' '); return p.length > 1 ? p[0] + ' ' + p[p.length - 1] : p[0]; };
+  return !!t.yazan && an(t.yazan) === an(mtAdmin() ? 'Umut Tokkuş' : k.danisman);
+}
+function mtTakipLi(k, t) {
+  const ust = `<small>${esc(TRT(String(t.tarih || '').slice(0, 16)))} · ${esc(t.yazan || '')}</small>`;
+  const nd = MT.nd && MT.nd.tid === t.id ? MT.nd : null;
+  if (nd) return `<li><i></i><div class="mtnotduz">${ust}<label for="mtNdDetay">${esc(t.kategori || 'Not')}</label><textarea id="mtNdDetay" rows="4" maxlength="2000">${esc(nd.detay)}</textarea>
+    <label for="mtNdSonraki">Sonraki adım <span class="ipucu">isteğe bağlı</span></label><textarea id="mtNdSonraki" rows="2" maxlength="500">${esc(nd.sonraki)}</textarea>
+    <div class="mtnotdb"><button type="button" class="link" data-mtndvaz="1"${nd.kay ? ' disabled' : ''}>Vazgeç</button><button type="button" class="ana" data-mtndkay="1"${nd.kay ? ' disabled' : ''}>${nd.kay ? 'Kaydediliyor…' : 'Kaydet'}</button></div></div></li>`;
+  return `<li class="${mtOto(t) ? 'oto' : ''}"><i></i><div>${ust}<p><b>${esc(t.kategori || 'Not')}:</b> ${esc(t.detay || '')}</p>${t.sonrakiAdim || t.hatirlat ? `<em>→ ${esc(t.sonrakiAdim || 'Hatırlatma')}${t.hatirlat ? ' · ' + esc(mtHatirYaz(t.hatirlat)) : ''}</em>` : ''}${mtNotBenim(k, t) ? `<button type="button" class="mtnotdz" data-mtnd="${esc(t.id)}" aria-label="Notumu düzenle">${MT_IK.kalem}Düzenle</button>` : ''}</div></li>`;
 }
 function mtHatirSec() {
   const s = yerel(simdi()), z = d => d.toISOString().slice(0, 16);
@@ -486,14 +493,16 @@ document.addEventListener('click', e => {
     k.sicaklikElle = d.mtsicak; k.sicaklik = d.mtsicak || k.sicaklikOto; ciz();
     mtApi('sicaklik', { id: k.id, deger: d.mtsicak }).then(r => { if (!r || !r.ok) { [k.sicaklikElle, k.sicaklik] = eski; ciz(); kyToast('Sıcaklık kaydedilemedi.'); } else kyToast('Sıcaklık: ' + (d.mtsicak ? MT_SICAK[d.mtsicak][0] : 'Otomatik')); }).catch(() => { [k.sicaklikElle, k.sicaklik] = eski; ciz(); kyToast('Bağlantı yok, sıcaklık kaydedilmedi.'); });
   }
-  else if (d.mtnd && MT.acik) { const k = mtBul(MT.acik); if (!k) return; MT.nd = { id: k.id, v: String(k.notlar || '') }; ciz(); setTimeout(() => { const t = $('#mtNotlarGir'); if (t) { t.focus({ preventScroll: true }); t.setSelectionRange(t.value.length, t.value.length); } }, 30); }
+  else if (d.mtnd && MT.acik) { const k = mtBul(MT.acik), t = k && (k.takipler || []).find(x => x.id === d.mtnd); if (!t) return; MT.nd = { kid: k.id, tid: t.id, detay: String(t.detay || ''), sonraki: String(t.sonrakiAdim || '') }; ciz(); setTimeout(() => { const a = $('#mtNdDetay'); if (a) { a.focus({ preventScroll: true }); a.setSelectionRange(a.value.length, a.value.length); } }, 30); }
   else if (d.mtndvaz) { MT.nd = null; ciz(); }
   else if (d.mtndkay && MT.nd) {
-    const k = mtBul(MT.nd.id); if (!k) return; const t = $('#mtNotlarGir'), v = (t ? t.value : MT.nd.v).trim(), eski = k.notlar;
-    if (v === String(eski || '').trim()) { MT.nd = null; ciz(); return; }
-    MT.nd.v = v; MT.nd.kay = true; ciz();
-    mtApi('notlar', { id: k.id, notlar: v }).then(r => {
-      if (r && r.ok) { k.notlar = r.notlar != null ? r.notlar : v; MT.nd = null; ciz(); kyToast('Müşteri notu kaydedildi.'); }
+    const k = mtBul(MT.nd.kid), t = k && (k.takipler || []).find(x => x.id === MT.nd.tid); if (!t) { MT.nd = null; ciz(); return; }
+    const detay = ($('#mtNdDetay') ? $('#mtNdDetay').value : MT.nd.detay).trim(), sonraki = ($('#mtNdSonraki') ? $('#mtNdSonraki').value : MT.nd.sonraki).trim();
+    if (!detay) { kyToast('Not boş bırakılamaz.'); return; }
+    if (detay === String(t.detay || '').trim() && sonraki === String(t.sonrakiAdim || '').trim()) { MT.nd = null; ciz(); return; }
+    Object.assign(MT.nd, { detay, sonraki, kay: true }); ciz();
+    mtApi('notduz', { id: t.id, detay, sonraki }).then(r => {
+      if (r && r.ok) { t.detay = r.detay != null ? r.detay : detay; t.sonrakiAdim = r.sonrakiAdim != null ? r.sonrakiAdim : sonraki; MT.nd = null; ciz(); kyToast('Notunuz güncellendi.'); }
       else { if (MT.nd) MT.nd.kay = false; ciz(); kyToast((r && r.hata) || 'Not kaydedilemedi, tekrar denenmesini rica ederim.'); }
     }).catch(() => { if (MT.nd) MT.nd.kay = false; ciz(); kyToast('Bağlantı hatası, not kaydedilemedi.'); });
   }
@@ -552,7 +561,7 @@ document.addEventListener('submit', async e => {
       const r = await kyDene('mt', 'not', { id: MT.acik, kategori: kat || 'Diğer', detay, sonraki: son, hatirlat: hat }, 'Not: ' + ((k && k.ad) || 'Müşteri'));
       if (!r || !r.ok) { yaz((r && r.hata) || 'Kaydedilemedi.'); btn.disabled = false; btn.textContent = 'Notu kaydet'; return; }
       const zaman = mtSimdiYaz(), hy = hat ? hat.replace('T', ' ') : '';
-      if (k) { k.takipler = [{ kategori: kat, detay, sonrakiAdim: son, tarih: zaman, hatirlat: hy, yazan: mtAdmin() ? 'Umut Tokkuş' : k.danisman }, ...(k.takipler || [])]; k.sonTemas = zaman; k.takipSayisi = (k.takipSayisi || 0) + 1; if (hy) k.takip = hy.slice(0, 10); if (k.durum === 'Yeni') k.durum = 'Takipte'; k.sicaklikOto = 'sicak'; if (!k.sicaklikElle) k.sicaklik = 'sicak'; }
+      if (k) { k.takipler = [{ id: r.id || '', kategori: kat, detay, sonrakiAdim: son, tarih: zaman, hatirlat: hy, yazan: mtAdmin() ? 'Umut Tokkuş' : k.danisman }, ...(k.takipler || [])]; k.sonTemas = zaman; k.takipSayisi = (k.takipSayisi || 0) + 1; if (hy) k.takip = hy.slice(0, 10); if (k.durum === 'Yeni') k.durum = 'Takipte'; k.sicaklikOto = 'sicak'; if (!k.sicaklikElle) k.sicaklik = 'sicak'; }
       try { if (!mtAdmin()) localStorage.setItem(KV, JSON.stringify({ id: CO().id, t: Date.now(), v: K.liste })); } catch (x) {}
       if (!mtAdmin() && r.id) S.kayitlar.push({ id: r.id, k: CO().id, t: 'musteri', ts: simdi() });   // kota halkası anında dolsun
       ciz();
