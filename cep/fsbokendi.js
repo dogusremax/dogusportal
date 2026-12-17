@@ -19,12 +19,12 @@ function fskForm() {
   const cip = (ad, L, sec) => `<div class="kycip" role="radiogroup" data-fskcip="${ad}">${L.map(([v, a]) => `<button type="button" role="radio" aria-checked="${v === sec}" data-fsksec="${esc(v)}">${a}</button>`).join('')}</div>`;
   const ist = (n, b, ic) => kyAdim(n, b + ' <em class="etist">isteğe bağlı</em>', ic).replace(`data-ky="${n}"`, `data-ky="${n}" data-istege="1"`);
   return `<form id="fskForm" class="fskform" novalidate>
-    ${kyAdim(1, 'İlan', `<div class="fskiki"><label><span>İlan numarası</span><input id="fskNo" inputmode="numeric" autocomplete="off" placeholder="Örn: 1234567890"></label><label><span>İlan linki</span><input id="fskLink" type="url" inputmode="url" autocomplete="off" placeholder="https://www.sahibinden.com/ilan/…"></label></div><small class="kyalt">İkisinden biri yeterli. Aynı ilan ekipte bir kez kaydedilir.</small>`)}
+    ${kyAdim(1, 'İlan', `<div class="fskiki"><label><span>İlan linki</span><input id="fskLink" type="url" inputmode="url" autocomplete="off" placeholder="https://www.sahibinden.com/ilan/…"></label><label><span>İlan numarası <em class="etist">isteğe bağlı</em></span><input id="fskNo" inputmode="numeric" autocomplete="off" placeholder="Örn: 1234567890"></label></div><small class="kyalt">Link zorunlu. Aynı ilan ekipte bir kez kaydedilir.</small>`)}
     ${kyAdim(2, 'İlan bilgisi', `<label class="fsktek"><span>Başlık</span><input id="fskBaslik" maxlength="120" autocomplete="off" placeholder="Örn: Sahibinden 3+1 bahçe katı"></label>
       <label class="fsktek"><span>Bölge / adres</span><input id="fskSite" maxlength="120" autocomplete="off" placeholder="Örn: Ataşehir, Barbaros Mh."></label>
       ${cip('tur', [['Satılık', 'Satılık'], ['Kiralık', 'Kiralık']], FSK.tur)}
       <div class="fskuc"><label><span>Fiyat (TL)</span><input id="fskFiyat" inputmode="numeric" autocomplete="off" placeholder="8.500.000"></label><label><span>Oda</span><input id="fskOda" maxlength="10" autocomplete="off" placeholder="3+1"></label><label><span>m²</span><input id="fskM2" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="120"></label></div>`)}
-    ${ist(3, 'Mal sahibi', `<div class="fskiki"><label><span>Adı</span><input id="fskSahip" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Ahmet Bey"></label><label><span>Telefon</span><input id="fskTel" type="tel" inputmode="tel" autocomplete="off" placeholder="05xx xxx xx xx"></label></div>`)}
+    ${kyAdim(3, 'Mal sahibi', `<div class="fskiki"><label><span>Adı soyadı</span><input id="fskSahip" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Ahmet Yılmaz"></label><label><span>Telefon <em class="etist">kota için</em></span><input id="fskTel" type="tel" inputmode="tel" autocomplete="off" placeholder="05xx xxx xx xx"></label></div>`)}
     ${ist(4, 'Arama ve not', `${cip('sonuc', FSK_SONUC, FSK.sonuc)}<textarea id="fskNot" rows="3" maxlength="500" placeholder="İlan ve mal sahibi hakkında ne varsa: örn. yurt dışında yaşıyor, Ocak'ta tekrar arayalım"></textarea>`)}
     <button class="ana kykaydet" type="submit"><span>Kaydet ve takibe al</span><em>FSBO +1</em></button>
     <p class="not fskbilgi">Arama sonucunu işaretlediğinizde ilan FSBO kotanıza bir kez sayılır; bunun için mal sahibinin telefonu gerekli, haftada en çok 5 kendi ilan sayılır. Randevu işaretlerseniz mal sahibi Müşteri Takip'inize eklenir.</p>
@@ -59,11 +59,11 @@ function fskDurum() {
   const f = document.getElementById('fskForm'); if (!f) return;
   const v = id => (document.getElementById(id) || {}).value || '';
   const a = n => f.querySelector(`.kyadim[data-ky="${n}"]`);
-  a(1).classList.toggle('tamam', !!(fskNo(v('fskNo'), v('fskLink')) || v('fskLink').trim().length > 8));
+  a(1).classList.toggle('tamam', v('fskLink').trim().length > 8);
   a(2).classList.toggle('tamam', v('fskBaslik').trim().length >= 3 || v('fskSite').trim().length >= 3);
-  a(3).classList.toggle('tamam', !!(v('fskSahip').trim() || v('fskTel').trim()));
+  a(3).classList.toggle('tamam', fskAdSoyad(v('fskSahip')));
   a(4).classList.toggle('tamam', !!(FSK.sonuc || v('fskNot').trim()));
-  f.classList.toggle('hazir', a(1).classList.contains('tamam') && a(2).classList.contains('tamam'));
+  f.classList.toggle('hazir', [1, 2, 3].every(n => a(n).classList.contains('tamam')));
 }
 document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#fskForm')) { if (e.target.id === 'fskTel' && typeof etBicim === 'function') e.target.value = etBicim(e.target.value); fskDurum(); } });
 document.addEventListener('click', async e => {
@@ -104,7 +104,8 @@ document.addEventListener('submit', async e => {
   if (FSK.gonder) return;
   const v = id => (document.getElementById(id).value || '').trim();
   const x = { no: v('fskNo').replace(/\D/g, ''), link: v('fskLink'), baslik: v('fskBaslik'), site: v('fskSite'), tur: FSK.tur, fiyat: v('fskFiyat').replace(/\D/g, ''), oda: v('fskOda'), m2: v('fskM2').replace(/\D/g, ''), sahip: v('fskSahip'), tel: v('fskTel'), sonuc: FSK.sonuc, not: v('fskNot') };
-  if (!x.no && !x.link) { yaz('İlan numarası ya da ilan linki gerekli.'); return; }
+  if (!x.link) { yaz('İlan linki gerekli.'); return; }
+  if (!fskAdSoyad(x.sahip)) { yaz('Mal sahibinin adı ve soyadı gerekli.'); return; }
   if (x.baslik.length < 3 && x.site.length < 3) { yaz('Kısa bir başlık ya da bölge/adres yazın.'); return; }
   if (x.tel) { const h = typeof kfTelHata === 'function' ? kfTelHata(x.tel, x.sahip, { sabit: 1 }) : ''; if (h) { yaz('Telefon: ' + h + '.'); return; } }   // ortak kimlik filtresi
   // Ofisin listesindeki ya da daha önce eklediğiniz ilan: sunucuya gitmeden uyar (sunucu ekipteki tüm kayıtlara da bakar)
@@ -130,3 +131,5 @@ function fskKotaMesaj(k, puan, mt, yeni) {
   if (mt) m.push('Mal sahibi Müşteri Takip\'inize eklendi.');
   return m.join(' ');
 }
+/* Umut 17.12: mal sahibinin adı ve soyadı zorunlu (en az iki kelime) */
+function fskAdSoyad(s) { return String(s || '').trim().split(/\s+/).filter(w => w.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g, '').length >= 2).length >= 2; }
