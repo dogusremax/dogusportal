@@ -114,7 +114,7 @@ function vMoral() {
       ${yon ? '' : `<label class="mkveri"><input type="checkbox" id="mkVeri"${MK.veri ? ' checked' : ''}><span><b>Haftalık rakamlarıma bakabilir</b><small>Kapalıyken iş verinize bakılmaz.</small></span></label>`}</div>
     </section>`;
   const sohbet = `<section class="kart mksoh">
-      <div class="mkust"><span class="mkav">${MK_IK.koc}</span><div><b>Psikoloğum</b><small>${yon ? 'Danışman gibi deneyebilirsiniz' : 'Gizli sohbet'}</small></div>${MK.m.length ? '<button type="button" class="mksifir" data-mktemiz="1" aria-label="Sohbeti sıfırla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Sohbeti sıfırla</span></button>' : ''}</div>
+      <div class="mkust"><span class="mkav">${MK_IK.koc}</span><div><b>Psikoloğum</b><small>${yon ? 'Danışman gibi deneyebilirsiniz' : 'Gizli sohbet'}</small></div>${'<button type="button" class="mksifir" data-mktemiz="1" aria-label="Sohbeti sıfırla"' + (MK.m.length ? '' : ' disabled title="Sohbet henüz boş"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Sohbeti sıfırla</span></button>'}</div>
       <div class="mkakis" id="mkAkis" aria-live="polite">${mkAkis()}</div>
       <form class="mkyaz" id="mkYaz" autocomplete="off"><textarea id="mkMetin" rows="1" placeholder="Mesajınız…" aria-label="Mesajınız" maxlength="2000"></textarea><button class="mkgit" id="mkGit" type="submit" aria-label="Gönder"${MK.yuk ? ' disabled' : ''}>${MK_IK.gonder}</button></form>
     </section>`;
