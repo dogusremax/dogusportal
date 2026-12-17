@@ -24,6 +24,7 @@ const MT_IK = {
   tel: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
   wa: '<svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.3 5 5l1.2-1.2 1.8.8-.4 1.6c-3.5.6-8-3.6-7.6-7.4l1.6-.4.8 1.8z"/></svg>',
   arti: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  kalem: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   ara: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   saat: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   hedef: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg>',
@@ -241,8 +242,19 @@ function mtDetay(k) {
     <input id="mtHatirlat" type="datetime-local" aria-label="Hatırlatma zamanı" class="mthatgir">
     <button class="ana" type="submit">Notu kaydet</button><p id="mtMesaj" class="mesaj" role="status"></p>
   </form>
-  <section class="kart"><h2>Takip geçmişi <span class="mtadet">${T.length}</span></h2>${T.length ? `<ol class="mttl">${T.map(t => `<li class="${mtOto(t) ? 'oto' : ''}"><i></i><div><small>${esc(TRT(String(t.tarih || '').slice(0, 16)))} · ${esc(t.yazan || '')}</small><p><b>${esc(t.kategori || 'Not')}:</b> ${esc(t.detay || '')}</p>${t.sonrakiAdim || t.hatirlat ? `<em>→ ${esc(t.sonrakiAdim || 'Hatırlatma')}${t.hatirlat ? ' · ' + esc(mtHatirYaz(t.hatirlat)) : ''}</em>` : ''}</div></li>`).join('')}</ol>` : '<p class="not">Henüz takip notu yok.</p>'}</section>
+  <section class="kart"><h2>Takip geçmişi <span class="mtadet">${T.length}</span></h2>${T.length ? `<ol class="mttl">${T.map(mtTakipLi).join('')}</ol>` : '<p class="not">Henüz takip notu yok.</p>'}</section>
   </div></div>`;
+}
+/* Takip notu düzenleme: yalnız notu yazan danışman ve broker; otomatik notlar ve kayıttaki müşteri notu düzenlenmez (Umut 17.12) */
+const mtAnahtar = a => { const p = String(a || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim().split(' '); return p.length > 1 ? p[0] + ' ' + p[p.length - 1] : p[0]; };
+const mtNotumu = t => !!t.id && !mtOto(t) && !!CO() && (CO().isAdmin || (!!mtAnahtar(t.yazan) && mtAnahtar(t.yazan) === mtAnahtar(CO().name)));
+function mtTakipLi(t) {
+  const td = MT.td && MT.td.tid === t.id ? MT.td : null;
+  const ust = `<small>${esc(TRT(String(t.tarih || '').slice(0, 16)))} · ${esc(t.yazan || '')}${t.duzenlendi ? ' · <span class="mtduzd">düzenlendi</span>' : ''}</small>`;
+  const alt = t.sonrakiAdim || t.hatirlat ? `<em>→ ${esc(t.sonrakiAdim || 'Hatırlatma')}${t.hatirlat ? ' · ' + esc(mtHatirYaz(t.hatirlat)) : ''}</em>` : '';
+  if (td) return `<li><i></i><div>${ust}<div class="mtnotduz"><label for="mtTdGir">${esc(t.kategori || 'Not')}</label><textarea id="mtTdGir" rows="4" maxlength="2000">${esc(td.v)}</textarea>
+    <div class="mtnotdb"><button type="button" class="link" data-mttdvaz="1"${td.kay ? ' disabled' : ''}>Vazgeç</button><button type="button" class="ana" data-mttdkay="1"${td.kay ? ' disabled' : ''}>${td.kay ? 'Kaydediliyor…' : 'Kaydet'}</button></div></div>${alt}</div></li>`;
+  return `<li class="${mtOto(t) ? 'oto' : ''}"><i></i><div>${ust}<p><b>${esc(t.kategori || 'Not')}:</b> ${esc(t.detay || '')}</p>${alt}${mtNotumu(t) ? `<button type="button" class="mttdz" data-mttd="${esc(t.id)}" aria-label="Notu düzenle">${MT_IK.kalem}Düzenle</button>` : ''}</div></li>`;
 }
 function mtHatirSec() {
   const s = yerel(simdi()), z = d => d.toISOString().slice(0, 16);
@@ -477,6 +489,19 @@ document.addEventListener('click', e => {
     k.sicaklikElle = d.mtsicak; k.sicaklik = d.mtsicak || k.sicaklikOto; ciz();
     mtApi('sicaklik', { id: k.id, deger: d.mtsicak }).then(r => { if (!r || !r.ok) { [k.sicaklikElle, k.sicaklik] = eski; ciz(); kyToast('Sıcaklık kaydedilemedi.'); } else kyToast('Sıcaklık: ' + (d.mtsicak ? MT_SICAK[d.mtsicak][0] : 'Otomatik')); }).catch(() => { [k.sicaklikElle, k.sicaklik] = eski; ciz(); kyToast('Bağlantı yok, sıcaklık kaydedilmedi.'); });
   }
+  else if (d.mttd && MT.acik) { const k = mtBul(MT.acik), t = k && (k.takipler || []).find(x => x.id === d.mttd); if (!t) return; MT.td = { tid: t.id, mid: k.id, v: String(t.detay || '') }; ciz(); setTimeout(() => { const g = $('#mtTdGir'); if (g) { g.focus({ preventScroll: true }); g.setSelectionRange(g.value.length, g.value.length); } }, 30); }
+  else if (d.mttdvaz) { MT.td = null; ciz(); }
+  else if (d.mttdkay && MT.td) {
+    const k = mtBul(MT.td.mid), t = k && (k.takipler || []).find(x => x.id === MT.td.tid); if (!t) return;
+    const g = $('#mtTdGir'), v = (g ? g.value : MT.td.v).trim();
+    if (!v) { kyToast('Not boş bırakılamaz.'); return; }
+    if (v === String(t.detay || '').trim()) { MT.td = null; ciz(); return; }
+    MT.td.v = v; MT.td.kay = true; ciz();
+    mtApi('notduz', { tid: t.id, detay: v }).then(r => {
+      if (r && r.ok) { t.detay = r.detay != null ? r.detay : v; t.duzenlendi = true; MT.td = null; ciz(); kyToast('Not güncellendi.'); }
+      else { if (MT.td) MT.td.kay = false; ciz(); kyToast((r && r.hata) || 'Not kaydedilemedi, tekrar denenmesini rica ederim.'); }
+    }).catch(() => { if (MT.td) MT.td.kay = false; ciz(); kyToast('Bağlantı hatası, not kaydedilemedi.'); });
+  }
   else if (d.mtkat !== undefined) sec(b);
   else if (d.mthat !== undefined) { sec(b); const i = $('#mtHatirlat'); if (i) i.value = d.mthat; }
   else if (d.mtsonraki) { sec(b); const t = $('#mtSonraki'); if (!t) return; let kendi = t.value.trim(); MT_SONRAKI.forEach(o => { if (kendi.indexOf(o) === 0) kendi = kendi.slice(o.length).replace(/^\s*[—-]\s*/, ''); }); t.value = d.mtsonraki === 'Diğer' ? kendi : d.mtsonraki + (kendi ? ' — ' + kendi : ''); t.focus(); }
@@ -502,6 +527,7 @@ document.addEventListener('input', e => {
   const i = e.target; if (!i.closest || !i.closest('#uyg')) return;
   if (i.id === 'mtAra') { MT.ara = i.value; const l = $('#mtListeKap'); if (l) l.innerHTML = mtListeIc(); }
   else if (i.id === 'mtBrAra') { MT.br.ara = i.value; MT.br.hepsi = false; const l = $('#mtListeKap'); if (l) l.innerHTML = mtBrListeIc(); }
+  else if (i.id === 'mtTdGir') { if (MT.td) MT.td.v = i.value; }
   else if (i.id === 'mfTel') mtTelBicim(i);
   else if (i.id === 'mfAd' || i.id === 'mfBolge' || i.id === 'esBolge') mtBuyuk(i);
   else if (i.id === 'mtHatirlat') { const g = $('#mtHat'); if (g) g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.mthat === i.value ? 'true' : 'false')); }
