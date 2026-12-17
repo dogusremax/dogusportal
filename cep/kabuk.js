@@ -24,7 +24,7 @@ const VK = 'cep_veri_v1';
 function veriUygula(v) {
   KISI = v.danismanlar; IDS = Object.keys(KISI);
   S.kayitlar = v.kayitlar.filter(x => TUR[x.t] || x.t === 'kapanis').map(x => ({ ...x, o: x.t, t: TUR[x.t] || x.t }));   // o: tablodaki asıl tür
-  S.iade = v.iade || {}; S.fsboAranabilir = v.fsboAranabilir || {}; S.fsboListe = v.fsboListe || []; S.fsboDusen = v.fsboDusen || []; S.fsboTakip = v.fsboTakip || []; S.talepler = v.talepler || []; S.kibris = v.kibris || null; S.sunum = v.sunum || null;
+  S.iade = v.iade || {}; S.fsboAranabilir = v.fsboAranabilir || {}; S.fsboListe = v.fsboListe || []; S.fsboDusen = v.fsboDusen || []; S.fsboTakip = v.fsboTakip || []; S.talepler = v.talepler || []; S.kibris = v.kibris || null; S.sunum = v.sunum || null; S.fsboKendi = v.fsboKendi || [];
 }
 function veriSakla(v) { try { localStorage.setItem(VK, JSON.stringify({ id: O.id, t: Date.now(), v })); } catch (e) {} }
 function onbellekYukle() {
@@ -136,7 +136,7 @@ function vKaydet(k) {
   else if (t === 'fsbo') {
     const bu = new Set(S.kayitlar.filter(x => x.k === k && x.t === 'fsbo' && haftaKey(x.ts) === wk).map(x => x.ilan));
     const q = kq('fsbo');
-    const tk = S.fsboTakip || [], tkId = new Set(tk.map(x => x.id));
+    const tk = S.fsboTakip || [], tkId = new Set(tk.map(x => x.id)), kn = typeof fskBenim === 'function' ? fskBenim(k) : [];
     const L = fsboKaydetListe().filter(f => !bu.has(f.id) && !tkId.has(f.id)), yuz = q.h ? Math.min(100, Math.round(q.v / q.h * 100)) : 100;
     const telL = x => String(x || '').replace(/[^\d+]/g, '');
     const SON = [['Ulaşıldı', ''], ['Ulaşılamadı', ''], ['Randevu', 'yesil'], ['İstemiyor', 'kirmizi']], FS_RENK = { 'Randevu': 'yesil', 'İstemiyor': 'kirmizi', 'Ulaşıldı': 'mavi', 'Ulaşılamadı': 'gri' };
@@ -144,6 +144,7 @@ function vKaydet(k) {
     g = `<section class="kart form kyform fsform">
     <div class="kyust"><span class="kyik">📞</span><div><h2>FSBO araması</h2><small>Sahibinden ilan sahibini arayın, sonucu tek dokunuşla işaretleyin.</small></div></div>
     <div class="fsilerleme"><div class="sb"><span>Bu haftaki kota</span><b>${q.v}/${q.h}</b></div><i><em style="width:${yuz}%"></em></i></div>
+    ${typeof fskAcButon === 'function' ? fskAcButon() + fskForm() : ''}
     ${L.length ? L.map(f => {
       const ar = false, meta = [f.site, f.oda, f.m2 && f.m2 + ' m²'].filter(Boolean).join(' · ');
       return `<article class="fsilan ${ar ? 'soluk' : ''}">
@@ -155,9 +156,9 @@ function vKaydet(k) {
       ${ar ? '<div class="fsarandi">✓ Bu hafta arandı, kotaya sayıldı</div>' : `<div class="fssonuc"><span>Arama sonucu</span><div class="fsbtn">${SON.map(([s, c]) => `<button class="${c}" data-fsbo="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div></div>`}
     </article>`; }).join('') : '<p class="not">Bu hafta aranacak ilan yok; FSBO kotası tamam sayılır.</p>'}
     </section>
-    <aside class="kart kyyan"><h2>Nasıl işler</h2><ul class="kykural"><li><b>İlk arama</b><span>FSBO kotasına bir kez sayılır; ilan bir daha güncel listenize gelmez.</span></li><li><b>İstemiyor</b><span>İlan "Aradığım ilanlar"da İstemiyor etiketiyle kalır, takibe devam edebilirsiniz; diğer danışmanlar da etiketiyle görür.</span></li><li><b>Randevu</b><span>Mülk sahibi Müşteri Takip'inize eklenir. Yetki alınana kadar ilan diğer danışmanlarda "Ofisten biri görüşüyor" işaretiyle görünmeye devam eder; yetki alınınca listeden düşer.</span></li><li><b>Ekipten biri aradı</b><span>Başka bir danışmanın aradığı ilan etiketle görünür.</span></li><li><b>Aradığım ilanlar</b><span>Aradığınız ilan güncel listeden çıkar, aşağıda takibe geçer. Her takip notu müşteri takip notu gibi sayılır (aynı ilana günde bir kez).</span></li></ul></aside>
-    <section class="kart fstakip"><div class="kyust"><span class="kyik">📋</span><div><h2>Aradığım ilanlar <em class="fssay">${tk.length}</em></h2><small>Aradığınız ilanlar burada kalır; mülk sahibi fikrini değiştirebilir, takibi bırakmayın.</small></div></div>
-    ${tk.length ? `<div class="fstkliste">${tk.map(f => {
+    <aside class="kart kyyan"><h2>Nasıl işler</h2><ul class="kykural"><li><b>İlk arama</b><span>FSBO kotasına bir kez sayılır; ilan bir daha güncel listenize gelmez.</span></li><li><b>İstemiyor</b><span>İlan "Aradığım ilanlar"da İstemiyor etiketiyle kalır, takibe devam edebilirsiniz; diğer danışmanlar da etiketiyle görür.</span></li><li><b>Randevu</b><span>Mülk sahibi Müşteri Takip'inize eklenir. Yetki alınana kadar ilan diğer danışmanlarda "Ofisten biri görüşüyor" işaretiyle görünmeye devam eder; yetki alınınca listeden düşer.</span></li><li><b>Ekipten biri aradı</b><span>Başka bir danışmanın aradığı ilan etiketle görünür.</span></li><li><b>Aradığım ilanlar</b><span>Aradığınız ilan güncel listeden çıkar, aşağıda takibe geçer. Her takip notu müşteri takip notu gibi sayılır (aynı ilana günde bir kez).</span></li><li><b>Kendi ilanım</b><span>Listede olmayan, başka bölgedeki bir ilanı da ekleyip takip edebilirsiniz. Yalnız siz görürsünüz. Arama sonucu FSBO kotasına bir kez sayılır (mal sahibi telefonuyla, haftada en çok 5).</span></li></ul></aside>
+    <section class="kart fstakip"><div class="kyust"><span class="kyik">📋</span><div><h2>Aradığım ilanlar <em class="fssay">${tk.length + kn.length}</em></h2><small>Aradığınız ilanlar burada kalır; mülk sahibi fikrini değiştirebilir, takibi bırakmayın.</small></div></div>
+    ${tk.length || kn.length ? `<div class="fstkliste">${kn.map(f => fskKart(f, SON, FS_RENK, telL)).join('')}${tk.map(f => {
       const meta = [f.site, f.oda, f.m2 && f.m2 + ' m²'].filter(Boolean).join(' · '), sn = (f.son || {}).s || '', st = String((f.son || {}).t || '');
       const kapali = /kalktı|Satıldı|Kiralandı/i.test(f.durum || '');
       return `<article class="fsilan fstk">
@@ -224,6 +225,7 @@ function vYonetim() {
   <section class="kart ypdan"><div class="sb"><h2>Danışmanlar · bu hafta</h2><small>Kotası en dolu olan üstte</small></div><div class="scroll"><table class="t ypt"><thead><tr><th scope="col">Danışman</th><th scope="col">Kota</th><th scope="col">Müşteri</th><th scope="col">Story</th><th scope="col">İçerik</th><th scope="col">FSBO</th><th scope="col">Gün</th><th scope="col">Üretim</th><th scope="col">Yetki</th><th scope="col">İşlem</th></tr></thead><tbody>
   ${sira.map(o => { const n = o.kota.filter(q => q.ok).length; return `<tr><th scope="row"><span class="ypad">${FOTO(o.k)}${esc(KISA(o.k))}</span></th><td class="ypk ${n === o.kota.length ? 'tam' : n === 0 ? 'yok' : ''}">${n}/${o.kota.length}</td>${o.kota.map(hucre).join('')}<td>${o.uretim}</td><td>${o.yetki}</td><td>${sayi(o.kapanis)}${o.surec ? ' +' + o.surec : ''}</td></tr>`; }).join('')}</tbody></table></div></section>
   ${typeof yonetimTakipKart === 'function' ? yonetimTakipKart() : ''}
+  ${typeof yonetimFsboKendiKart === 'function' ? yonetimFsboKendiKart() : ''}
   </div>
   <div class="ypsag">
   <section class="kart ypuyari"><h2>Dikkat isteyenler</h2>${uy.length ? uy.map(([r, a, b, ek]) => `<div class="ypu ${r}"><i aria-hidden="true"></i><div class="f"><b>${esc(a)}</b><small>${esc(b)}</small></div>${ek}</div>`).join('') : '<p class="not">Bugün dikkat isteyen bir şey yok.</p>'}</section>
