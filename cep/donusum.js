@@ -25,7 +25,7 @@ async function dnYukle(zorla) {
   if (!dnYetkili() || S.goz || DN.yuk) return;
   if (!zorla && DN.v && Date.now() - DN.t < 120000) return;
   DN.yuk = true; if (zorla) ciz();
-  try { const r = await pfApi('cepDonusum', { islem: 'yonetici' }); if (r && r.success) { DN.v = r; DN.t = Date.now(); DN.hata = ''; } else DN.hata = (r && r.error) || 'Veri alınamadı.'; }
+  try { const r = await pfApi('cepDonusum', { islem: 'yonetici', zorla: zorla ? 1 : '' }); if (r && r.success) { DN.v = r; DN.t = Date.now(); DN.hata = ''; } else DN.hata = (r && r.error) || 'Veri alınamadı.'; }
   catch (e) { DN.hata = 'Bağlantı hatası, yenileyin.'; }
   DN.yuk = false; if (S.sekme === 'atdon') ciz();
 }
