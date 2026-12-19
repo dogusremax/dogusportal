@@ -5,7 +5,9 @@ Kullanım: python3 dar.py <repo_kok> <cikti> [id ...]"""
 import os, sys, json, cairosvg
 from PIL import Image
 import importlib.util as _u, os as _o
-_s = _u.spec_from_file_location("kart", _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "sahibinden-kart.py")); K = _u.module_from_spec(_s); _s.loader.exec_module(K)
+def _yukle(ad, dosya):
+    s = _u.spec_from_file_location(ad, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), dosya)); m = _u.module_from_spec(s); s.loader.exec_module(m); return m
+K = _yukle("kart", "sahibinden-kart.py")
 
 DW, DH = 350, 446
 OUT_W = int(os.environ.get("KART_GEN", "390"))
@@ -56,9 +58,20 @@ def svg_dar(kok, k, logo_uri):
     o.append('<rect width="%d" height="%d" fill="url(#ust)"/>' % (DW, UST))
     lh = 25; lw = lh * 519 / 187
     o.append('<image x="16" y="%.1f" width="%.1f" height="%d" xlink:href="%s"/>' % ((UST - lh) / 2, lw, lh, logo_uri))
-    sag = "RE/MAX DOĞUŞ"
-    sw = K.genislik(sag, "RHT-700.ttf", 8.5, 1.9)
-    o.append('<text x="%.1f" y="%.1f" font-family="Red Hat Text Bold" font-size="8.5" letter-spacing="1.9" fill="#FFFFFF" fill-opacity="0.8">%s</text>' % (DW - 16 - sw, UST / 2 + 3, K.esc(sag)))
+    cta = "DİĞER İLANLARIMIZ İÇİN TIKLAYIN"
+    cf, bh = 9.4, 26
+    alan = DW - 16 - (16 + lw + 14)
+    while K.genislik(cta, "RHD-700.ttf", cf, 0.7) + 50 > alan and cf > 7.5: cf -= 0.1
+    cw = K.genislik(cta, "RHD-700.ttf", cf, 0.7)
+    bw = cw + 50
+    bx, byy = DW - 16 - bw, (UST - bh) / 2
+    global BUTON
+    BUTON = (bx, byy, bw, bh)
+    o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%d" rx="%.1f" fill="#000000" fill-opacity="0.18" transform="translate(0 1.5)"/>' % (bx, byy, bw, bh, bh / 2))
+    o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%d" rx="%.1f" fill="#FFFFFF"/>' % (bx, byy, bw, bh, bh / 2))
+    o.append('<text x="%.1f" y="%.1f" font-family="Red Hat Display Bold" font-size="%.2f" letter-spacing="0.7" fill="%s">%s</text>' % (bx + 13, UST / 2 + cf * 0.36, cf, K.KIRMIZI, K.esc(cta)))
+    okx = bx + bw - 15
+    o.append('<g fill="%s"><circle cx="%.1f" cy="%.1f" r="7"/></g><path d="M%.1f %.1f l2.6 2.6 -2.6 2.6" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' % (K.KIRMIZI, okx, UST / 2, okx - 1, UST / 2 - 2.6))
     # isim
     sx, maxw = 16, 158
     ad_u, soy_u = K.tr_upper(ad), K.tr_upper(soyad)
@@ -97,13 +110,12 @@ def svg_dar(kok, k, logo_uri):
     # alt bant
     o.append('<rect x="0" y="%d" width="%d" height="%d" fill="url(#alt)"/>' % (BILGI_ALT, DW, DH - BILGI_ALT))
     o.append('<rect x="0" y="%d" width="%d" height="1.5" fill="%s"/>' % (BILGI_ALT, DW, K.KIRMIZI))
-    cta = K.UST_YAZI
-    fsz = 9.6
-    cw = K.genislik(cta, "RHD-700.ttf", fsz, 1.3)
-    o.append('<text x="%d" y="%d" font-family="Red Hat Display Bold" font-size="%.1f" letter-spacing="1.3" fill="#FFFFFF">%s</text>' % (sx, BILGI_ALT + 22, fsz, K.esc(cta)))
-    okx = DW - 16 - 7
-    o.append('<g fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="%.1f" cy="%.1f" r="7" stroke-opacity="0.55" stroke-width="0.9"/><path d="M%.1f %.1f l2.6 2.6 -2.6 2.6"/></g>' % (okx, BILGI_ALT + 18.6, okx - 1, BILGI_ALT + 16))
-    o.append('<text x="%d" y="%d" font-family="Red Hat Display Medium" font-size="10.5" letter-spacing="0.3" fill="#FFFFFF" fill-opacity="0.78">www.%s</text>' % (sx, BILGI_ALT + 40, K.WEB))
+    by = BILGI_ALT + (DH - BILGI_ALT) / 2 + 1
+    o.append('<g fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1">'
+             '<circle cx="%.1f" cy="%.1f" r="6.5"/><ellipse cx="%.1f" cy="%.1f" rx="2.8" ry="6.5"/>'
+             '<path d="M%.1f %.1f h13 M%.1f %.1f h11.5 M%.1f %.1f h11.5"/></g>'
+             % (sx + 6.5, by, sx + 6.5, by, sx, by, sx + 0.8, by - 3.2, sx + 0.8, by + 3.2))
+    o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Medium" font-size="12.5" letter-spacing="0.3" fill="#FFFFFF">www.%s</text>' % (sx + 21, by + 4.4, K.WEB))
     o.append('</svg>')
     return "".join(o), cw
 
