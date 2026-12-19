@@ -90,6 +90,10 @@ main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1.6vw
 @keyframes kay{to{transform:translate3d(-50%,0,0)}}
 .ti{--r:#7fa6ff;display:flex;align-items:center;gap:1vw;padding:0 2.4vw;white-space:nowrap;border-right:1px solid rgba(255,255,255,.1)}
 .ti .yuz{width:8.6vh;height:8.6vh;border:.45vh solid var(--r)}
+/* 19.12 3. adım: bant ~38.000 px genişliğinde tek katmandı; zayıf TV kayarken bu dev katmanı parça parça yeniden
+   çiziyor (yüz resimleri + yuvarlak kırpma), kayma tekliyordu. Her öğe kendi küçük katmanında bir kez çizilir,
+   ekran kartı yalnız taşır. */
+.bant-ic .ti{will-change:transform;-webkit-transform:translateZ(0);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .ti b{font:800 3.6vh Inter,sans-serif}
 .ti em{font-style:normal;font:700 3vh Inter,sans-serif;color:var(--r)}
 .ti .yuk{font:800 3.6vh Archivo,sans-serif;color:#33d17a}
@@ -327,7 +331,13 @@ function bantCiz(l){
    tarayıcıları tam ekranda durduruyor) eski requestAnimationFrame yoluna döner. Genişlik her karede ölçülmez. */
 var BANT_X = 0, BANT_SON = 0, BANT_DONGU = false, BANT_YARIM = 0, BANT_HIZ = 0, BANT_ANIM = null, BANT_RAF = false, BANT_IZ = -1, BANT_DUR = 0;
 function bantOlc(){
-  var ic = $('bantIc'), y = ic.scrollWidth / 2, h = Math.max(60, window.innerWidth / 14);
+  // 3. adım (Umut: "kaymak gibi, net, titremesin"): hız 120 px/sn = 60 Hz'de her karede tam 2 piksel (30 Hz'de 4).
+  // Alt piksel kayma yazıyı titretir/bulanıklaştırır; öğe genişlikleri tam piksele yuvarlanır, kayma tam piksel adımlarla.
+  var ic = $('bantIc'), h = 120;
+  [].forEach.call(ic.children, function(el){ el.style.width = ''; });
+  var ws = [].map.call(ic.children, function(el){ return Math.ceil(el.getBoundingClientRect().width); });
+  [].forEach.call(ic.children, function(el, i){ el.style.width = ws[i] + 'px'; el.style.flex = '0 0 auto'; });
+  var y = Math.round(ic.scrollWidth / 2);
   var degisti = Math.abs(y - BANT_YARIM) > 1 || h !== BANT_HIZ;
   BANT_YARIM = y; BANT_HIZ = h;
   if (degisti && !BANT_RAF) bantAnim();
@@ -338,7 +348,8 @@ function bantAnim(){
   var oran = 0;
   if (BANT_ANIM) { try { var d0 = BANT_ANIM.effect.getTiming().duration; oran = ((BANT_ANIM.currentTime || 0) % d0) / d0; } catch (e) {} BANT_ANIM.cancel(); }
   var sure = BANT_YARIM / BANT_HIZ * 1000, son = -Math.round(BANT_YARIM);
-  BANT_ANIM = ic.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + son + 'px,0,0)' }], { duration: sure, iterations: Infinity, easing: 'linear' });
+  // steps(): ekran kartı her adımda tam 1 piksel ilerletir (alt piksel konum yok → titreme ve bulanıklık yok)
+  BANT_ANIM = ic.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + son + 'px,0,0)' }], { duration: sure, iterations: Infinity, easing: 'steps(' + Math.max(1, -son) + ', end)' });
   BANT_ANIM.currentTime = oran * sure;
   BANT_IZ = -1; BANT_DUR = 0;
 }
@@ -358,7 +369,7 @@ function bantRaf(){
     if (yarim > 0) {
       BANT_X -= dt / 1000 * BANT_HIZ;
       if (BANT_X <= -yarim) BANT_X += yarim;
-      var v = 'translate3d(' + BANT_X.toFixed(1) + 'px,0,0)';
+      var v = 'translate3d(' + Math.round(BANT_X) + 'px,0,0)';
       ic.style.webkitTransform = v; ic.style.transform = v;
     }
     (window.requestAnimationFrame || function(f){ return setTimeout(function(){ f(Date.now()); }, 16); })(adim);
