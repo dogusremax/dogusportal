@@ -9,7 +9,7 @@
     if (/[?&]muzik=1/.test(location.search)) localStorage.setItem('tvMuzik', '1');
     if (/[?&]muzik=0/.test(location.search)) localStorage.removeItem('tvMuzik');
   } catch (e) {}
-  var sonMuzik = '';
+  var sonMuzik = '', MUZIK_YEDEK = 'PLSdELEAUVQ3E';   // 19.12: sunucu geç cevap verirse Umut'un "Doğuş" listesi
   function sor() {
     var ctl = window.AbortController ? new AbortController() : null;
     if (ctl) setTimeout(function () { ctl.abort(); }, 6000);
@@ -54,6 +54,8 @@
   document.addEventListener('webkitfullscreenchange', function () { setTimeout(nabiz, 500); });
   function kontrol() { sor().then(function (s) { if (s && s !== ben) git(s); muzikBaslat(); }); }
   setTimeout(kontrol, 3000);
+  // 19.12: liste bilgisi 6 sn'de gelmediyse müzik yedek listeyle başlar (sunucuyu beklemez)
+  setTimeout(function () { if (!sonMuzik) sonMuzik = MUZIK_YEDEK; muzikBaslat(); }, 6000);
 
   /* ===== Skorbord açıkken YouTube Müzik listesi (19.12.2026, Umut: "müzik TV ile aynı anda, ekranda skorbord") =====
      TV aynı anda tek uygulama çalıştırır; müzik bu yüzden skorbord sayfasının içindeki küçük oynatıcıdan çalar,
@@ -94,7 +96,7 @@
             } catch (x) {} };
             setTimeout(kur, 1000);
             // 4 sn içinde çalmadıysa: tarayıcı sesli başlatmaya izin vermedi → sessiz çal, ilk tuşta ses aç
-            setTimeout(function () { try { if (e.target.getPlayerState() !== 1) { e.target.mute(); e.target.playVideo(); } } catch (x) {} }, 4000);
+            setTimeout(function () { try { if (e.target.getPlayerState() !== 1 || e.target.isMuted()) { e.target.mute(); e.target.playVideo(); notGoster(); } } catch (x) {} }, 4000);
           },
           onError: function (e) { muzikSonraki(e.target); },   // gömülmeye kapalı şarkıyı atla
           onStateChange: function (e) { try {
@@ -113,7 +115,16 @@
       });
     };
     var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
-    var sesAc = function () { try { if (oynatici && oynatici.unMute) { oynatici.unMute(); oynatici.setVolume(100); oynatici.playVideo(); } } catch (x) {} };
+    // Ses engellendiyse köşede küçük not (yalnız o durumda); ilk tuşta kaybolur
+    var not = null;
+    function notGoster() {
+      if (not) return;
+      not = document.createElement('div');
+      not.textContent = '♪ Müzik için kumandada OK';
+      not.style.cssText = 'position:fixed;right:1.5vw;bottom:1.5vh;z-index:9999;padding:.6vh 1.2vw;border-radius:1vh;background:rgba(0,0,0,.55);color:#fff;font:600 1.8vh Inter,sans-serif;pointer-events:none';
+      document.body.appendChild(not);
+    }
+    var sesAc = function () { try { if (oynatici && oynatici.unMute) { oynatici.unMute(); oynatici.setVolume(100); oynatici.playVideo(); } if (not) { not.remove(); not = null; } } catch (x) {} };
     document.addEventListener('keydown', sesAc, true);
     document.addEventListener('click', sesAc, true);
     document.addEventListener('pointerdown', sesAc, true);
