@@ -333,7 +333,9 @@ var BANT_X = 0, BANT_SON = 0, BANT_DONGU = false, BANT_YARIM = 0, BANT_HIZ = 0, 
 function bantOlc(){
   // 3. adım (Umut: "kaymak gibi, net, titremesin"): hız 120 px/sn = 60 Hz'de her karede tam 2 piksel (30 Hz'de 4).
   // Alt piksel kayma yazıyı titretir/bulanıklaştırır; öğe genişlikleri tam piksele yuvarlanır, kayma tam piksel adımlarla.
-  var ic = $('bantIc'), h = 120;
+  // 19.12: TV tarayıcısı %125 yakınlaştırmadaydı (1 CSS px = 1,25 ekran pikseli) → adımlar yine küsuratlıydı.
+  // Hız ve adım EKRAN pikseliyle hesaplanır: 120 ekran px/sn, her adım tam 1 ekran pikseli.
+  var ic = $('bantIc'), h = 120 / (window.devicePixelRatio || 1);
   [].forEach.call(ic.children, function(el){ el.style.width = ''; });
   var ws = [].map.call(ic.children, function(el){ return Math.ceil(el.getBoundingClientRect().width); });
   [].forEach.call(ic.children, function(el, i){ el.style.width = ws[i] + 'px'; el.style.flex = '0 0 auto'; });
@@ -349,7 +351,7 @@ function bantAnim(){
   if (BANT_ANIM) { try { var d0 = BANT_ANIM.effect.getTiming().duration; oran = ((BANT_ANIM.currentTime || 0) % d0) / d0; } catch (e) {} BANT_ANIM.cancel(); }
   var sure = BANT_YARIM / BANT_HIZ * 1000, son = -Math.round(BANT_YARIM);
   // steps(): ekran kartı her adımda tam 1 piksel ilerletir (alt piksel konum yok → titreme ve bulanıklık yok)
-  BANT_ANIM = ic.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + son + 'px,0,0)' }], { duration: sure, iterations: Infinity, easing: 'steps(' + Math.max(1, -son) + ', end)' });
+  BANT_ANIM = ic.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + son + 'px,0,0)' }], { duration: sure, iterations: Infinity, easing: 'steps(' + Math.max(1, Math.round(-son * (window.devicePixelRatio || 1))) + ', end)' });
   BANT_ANIM.currentTime = oran * sure;
   BANT_IZ = -1; BANT_DUR = 0;
 }
