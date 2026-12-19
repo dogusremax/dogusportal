@@ -4,12 +4,18 @@
   var API = 'https://script.google.com/macros/s/AKfycbzWtvlQxgUzeFeVWc2EeKqEqaySI7ynUluRkQHqgF6WfHbUKpyD93KMwOKxisocHPm6/exec?ne=tvSayfa';
   var YOL = { skorbord: '/danisman-skorbord-tv.html', nobet: '/tv-nobet.html' };
   var ben = (document.currentScript && document.currentScript.getAttribute('data-ben')) || '';
+  // 19.12.2026 müzik: ses sistemine bağlı TV (65") ekranlar uygulamasından /tv?muzik=1 ile açılır; bu TV hatırlanır
+  try {
+    if (/[?&]muzik=1/.test(location.search)) localStorage.setItem('tvMuzik', '1');
+    if (/[?&]muzik=0/.test(location.search)) localStorage.removeItem('tvMuzik');
+  } catch (e) {}
+  var sonMuzik = '';
   function sor() {
     var ctl = window.AbortController ? new AbortController() : null;
     if (ctl) setTimeout(function () { ctl.abort(); }, 6000);
     return fetch(API + '&t=' + Date.now(), ctl ? { signal: ctl.signal } : {})
       .then(function (r) { return r.json(); })
-      .then(function (d) { return d && YOL[d.sayfa] ? d.sayfa : null; })
+      .then(function (d) { if (d && d.muzik) sonMuzik = String(d.muzik); return d && YOL[d.sayfa] ? d.sayfa : null; })
       .catch(function () { return null; });
   }
   function git(s) { try { localStorage.setItem('tvEkran', '1'); } catch (e) {} location.replace(YOL[s]); }
@@ -46,7 +52,44 @@
   window.addEventListener('resize', function () { setTimeout(nabiz, 1500); });
   document.addEventListener('fullscreenchange', function () { setTimeout(nabiz, 500); });
   document.addEventListener('webkitfullscreenchange', function () { setTimeout(nabiz, 500); });
-  function kontrol() { sor().then(function (s) { if (s && s !== ben) git(s); }); }
+  function kontrol() { sor().then(function (s) { if (s && s !== ben) git(s); muzikBaslat(); }); }
   setTimeout(kontrol, 3000);
+
+  /* ===== Skorbord açıkken YouTube Müzik listesi (19.12.2026, Umut: "müzik TV ile aynı anda, ekranda skorbord") =====
+     TV aynı anda tek uygulama çalıştırır; müzik bu yüzden skorbord sayfasının içindeki küçük oynatıcıdan çalar,
+     ses TV'den HDMI ile ses sistemine gider. Tarayıcı sesli başlatmayı engellerse sessiz başlar; ekranlar uygulaması
+     kumandadan "OK" gönderir (ya da biri kumandada OK'ye basar), ses o an açılır. Liste sunucudan gelir (MUZIK_LISTE). */
+  var muzikVar = false;
+  try { muzikVar = ben === 'skorbord' && localStorage.getItem('tvMuzik') === '1'; } catch (e) {}
+  var oynatici = null, muzikKuruldu = false;
+  function muzikBaslat() {
+    if (!muzikVar || muzikKuruldu || !/^[A-Za-z0-9_-]{10,}$/.test(sonMuzik)) return;
+    muzikKuruldu = true;
+    var kutu = document.createElement('div');
+    kutu.style.cssText = 'position:fixed;right:12px;bottom:12px;width:200px;height:113px;z-index:9999;opacity:.85;border-radius:8px;overflow:hidden';
+    var yer = document.createElement('div'); yer.id = 'tvMuzikOynatici'; kutu.appendChild(yer); document.body.appendChild(kutu);
+    var sira = 0;
+    try { sira = Number(localStorage.getItem('tvMuzikSira') || 0) || 0; } catch (e) {}
+    window.onYouTubeIframeAPIReady = function () {
+      oynatici = new YT.Player('tvMuzikOynatici', {
+        width: 200, height: 113,
+        playerVars: { listType: 'playlist', list: sonMuzik, index: sira, autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
+        events: {
+          onReady: function (e) {
+            try { e.target.setLoop(true); e.target.unMute(); e.target.setVolume(100); e.target.playVideo(); } catch (x) {}
+            // 4 sn içinde çalmadıysa: tarayıcı sesli başlatmaya izin vermedi → sessiz çal, ilk tuşta ses aç
+            setTimeout(function () { try { if (e.target.getPlayerState() !== 1) { e.target.mute(); e.target.playVideo(); } } catch (x) {} }, 4000);
+          },
+          onError: function (e) { try { e.target.nextVideo(); } catch (x) {} },   // gömülmeye kapalı şarkıyı atla
+          onStateChange: function (e) { try { if (e.data === 1) localStorage.setItem('tvMuzikSira', String(e.target.getPlaylistIndex() || 0)); } catch (x) {} }
+        }
+      });
+    };
+    var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+    var sesAc = function () { try { if (oynatici && oynatici.unMute) { oynatici.unMute(); oynatici.setVolume(100); oynatici.playVideo(); } } catch (x) {} };
+    document.addEventListener('keydown', sesAc, true);
+    document.addEventListener('click', sesAc, true);
+    document.addEventListener('pointerdown', sesAc, true);
+  }
   setInterval(kontrol, 3 * 60 * 1000);
 })();
