@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Telefon uyumlu dar sahibinden kartı (350 px genişlik). kart.py'deki yardımcıları kullanır.
+Çıktı: <id>.svg (vektör, her ekranda keskin), <id>.png (350 genişlik), <id>@3x.png (indirme için).
+Kullanım: python3 dar.py <repo_kok> <cikti> [id ...]"""
+import os, sys, json, cairosvg
+from PIL import Image
+import importlib.util as _u, os as _o
+_s = _u.spec_from_file_location("kart", _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "sahibinden-kart.py")); K = _u.module_from_spec(_s); _s.loader.exec_module(K)
+
+DW, DH = 350, 446
+OUT_W = int(os.environ.get("KART_GEN", "390"))
+OUT_H = round(DH * OUT_W / DW)
+
+def qr_net(url, x, y, hedef):
+    """Modüller 1x çıktıda tam piksele oturur (bulanık kenar olmaz)."""
+    import segno, math
+    sc = OUT_W / DW
+    m = segno.make(url, error="m", micro=False).matrix
+    n = len(m)
+    pm = max(1, int(hedef * sc // n))          # modül başına tam piksel
+    mod = pm / sc
+    boy = mod * n
+    ox = math.floor((x + (hedef - boy) / 2) * sc) / sc
+    oy = math.floor((y + (hedef - boy) / 2) * sc) / sc
+    p = []
+    for r, sat in enumerate(m):
+        c = 0
+        while c < n:
+            if sat[c]:
+                b = c
+                while c < n and sat[c]: c += 1
+                p.append("M%.4f %.4fh%.4fv%.4fh-%.4fz" % (ox + b * mod, oy + r * mod, (c - b) * mod, mod, (c - b) * mod))
+            else:
+                c += 1
+    return '<path d="%s" fill="%s" shape-rendering="crispEdges"/>' % ("".join(p), K.LACI)
+
+def svg_dar(kok, k, logo_uri):
+    kid, ad, soyad, cep, posta, ig, unvan = k
+    UST, GOV_ALT, BILGI_ALT = 46, 256, 392
+    o = ['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="%d" height="%d" viewBox="0 0 %d %d">' % (OUT_W, OUT_H, DW, DH)]
+    o.append('<defs><linearGradient id="ust" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
+             '<linearGradient id="alt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0E1C40"/><stop offset="1" stop-color="#08112A"/></linearGradient>'
+             '<linearGradient id="pan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7E1D9"/><stop offset="1" stop-color="#D6CDC1"/></linearGradient></defs>' % (K.KIRMIZI, K.KIRMIZI_KOYU))
+    o.append('<rect width="%d" height="%d" fill="%s"/>' % (DW, DH, K.ZEMIN))
+    # çapraz panel
+    x1, x2 = 214, 178
+    o.append('<path d="M%d %d L%d %d L%d %d L%d %d Z" fill="url(#pan)"/>' % (x1, UST, DW, UST, DW, GOV_ALT, x2, GOV_ALT))
+    o.append('<path d="M%d %d L%d %d" stroke="%s" stroke-width="1.4"/>' % (x1 - 9, UST, x2 - 9, GOV_ALT, K.KIRMIZI))
+    # portre
+    im, asp, _ = K.portre(kok, kid, 190, 200)
+    ph = 200; pw = ph * asp
+    if pw > 190: pw, ph = 190, 190 / asp
+    px = 268 - pw / 2
+    o.append('<image x="%.1f" y="%.1f" width="%.1f" height="%.1f" xlink:href="%s" preserveAspectRatio="xMidYMax meet"/>' % (px, GOV_ALT - ph, pw, ph, K.png_uri(im)))
+    # üst bant
+    o.append('<rect width="%d" height="%d" fill="url(#ust)"/>' % (DW, UST))
+    lh = 25; lw = lh * 519 / 187
+    o.append('<image x="16" y="%.1f" width="%.1f" height="%d" xlink:href="%s"/>' % ((UST - lh) / 2, lw, lh, logo_uri))
+    sag = "RE/MAX DOĞUŞ"
+    sw = K.genislik(sag, "RHT-700.ttf", 8.5, 1.9)
+    o.append('<text x="%.1f" y="%.1f" font-family="Red Hat Text Bold" font-size="8.5" letter-spacing="1.9" fill="#FFFFFF" fill-opacity="0.8">%s</text>' % (DW - 16 - sw, UST / 2 + 3, K.esc(sag)))
+    # isim
+    sx, maxw = 16, 158
+    ad_u, soy_u = K.tr_upper(ad), K.tr_upper(soyad)
+    fs = 26.0
+    while fs > 15 and max(K.genislik(ad_u, "RHD-300.ttf", fs, fs * 0.14), K.genislik(soy_u, "RHD-800.ttf", fs, fs * 0.08)) > maxw:
+        fs -= 0.5
+    ny = 150
+    o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Light" font-size="%.1f" letter-spacing="%.2f" fill="%s">%s</text>' % (sx - 1, ny, fs, fs * 0.14, K.YAZI, K.esc(ad_u)))
+    o.append('<text x="%d" y="%.1f" font-family="Red Hat Display ExtraBold" font-size="%.1f" letter-spacing="%.2f" fill="%s">%s</text>' % (sx - 1, ny + fs * 1.06, fs, fs * 0.08, K.KIRMIZI, K.esc(soy_u)))
+    uy = ny + fs * 1.06 + 24
+    o.append('<rect x="%d" y="%.1f" width="16" height="1.5" fill="%s"/>' % (sx, uy - 3.2, K.KIRMIZI))
+    t1, t2 = "GAYRİMENKUL", "DANIŞMANI"
+    o.append('<text x="%d" y="%.1f" font-family="Red Hat Text SemiBold" font-size="8.6" letter-spacing="2" fill="%s">%s</text>' % (sx + 24, uy, K.GRI, t1))
+    o.append('<text x="%d" y="%.1f" font-family="Red Hat Text SemiBold" font-size="8.6" letter-spacing="2" fill="%s">%s</text>' % (sx + 24, uy + 13, K.GRI, t2))
+    # bilgi bandı
+    o.append('<rect x="0" y="%d" width="%d" height="%d" fill="#FFFFFF"/>' % (GOV_ALT, DW, BILGI_ALT - GOV_ALT))
+    o.append('<rect x="0" y="%d" width="%d" height="1" fill="#E3DDD5"/>' % (GOV_ALT, DW))
+    satir = [("tel", cep), ("posta", "%s@remaxdogus.com.tr" % posta), ("ig", "@" + ig), ("konum", K.ADRES)]
+    for i, (t, m) in enumerate(satir):
+        cy = GOV_ALT + 26 + i * 28
+        ik = K.ikon(t, 0, 0)
+        o.append('<g transform="translate(%.1f %.1f) scale(0.72)">%s</g>' % (sx + 10, cy, ik))
+        f = 12.0
+        while K.genislik(m, "RHT-500.ttf", f) > 186 and f > 10: f -= 0.25
+        o.append('<text x="%d" y="%.1f" font-family="Red Hat Text Medium" font-size="%.2f" fill="%s">%s</text>' % (sx + 28, cy + f * 0.35, f, K.YAZI, K.esc(m)))
+    # karekod
+    qk, qx, qy = 96, DW - 16 - 96, GOV_ALT + 14
+    o.append('<rect x="%d" y="%d" width="%d" height="%d" rx="4" fill="#FFFFFF" stroke="#E3DDD5" stroke-width="0.8"/>' % (qx, qy, qk, qk))
+    o.append(qr_net("https://www.instagram.com/%s/" % ig, qx + 5, qy + 5, qk - 10))
+    L = 9
+    for (x0, y0, dx, dy) in [(qx - 3, qy - 3, 1, 1), (qx + qk + 3, qy - 3, -1, 1), (qx - 3, qy + qk + 3, 1, -1), (qx + qk + 3, qy + qk + 3, -1, -1)]:
+        o.append('<path d="M%.1f %.1f v%.1f M%.1f %.1f h%.1f" stroke="%s" stroke-width="1.2" fill="none"/>' % (x0, y0, dy * L, x0, y0, dx * L, K.KIRMIZI))
+    cap = "KAREKODU OKUTUN"
+    cw = K.genislik(cap, "RHT-700.ttf", 7, 1.5)
+    o.append('<text x="%.1f" y="%d" font-family="Red Hat Text Bold" font-size="7" letter-spacing="1.5" fill="%s">%s</text>' % (qx + qk / 2 - cw / 2, qy + qk + 14, K.KIRMIZI, cap))
+    # alt bant
+    o.append('<rect x="0" y="%d" width="%d" height="%d" fill="url(#alt)"/>' % (BILGI_ALT, DW, DH - BILGI_ALT))
+    o.append('<rect x="0" y="%d" width="%d" height="1.5" fill="%s"/>' % (BILGI_ALT, DW, K.KIRMIZI))
+    cta = K.UST_YAZI
+    fsz = 9.6
+    cw = K.genislik(cta, "RHD-700.ttf", fsz, 1.3)
+    o.append('<text x="%d" y="%d" font-family="Red Hat Display Bold" font-size="%.1f" letter-spacing="1.3" fill="#FFFFFF">%s</text>' % (sx, BILGI_ALT + 22, fsz, K.esc(cta)))
+    okx = DW - 16 - 7
+    o.append('<g fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="%.1f" cy="%.1f" r="7" stroke-opacity="0.55" stroke-width="0.9"/><path d="M%.1f %.1f l2.6 2.6 -2.6 2.6"/></g>' % (okx, BILGI_ALT + 18.6, okx - 1, BILGI_ALT + 16))
+    o.append('<text x="%d" y="%d" font-family="Red Hat Display Medium" font-size="10.5" letter-spacing="0.3" fill="#FFFFFF" fill-opacity="0.78">www.%s</text>' % (sx, BILGI_ALT + 40, K.WEB))
+    o.append('</svg>')
+    return "".join(o), cw
+
+def main():
+    kok, cikti = sys.argv[1], sys.argv[2]
+    sec = set(sys.argv[3:])
+    os.makedirs(cikti, exist_ok=True)
+    logo_uri = K.png_uri(Image.open(os.path.join(kok, "assets/dogus-logo.png")).convert("RGBA"))
+    for k in K.KISILER:
+        if sec and k[0] not in sec: continue
+        svg, cw = svg_dar(kok, k, logo_uri)
+        b = svg.encode()
+        cairosvg.svg2svg(bytestring=b, write_to=os.path.join(cikti, k[0] + ".svg"))
+        cairosvg.svg2png(bytestring=b, write_to=os.path.join(cikti, k[0] + ".png"), output_width=OUT_W, output_height=OUT_H)
+        cairosvg.svg2png(bytestring=b, write_to=os.path.join(cikti, k[0] + "@2x.png"), output_width=OUT_W * 2, output_height=OUT_H * 2)
+        print("ok", k[0], "cta", round(cw))
+
+if __name__ == "__main__":
+    main()
