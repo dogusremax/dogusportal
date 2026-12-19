@@ -79,7 +79,7 @@ main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1.6vw
 .bant{display:flex;align-items:stretch;min-width:0;overflow:hidden;background:#04091a;border-top:.4vh solid var(--red);min-height:0}
 .bant-et{flex:0 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 2.4vw;background:var(--red);font:800 4.2vh Archivo,sans-serif;letter-spacing:.12em;z-index:2;box-shadow:1vw 0 2vw rgba(0,0,0,.5)}
 .bant-et small{font:600 1.5vh Inter,sans-serif;letter-spacing:.04em;opacity:.85}
-.bant-yol{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;position:relative}
+.bant-yol{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;position:relative;contain:layout paint;transform:translateZ(0)}
 /* 19.12: maske (mask-image) her karede yeniden boyatıyordu, TV'de kayan yazı takılıyordu; kenar solması üst katmanla */
 .bant-yol:before,.bant-yol:after{content:"";position:absolute;top:0;bottom:0;width:3vw;z-index:1;pointer-events:none}
 .bant-yol:before{left:0;background:linear-gradient(90deg,#04091a,rgba(4,9,26,0))}
@@ -322,13 +322,36 @@ function bantCiz(l){
   requestAnimationFrame(function(){ ic.style.setProperty('--sure', Math.max(40, ic.scrollWidth / 2 / (window.innerWidth / 14)) + 's'); });
   bantBaslat();
 }
-/* Bant kaydırma: requestAnimationFrame ile (bazı TV tarayıcıları tam ekranda CSS animasyonunu durduruyor) */
-/* 19.12: genişlik her karede ölçülmez (scrollWidth her karede sayfa düzenini yeniden hesaplatıp takılma yapıyordu) */
-var BANT_X = 0, BANT_SON = 0, BANT_DONGU = false, BANT_YARIM = 0, BANT_HIZ = 0;
-function bantOlc(){ var ic = $('bantIc'); BANT_YARIM = ic.scrollWidth / 2; BANT_HIZ = Math.max(60, window.innerWidth / 14); }
-function bantBaslat(){
-  var ic = $('bantIc'); ic.classList.add('js');
-  bantOlc(); setTimeout(bantOlc, 1500);   // yüz resimleri yüklenince genişlik değişebilir
+/* Bant kaydırma (19.12 2. adım, Umut: "tekliyor"): kayma ekran kartında (Web Animations, compositor) yürür;
+   sayfanın 20 sn'lik yenilemeleri ve müzik oynatıcısı kaymayı bekletmez. Animasyon ilerlemezse (bazı TV
+   tarayıcıları tam ekranda durduruyor) eski requestAnimationFrame yoluna döner. Genişlik her karede ölçülmez. */
+var BANT_X = 0, BANT_SON = 0, BANT_DONGU = false, BANT_YARIM = 0, BANT_HIZ = 0, BANT_ANIM = null, BANT_RAF = false, BANT_IZ = -1, BANT_DUR = 0;
+function bantOlc(){
+  var ic = $('bantIc'), y = ic.scrollWidth / 2, h = Math.max(60, window.innerWidth / 14);
+  var degisti = Math.abs(y - BANT_YARIM) > 1 || h !== BANT_HIZ;
+  BANT_YARIM = y; BANT_HIZ = h;
+  if (degisti && !BANT_RAF) bantAnim();
+}
+function bantAnim(){
+  var ic = $('bantIc');
+  if (!ic.animate || BANT_YARIM <= 0) return;
+  var oran = 0;
+  if (BANT_ANIM) { try { var d0 = BANT_ANIM.effect.getTiming().duration; oran = ((BANT_ANIM.currentTime || 0) % d0) / d0; } catch (e) {} BANT_ANIM.cancel(); }
+  var sure = BANT_YARIM / BANT_HIZ * 1000, son = -Math.round(BANT_YARIM);
+  BANT_ANIM = ic.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + son + 'px,0,0)' }], { duration: sure, iterations: Infinity, easing: 'linear' });
+  BANT_ANIM.currentTime = oran * sure;
+  BANT_IZ = -1; BANT_DUR = 0;
+}
+/* Bekçi: 2 sn'de bir animasyon ilerliyor mu? İki kez üst üste durmuşsa rAF yoluna geç */
+setInterval(function(){
+  if (!BANT_ANIM || BANT_RAF || document.hidden) return;
+  var t = BANT_ANIM.currentTime;
+  if (t === BANT_IZ) { if (++BANT_DUR >= 2) { BANT_ANIM.cancel(); BANT_ANIM = null; BANT_RAF = true; bantRaf(); } }
+  else BANT_DUR = 0;
+  BANT_IZ = t;
+}, 2000);
+function bantRaf(){
+  var ic = $('bantIc');
   if (BANT_DONGU) return; BANT_DONGU = true;
   function adim(t){
     var yarim = BANT_YARIM, dt = BANT_SON ? Math.min(t - BANT_SON, 100) : 0; BANT_SON = t;
@@ -341,6 +364,12 @@ function bantBaslat(){
     (window.requestAnimationFrame || function(f){ return setTimeout(function(){ f(Date.now()); }, 16); })(adim);
   }
   (window.requestAnimationFrame || function(f){ return setTimeout(function(){ f(Date.now()); }, 16); })(adim);
+}
+function bantBaslat(){
+  var ic = $('bantIc'); ic.classList.add('js');
+  if (!ic.animate) BANT_RAF = true;
+  bantOlc(); setTimeout(bantOlc, 1500);   // yüz resimleri yüklenince genişlik değişebilir
+  if (BANT_RAF) bantRaf(); else bantAnim();
 }
 ['resize','fullscreenchange','webkitfullscreenchange'].forEach(function(t){ (t === 'resize' ? window : document).addEventListener(t, function(){ BANT_SON = 0; setTimeout(bantOlc, 300); }); });
 var KUTLANIYOR = false;
