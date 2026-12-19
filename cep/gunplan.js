@@ -19,7 +19,7 @@ function gpAdaylar() {
     }));
     (PF.vitrin || []).filter(v => v.goruntu && v.son && Date.now() - Date.parse(v.son) < 864e5).forEach(v =>
       ekle(90, 'vt' + v.k, '👀', `${v.kisi || 'Müşteri'} portföyüne baktı`, 'Sıcakken ara', `data-pf="${esc(v.anahtar)}"`));
-    PF.liste.filter(p => p.durum === 'Yayında' && pfKalan(p) !== null && pfKalan(p) >= 0 && pfKalan(p) <= 7).forEach(p =>
+    PF.liste.filter(p => pfImzali(p) && p.durum === 'Yayında' && pfKalan(p) !== null && pfKalan(p) >= 0 && pfKalan(p) <= 7).forEach(p =>
       ekle(75, 'yt' + p.anahtar, '⏳', `Yetki ${pfKalan(p) === 0 ? 'bugün' : pfKalan(p) + ' gün sonra'} bitiyor`, `${pfKisaAdres(p.adres)} · mal sahibiyle yenilemeyi konuş`, `data-pf="${esc(p.anahtar)}"`));
   }
   if (typeof K !== 'undefined' && K.liste && typeof kisiGruplar === 'function') {

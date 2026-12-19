@@ -10,7 +10,7 @@ const uyGorYaz = s => { try { localStorage.setItem(UY_GOR, JSON.stringify([...s]
 function uyEslesmeler() {
   if (!PF.liste || !K.liste) return [];
   const gor = uyGorOku(), yeni = p => p.imza && gunFark(p.imza) <= 14;
-  const P = [...PF.liste.filter(p => (p.durum === 'Yayında' || p.durum === 'Opsiyonlu') && yeni(p)).map(p => ({ p, ben: true })), ...(PF.ofis || []).filter(yeni).map(p => ({ p, ben: false }))];
+  const P = [...PF.liste.filter(p => pfImzali(p) && (p.durum === 'Yayında' || p.durum === 'Opsiyonlu') && yeni(p)).map(p => ({ p, ben: true })), ...(PF.ofis || []).filter(yeni).map(p => ({ p, ben: false }))];
   const L = [];
   P.forEach(({ p, ben }) => K.liste.forEach(m => {
     if (m.sicaklik === 'olu') return;
@@ -80,7 +80,7 @@ function hfVeri(k) {
   const gelen = (TK.liste || []).filter(r => !r.durum && r.tarih >= bugun && r.tarih <= son7D).sort((a, b) => (a.tarih + (a.saat || '')).localeCompare(b.tarih + (b.saat || '')));
   const ara = (K.liste || []).filter(m => { const t = String(m.takip || '').slice(0, 10); return t && t >= bugun && t <= son7D; }).length;
   const sessiz = (K.liste || []).filter(m => m.sicaklik !== 'olu' && gunFark(m.sonTemas) >= SESSIZ_GUN).length;
-  const yetki = (PF.liste || []).filter(p => (p.durum === 'Yayında' || p.durum === 'Opsiyonlu') && pfKalan(p) !== null && pfKalan(p) >= 0 && pfKalan(p) <= 14);
+  const yetki = (PF.liste || []).filter(p => pfImzali(p) && (p.durum === 'Yayında' || p.durum === 'Opsiyonlu') && pfKalan(p) !== null && pfKalan(p) >= 0 && pfKalan(p) <= 14);
   return { k, bas, bit, kay: kay.length, bekleyen, tur, not, gos, link: link.length, bakan, ranv, gelen, ara, sessiz, yetki };
 }
 /* Bugün'deki küçük kart (Cuma 15:00 – Pazartesi 12:00) */
