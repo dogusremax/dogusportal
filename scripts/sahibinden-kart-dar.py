@@ -78,14 +78,14 @@ def svg_dar(kok, k, logo_uri):
     fs = 26.0
     while fs > 15 and max(K.genislik(ad_u, "RHD-300.ttf", fs, fs * 0.14), K.genislik(soy_u, "RHD-800.ttf", fs, fs * 0.08)) > maxw:
         fs -= 0.5
-    ny = 150
+    ny = 127
     o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Light" font-size="%.1f" letter-spacing="%.2f" fill="%s">%s</text>' % (sx - 1, ny, fs, fs * 0.14, K.YAZI, K.esc(ad_u)))
     o.append('<text x="%d" y="%.1f" font-family="Red Hat Display ExtraBold" font-size="%.1f" letter-spacing="%.2f" fill="%s">%s</text>' % (sx - 1, ny + fs * 1.06, fs, fs * 0.08, K.KIRMIZI, K.esc(soy_u)))
-    uy = ny + fs * 1.06 + 24
-    o.append('<rect x="%d" y="%.1f" width="16" height="1.5" fill="%s"/>' % (sx, uy - 3.2, K.KIRMIZI))
-    t1, t2 = "GAYRİMENKUL", "DANIŞMANI"
-    o.append('<text x="%d" y="%.1f" font-family="Red Hat Text SemiBold" font-size="8.6" letter-spacing="2" fill="%s">%s</text>' % (sx + 24, uy, K.GRI, t1))
-    o.append('<text x="%d" y="%.1f" font-family="Red Hat Text SemiBold" font-size="8.6" letter-spacing="2" fill="%s">%s</text>' % (sx + 24, uy + 13, K.GRI, t2))
+    uy = ny + fs * 1.06 + 21
+    # slogan
+    sy0 = uy + 4
+    o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Medium" font-size="12.5" fill="%s">Yeni Fikirtepe\u2019nin</text>' % (sx, sy0, K.YAZI))
+    o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Bold" font-size="12.5" fill="%s">Gayrimenkul Merkezi</text>' % (sx, sy0 + 16, K.KIRMIZI))
     # bilgi bandı
     o.append('<rect x="0" y="%d" width="%d" height="%d" fill="#FFFFFF"/>' % (GOV_ALT, DW, BILGI_ALT - GOV_ALT))
     o.append('<rect x="0" y="%d" width="%d" height="1" fill="#E3DDD5"/>' % (GOV_ALT, DW))
