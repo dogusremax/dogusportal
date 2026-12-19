@@ -111,11 +111,10 @@ def svg_dar(kok, k, logo_uri):
     o.append('<rect x="0" y="%d" width="%d" height="%d" fill="url(#alt)"/>' % (BILGI_ALT, DW, DH - BILGI_ALT))
     o.append('<rect x="0" y="%d" width="%d" height="1.5" fill="%s"/>' % (BILGI_ALT, DW, K.KIRMIZI))
     by = BILGI_ALT + (DH - BILGI_ALT) / 2 + 1
-    o.append('<g fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1">'
-             '<circle cx="%.1f" cy="%.1f" r="6.5"/><ellipse cx="%.1f" cy="%.1f" rx="2.8" ry="6.5"/>'
-             '<path d="M%.1f %.1f h13 M%.1f %.1f h11.5 M%.1f %.1f h11.5"/></g>'
-             % (sx + 6.5, by, sx + 6.5, by, sx, by, sx + 0.8, by - 3.2, sx + 0.8, by + 3.2))
-    o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Medium" font-size="12.5" letter-spacing="0.3" fill="#FFFFFF">www.%s</text>' % (sx + 21, by + 4.4, K.WEB))
+    web = "www." + K.WEB
+    wf = 13
+    ww = K.genislik(web, "RHD-500.ttf", wf, 0.4)
+    o.append('<text x="%.1f" y="%.1f" font-family="Red Hat Display Medium" font-size="%d" letter-spacing="0.4" fill="#FFFFFF">%s</text>' % ((DW - ww) / 2, by + wf * 0.35, wf, web))
     o.append('</svg>')
     return "".join(o), cw
 
