@@ -77,6 +77,11 @@
         events: {
           onReady: function (e) {
             try { e.target.setLoop(true); e.target.unMute(); e.target.setVolume(100); e.target.playVideo(); } catch (x) {}
+            // 19.12 Umut: liste karışık çalsın. Liste yüklenince karıştırılır, rastgele bir şarkıdan başlar.
+            setTimeout(function () { try {
+              var pl = e.target.getPlaylist();
+              if (pl && pl.length > 1) { e.target.setShuffle(true); e.target.playVideoAt(Math.floor(Math.random() * pl.length)); }
+            } catch (x) {} }, 1500);
             // 4 sn içinde çalmadıysa: tarayıcı sesli başlatmaya izin vermedi → sessiz çal, ilk tuşta ses aç
             setTimeout(function () { try { if (e.target.getPlayerState() !== 1) { e.target.mute(); e.target.playVideo(); } } catch (x) {} }, 4000);
           },
