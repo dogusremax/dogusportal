@@ -90,6 +90,10 @@ main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1.6vw
 @keyframes kay{to{transform:translate3d(-50%,0,0)}}
 .ti{--r:#7fa6ff;display:flex;align-items:center;gap:1vw;padding:0 2.4vw;white-space:nowrap;border-right:1px solid rgba(255,255,255,.1)}
 .ti .yuz{width:8.6vh;height:8.6vh;border:.45vh solid var(--r)}
+/* 19.12 3. adım: bant ~38.000 px genişliğinde tek katmandı; zayıf TV kayarken bu dev katmanı parça parça yeniden
+   çiziyor (yüz resimleri + yuvarlak kırpma), kayma tekliyordu. Her öğe kendi küçük katmanında bir kez çizilir,
+   ekran kartı yalnız taşır. */
+.bant-ic .ti{will-change:transform;-webkit-transform:translateZ(0);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .ti b{font:800 3.6vh Inter,sans-serif}
 .ti em{font-style:normal;font:700 3vh Inter,sans-serif;color:var(--r)}
 .ti .yuk{font:800 3.6vh Archivo,sans-serif;color:#33d17a}
@@ -327,7 +331,7 @@ function bantCiz(l){
    tarayıcıları tam ekranda durduruyor) eski requestAnimationFrame yoluna döner. Genişlik her karede ölçülmez. */
 var BANT_X = 0, BANT_SON = 0, BANT_DONGU = false, BANT_YARIM = 0, BANT_HIZ = 0, BANT_ANIM = null, BANT_RAF = false, BANT_IZ = -1, BANT_DUR = 0;
 function bantOlc(){
-  var ic = $('bantIc'), y = ic.scrollWidth / 2, h = Math.max(60, window.innerWidth / 14);
+  var ic = $('bantIc'), y = ic.scrollWidth / 2, h = Math.max(50, window.innerWidth / 20);   // 3. adım: biraz yavaş (zayıf TV'de kare atlaması daha az görünür)
   var degisti = Math.abs(y - BANT_YARIM) > 1 || h !== BANT_HIZ;
   BANT_YARIM = y; BANT_HIZ = h;
   if (degisti && !BANT_RAF) bantAnim();
