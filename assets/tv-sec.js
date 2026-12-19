@@ -62,6 +62,11 @@
   var muzikVar = false;
   try { muzikVar = ben === 'skorbord' && localStorage.getItem('tvMuzik') === '1'; } catch (e) {}
   var oynatici = null, muzikKuruldu = false;
+  var muzikSira = null, muzikAdim = 0, muzikSonVid = '';
+  function muzikSonraki(o) { try {
+    if (!muzikSira || !muzikSira.length) { o.nextVideo(); return; }
+    muzikAdim = (muzikAdim + 1) % muzikSira.length; o.playVideoAt(muzikSira[muzikAdim]);
+  } catch (x) {} }
   function muzikBaslat() {
     if (!muzikVar || muzikKuruldu || !/^[A-Za-z0-9_-]{10,}$/.test(sonMuzik)) return;
     muzikKuruldu = true;
@@ -76,17 +81,34 @@
         playerVars: { listType: 'playlist', list: sonMuzik, index: sira, autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
         events: {
           onReady: function (e) {
-            try { e.target.setLoop(true); e.target.unMute(); e.target.setVolume(100); e.target.playVideo(); } catch (x) {}
-            // 19.12 Umut: liste karışık çalsın. Liste yüklenince karıştırılır, rastgele bir şarkıdan başlar.
-            setTimeout(function () { try {
+            try { e.target.unMute(); e.target.setVolume(100); e.target.playVideo(); } catch (x) {}
+            // 19.12 Umut: "karışık çalmıyor". YouTube'un kendi karıştırması liste geç yüklenince devreye girmiyordu.
+            // Sıra artık bizde: liste yüklenene kadar beklenir (en çok 20 sn), rastgele sıra kurulur, her şarkı bitince
+            // sıradaki rastgele şarkıya geçilir. Albüm/derleme gibi uzun videolarda (20 dk+) rastgele bir yerden başlanır.
+            var bekle = 0, kur = function () { try {
               var pl = e.target.getPlaylist();
-              if (pl && pl.length > 1) { e.target.setShuffle(true); e.target.playVideoAt(Math.floor(Math.random() * pl.length)); }
-            } catch (x) {} }, 1500);
+              if (!pl || !pl.length) { if (++bekle < 20) setTimeout(kur, 1000); return; }
+              muzikSira = pl.map(function (_, i) { return i; });
+              for (var i = muzikSira.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = muzikSira[i]; muzikSira[i] = muzikSira[j]; muzikSira[j] = t; }
+              muzikAdim = 0; e.target.playVideoAt(muzikSira[0]);
+            } catch (x) {} };
+            setTimeout(kur, 1000);
             // 4 sn içinde çalmadıysa: tarayıcı sesli başlatmaya izin vermedi → sessiz çal, ilk tuşta ses aç
             setTimeout(function () { try { if (e.target.getPlayerState() !== 1) { e.target.mute(); e.target.playVideo(); } } catch (x) {} }, 4000);
           },
-          onError: function (e) { try { e.target.nextVideo(); } catch (x) {} },   // gömülmeye kapalı şarkıyı atla
-          onStateChange: function (e) { try { if (e.data === 1) localStorage.setItem('tvMuzikSira', String(e.target.getPlaylistIndex() || 0)); } catch (x) {} }
+          onError: function (e) { muzikSonraki(e.target); },   // gömülmeye kapalı şarkıyı atla
+          onStateChange: function (e) { try {
+            if (e.data === 0) { muzikSonraki(e.target); return; }   // bitti → rastgele sıradaki
+            if (e.data === 1) {
+              var vid = (e.target.getVideoData() || {}).video_id, d = e.target.getDuration();
+              if (vid && vid !== muzikSonVid) {   // yeni video başladı: uzun albüm videosunda rastgele yerden başla
+                // YouTube listede kendiliğinden bir sonrakine geçtiyse (bizim sıramız değilse) rastgele sıradakine düzelt
+                if (muzikSira && e.target.getPlaylistIndex() !== muzikSira[muzikAdim]) { muzikSonraki(e.target); return; }
+                muzikSonVid = vid;
+                if (d > 1200) e.target.seekTo(Math.floor(Math.random() * (d - 600)), true);
+              }
+            }
+          } catch (x) {} }
         }
       });
     };
