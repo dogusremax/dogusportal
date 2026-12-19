@@ -79,8 +79,12 @@ main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1.6vw
 .bant{display:flex;align-items:stretch;min-width:0;overflow:hidden;background:#04091a;border-top:.4vh solid var(--red);min-height:0}
 .bant-et{flex:0 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 2.4vw;background:var(--red);font:800 4.2vh Archivo,sans-serif;letter-spacing:.12em;z-index:2;box-shadow:1vw 0 2vw rgba(0,0,0,.5)}
 .bant-et small{font:600 1.5vh Inter,sans-serif;letter-spacing:.04em;opacity:.85}
-.bant-yol{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3vw,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3vw,#000 95%,transparent)}
-.bant-ic{display:-webkit-box;display:flex;width:-webkit-max-content;width:max-content;-webkit-animation:kay var(--sure,80s) linear infinite;animation:kay var(--sure,80s) linear infinite;will-change:transform}
+.bant-yol{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;position:relative}
+/* 19.12: maske (mask-image) her karede yeniden boyatıyordu, TV'de kayan yazı takılıyordu; kenar solması üst katmanla */
+.bant-yol:before,.bant-yol:after{content:"";position:absolute;top:0;bottom:0;width:3vw;z-index:1;pointer-events:none}
+.bant-yol:before{left:0;background:linear-gradient(90deg,#04091a,rgba(4,9,26,0))}
+.bant-yol:after{right:0;width:5vw;background:linear-gradient(270deg,#04091a,rgba(4,9,26,0))}
+.bant-ic{display:-webkit-box;display:flex;width:-webkit-max-content;width:max-content;-webkit-animation:kay var(--sure,80s) linear infinite;animation:kay var(--sure,80s) linear infinite;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .bant-ic.js{-webkit-animation:none;animation:none}
 @-webkit-keyframes kay{to{-webkit-transform:translate3d(-50%,0,0);transform:translate3d(-50%,0,0)}}
 @keyframes kay{to{transform:translate3d(-50%,0,0)}}
@@ -319,14 +323,17 @@ function bantCiz(l){
   bantBaslat();
 }
 /* Bant kaydırma: requestAnimationFrame ile (bazı TV tarayıcıları tam ekranda CSS animasyonunu durduruyor) */
-var BANT_X = 0, BANT_SON = 0, BANT_DONGU = false;
+/* 19.12: genişlik her karede ölçülmez (scrollWidth her karede sayfa düzenini yeniden hesaplatıp takılma yapıyordu) */
+var BANT_X = 0, BANT_SON = 0, BANT_DONGU = false, BANT_YARIM = 0, BANT_HIZ = 0;
+function bantOlc(){ var ic = $('bantIc'); BANT_YARIM = ic.scrollWidth / 2; BANT_HIZ = Math.max(60, window.innerWidth / 14); }
 function bantBaslat(){
   var ic = $('bantIc'); ic.classList.add('js');
+  bantOlc(); setTimeout(bantOlc, 1500);   // yüz resimleri yüklenince genişlik değişebilir
   if (BANT_DONGU) return; BANT_DONGU = true;
   function adim(t){
-    var yarim = ic.scrollWidth / 2, dt = BANT_SON ? Math.min(t - BANT_SON, 100) : 0; BANT_SON = t;
+    var yarim = BANT_YARIM, dt = BANT_SON ? Math.min(t - BANT_SON, 100) : 0; BANT_SON = t;
     if (yarim > 0) {
-      BANT_X -= dt / 1000 * Math.max(60, window.innerWidth / 14);
+      BANT_X -= dt / 1000 * BANT_HIZ;
       if (BANT_X <= -yarim) BANT_X += yarim;
       var v = 'translate3d(' + BANT_X.toFixed(1) + 'px,0,0)';
       ic.style.webkitTransform = v; ic.style.transform = v;
@@ -335,7 +342,7 @@ function bantBaslat(){
   }
   (window.requestAnimationFrame || function(f){ return setTimeout(function(){ f(Date.now()); }, 16); })(adim);
 }
-['resize','fullscreenchange','webkitfullscreenchange'].forEach(function(t){ (t === 'resize' ? window : document).addEventListener(t, function(){ BANT_SON = 0; }); });
+['resize','fullscreenchange','webkitfullscreenchange'].forEach(function(t){ (t === 'resize' ? window : document).addEventListener(t, function(){ BANT_SON = 0; setTimeout(bantOlc, 300); }); });
 var KUTLANIYOR = false;
 function kutlaSiradaki(){
   if (KUTLANIYOR || !KUYRUK.length) return;
@@ -390,7 +397,7 @@ uyanik();
   setInterval(ipucu, 5000);
 })();
 </script>
-<script src="/assets/tv-sec.js?v=7" data-ben="skorbord"></script>
+<script src="/assets/tv-sec.js?v=8" data-ben="skorbord"></script>
 <script src="/assets/oto-yenile.js"></script>
 </body>
 </html>

@@ -66,7 +66,7 @@
     if (!muzikVar || muzikKuruldu || !/^[A-Za-z0-9_-]{10,}$/.test(sonMuzik)) return;
     muzikKuruldu = true;
     var kutu = document.createElement('div');
-    kutu.style.cssText = 'position:fixed;right:12px;bottom:12px;width:200px;height:113px;z-index:9999;opacity:.85;border-radius:8px;overflow:hidden';
+    kutu.style.cssText = 'position:fixed;right:12px;bottom:12px;width:200px;height:113px;z-index:-1;opacity:0;pointer-events:none;overflow:hidden';
     var yer = document.createElement('div'); yer.id = 'tvMuzikOynatici'; kutu.appendChild(yer); document.body.appendChild(kutu);
     var sira = 0;
     try { sira = Number(localStorage.getItem('tvMuzikSira') || 0) || 0; } catch (e) {}
