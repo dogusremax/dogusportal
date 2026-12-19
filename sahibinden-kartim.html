@@ -49,6 +49,16 @@ main{max-width:820px;margin:0 auto;padding:26px 18px 48px}
 .adimlar li b{font-weight:600}
 .adimlar li em{font-style:normal;color:var(--g);font-size:13.5px;display:block;margin-top:2px}
 .uyari{margin-top:6px;background:#fff;border-left:3px solid var(--l);border-radius:0 10px 10px 0;padding:12px 14px;font-size:13.5px;color:var(--g);line-height:1.5}
+.giris{max-width:420px;margin:10px auto 0;background:#fff;border:1px solid var(--c);border-radius:14px;padding:22px}
+.giris label{display:block;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--g);margin-bottom:10px}
+.giris .satir{display:flex;gap:8px}
+.giris input{flex:1;min-width:0;font:600 20px "Red Hat Text";letter-spacing:.3em;text-align:center;color:var(--y);background:var(--z);border:1px solid var(--c);border-radius:10px;padding:12px}
+.giris .hata{min-height:20px;margin-top:10px;font-size:13.5px;color:var(--k)}
+.giris p.alt{font-size:13px;color:var(--g);margin-top:4px;line-height:1.5}
+.gizli{display:none!important}
+.kim{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-6px 0 18px;font-size:13.5px;color:var(--g)}
+.kim button{font:600 13px "Red Hat Text";color:var(--l);background:none;border:0;border-bottom:1px solid rgba(11,22,51,.3);padding:0;cursor:pointer}
+.bos{background:#fff;border:1px solid var(--c);border-radius:14px;padding:18px;font-size:15px;line-height:1.5}
 footer{text-align:center;font-size:11px;letter-spacing:.2em;color:#9A9EA7;padding:0 0 28px;text-transform:uppercase}
 </style>
 </head>
@@ -61,11 +71,23 @@ footer{text-align:center;font-size:11px;letter-spacing:.2em;color:#9A9EA7;paddin
 <main>
   <section class="bas">
     <div class="etk">İlan açıklaması için</div>
-    <h2>Kendi kartını seç,<br><b>adresini kopyala.</b></h2>
+    <h2 id="baslik">Kartını gör,<br><b>adresini kopyala.</b></h2>
     <p>Kart, sahibinden ilanının açıklamasında bu boyutta görünür. sahibinden uygulamasında telefon ekranına sığar, bilgisayarda küçük bir kart olarak durur. Karekod senin Instagram hesabına gider.</p>
   </section>
 
-  <div class="kisiler" id="kisiler" role="group" aria-label="Danışman seç"></div>
+  <section class="giris" id="giris">
+    <label for="pin">Danışman Takip PIN'in</label>
+    <div class="satir">
+      <input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••" aria-label="Danışman Takip PIN'i">
+      <button class="btn ana" id="gir" type="button" style="flex:0 0 auto">Giriş</button>
+    </div>
+    <div class="hata" id="hata" role="status"></div>
+    <p class="alt">PIN'ini bilmiyorsan brokerından iste. Bu telefonda hatırlanır.</p>
+  </section>
+
+  <div class="kim gizli" id="kim"><span id="kimAd"></span><button type="button" id="cikis">Çıkış</button></div>
+  <div class="kisiler gizli" id="kisiler" role="group" aria-label="Danışman seç"></div>
+  <div class="bos gizli" id="bos">Kartın henüz hazır değil. Fotoğrafını ve bilgilerini ofise gönder, kartın bu sayfada açılsın.</div>
 
   <section class="kart-alan" id="kartAlan">
     <div class="cerceve"><img id="kartImg" alt="Danışman kartı" width="390" height="497"></div>
@@ -125,7 +147,7 @@ footer{text-align:center;font-size:11px;letter-spacing:.2em;color:#9A9EA7;paddin
     alan.classList.add("acik");
     btn.textContent = "Adresi kopyala"; btn.classList.remove("tamam");
     try { localStorage.setItem("sahibinden_kart", id); } catch(e){}
-    try { var q = new URL(location.href); q.searchParams.set("d", id); history.replaceState(null, "", q); } catch(e){}
+    if (!kutu.classList.contains("gizli")) { try { var q = new URL(location.href); q.searchParams.set("d", id); history.replaceState(null, "", q); } catch(e){} }
   }
   btn.onclick = function(){
     var bitti = function(){ btn.textContent = "Kopyalandı"; btn.classList.add("tamam"); };
@@ -133,9 +155,48 @@ footer{text-align:center;font-size:11px;letter-spacing:.2em;color:#9A9EA7;paddin
     else { inp.select(); document.execCommand("copy"); bitti(); }
   };
   inp.onfocus = function(){ inp.select(); };
-  var ilk = null; try { ilk = new URL(location.href).searchParams.get("d"); } catch(e){}
-  try { ilk = ilk || localStorage.getItem("sahibinden_kart"); } catch(e){}
-  if (ilk && KISILER.some(function(k){ return k[0] === ilk; })) sec(ilk);
+  /* Giriş: Danışman Takip PIN'i (İlan Linki ile aynı doğrulama). Danışman yalnız kendi kartını görür, broker hepsini. */
+  var API = "https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec";
+  var BROKER = { umut: "Umut Tokkuş", makbule: "Makbule Tokkuş" };
+  var $ = function(i){ return document.getElementById(i); };
+  var oku = function(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } };
+  var yaz = function(k, v){ try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+  function ac(id){
+    $("giris").classList.add("gizli"); $("kim").classList.remove("gizli");
+    var kart = KISILER.filter(function(k){ return k[0] === id; })[0];
+    if (BROKER[id]) {
+      $("kimAd").textContent = BROKER[id] + " · tüm danışmanlar";
+      kutu.classList.remove("gizli");
+      var d = null; try { d = new URL(location.href).searchParams.get("d"); } catch(e){}
+      d = d || (function(){ try { return localStorage.getItem("sahibinden_kart"); } catch(e){ return null; } })();
+      if (d && KISILER.some(function(k){ return k[0] === d; })) sec(d);
+    } else if (kart) {
+      $("kimAd").textContent = kart[1];
+      sec(id);
+    } else {
+      $("kimAd").textContent = "Giriş yapıldı";
+      $("bos").classList.remove("gizli");
+    }
+  }
+  function dene(pin){
+    pin = String(pin || "").trim();
+    if (!/^\d{4,6}$/.test(pin)) { $("hata").textContent = "PIN 4-6 haneli olmalı."; return; }
+    $("hata").textContent = "Kontrol ediliyor…"; $("gir").disabled = true;
+    fetch(API, { method: "POST", redirect: "follow", body: JSON.stringify({ action: "ilanOlustur", pin: pin, sadeceGiris: true }) })
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        $("gir").disabled = false;
+        if (r && r.success && r.id) { yaz("sk_pin", pin); yaz("sk_kim", r.id); $("hata").textContent = ""; ac(r.id); }
+        else { $("hata").textContent = (r && r.error) || "Hatalı PIN"; $("pin").value = ""; yaz("sk_pin", null); yaz("sk_kim", null); }
+      })
+      .catch(function(){ $("gir").disabled = false; $("hata").textContent = "Bağlantı hatası, tekrar dene."; });
+  }
+  $("gir").onclick = function(){ dene($("pin").value); };
+  $("pin").addEventListener("keydown", function(e){ if (e.key === "Enter") dene(this.value); });
+  $("cikis").onclick = function(){ yaz("sk_pin", null); yaz("sk_kim", null); location.href = location.pathname; };
+  var kim = oku("sk_kim");
+  if (kim && oku("sk_pin")) ac(kim);
+  else setTimeout(function(){ $("pin").focus(); }, 200);
 })();
 </script>
 </body>
