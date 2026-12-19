@@ -111,6 +111,9 @@ def qr_svg(url, x, y, hedef):
 
 def portre(kok, kid, kutu_w, kutu_h):
     yol = os.path.join(kok, "assets/ekip/%s.png" % kid)
+    ozel = os.environ.get("PORTRE_DIR")
+    if ozel and os.path.exists(os.path.join(ozel, "%s.png" % kid)):
+        yol = os.path.join(ozel, "%s.png" % kid)
     im = Image.open(yol).convert("RGBA")
     bb = im.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
     if bb:
@@ -118,7 +121,7 @@ def portre(kok, kid, kutu_w, kutu_h):
     # yükseklik kutuya; çok genişse genişliğe sığdır
     oran = min(kutu_h / im.height, kutu_w / im.width)
     # 2x çizime yetecek çözünürlükte gömülür (kaynak izin verdiği kadar)
-    hw, hh = int(im.width * oran * 2), int(im.height * oran * 2)
+    hw, hh = int(im.width * oran * float(os.environ.get("PORTRE_KAT", "2"))), int(im.height * oran * float(os.environ.get("PORTRE_KAT", "2")))
     if hw < im.width:
         im = im.resize((hw, hh), Image.LANCZOS)
     return im, im.width / im.height, oran

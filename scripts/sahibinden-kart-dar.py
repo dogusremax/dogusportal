@@ -49,11 +49,17 @@ def svg_dar(kok, k, logo_uri):
     o.append('<path d="M%d %d L%d %d L%d %d L%d %d Z" fill="url(#pan)"/>' % (x1, UST, DW, UST, DW, GOV_ALT, x2, GOV_ALT))
     o.append('<path d="M%d %d L%d %d" stroke="%s" stroke-width="1.4"/>' % (x1 - 9, UST, x2 - 9, GOV_ALT, K.KIRMIZI))
     # portre
-    im, asp, _ = K.portre(kok, kid, 190, 200)
-    ph = 200; pw = ph * asp
-    if pw > 190: pw, ph = 190, 190 / asp
-    px = 268 - pw / 2
-    o.append('<image x="%.1f" y="%.1f" width="%.1f" height="%.1f" xlink:href="%s" preserveAspectRatio="xMidYMax meet"/>' % (px, GOV_ALT - ph, pw, ph, K.png_uri(im)))
+    norm = os.environ.get("PORTRE_NORM", os.path.join(kok, "assets/sahibinden-kart/portre"))
+    if norm and os.path.exists(os.path.join(norm, kid + ".png")):
+        # ortak ölçek: göz-çene 26 px, göz çizgisi gövdenin 62 px altında, yüz x=268'de
+        nim = Image.open(os.path.join(norm, kid + ".png")).convert("RGBA")
+        o.append('<image x="173" y="%d" width="190" height="%d" xlink:href="%s"/>' % (UST, GOV_ALT - UST, K.png_uri(nim)))
+    else:
+        im, asp, _ = K.portre(kok, kid, 190, 200)
+        ph = 200; pw = ph * asp
+        if pw > 190: pw, ph = 190, 190 / asp
+        px = 268 - pw / 2
+        o.append('<image x="%.1f" y="%.1f" width="%.1f" height="%.1f" xlink:href="%s" preserveAspectRatio="xMidYMax meet"/>' % (px, GOV_ALT - ph, pw, ph, K.png_uri(im)))
     # üst bant
     o.append('<rect width="%d" height="%d" fill="url(#ust)"/>' % (DW, UST))
     lh = 25; lw = lh * 519 / 187
@@ -83,7 +89,7 @@ def svg_dar(kok, k, logo_uri):
     o.append('<text x="%d" y="%.1f" font-family="Red Hat Display ExtraBold" font-size="%.1f" letter-spacing="%.2f" fill="%s">%s</text>' % (sx - 1, ny + fs * 1.06, fs, fs * 0.08, K.KIRMIZI, K.esc(soy_u)))
     uy = ny + fs * 1.06 + 21
     # slogan
-    sy0 = uy + 4
+    sy0 = GOV_ALT - 32  # slogan gövdenin altına yaslı
     o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Medium" font-size="12.5" fill="%s">Yeni Fikirtepe\u2019nin</text>' % (sx, sy0, K.YAZI))
     o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Bold" font-size="12.5" fill="%s">Gayrimenkul Merkezi</text>' % (sx, sy0 + 16, K.KIRMIZI))
     # bilgi bandı
