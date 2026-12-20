@@ -64,6 +64,15 @@ function tusBas(t) {
   const m = $('#gMesaj'); if (m) { m.textContent = ''; m.className = 'mesaj'; }
   noktaCiz(); pinOtoGir();
 }
+/* PIN kilidi cihaza göre (20.12): her cihaza bir kez rastgele kimlik verilir; sunucu hatalı PIN'leri bu kimlikle sayar,
+   bir cihazda çok hata olunca yalnız o cihaz 15 dk bekler, ofisin geri kalanı girebilir. Kişisel bilgi taşımaz. */
+function cepCihaz() {
+  try {
+    let c = localStorage.getItem('cep_cihaz');
+    if (!c || !/^[A-Za-z0-9_-]{8,64}$/.test(c)) { const b = new Uint8Array(12); crypto.getRandomValues(b); c = 'c' + Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('cep_cihaz', c); }
+    return c;
+  } catch (x) { return ''; }
+}
 /* Gir düğmesi yok (Umut 15.12): bu cihazda daha önce girilen PIN uzunluğuna (ya da 6 haneye) ulaşınca hemen,
    4-5 hanede yazmayı bırakınca 1,2 sn sonra kendiliğinden gönderilir. Ara uzunluklar sunucuya gitmez (hatalı deneme sayılmaz). */
 const PIN_UZ = () => { const n = +localStorage.getItem('cep_pin_uz'); return n >= 4 && n <= 6 ? n : 0; };
@@ -577,7 +586,7 @@ document.addEventListener('submit', async e => {
       if (pin.length < 4) { yaz('#gMesaj', 'PIN en az 4 hane'); return; }
       f.classList.add('bekle'); yaz('#gMesaj', 'Giriş yapılıyor…', 1);
       // veri: 1 → sunucu giriş cevabıyla birlikte Bugün verisini de yollar (ikinci istek beklenmez)
-      const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin, veri: 1 }) })).json();
+      const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin, veri: 1, cihaz: cepCihaz() }) })).json();
       if (!r.success) { f.classList.remove('bekle'); $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
       try { localStorage.setItem('cep_pin_uz', String(pin.length)); } catch (x) {}
       O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() };
