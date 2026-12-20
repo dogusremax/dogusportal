@@ -41,6 +41,7 @@ window.CEP_UYG = [
   { grup: 'Yönetim', yon: 1, l: [
     ['musteriver', 'Müşteri ver', 'Ofise gelen müşteriyi danışmana verin', '/cep/'],
     ['donusum', 'Atanan müşteri dönüşümü', 'Ofisin verdiği müşteri: yetki ve kapanış', '/cep/'],
+    ['rgetiri', 'Sosyal medya getirisi', 'Reklam harcaması: talep, yetki, kapanış', '/cep/'],
     ['talepmasa', 'Talep Masası', '0216 WhatsApp, talep yönlendirme', '/gelen-kutusu.html'],
     ['fsbo', 'FSBO', 'Sahibinden ilanlar, WhatsApp takibi', '/fsbo.html'],
     ['duyuru', 'Duyuru Gönder', 'Bildirim ya da 0216 WhatsApp', '/bildirim-gonder.html'],
