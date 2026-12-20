@@ -70,6 +70,7 @@ function asAkisYenile() {
   const a = document.getElementById('asAkis'); if (!a) return;
   a.innerHTML = asAkis();
   const g = document.getElementById('asGit'); if (g) g.disabled = AS.yuk;
+  sifirDugme('[data-astemiz]', AS.m.length, AS.yuk);
   const hk = document.getElementById('asHarita'); if (hk) hk.innerHTML = asHaritaIc();
   a.scrollTop = a.scrollHeight;
   if (window.innerWidth < 1100) { const y = document.getElementById('asYaz'); if (y && AS.m.length) y.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
@@ -123,7 +124,7 @@ document.addEventListener('click', e => {
   if (d.asform) { AS.form = d.asform === '1'; ciz(); return; }
   if (d.assil) { AS.dogum = null; AS.form = false; if (AS.h) { delete AS.h.yukselen; delete AS.h.ayBurcu; delete AS.h.sinirda; } asSakla(); ciz(); return; }
   if (d.astekrar) { AS.hata = ''; const son = AS.m[AS.m.length - 1]; if (son && son.rol === 'ben') { AS.m.pop(); asGonder(son.metin); } else asGonder(''); return; }
-  if (d.astemiz) { if (!confirm('Sohbet sıfırlansın mı? Mesajlar bu cihazdan silinir.')) return; AS.m = []; AS.hata = ''; asSakla(); ciz(); }
+  if (d.astemiz) { if (AS.yuk || !confirm('Sohbet sıfırlansın mı? Mesajlar bu cihazdan silinir.')) return; AS.m = []; AS.hata = ''; asSakla(); ciz(); }
 });
 document.addEventListener('submit', e => {
   if (e.target.id === 'asForm') {
