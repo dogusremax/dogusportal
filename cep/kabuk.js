@@ -237,6 +237,7 @@ function vYonetim() {
 }
 const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin)).map(g => ({ ...g, l: g.l.filter(u => !['finans', 'kibrisyon', 'sunumyon', 'egitimyon', 'donusum', 'musteriver'].includes(u[0]) || (O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) .filter(u => u[0] !== 'etap' || (typeof epYetkili === 'function' && epYetkili() && !S.goz)) }));
 const IKON = {
+  skart: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M8 15.5a4 4 0 0 1 8 0"/><path d="M15 19l2-2"/>',
   odeme: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
   kira: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   kapanis: '<path d="M20 6L9 17l-5-5"/>',
@@ -327,7 +328,7 @@ function halkaAnim() {
 }
 /* Şık geri düğmesi (Umut 15.12 "her sayfada şık bir geri butonu olmalı"): ana ekran dışındaki her ekranda,
    geldiğin ekrana döner; ekranların kendi geri bağlantıları da aynı görünüme getirilir. */
-const EKRAN_AD = { evrak: 'Evrak Arşivim', bugun: 'Bugün', yaris: 'Yarış', kaydet: 'Kaydet', talep: 'Talepler', kisi: 'Kişiler', portfoy: 'Portföyüm', takvimim: 'Takvimim', mesaj: 'Hazır mesajlar', hesap: 'Hesaplayıcı', bolge: 'Bölge fiyatı', itiraz: 'İtirazlar', hafta: 'Haftalık özet', islem: 'İşlemlerim', mkap: 'Müşterilerim', mtak: 'Müşteri Takip', fin: 'Finans', kbyon: 'Kıbrıs sunumları', notal: 'Not Al', moral: 'Psikoloğum', dkoc: 'Danışman Koçu', astro: 'Astroloğum', egitim: 'Eğitimlerim', egyon: 'Eğitimler', etap: 'Etap Mülk Sahipleri', uyg: 'Uygulamalar' };
+const EKRAN_AD = { skart: 'Sahibinden Kartım', evrak: 'Evrak Arşivim', bugun: 'Bugün', yaris: 'Yarış', kaydet: 'Kaydet', talep: 'Talepler', kisi: 'Kişiler', portfoy: 'Portföyüm', takvimim: 'Takvimim', mesaj: 'Hazır mesajlar', hesap: 'Hesaplayıcı', bolge: 'Bölge fiyatı', itiraz: 'İtirazlar', hafta: 'Haftalık özet', islem: 'İşlemlerim', mkap: 'Müşterilerim', mtak: 'Müşteri Takip', fin: 'Finans', kbyon: 'Kıbrıs sunumları', notal: 'Not Al', moral: 'Psikoloğum', dkoc: 'Danışman Koçu', astro: 'Astroloğum', egitim: 'Eğitimlerim', egyon: 'Eğitimler', etap: 'Etap Mülk Sahipleri', uyg: 'Uygulamalar' };
 const GECMIS = [];
 const GERI_IK = '<span class="gk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>';
 function geriSus(kok) {
@@ -350,13 +351,13 @@ function ciz() {
   if (!O) { kok.innerHTML = vGiris(); $('#nav').innerHTML = ''; noktaCiz(); return; }
   if (yukleniyor && !IDS.length) { kok.innerHTML = `<header class="ust"><div><div class="alt">Yükleniyor…</div><h1>Merhaba${O.name ? ', ' + esc(O.name.split(' ')[0]) : ''}</h1></div></header><section class="kart iskelet"><i></i><i></i><i class="h"></i></section><section class="kart iskelet"><i></i><i></i><i></i></section>`; }
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
-  else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, atdon: vDonusum, mver: vMusteriVer, notal: vNotAl, moral: vMoral, dkoc: vKocum, astro: vAstro, evrak: vEvrak, egitim: vEgitim, egyon: vEgitimYon, etap: vEtap, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
-  else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, atdon: vDonusum, mver: vMusteriVer, notal: vNotAl, moral: vMoral, dkoc: vKocum, astro: vAstro, evrak: vEvrak, egitim: vEgitim, egyon: vEgitimYon, etap: vEtap, uyg: vUyg }[S.sekme] || vBugun)(O.id);
+  else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, atdon: vDonusum, mver: vMusteriVer, notal: vNotAl, moral: vMoral, dkoc: vKocum, astro: vAstro, evrak: vEvrak, egitim: vEgitim, egyon: vEgitimYon, etap: vEtap, skart: vSkart, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
+  else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, atdon: vDonusum, mver: vMusteriVer, notal: vNotAl, moral: vMoral, dkoc: vKocum, astro: vAstro, evrak: vEvrak, egitim: vEgitim, egyon: vEgitimYon, etap: vEtap, skart: vSkart, uyg: vUyg }[S.sekme] || vBugun)(O.id);
   geriSus(kok);
   if (typeof araSus === 'function') araSus(kok);   // Umut 15.12: Bugün'de sol üstte genel arama (ara.js)
   /* Umut 15.12 "logoya basınca ana sayfaya dönsün": başlıktaki Doğuş logosu düğme */
   kok.querySelectorAll('header.ust').forEach(h => { if (!h.querySelector('.ustlogo')) h.insertAdjacentHTML('beforeend', '<button type="button" class="ustlogo" data-git="bugun" data-anasayfa="1" aria-label="Ana sayfaya dön" title="Ana sayfa"></button>'); h.classList.add('logolu'); });
-  const sf = $('#soyleFab'); if (sf) sf.hidden = !!(O.isAdmin || S.goz || (S.sekme === 'takvimim' && typeof TK !== 'undefined' && TK.form) || S.sekme === 'notal' || S.sekme === 'etap' || S.sekme === 'moral' || S.sekme === 'dkoc' || S.sekme === 'astro');
+  const sf = $('#soyleFab'); if (sf) sf.hidden = !!(O.isAdmin || S.goz || (S.sekme === 'takvimim' && typeof TK !== 'undefined' && TK.form) || S.sekme === 'notal' || S.sekme === 'skart' || S.sekme === 'etap' || S.sekme === 'moral' || S.sekme === 'dkoc' || S.sekme === 'astro');
   halkaAnim();
   if (IDS.length) onYukle();
   const kim = (O.isAdmin && S.goz) || O.id;
@@ -396,6 +397,7 @@ function uygAc(id, eski) {
   if (id === 'astro') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'astro'; ciz(); window.scrollTo(0, 0); return; }   // Astroloğum Cep'in kendi ekranı (Umut 16.12)
   if (id === 'moral') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'moral'; ciz(); window.scrollTo(0, 0); return; }   // Moral Koçu Cep'in kendi ekranı (Umut 16.12)
   if (id === 'etap') { if (!(typeof epYetkili === 'function' && epYetkili())) return; if ($('#cerceve').classList.contains('acik')) uygKapat(); EP.form = null; EP.imp = null; S.sekme = 'etap'; ciz(); window.scrollTo(0, 0); return; }   // Umut 19.12: Etap Mülk Sahipleri, yalnız Umut ve Evşen
+  if (id === 'skart') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'skart'; ciz(); window.scrollTo(0, 0); return; }   // Umut 20.12: Sahibinden Kartım Cep'in kendi ekranı
   if (id === 'notal') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'notal'; ciz(); window.scrollTo(0, 0); return; }   // Not Al Cep'in kendi ekranı (Umut 15.12)
   if (id === 'musteri' && !eski && typeof vMusteriTakip === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); if (typeof MT !== 'undefined') MT.acik = null; S.sekme = 'mtak'; ciz(); window.scrollTo(0, 0); return; }
   if (id === 'egitim' && O && O.isAdmin && !S.goz) id = 'egitimyon';   // yöneticide Eğitimlerim kartı atama ekranını açar
