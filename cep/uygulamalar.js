@@ -19,6 +19,7 @@ window.CEP_UYG = [
   { grup: 'Portföy ve pazarlama', l: [
     ['karusel', 'İlan Karuseli', 'Instagram ve Facebook', '/karusel.html'],
     ['kart', 'Kartım ve Sitem', 'Dijital kart, QR, web sitem', '/dijitalkart.html'],
+    ['skart', 'Sahibinden Kartım', 'İlan açıklaması kartı, kiralık/satılık linki', '#skart'],
     ['yorum', 'Google Yorumları', 'Canlı liste', '/yorumlar.html']
   ]},
   { grup: 'Kıbrıs', l: [
