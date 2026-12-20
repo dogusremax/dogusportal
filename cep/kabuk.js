@@ -331,7 +331,7 @@ function halkaAnim() {
 }
 /* Şık geri düğmesi (Umut 15.12 "her sayfada şık bir geri butonu olmalı"): ana ekran dışındaki her ekranda,
    geldiğin ekrana döner; ekranların kendi geri bağlantıları da aynı görünüme getirilir. */
-const EKRAN_AD = { skart: 'Sahibinden Kartım', evrak: 'Evrak Arşivim', bugun: 'Bugün', yaris: 'Yarış', kaydet: 'Kaydet', talep: 'Talepler', kisi: 'Kişiler', portfoy: 'Portföyüm', takvimim: 'Takvimim', mesaj: 'Hazır mesajlar', hesap: 'Hesaplayıcı', bolge: 'Bölge fiyatı', itiraz: 'İtirazlar', hafta: 'Haftalık özet', islem: 'İşlemlerim', mkap: 'Müşterilerim', mtak: 'Müşteri Takip', fin: 'Finans', kbyon: 'Kıbrıs sunumları', notal: 'Not Al', moral: 'Psikoloğum', dkoc: 'Danışman Koçu', icoc: 'İçerik Koçu', smu: 'Sosyal Medya Uzmanım', astro: 'Astroloğum', egitim: 'Eğitimlerim', egyon: 'Eğitimler', etap: 'Etap Mülk Sahipleri', uyg: 'Uygulamalar' };
+const EKRAN_AD = { skart: 'Sahibinden Kartım', evrak: 'Evrak Arşivim', bugun: 'Bugün', yaris: 'Performans', kaydet: 'Kaydet', talep: 'Talepler', kisi: 'Kişiler', portfoy: 'Portföyüm', takvimim: 'Takvimim', mesaj: 'Hazır mesajlar', hesap: 'Hesaplayıcı', bolge: 'Bölge fiyatı', itiraz: 'İtirazlar', hafta: 'Haftalık özet', islem: 'İşlemlerim', mkap: 'Müşterilerim', mtak: 'Müşteri Takip', fin: 'Finans', kbyon: 'Kıbrıs sunumları', notal: 'Not Al', moral: 'Psikoloğum', dkoc: 'Danışman Koçu', icoc: 'İçerik Koçu', smu: 'Sosyal Medya Uzmanım', astro: 'Astroloğum', egitim: 'Eğitimlerim', egyon: 'Eğitimler', etap: 'Etap Mülk Sahipleri', uyg: 'Uygulamalar' };
 const GECMIS = [];
 const GERI_IK = '<span class="gk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>';
 function geriSus(kok) {
@@ -392,7 +392,7 @@ function ciz() {
   $('#nav').className = (O.isAdmin && !S.goz) ? 'iki' : '';
   document.body.dataset.ekran = (O.isAdmin && !S.goz && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? 'yonetim' : S.sekme;
   if (O.isAdmin && !S.goz) { $('#nav').innerHTML = NAVLOGO + (window.NAVARA || '') + [['bugun', 'Yönetim'], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad)).join('') + navGenis(); return; }
-  $('#nav').innerHTML = NAVLOGO + (window.NAVARA || '') + [['bugun', 'Bugün'], ['yaris', 'Yarış'], ['kaydet', 'Kaydet'], ['kisi', 'Kişiler' + (yeni ? ' (' + yeni + ')' : '')], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad, id === 'kaydet')).join('') + navGenis(kim);
+  $('#nav').innerHTML = NAVLOGO + (window.NAVARA || '') + [['bugun', 'Bugün'], ['yaris', 'Performans'], ['kaydet', 'Kaydet'], ['kisi', 'Kişiler' + (yeni ? ' (' + yeni + ')' : '')], ['uyg', 'Uygulamalar']].map(([id, ad]) => navBtn(id, ad, id === 'kaydet')).join('') + navGenis(kim);
 }
 /* --- uygulamayı cep içinde aç --- */
 const CEP_TEMA = true;

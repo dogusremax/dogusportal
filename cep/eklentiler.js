@@ -59,7 +59,7 @@ function vItiraz(k) {
 
 /* ── Haftalık özet ──
    Umut 16.12 "haftalık özet sayfasının da tasarımını düzenleyelim": Cep'in koyu lacivert üst kartı (kota yüzdesi, kayıt, puan,
-   aktif gün, kapanış, gün gün şerit, yarıştaki yer), altında kota, yapılanlar, müşteri/portföy ve önümüzdeki 7 gün.
+   aktif gün, kapanış, gün gün şerit, sıralamadaki yer), altında kota, yapılanlar, müşteri/portföy ve önümüzdeki 7 gün.
    Rakamlar Bugün ile aynı motorla (ozet/sonuc) hesaplanır; danışman yalnız kendi verisini görür. Emoji yok. */
 function hfVeri(k) {
   const o = CO(); if (!o) return null;
@@ -160,7 +160,7 @@ function vHafta(k) {
         ${kpi('Aktif gün', `${o.kota[4].v}<small>/5</small>`, 'geçen hafta ' + og.kota[4].v, fark(o.kota[4].v, og.kota[4].v))}
         ${kpi('Kapanış', sayi(o.kapanis), o.surec ? o.surec + ' süreç' : 'geçen hafta ' + sayi(og.kapanis), fark(o.kapanis, og.kapanis))}
       </div>
-      <div class="sb"><h2>Yarıştaki yer</h2><button class="link" data-git="yaris">Sıralama ›</button></div>
+      <div class="sb"><h2>Sıralamadaki yer</h2><button class="link" data-git="yaris">Sıralama ›</button></div>
       <div class="hfsira">
         ${sira('Uretim', 'Üretim', o.uretim + ' puan')}
         ${sira('Portfoy', 'Portföy', o.yetki + ' yetki')}

@@ -26,7 +26,7 @@ function dkItiraz(kapali) {
     ${kapali ? '<p class="not">"Bana uyarla" ve "Prova et" için soldan danışman seçin.</p>' : ''}</div>`;
 }
 const DK_CIP = {
-  performans: ['Bugün ne yapayım?', 'Kotamda ne eksik?', 'Bu haftaya plan çıkar', 'Yarışta nasıl öne geçerim?', 'Havuz hakkı için ne lazım?'],
+  performans: ['Bugün ne yapayım?', 'Kotamda ne eksik?', 'Bu haftaya plan çıkar', 'Sıralamada nasıl öne geçerim?', 'Havuz hakkı için ne lazım?'],
   icerik: ['Bugün ne paylaşayım?', 'Portföyümden bir Reels senaryosu yaz', 'Bu haftanın içerik planını çıkar', 'FSBO sahiplerine yönelik içerik', 'Yüzümü göstermeden ne çekebilirim?', 'Bölge bilgisi içeriği öner'],
   sosyal: ['Instagram hesabımı sıfırdan nasıl kurarım?', 'Bio\'m nasıl olmalı?', 'Portföy fotoğrafını ChatGPT\'de nasıl düzenlerim?', 'Telefonumun kamera ayarları nasıl olmalı?', 'Hangi mikrofonu ve ışığı almalıyım?', 'Haftada kaç story ve Reels atmalıyım?', 'Sosyal medyada ilan paylaşırken kural ne?'],
   soru: ['1. ve 2. sunumu nasıl kaydederim?', 'Yetki nasıl alınır, kaç puan?', 'Emlak Konut devrinde hangi belgeler lazım?', 'Satışta masraf ve vergi ne çıkar?', 'Kapora sürecinde sıra ne?', 'Kira Masası nasıl çalışır?', 'Tapuya hazırlıkta neler lazım?']
