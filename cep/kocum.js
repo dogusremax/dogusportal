@@ -66,7 +66,7 @@ function dkOzet() {
       hafta: haftaYaz(wk), kota: o.kota.map(q => ({ id: q.id, ad: q.ad, yapilan: q.v, hedef: q.h, tamam: q.ok })), ortakKotaTamam: o.ortakOk,
       uretimPuani: o.uretim, kapanis: o.kapanis, surec: o.surec, yetki: o.yetki, sunum: o.sunum, gosterim: o.n('gosterim'), eksikler: eksikler(o)
     };
-    try { const s = sonuc(wk); x.yaristakiYer = {}; ['Islem', 'Portfoy', 'Uretim'].forEach(kat => { const i = s.L[kat].findIndex(z => z.k === k); x.yaristakiYer[KATAD[kat]] = i < 0 ? 'henüz yok' : (i + 1) + '. sıra'; }); x.havuzHakki = Object.keys(s.hak).filter(kat => s.hak[kat] === k).map(kat => KATAD[kat]); } catch (e) {}
+    try { const s = sonuc(wk); x.yaristakiYer = {}; ['Islem', 'Portfoy', 'Uretim'].forEach(kat => { const i = s.L[kat].findIndex(z => z.k === k); x.yaristakiYer[KATAD[kat]] = i < 0 ? 'henüz yok' : (i + 1) + '. sıra'; }); x.havuzHakki = Object.keys(s.hak).filter(kat => s.hak[kat].includes(k)).map(kat => KATAD[kat]); } catch (e) {}
     if (!S.goz && !dkYon() && typeof TK !== 'undefined' && TK.liste) {
       const b = typeof bugunYmd === 'function' ? bugunYmd() : new Date().toISOString().slice(0, 10), son = ekle(b, 7);
       x.takvim7Gun = TK.liste.filter(r => r.tarih >= b && r.tarih <= son && !r.bitti).slice(0, 10).map(r => (r.tarih + ' ' + (r.saat || '') + ' ' + (r.baslik || '')).trim().slice(0, 80));

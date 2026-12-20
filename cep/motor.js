@@ -95,13 +95,16 @@ function sonuc(wk) {
     Portfoy: L.Portfoy[0] ? [L.Portfoy[0].k] : [],
     Uretim: L.Uretim[0] && L.Uretim[0].uretim >= ESIK ? L.Uretim.filter(o => o.uretim === L.Uretim[0].uretim).map(o => o.k) : []
   };
+  /* Havuz hakkı (Umut 20.12): eşit birincilerin hepsi hak alır (kotası tamam olanlar); hak[kat] dizi.
+     Sıra İşlem → Portföy → Üretim, bir kişi haftada bir hak. Portföy eşitliği ilk yetkiyle çözülür (tek kişi). */
+  const esit = { Islem: (a, b) => a.kapanis === b.kapanis && a.surec === b.surec, Portfoy: (a, b) => a.k === b.k, Uretim: (a, b) => a.uretim === b.uretim };
   const hak = {}, alan = new Set();
   for (const kat of ['Islem', 'Portfoy', 'Uretim']) {
-    for (const o of L[kat]) {
-      if (alan.has(o.k)) continue;
-      if (kat === 'Uretim' && o.uretim < ESIK) break;
-      if (o.ortakOk && o.kat[kat]) { hak[kat] = o.k; alan.add(o.k); break; }
-    }
+    hak[kat] = [];
+    const uygun = o => !alan.has(o.k) && o.ortakOk && o.kat[kat] && !(kat === 'Uretim' && o.uretim < ESIK);
+    const ilk = L[kat].find(o => !(kat === 'Uretim' && o.uretim < ESIK) && uygun(o));
+    if (ilk) hak[kat] = L[kat].filter(o => uygun(o) && esit[kat](o, ilk)).map(o => o.k);
+    hak[kat].forEach(k => alan.add(k));
   }
   return { O, L, unvan, hak };
 }
@@ -221,12 +224,12 @@ function vYaris(k) {
   </section>
   <div class="ysag">
     <section class="kart yeski"><h2>🏆 Geçen haftanın şampiyonları <small>${haftaYaz(ekle(wk, -7))}</small></h2>
-      ${['Islem', 'Portfoy', 'Uretim'].map(x => { const u = gecen.unvan[x], h = gecen.hak[x]; return `<div class="yesk"><span class="yskik">${KATIK[x]}</span><div class="f"><small>${KATAD[x]}</small><b>${u.length ? esc(u.map(KISA).join(' / ')) : x === 'Uretim' ? 'Eşiği geçen yok' : 'Kayıt yok'}</b></div><span class="pill ${h ? 'yesil' : ''}">${h ? 'Hak: ' + esc(KISA(h)) : 'hak yok'}</span></div>`; }).join('')}
+      ${['Islem', 'Portfoy', 'Uretim'].map(x => { const u = gecen.unvan[x], h = gecen.hak[x]; return `<div class="yesk"><span class="yskik">${KATIK[x]}</span><div class="f"><small>${KATAD[x]}</small><b>${u.length ? esc(u.map(KISA).join(' / ')) : x === 'Uretim' ? 'Eşiği geçen yok' : 'Kayıt yok'}</b></div><span class="pill ${h.length ? 'yesil' : ''}">${h.length ? 'Hak: ' + esc(h.map(KISA).join(' / ')) : 'hak yok'}</span></div>`; }).join('')}
     </section>
     <section class="kart yhavuz"><h2>Havuz hakkı nasıl kazanılır</h2>
-      <ol><li><b>Kategorinde birinci ol</b><span>Birincinin kotası eksikse hak sıradakine geçer.</span></li><li><b>Ortak kotayı tamamla</b><span>5 müşteri takip, 5 story, 3 içerik, FSBO, 5 aktif gün.</span></li><li><b>Kategori kotası</b><span>Sıra İşlem → Portföy → Üretim; bir kişi haftada bir hak alır.</span></li></ol>
+      <ol><li><b>Kategorinde birinci ol</b><span>Birincinin kotası eksikse hak sıradakine geçer. Eşit birincilerin hepsi hak alır.</span></li><li><b>Ortak kotayı tamamla</b><span>5 müşteri takip, 5 story, 3 içerik, FSBO, 5 aktif gün.</span></li><li><b>Kategori kotası</b><span>Sıra İşlem → Portföy → Üretim; bir kişi haftada bir hak alır.</span></li></ol>
     </section>
   </div>`;
 }
 function unvanListe(s) {
-  return ['Islem', 'Portfoy', 'Uretim'].map(kat => `<div class="satir"><div class="f"><b>${KATAD[kat]}</b><small>${s.unvan[kat].length ? esc(s.unvan[kat].map(KISA).join(' / ')) : kat === 'Uretim' ? 'eşiği geçen yok' : 'kayıt yok'}</small></div><span class="pill ${s.hak[kat] ? 'yesil' : ''}">${s.hak[kat] ? 'Hak: ' + esc(KISA(s.hak[kat])) : 'hak yok'}</span></div>`).join('');}
+  return ['Islem', 'Portfoy', 'Uretim'].map(kat => `<div class="satir"><div class="f"><b>${KATAD[kat]}</b><small>${s.unvan[kat].length ? esc(s.unvan[kat].map(KISA).join(' / ')) : kat === 'Uretim' ? 'eşiği geçen yok' : 'kayıt yok'}</small></div><span class="pill ${s.hak[kat].length ? 'yesil' : ''}">${s.hak[kat].length ? 'Hak: ' + esc(s.hak[kat].map(KISA).join(' / ')) : 'hak yok'}</span></div>`).join('');}

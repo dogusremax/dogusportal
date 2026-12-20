@@ -214,7 +214,7 @@ function vYonetim() {
   if (typeof YT !== 'undefined' && YT.mt) { const g = YT.mt.reduce((t, x) => t + (x.geciken || 0), 0); if (g) uy.push(['turuncu', g + ' müşteri aramasının günü geçti', 'Müşteri takibi tablosunda danışman bazında', '']); }
   const sira = [...s.O].sort((a, b) => b.kota.filter(q => q.ok).length - a.kota.filter(q => q.ok).length || b.uretim - a.uretim || kayit(b) - kayit(a));
   const hucre = q => `<td class="${q.ok ? 'ok' : q.v === 0 ? 'sifir' : ''}">${q.v}/${q.h}</td>`;
-  const hak = (x, kat) => x.hak[kat] ? `<b>${esc(KISA(x.hak[kat]))}</b>` : x.unvan[kat].length ? `<span>${esc(x.unvan[kat].map(KISA).join(' / '))}</span><small>kota eksik, hak yok</small>` : '<small>—</small>';
+  const hak = (x, kat) => x.hak[kat].length ? `<b>${esc(x.hak[kat].map(KISA).join(' / '))}</b>` : x.unvan[kat].length ? `<span>${esc(x.unvan[kat].map(KISA).join(' / '))}</span><small>${x.unvan[kat].every(k => Object.values(x.hak).some(h => h.includes(k))) ? 'başka kategoride hakkını aldı' : 'kota eksik, hak yok'}</small>` : '<small>—</small>';
   const eksik = s.O.filter(o => !o.ortakOk);
   return `<header class="ust"><div class="kim">${FOTO(O.id, O.name, "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası · canlı</div><h1>Yönetim</h1></div></div></header>
   <div class="ypsol">
@@ -230,7 +230,7 @@ function vYonetim() {
   <div class="ypsag">
   <section class="kart ypuyari"><h2>Dikkat isteyenler</h2>${uy.length ? uy.map(([r, a, b, ek]) => `<div class="ypu ${r}"><i aria-hidden="true"></i><div class="f"><b>${esc(a)}</b><small>${esc(b)}</small></div>${ek}</div>`).join('') : '<p class="not">Bugün dikkat isteyen bir şey yok.</p>'}</section>
   ${typeof kisayolKart === 'function' ? kisayolKart() : ''}
-  <section class="kart yphak"><h2>Havuz hakları</h2><p class="not">Kategori birincisi ortak kotayı da tutarsa hakkı alır.</p><table class="t"><thead><tr><th scope="col">Kategori</th><th scope="col">Bu hafta kapansa</th><th scope="col">Geçen hafta</th></tr></thead><tbody>${['Islem', 'Portfoy', 'Uretim'].map(kat => `<tr><th scope="row">${KATAD[kat]}</th><td>${hak(s, kat)}</td><td>${hak(gs, kat)}</td></tr>`).join('')}</tbody></table></section>
+  <section class="kart yphak"><h2>Havuz hakları</h2><p class="not">Kategori birincisi ortak kotayı da tutarsa hakkı alır; eşit birincilerin hepsi alır.</p><table class="t"><thead><tr><th scope="col">Kategori</th><th scope="col">Bu hafta kapansa</th><th scope="col">Geçen hafta</th></tr></thead><tbody>${['Islem', 'Portfoy', 'Uretim'].map(kat => `<tr><th scope="row">${KATAD[kat]}</th><td>${hak(s, kat)}</td><td>${hak(gs, kat)}</td></tr>`).join('')}</tbody></table></section>
   <section class="kart ypcar"><details><summary><b>Çarşamba hatırlatması</b><small>${eksik.length ? eksik.length + ' danışmana gidecek' : 'Herkes kotada'}</small></summary>${eksik.map(o => `<div class="satir"><div class="f"><b>${esc(KISA(o.k))}</b><small>Eksik: ${esc(eksikler(o).join(', '))}</small></div></div>`).join('')}</details></section>
   ${typeof yonetimDuyuruKart === 'function' ? yonetimDuyuruKart() : ''}
   </div>`;
