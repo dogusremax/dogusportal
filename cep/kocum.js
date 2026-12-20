@@ -138,6 +138,7 @@ function dkAkisYenile() {
   const a = document.getElementById('dkAkis'); if (!a) return;
   a.innerHTML = dkAkis();
   const g = document.getElementById('dkGit'); if (g) g.disabled = DK.yuk;
+  sifirDugme('[data-dktemiz]', (DK.m[DK.mod] || []).length, DK.yuk);   // Umut 20.12: mesajdan sonra da sıfırlanabilsin (önceden yalnız sayfa yenilenince açılıyordu)
   a.scrollTop = a.scrollHeight;
   if (window.innerWidth < 1100 && (DK.m[DK.mod] || []).length) { const y = document.getElementById('dkYaz'); if (y) y.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
 }
@@ -216,7 +217,7 @@ document.addEventListener('click', e => {
   if (d.dksen) { DK.senaryo = d.dksen; DK.m.prova = []; dkSakla(); ciz(); dkGonder(''); return; }
   if (d.dksenyeni) { DK.senaryo = ''; DK.m.prova = []; dkSakla(); ciz(); return; }
   if (d.dktekrar) { DK.hata = ''; const L = DK.m[DK.mod], son = L[L.length - 1]; if (son && son.rol === 'ben') { L.pop(); dkGonder(son.metin, son.goster); } else dkGonder(''); return; }
-  if (d.dktemiz) { if (!confirm('Sohbet sıfırlansın mı? Bu sekmedeki mesajlar bu cihazdan silinir.')) return; DK.m[DK.mod] = []; if (DK.mod === 'prova') DK.senaryo = ''; DK.hata = ''; dkSakla(); ciz(); }
+  if (d.dktemiz) { if (DK.yuk || !confirm('Sohbet sıfırlansın mı? Bu sekmedeki mesajlar bu cihazdan silinir.')) return; DK.m[DK.mod] = []; if (DK.mod === 'prova') DK.senaryo = ''; DK.hata = ''; dkSakla(); ciz(); }
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'dkYaz') return;
