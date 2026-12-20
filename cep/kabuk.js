@@ -347,6 +347,29 @@ function geriSus(kok) {
   kok.querySelectorAll('.kgeri .link').forEach(b => { if (b.classList.contains('geri')) return; b.classList.add('geri'); b.innerHTML = GERI_IK + '<span>' + b.innerHTML.replace(/^\s*‹\s*/, '') + '</span>'; });
 }
 const NAVLOGO = '<button type="button" class="navlogo" data-git="bugun" data-anasayfa="1" aria-label="Ana sayfaya dön" title="Ana sayfa"></button>';
+/* Umut 20.12 "cep e bildirim aboneliği yapalım": Cep ana ekranda ayrı uygulama olarak durur (iPhone'da her ana ekran
+   uygulamasının bildirim izni ayrı). Bildirim bu telefonda kapalıysa Bugün'ün başında "Bildirimleri aç" bandı çıkar;
+   dokununca portalın bildirim paneli (assets/bildirim.js) adı seçili açılır. "Sonra" 3 gün gizler. Önizlemede çıkmaz. */
+const BLD_SONRA = 'cep_bld_sonra_v1';
+function bldBant(kok) {
+  if (S.sekme !== 'bugun' || S.goz || typeof window.bildirimAcikMi !== 'function' || window.bildirimAcikMi()) return;
+  try { if (Date.now() - (+localStorage.getItem(BLD_SONRA) || 0) < 3 * 864e5) return; } catch (e) {}
+  const h = kok.querySelector('header.ust'); if (!h) return;
+  h.insertAdjacentHTML('afterend', '<section class="kart bldbant" role="region" aria-label="Bildirimler"><div><b>Bildirimler bu telefonda kapalı</b><small>Yeni müşteri, kapora ve hatırlatmalar telefona gelsin.</small></div><div class="bldbtn"><button type="button" class="ana" data-bldac="1">Bildirimleri aç</button><button type="button" class="link" data-bldsonra="1">Sonra</button></div></section>');
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-bldsonra]')) { try { localStorage.setItem(BLD_SONRA, String(Date.now())); } catch (x) {} ciz(); return; }
+  if (!e.target.closest('[data-bldac]') || typeof window.bildirimPaneli !== 'function') return;
+  // Paneldeki ad listesi Müşteri Takip adlarıdır ("İrem Tetik"): oturumdaki addan ilk ad + soyadla eşleştirilip seçili gelir
+  try {
+    if (O && O.name && !localStorage.getItem('bld_kisi')) {
+      const p = String(O.name).toLocaleLowerCase('tr').split(/\s+/), bul = [...document.querySelectorAll('#bldKisi option')].map(o => o.value).find(v => { const q = v.toLocaleLowerCase('tr').split(/\s+/); return q[0] === p[0] && q[q.length - 1] === p[p.length - 1]; });
+      if (bul) localStorage.setItem('bld_kisi', bul);
+    }
+  } catch (x) {}
+  window.bildirimPaneli();
+});
+document.addEventListener('bildirimDegisti', () => { if (O) ciz(); });
 function ciz() {
   if (window.HZ && HZ.surukle) { HZ.bekleyen = true; return; }   // kısayol sürüklenirken ekran yeniden çizilmez, bırakınca çizilir
   const kok = $('#uyg');
@@ -356,6 +379,7 @@ function ciz() {
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
   else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, atdon: vDonusum, mver: vMusteriVer, notal: vNotAl, moral: vMoral, dkoc: vKocum, icoc: vKocum, smu: vKocum, astro: vAstro, evrak: vEvrak, egitim: vEgitim, egyon: vEgitimYon, etap: vEtap, skart: vSkart, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
   else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, atdon: vDonusum, mver: vMusteriVer, notal: vNotAl, moral: vMoral, dkoc: vKocum, icoc: vKocum, smu: vKocum, astro: vAstro, evrak: vEvrak, egitim: vEgitim, egyon: vEgitimYon, etap: vEtap, skart: vSkart, uyg: vUyg }[S.sekme] || vBugun)(O.id);
+  bldBant(kok);
   geriSus(kok);
   if (typeof araSus === 'function') araSus(kok);   // Umut 15.12: Bugün'de sol üstte genel arama (ara.js)
   /* Umut 15.12 "logoya basınca ana sayfaya dönsün": başlıktaki Doğuş logosu düğme */
