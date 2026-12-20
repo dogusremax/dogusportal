@@ -10,7 +10,9 @@
    Günlük içerik fikri İçerik Koçu'nda kalır: iki ekran birbirine düğmeyle yönlendirir (icerik / sosyal bayrakları).
    İtirazlar (Umut 20.12 "itirazlara cevap kartını danışman koçunun içine koyalım"): 4. sekme 'itiraz'. Rehber (eklentiler.js ITIRAZ)
    koçun içinde açılır; her itirazda "Bana uyarla" (Soru sor'a rehber cevabıyla gider) ve "Prova et" (uygun senaryo) var.
-   Eski 'itiraz' ekranı (Uygulamalar kartı, kısayol, arama) artık bu sekmeyi açar. */
+   Eski 'itiraz' ekranı (Uygulamalar kartı, kısayol, arama) artık bu sekmeyi açar.
+   Gelişim verisi (Umut 20.12): sunucu koça danışmanın KENDİ Gelişim planım rakamlarını verir (arama→randevu, sunum→yetki,
+   yetki→gösterim, takip). Koç prova önerirse cevapta "Provayı başlat" düğmesi çıkar (r.prova = senaryo id). */
 const DK_V = 'cep_koc_v1';
 const DK = { m: null, dkMod: 'performans', mod: 'performans', senaryo: '', hedef: '', yuk: false, hata: '', kalan: null, not: null, notYuk: false };
 const DK_MOD = [['performans', 'Haftam', 'Plan ve yapılacaklar'], ['soru', 'Soru sor', 'Süreç, uygulama, belge'], ['prova', 'Prova', 'Arama ve itiraz provası'], ['itiraz', 'İtirazlar', 'Hazır cevaplar']];
@@ -26,7 +28,7 @@ function dkItiraz(kapali) {
     ${kapali ? '<p class="not">"Bana uyarla" ve "Prova et" için soldan danışman seçin.</p>' : ''}</div>`;
 }
 const DK_CIP = {
-  performans: ['Bugün ne yapayım?', 'Kotamda ne eksik?', 'Bu haftaya plan çıkar', 'Sıralamada nasıl öne geçerim?', 'Havuz hakkı için ne lazım?'],
+  performans: ['Bugün ne yapayım?', 'Nerede gelişebilirim?', 'Kotamda ne eksik?', 'Bu haftaya plan çıkar', 'Sıralamada nasıl öne geçerim?', 'Havuz hakkı için ne lazım?'],
   icerik: ['Bugün ne paylaşayım?', 'Portföyümden bir Reels senaryosu yaz', 'Bu haftanın içerik planını çıkar', 'FSBO sahiplerine yönelik içerik', 'Yüzümü göstermeden ne çekebilirim?', 'Bölge bilgisi içeriği öner'],
   sosyal: ['Instagram hesabımı sıfırdan nasıl kurarım?', 'Bio\'m nasıl olmalı?', 'Portföy fotoğrafını ChatGPT\'de nasıl düzenlerim?', 'Telefonumun kamera ayarları nasıl olmalı?', 'Hangi mikrofonu ve ışığı almalıyım?', 'Haftada kaç story ve Reels atmalıyım?', 'Sosyal medyada ilan paylaşırken kural ne?'],
   soru: ['1. ve 2. sunumu nasıl kaydederim?', 'Yetki nasıl alınır, kaç puan?', 'Emlak Konut devrinde hangi belgeler lazım?', 'Satışta masraf ve vergi ne çıkar?', 'Kapora sürecinde sıra ne?', 'Kira Masası nasıl çalışır?', 'Tapuya hazırlıkta neler lazım?']
@@ -95,7 +97,7 @@ async function dkGonder(metin, goster) {
   DK.yuk = true; DK.hata = ''; dkSakla(); dkAkisYenile();
   try {
     const r = await dkApi({ islem: 'sohbet', mod: DK.mod, senaryo: DK.senaryo, ozet: DK.mod === 'prova' ? null : dkOzet(), mesajlar: L.map(x => ({ rol: x.rol, metin: x.metin })) });
-    if (r && r.ok) { L.push({ rol: 'koc', metin: r.metin, ts: Date.now(), psiko: !!r.psiko, icerik: !!r.icerik, sosyal: !!r.sosyal }); DK.kalan = r.kalan; }   // eski sohbetler kopyalanabilsin diye sıra L'de
+    if (r && r.ok) { L.push({ rol: 'koc', metin: r.metin, ts: Date.now(), psiko: !!r.psiko, icerik: !!r.icerik, sosyal: !!r.sosyal, prova: r.prova || '' }); DK.kalan = r.kalan; }   // eski sohbetler kopyalanabilsin diye sıra L'de
     else DK.hata = (r && r.error) || 'Koç şu an cevap vermedi, rica etsem birazdan tekrar dener misiniz?';
   } catch (e) { DK.hata = navigator.onLine ? 'Bağlantı kurulamadı, birazdan tekrar deneyebilirsiniz.' : 'İnternet yok. Bağlantı gelince yeniden deneyebilirsiniz.'; }
   DK.yuk = false; dkSakla(); dkAkisYenile();
@@ -110,7 +112,7 @@ async function dkNotYukle() {
 const dkParagraf = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
 function dkBalon(x, i) {
   return x.rol === 'koc'
-    ? `<div class="mkb koc"><span class="mkav dkav">${dkIkon()}</span><div class="mkic">${dkParagraf(x.metin)}${(dkIc() || dkSm()) && i != null ? `<button type="button" class="dkkopya" data-dkkopya="${i}">${DK_IK.kopya}<span>Metni kopyala</span></button>` : ''}${x.psiko ? `<button type="button" class="dkpsiac" data-ac="moral">${DK_IK.kalp}<span>Psikoloğum'u aç</span></button>` : ''}${x.icerik && dkSm() ? `<button type="button" class="dkpsiac dkyonic" data-ac="icoc">${DK_IK.icerik}<span>İçerik Koçu'nu aç</span></button>` : ''}${x.sosyal && dkIc() ? `<button type="button" class="dkpsiac dkyonsm" data-ac="smu">${DK_IK.sosyal}<span>Sosyal Medya Uzmanım'ı aç</span></button>` : ''}</div></div>`
+    ? `<div class="mkb koc"><span class="mkav dkav">${dkIkon()}</span><div class="mkic">${dkParagraf(x.metin)}${(dkIc() || dkSm()) && i != null ? `<button type="button" class="dkkopya" data-dkkopya="${i}">${DK_IK.kopya}<span>Metni kopyala</span></button>` : ''}${x.prova && DK_SEN.some(z => z[0] === x.prova) ? `<button type="button" class="dkpsiac dkprovaac" data-dkprovasen="${esc(x.prova)}">${DK_IK.koc}<span>Provayı başlat · ${esc(DK_SEN.find(z => z[0] === x.prova)[1])}</span></button>` : ''}${x.psiko ? `<button type="button" class="dkpsiac" data-ac="moral">${DK_IK.kalp}<span>Psikoloğum'u aç</span></button>` : ''}${x.icerik && dkSm() ? `<button type="button" class="dkpsiac dkyonic" data-ac="icoc">${DK_IK.icerik}<span>İçerik Koçu'nu aç</span></button>` : ''}${x.sosyal && dkIc() ? `<button type="button" class="dkpsiac dkyonsm" data-ac="smu">${DK_IK.sosyal}<span>Sosyal Medya Uzmanım'ı aç</span></button>` : ''}</div></div>`
     : `<div class="mkb ben"><div class="mkic">${dkParagraf((x.goster || x.metin).replace(/^\[(DEĞERLENDİR|TEKRAR)\]$/, s => s === '[TEKRAR]' ? 'Baştan alalım' : 'Değerlendirir misiniz?'))}</div></div>`;
 }
 function dkKarsila() {
@@ -214,6 +216,7 @@ document.addEventListener('click', e => {
     else { DK.mod = DK.dkMod = 'prova'; DK.senaryo = dkItSen(x.s); DK.m.prova = []; DK.hata = ''; dkSakla(); ciz(); window.scrollTo(0, 0); dkGonder(''); }
     return;
   }
+  if (d.dkprovasen) { if (!dkKim() || DK.yuk) return; DK.mod = DK.dkMod = 'prova'; DK.senaryo = d.dkprovasen; DK.m.prova = []; DK.hata = ''; dkSakla(); ciz(); window.scrollTo(0, 0); dkGonder(''); return; }   // Gelişim odağından prova (Umut 20.12)
   if (d.dksen) { DK.senaryo = d.dksen; DK.m.prova = []; dkSakla(); ciz(); dkGonder(''); return; }
   if (d.dksenyeni) { DK.senaryo = ''; DK.m.prova = []; dkSakla(); ciz(); return; }
   if (d.dktekrar) { DK.hata = ''; const L = DK.m[DK.mod], son = L[L.length - 1]; if (son && son.rol === 'ben') { L.pop(); dkGonder(son.metin, son.goster); } else dkGonder(''); return; }
