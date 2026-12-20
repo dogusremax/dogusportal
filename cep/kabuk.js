@@ -238,6 +238,7 @@ function vYonetim() {
   </div>
   <div class="ypsag">
   <section class="kart ypuyari"><h2>Dikkat isteyenler</h2>${uy.length ? uy.map(([r, a, b, ek]) => `<div class="ypu ${r}"><i aria-hidden="true"></i><div class="f"><b>${esc(a)}</b><small>${esc(b)}</small></div>${ek}</div>`).join('') : '<p class="not">Bugün dikkat isteyen bir şey yok.</p>'}</section>
+  ${typeof yonetimKullanimKart === 'function' ? yonetimKullanimKart() : ''}
   ${typeof kisayolKart === 'function' ? kisayolKart() : ''}
   <section class="kart yphak"><h2>Havuz hakları</h2><p class="not">Kategori birincisi ortak kotayı da tutarsa hakkı alır; eşit birincilerin hepsi alır.</p><table class="t"><thead><tr><th scope="col">Kategori</th><th scope="col">Bu hafta kapansa</th><th scope="col">Geçen hafta</th></tr></thead><tbody>${['Islem', 'Portfoy', 'Uretim'].map(kat => `<tr><th scope="row">${KATAD[kat]}</th><td>${hak(s, kat)}</td><td>${hak(gs, kat)}</td></tr>`).join('')}</tbody></table></section>
   <section class="kart ypcar"><details><summary><b>Çarşamba hatırlatması</b><small>${eksik.length ? eksik.length + ' danışmana gidecek' : 'Herkes kotada'}</small></summary>${eksik.map(o => `<div class="satir"><div class="f"><b>${esc(KISA(o.k))}</b><small>Eksik: ${esc(eksikler(o).join(', '))}</small></div></div>`).join('')}</details></section>
