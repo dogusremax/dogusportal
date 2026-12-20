@@ -24,12 +24,14 @@
     return '';
   }
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  // Doğuş Cep (Umut 20.12 "cep e bildirim aboneliği yapalım"): Cep ana ekranda ayrı uygulama; aboneliği kendisi alır
+  var CEP = /^\/cep(\/|$)/.test(location.pathname), UYG = CEP ? 'Doğuş Cep' : 'portal';
   function anaEkranda() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
   function destekli() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function cihaz() {
     var u = navigator.userAgent;
     return (ios ? 'iPhone' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Diğer') +
-      ' · portal' + (anaEkranda() ? ' (uygulama)' : ' (tarayıcı)');
+      ' · ' + (CEP ? 'cep' : 'portal') + (anaEkranda() ? ' (uygulama)' : ' (tarayıcı)');
   }
   function acikMi() { return destekli() && Notification.permission === 'granted' && !!ls('bld_token'); }
 
@@ -94,7 +96,7 @@
     var acik = $('bldAcik'), kisi = $('bldKisi');
     goster(kisi, false); goster($('bldAc'), false); goster($('bldTest'), false); goster($('bldKapa'), false);
     if (ios && !anaEkranda()) {
-      acik.innerHTML = 'iPhone\'da bildirim için portalı ana ekrana eklemelisin: Safari\'de alttaki <b>Paylaş</b> tuşu &gt; <b>Ana Ekrana Ekle</b>. Sonra portalı ana ekrandaki simgesinden açıp bu tuşa tekrar bas.';
+      acik.innerHTML = 'iPhone\'da bildirim için ' + UYG + ' ana ekrana eklenmeli: Safari\'de alttaki <b>Paylaş</b> tuşu &gt; <b>Ana Ekrana Ekle</b>. Sonra ana ekrandaki simgesinden açıp bu tuşa tekrar bas.';
     } else if (!destekli()) {
       acik.textContent = 'Bu telefon ya da tarayıcı bildirimleri desteklemiyor. iPhone\'da iOS 16.4 veya üstü gerekir; portalı ana ekrandan sildirip yeniden eklemek gerekebilir.';
     } else if (Notification.permission === 'denied') {
