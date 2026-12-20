@@ -21,7 +21,7 @@ const dkItSen = s => DK_ITSEN[String(s).replace(/^"|"$/g, '').replace(/\.$/, '')
 const dkItL = () => (typeof ITIRAZ !== 'undefined' ? ITIRAZ : []).flatMap(([g, l]) => l.map(([s, c]) => ({ g, s, c })));
 function dkItiraz(kapali) {
   let i = 0;
-  return `<div class="dkit"><p class="dkitnot">Ezberlemeyin, kendi cümlelerinizle söyleyin. Önce dinleyin, itirazı tekrar edin ("Yani komisyonu yüksek buluyorsunuz"), sonra cevap verin ve bir sonraki adımı sorun.</p>
+  return `<div class="dkit"><p class="dkitnot">Ezberlemeyin, kendi cümlelerinizle söyleyin. Önce dinleyin, itirazı tekrar edin ("Yani hizmet bedelini yüksek buluyorsunuz"), sonra cevap verin ve bir sonraki adımı sorun.</p>
     ${(typeof ITIRAZ !== 'undefined' ? ITIRAZ : []).map(([g, l]) => `<div class="dkitg"><h3>${esc(g)}</h3>${l.map(([s, c]) => { const n = i++; return `<details class="itz"><summary>${esc(s)}</summary><p>${esc(c)}</p><div class="dkitbtn"><button type="button" data-dkuyarla="${n}"${kapali ? ' disabled' : ''}>${DK_IK.koc}<span>Bana uyarla</span></button><button type="button" data-dkprova="${n}"${kapali ? ' disabled' : ''}>${DK_IK.gonder}<span>Prova et</span></button></div></details>`; }).join('')}</div>`).join('')}
     ${kapali ? '<p class="not">"Bana uyarla" ve "Prova et" için soldan danışman seçin.</p>' : ''}</div>`;
 }

@@ -46,7 +46,7 @@ const ARA_EKRAN = [
   ['mesaj', 'Hazır mesajlar', 'Kişiye özel WhatsApp', 'whatsapp mesaj şablon hazır'],
   ['hesap', 'Alıcı hesaplayıcı', 'Tapu harcı, masraf, kredi, bütçe', 'hesap harç tapu kredi masraf bütçe'],
   ['bolge', 'Bölge fiyatı', 'm² fiyatı, ev ne eder', 'fiyat metrekare m2 değer bölge sahibinden'],
-  ['itiraz', 'İtirazlara cevap', 'Komisyon çok, kendim satarım…', 'itiraz cevap komisyon ikna'],
+  ['itiraz', 'İtirazlara cevap', 'Hizmet bedeli çok, kendim satarım…', 'itiraz cevap komisyon hizmet bedeli ikna'],
   ['hafta', 'Haftalık özet', 'Bu hafta ne yaptın, önümüzdeki 7 gün', 'özet hafta rapor'],
   ['talep', 'Talepler', 'Site talepleri', 'talep site havuz form']
 ];

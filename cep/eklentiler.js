@@ -31,7 +31,7 @@ function bugunAliciUyari() {
 /* ── İtirazlara cevap rehberi ── */
 const ITIRAZ = [
   ['Mal sahibi', [
-    ['"Komisyon çok yüksek."', 'Komisyonu evi satmanın maliyeti olarak değil, eline geçecek fiyatın güvencesi olarak anlat. Doğru fiyatlama, profesyonel fotoğraf, ilan, alıcı havuzu ve pazarlığı sizin yerinize ben yönetiyorum. Tecrübe gösteriyor ki pazarlığı profesyonelin yürüttüğü evlerde satış fiyatı komisyondan daha fazla fark ediyor. İsterseniz bölgedeki son satışları birlikte inceleyelim.'],
+    ['"Komisyon çok yüksek."', 'Hizmet bedelini evi satmanın maliyeti olarak değil, eline geçecek fiyatın güvencesi olarak anlat. Doğru fiyatlama, profesyonel fotoğraf, ilan, alıcı havuzu ve pazarlığı sizin yerinize ben yönetiyorum. Tecrübe gösteriyor ki pazarlığı profesyonelin yürüttüğü evlerde satış fiyatı hizmet bedelinden daha fazla fark ediyor. İsterseniz bölgedeki son satışları birlikte inceleyelim.'],
     ['"Kendim satarım."', 'Elbette satabilirsiniz; sormak istediğim, bunun size zamanı ve güvenliği. Her gelen arayanı kim olduğunu bilmeden eve almak, kredisi çıkmayacak alıcıyla vakit kaybetmek, tapu ve kapora sürecini tek başına yürütmek riskli. Ben alıcıyı önceden eliyor, yalnız ciddi ve ödeme gücü olanı getiriyorum. 30 gün deneyelim; sonuç alamazsak yolumuza devam ederiz.'],
     ['"Başka emlakçılara da verdim."', 'Çok emlakçıya verilen ev ilan sitelerinde farklı fiyatlarla görünür, alıcı "bu ev satılmıyor, bir sorunu var" diye düşünür ve pazarlık gücünüz düşer. Tek yetkili danışman sizin evinizi kendi portföyü gibi sahiplenir, bütçe ayırır, raporlar. Size her hafta yazılı rapor veriyorum; bunu kaç kişi veriyor?'],
     ['"Fiyatım bu, indirmem."', 'Fiyatı siz belirlersiniz; benim görevim piyasanın ne söylediğini size göstermek. Bölgedeki benzer evlerin ilan ve satış fiyatlarına birlikte bakalım (Cep\'te Bölge fiyatı). İlk iki haftada gelen ilgiye göre birlikte karar verelim; ilgi yoksa piyasa bize bir şey söylüyordur.'],
@@ -39,7 +39,7 @@ const ITIRAZ = [
     ['"Yetki sözleşmesi imzalamak istemiyorum."', 'Yetki, benim sizin evinize zaman ve bütçe ayırmamın güvencesi; sizi değil, süreci bağlar. Süre kısa (3 ay) ve her hafta ne yaptığımı yazılı olarak görüyorsunuz. Sonuç vermezsem uzatmak zorunda değilsiniz.']
   ]],
   ['Alıcı / kiracı', [
-    ['"Komisyonu neden ben ödüyorum?"', 'Size yalnız ev göstermiyorum: tapu ve imar kontrolü, borç/haciz sorgusu, pazarlık, kredi ve tapu günü sürecini ben yürütüyorum. Bir sorun çıkarsa muhatabınız var. Komisyon, alacağınız evin güvencesi.'],
+    ['"Komisyonu neden ben ödüyorum?"', 'Size yalnız ev göstermiyorum: tapu ve imar kontrolü, borç/haciz sorgusu, pazarlık, kredi ve tapu günü sürecini ben yürütüyorum. Bir sorun çıkarsa muhatabınız var. Hizmet bedeli, alacağınız evin güvencesi.'],
     ['"Daha ucuzunu sahibinden buluyorum."', 'Olabilir; ilan fiyatı ile gerçek durum arasındaki farkı ben kontrol ediyorum. Gördüğünüz evi bana iletin, tapu ve borç durumuna bakayım. Ayrıca ilana çıkmadan önce bize gelen portföyleri ilk siz görürsünüz.'],
     ['"Düşünüp döneceğim."', 'Tabii, acele etmeyin. Kafanızdaki soru işareti fiyat mı, konum mu, yoksa evin kendisi mi? Söylerseniz o konuda size bilgi hazırlayayım. Bu arada aynı eve başka ilgilenen de var; karar vermeden önce sizi bilgilendireyim mi?'],
     ['"Kredi çıkar mı bilmiyorum."', 'Hemen bakalım: Cep\'teki Alıcı hesaplayıcı ile gelirinize göre çekebileceğiniz krediyi ve bakabileceğiniz ev fiyatını birlikte hesaplayalım. Bankalardan ön onay almanıza da yardımcı olurum.'],
