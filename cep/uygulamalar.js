@@ -42,6 +42,7 @@ window.CEP_UYG = [
   { grup: 'Yönetim', yon: 1, l: [
     ['musteriver', 'Müşteri ver', 'Ofise gelen müşteriyi danışmana verin', '/cep/'],
     ['donusum', 'Atanan müşteri dönüşümü', 'Ofisin verdiği müşteri: yetki ve kapanış', '/cep/'],
+    ['rgetiri', 'Sosyal medya getirisi', 'Reklam harcaması: talep, yetki, kapanış', '/cep/'],
     ['tikanma', 'Nerede tıkanıyor', 'Arama, sunum, yetki, takip: danışman nerede geride', '/cep/'],
     ['ciro', 'Ciro ve net katkı', 'Danışman başı ciro, ofise kalan', '/cep/'],
     ['puankural', 'Puan kuralları', 'Tek tablo: puan, eşik, kota', '/cep/'],
