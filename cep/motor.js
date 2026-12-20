@@ -2,11 +2,24 @@
 let S;
 let KISI = {}, IDS = [];
 const KISA = id => (KISI[id] || 'Yönetim').split(' ')[0];
-const ESIK = 40;
+let ESIK = 40;   // havuz eşiği; sunucudaki tek kaynaktan (CEP_KURAL.esik) güncellenir
 /* danışman fotoğrafı (yuvarlak). Fotoğrafı olmayanda (Umut, yeni gelen) baş harf gösterilir */
 const FOTOLU = new Set(['aysegul_alpay', 'aysun', 'evsen', 'gamze', 'gizem', 'irem', 'ismet', 'orhan', 'ozlem_varol', 'umut', 'makbule']);
 const FOTO = (k, ad, cls = '') => FOTOLU.has(k) ? `<img class="av ${cls}" src="/assets/ekip/cep/${k}.webp?v=2" alt="" width="288" height="288" loading="lazy" decoding="async">` : `<span class="av bh ${cls}" aria-hidden="true">${esc(String(ad || KISI[k] || k || '?').trim().charAt(0).toLocaleUpperCase('tr'))}</span>`;
-const PUAN = { sunum1: 10, sunum2: 10, kibris: 8, gosterim: 5, kapora: 20, kapora_ortak: 10, egitim: 4 };   // egitim: Cep › Eğitimlerim'de tamamlanan eğitim (Umut 17.12)
+/* Puan kuralları TEK KAYNAKTAN gelir (Umut 20.12): Danışman Takip CepPuanKural.js → cepVeri "kural".
+   Aşağıdakiler yalnız yedek (sunucuya ulaşılamazsa); sunucudakiyle aynı tutulur. */
+let PUAN = { sunum1: 10, sunum2: 10, kibris: 8, gosterim: 5, kapora: 20, kapora_ortak: 10, egitim: 4 };
+let KOTA = { musteri: 5, story: 5, icerik: 3, fsbo: 10, gun: 5 };
+let ISLEM_AG = { satilik: 2, kiralik: 1 };
+const KURAL_YEDEK = { surum: '2027-1', uretim: { ...PUAN }, esik: ESIK, kota: { ...KOTA }, islem: { ...ISLEM_AG } };
+let KURAL = null;   // sunucudan gelen tablo (yoksa yedek kullanılıyor)
+function kuralUygula(k) {
+  if (!k || !k.uretim) return;
+  KURAL = k; PUAN = { ...k.uretim };
+  if (k.esik != null) ESIK = k.esik;
+  if (k.kota) KOTA = { ...KOTA, ...k.kota };
+  if (k.islem) ISLEM_AG = { ...ISLEM_AG, ...k.islem };
+}   // egitim: Cep › Eğitimlerim'de tamamlanan eğitim (Umut 17.12)
 /* Emlak Konut nöbeti (Umut 20.12 "ölçülemiyor, süistimale açık"): yalnız kayda geçer; puan, kota, aktif gün ve havuz hakkı getirmez. */
 const KAYIT_YALNIZ = new Set(['nobet']);
 const AD = { sunum1: '1. sunum', sunum2: '2. sunum', kibris: 'Kıbrıs sunumu', gosterim: 'İmzalı gösterim', nobet: 'Emlak Konut nöbeti', kapora: 'Kapora (banka)', kapora_ortak: 'Ortak kapora', yetki: 'Yetki', kapanis: 'Kapanış', kapora_iste: 'Kapora İste linki', kira_masasi: 'Kira Masası dosyası', musteri: 'Müşteri takip', story: 'Story / post', icerik: 'Sosyal medya içerik', fsbo: 'FSBO araması', etki: 'Etki araması', yorum: 'Google yorumu', egitim: 'Eğitim' };
@@ -59,25 +72,25 @@ function gecerli(k, wk) {
   }
   return out;
 }
-function fsboHedef(k) { const n = (S.fsboAranabilir || {})[k]; return Math.min(10, n == null ? 10 : n); }
+function fsboHedef(k) { const n = (S.fsboAranabilir || {})[k]; return Math.min(KOTA.fsbo, n == null ? KOTA.fsbo : n); }
 function ozet(k, wk) {
   const r = gecerli(k, wk), c = {};
   for (const x of r) c[x.t] = (c[x.t] || 0) + 1;
   const n = t => c[t] || 0;
   let uretim = 0;
   for (const x of r) if (PUAN[x.t] && !((x.t === 'kapora' || x.t === 'kapora_ortak') && S.iade[x.id])) uretim += PUAN[x.t];
-  const kapanis = r.filter(x => x.t === 'kapanis').reduce((s, x) => s + (x.tur === 'Satılık' ? 2 : 1) * (x.pay || 1), 0);
+  const kapanis = r.filter(x => x.t === 'kapanis').reduce((s, x) => s + (x.tur === 'Satılık' ? ISLEM_AG.satilik : ISLEM_AG.kiralik) * (x.pay || 1), 0);
   const surec = n('kapora_iste') + n('kira_masasi');
   const yetkiler = r.filter(x => x.t === 'yetki');
   const fsboSet = new Set(r.filter(x => x.t === 'fsbo').map(x => x.ilan || x.id));
   const gunler = new Set(r.filter(x => x.t !== 'etki' && x.t !== 'yorum' && !KAYIT_YALNIZ.has(x.t)).map(x => gunKey(x.ts)));
   const fh = fsboHedef(k);
   const kota = [
-    { id: 'musteri', ad: 'Müşteri takip', kisa: 'Müşteri', v: n('musteri'), h: 5, renk: '#4F8BFF' },
-    { id: 'story', ad: 'Story & post', kisa: 'Story', v: n('story'), h: 5, renk: '#FF5A6E' },
-    { id: 'icerik', ad: 'İçerik', kisa: 'İçerik', v: n('icerik'), h: 3, renk: '#FFB547' },
+    { id: 'musteri', ad: 'Müşteri takip', kisa: 'Müşteri', v: n('musteri'), h: KOTA.musteri, renk: '#4F8BFF' },
+    { id: 'story', ad: 'Story & post', kisa: 'Story', v: n('story'), h: KOTA.story, renk: '#FF5A6E' },
+    { id: 'icerik', ad: 'İçerik', kisa: 'İçerik', v: n('icerik'), h: KOTA.icerik, renk: '#FFB547' },
     { id: 'fsbo', ad: 'FSBO araması', kisa: 'FSBO', v: fsboSet.size, h: fh, renk: '#3DD68C' },
-    { id: 'gun', ad: 'Aktif gün', kisa: 'Gün', v: gunler.size, h: 5, renk: '#B18CFF' }
+    { id: 'gun', ad: 'Aktif gün', kisa: 'Gün', v: gunler.size, h: KOTA.gun, renk: '#B18CFF' }
   ];
   kota.forEach(q => q.ok = q.v >= q.h);
   const ortakOk = kota.every(q => q.ok);
@@ -182,7 +195,7 @@ function vBugun(k) {
         ${yarisMini('İşlem', `${sayi(o.kapanis)}<small> kapanış</small>`, sira('Islem'), 'Islem')}
       </div>
       <div class="bvesik"><div class="bar"><i style="width:${uOran}%"></i></div><span class="bvbayrak" title="Havuz hakkı eşiği">🏁 ${ESIK}</span></div>
-      <p class="not">${o.uretim >= ESIK ? 'Üretim eşiğini geçtin, havuz hakkına adaysın.' : 'Üretim eşiğine ' + (ESIK - o.uretim) + ' puan: ' + Math.ceil((ESIK - o.uretim) / 10) + ' sunum yeter.'}</p>
+      <p class="not">${o.uretim >= ESIK ? 'Üretim eşiğini geçtin, havuz hakkına adaysın.' : 'Üretim eşiğine ' + (ESIK - o.uretim) + ' puan: ' + Math.ceil((ESIK - o.uretim) / PUAN.sunum1) + ' sunum yeter.'}</p>
     </div>
   </section>
   <div class="bkol bsol">
@@ -229,7 +242,7 @@ function vYaris(k) {
       ${['Islem', 'Portfoy', 'Uretim'].map(x => { const u = gecen.unvan[x], h = gecen.hak[x]; return `<div class="yesk"><span class="yskik">${KATIK[x]}</span><div class="f"><small>${KATAD[x]}</small><b>${u.length ? esc(u.map(KISA).join(' / ')) : x === 'Uretim' ? 'Eşiği geçen yok' : 'Kayıt yok'}</b></div><span class="pill ${h.length ? 'yesil' : ''}">${h.length ? 'Hak: ' + esc(h.map(KISA).join(' / ')) : 'hak yok'}</span></div>`; }).join('')}
     </section>
     <section class="kart yhavuz"><h2>Havuz hakkı nasıl kazanılır</h2>
-      <ol><li><b>Kategorinde birinci ol</b><span>Birincinin kotası eksikse hak sıradakine geçer. Eşit birincilerin hepsi hak alır.</span></li><li><b>Ortak kotayı tamamla</b><span>5 müşteri takip, 5 story, 3 içerik, FSBO, 5 aktif gün.</span></li><li><b>Kategori şartı</b><span>İşlem: kapanış ya da süreç. Portföy: 1 yetki. Üretim: 40 puan, 1 sunum ve 1 imzalı gösterim. Sıra İşlem → Portföy → Üretim; bir kişi haftada bir hak alır.</span></li></ol>
+      <ol><li><b>Kategorinde birinci ol</b><span>Birincinin kotası eksikse hak sıradakine geçer. Eşit birincilerin hepsi hak alır.</span></li><li><b>Ortak kotayı tamamla</b><span>${KOTA.musteri} müşteri takip, ${KOTA.story} story, ${KOTA.icerik} içerik, FSBO, ${KOTA.gun} aktif gün.</span></li><li><b>Kategori şartı</b><span>İşlem: kapanış ya da süreç. Portföy: 1 yetki. Üretim: ${ESIK} puan, 1 sunum ve 1 imzalı gösterim. Sıra İşlem → Portföy → Üretim; bir kişi haftada bir hak alır.</span></li></ol>
     </section>
   </div>`;
 }
