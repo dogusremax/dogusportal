@@ -128,7 +128,7 @@ function vHafta(k) {
   const bugunG = (new Date(Date.now() + 3 * 3600e3).getUTCDay() + 6) % 7, kalan = 6 - bugunG;
   const durum = !buHafta ? 'Hafta kapandı' : kalan ? kalan + ' gün kaldı' : 'bugün son gün';
   const fark = (a, b, ek) => { const d = a - b; return d > 0 ? `<em class="art">+${sayi(d)}${ek || ''}</em>` : d < 0 ? `<em class="eks">${sayi(d)}${ek || ''}</em>` : '<em>aynı</em>'; };
-  const yorum = yuzde >= 100 ? 'Ortak kota tamam. Kategori kotası da tamamlanırsa havuz hakkı gelir.' : yuzde >= 70 ? 'Kotanın büyük kısmı tamam, bitişe az kaldı.' : yuzde >= 40 ? 'Yarı yol geçildi, ritim korunmalı.' : yuzde > 0 ? 'İyi bir başlangıç; her gün küçük bir adım yeter.' : 'Bu hafta henüz kayıt yok; ilk adım bugün atılabilir.';
+  const yorum = yuzde >= 100 ? 'Ortak kota tamam. Kategori şartı da tutarsa havuz hakkı gelir.' : yuzde >= 70 ? 'Kotanın büyük kısmı tamam, bitişe az kaldı.' : yuzde >= 40 ? 'Yarı yol geçildi, ritim korunmalı.' : yuzde > 0 ? 'İyi bir başlangıç; her gün küçük bir adım yeter.' : 'Bu hafta henüz kayıt yok; ilk adım bugün atılabilir.';
   /* gün gün şerit: Pzt–Paz kayıt sayısı; aktif gün (etki ve yorum saymaz) dolu */
   const gunSay = {}, aktif = new Set();
   o.r.forEach(x => { const g = gunKey(x.ts); gunSay[g] = (gunSay[g] || 0) + 1; if (x.t !== 'etki' && x.t !== 'yorum') aktif.add(g); });
