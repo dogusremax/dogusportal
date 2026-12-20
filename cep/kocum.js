@@ -11,9 +11,9 @@ const DK_MOD = [['performans', 'Haftam', 'Plan ve yapılacaklar'], ['soru', 'Sor
 const DK_CIP = {
   performans: ['Bugün ne yapayım?', 'Kotamda ne eksik?', 'Bu haftaya plan çıkar', 'Yarışta nasıl öne geçerim?', 'Havuz hakkı için ne lazım?'],
   icerik: ['Bugün ne paylaşayım?', 'Portföyümden bir Reels senaryosu yaz', 'Bu haftanın içerik planını çıkar', 'FSBO sahiplerine yönelik içerik', 'Yüzümü göstermeden ne çekebilirim?', 'Bölge bilgisi içeriği öner'],
-  soru: ['1. ve 2. sunumu nasıl kaydederim?', 'Yetki nasıl alınır, kaç puan?', 'Kapora sürecinde sıra ne?', 'Kira Masası nasıl çalışır?', 'Tapuya hazırlıkta neler lazım?']
+  soru: ['1. ve 2. sunumu nasıl kaydederim?', 'Yetki nasıl alınır, kaç puan?', 'Emlak Konut devrinde hangi belgeler lazım?', 'Satışta masraf ve vergi ne çıkar?', 'Kapora sürecinde sıra ne?', 'Kira Masası nasıl çalışır?', 'Tapuya hazırlıkta neler lazım?']
 };
-const DK_SEN = [['fsbo', 'Sahibinden ilan sahibi', '"Komisyon vermem, kendim satarım"'], ['yetki', 'Yetki sunumu', 'Fiyat yüksek, birden çok emlakçı'], ['alici', 'Kararsız alıcı', '"Düşünmem lazım, eşime soracağım"'], ['kiraci', 'Kiracı çift', 'Depozito ve kefil derdi'], ['kibris', 'Kıbrıs yatırımcısı', 'Tapu, güvenlik, kira getirisi'], ['dusuk', 'Fiyatta ısrarcı mal sahibi', '"Komşu daha pahalıya sattı"']];
+const DK_SEN = [['fsbo', 'Sahibinden ilan sahibi', '"Komisyon vermem, kendim satarım"'], ['yetki', 'Yetki sunumu', 'Fiyat yüksek, birden çok emlakçı'], ['alici', 'Kararsız alıcı', '"Düşünmem lazım, eşime soracağım"'], ['kiraci', 'Kiracı çift', 'Depozito ve kefil derdi'], ['kibris', 'Kıbrıs yatırımcısı', 'Tapu, güvenlik, kira getirisi'], ['dusuk', 'Fiyatta ısrarcı mal sahibi', '"Komşu daha pahalıya sattı"'], ['hakSahibi', 'Yeni anahtar alan hak sahibi', '"Kiraya mı vereyim, satayım mı?"'], ['etki', 'Eski müşteri, tanıdık', 'Etki çevresi araması']];
 const DK_IK = {
   koc: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="#fff"/><path d="M17.5 6.5L21 3M18 3h3v3"/></svg>',
   gonder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>',
