@@ -64,6 +64,20 @@
   .tk .ula{background:rgba(255,255,255,.12);color:#fff}
   .tk .gon{color:rgba(255,255,255,.55)}
   .tk .hat{background:rgba(220,28,46,.22);color:#ffb3ba}
+  .et.neden{background:rgba(255,209,102,.18);color:#ffd98a}
+  .et.isaret{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}
+  details.kontrol{background:#111738;border:1px solid rgba(255,209,102,.35);border-radius:14px}
+  details.kontrol>summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+  details.kontrol>summary::-webkit-details-marker{display:none}
+  details.kontrol>summary .say{margin-left:auto;background:#ffd166;color:#0b0f2a;border-radius:999px;padding:2px 10px;font-size:13px}
+  details.kontrol>summary small{display:block;font-weight:500;color:rgba(255,255,255,.55);font-size:12px;margin-top:2px}
+  details.kontrol[open]>summary::after{content:'▲';font-size:10px;color:rgba(255,255,255,.5)}
+  details.kontrol:not([open])>summary::after{content:'▼';font-size:10px;color:rgba(255,255,255,.5)}
+  .klist{display:flex;flex-direction:column;gap:10px;padding:0 10px 12px}
+  .kk{background:#0b0f2a;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px}
+  .kk .alt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .kk .alt button{flex:1;padding:10px}
+  .kk .alt a.tel{margin:0}
   #giris{max-width:320px;margin:60px auto;text-align:center;display:flex;flex-direction:column;gap:12px;padding:0 16px}
   #giris input{font:700 24px 'Plus Jakarta Sans',sans-serif;text-align:center;letter-spacing:8px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#111738;color:#fff;outline:none}
 </style>
@@ -94,6 +108,8 @@
   <h2 id="bekBaslik">Bekleyen talepler</h2>
   <div id="bekleyen" style="display:flex;flex-direction:column;gap:10px"></div>
   <p class="ipucu">Ofis nöbeti günü site formundan ve 0216 WhatsApp hattından gelen, sizin adınıza açılmış talepler. Talebe dokun, danışmanı seç, Gönder'e bas: müşteri danışmanın Müşteri Takip listesine geçer, danışmana "Ofis sana yeni müşteri atadı" bildirimi ve WhatsApp mesajı gider.</p>
+  <details class="kontrol" id="kontrolKutu" hidden><summary><span>Kontrol bekleyen<small>Kurala takılan talepler havuza girmedi. Silinmedi; bakıp havuza alabilir ya da arşivleyebilirsiniz.</small></span><span class="say" id="kontrolSay">0</span></summary>
+    <div class="klist" id="kontrol"></div></details>
   <h2>Yönlendirilenler · son 14 gün</h2>
   <div id="yonlendirilen" class="kart"></div>
 </main>
@@ -156,7 +172,8 @@ function ciz() {
     const acik = ACIK === k.id, d = DURUM[k.id] || {};
     const etiket = [`<span class="et ${k.kaynak === 'WhatsApp' ? 'wa' : 'site'}">${esc(k.kaynak)}</span>`,
       `<span class="et t">${esc(k.tur)}</span>`]
-      .concat([k.bolge, k.oda, k.m2 && k.m2 + ' m²', k.butce].filter(Boolean).map(x => `<span class="et">${esc(x)}</span>`)).join('');
+      .concat([k.bolge, k.oda, k.m2 && k.m2 + ' m²', k.butce].filter(Boolean).map(x => `<span class="et">${esc(x)}</span>`))
+      .concat((k.isaretler || []).map(x => `<span class="et isaret">⚠ ${esc(x)}</span>`)).join('');
     const detay = String(k.detay || '').replace(/^Mesaj:\s*/, '');
     return `<div class="kart${acik ? ' acik' : ''}">
       <button class="ust" data-ac="${esc(k.id)}">
@@ -177,12 +194,45 @@ function ciz() {
       </div>` : ''}
     </div>`;
   }).join('');
+  kontrolCiz(j);
   const y = j.yonlendirilen || [];
   $('yonlendirilen').innerHTML = !y.length ? '<div class="yon" style="color:rgba(255,255,255,.5)">Henüz yönlendirme yok.</div>' : y.map(x =>
     `<div class="yon"><span class="z">${esc(zaman(x.tarih))}</span><div><b>${esc(x.ad || '(isim yok)')}</b>${x.tur ? ' · ' + esc(x.tur) : ''}<br><span class="ok">→ ${esc(x.danisman)}</span>${takip(x)}</div></div>`).join('');
 }
 
+// Talep filtresi (TalepFiltre.js, Umut 20.12): kurala takılanlar. "Havuza al" bekleyenlere taşır, "Arşivle" listeden kaldırır (kayıt kalır).
+let KDURUM = {};
+function kontrolCiz(j) {
+  const L = j.kontrol || [], ars = j.kontrolArsiv || 0;
+  $('kontrolKutu').hidden = !L.length && !ars;
+  $('kontrolSay').textContent = L.length;
+  $('kontrol').innerHTML = (!L.length ? '<div class="bos">Kontrol bekleyen talep yok.</div>' : L.map(k => {
+    const d = KDURUM[k.anahtar] || {};
+    const et = [`<span class="et ${/WhatsApp/.test(k.kaynak) ? 'wa' : 'site'}">${esc(k.kaynak)}</span>`, k.tur ? `<span class="et t">${esc(k.tur)}</span>` : '']
+      .concat((k.nedenler || []).map(n => `<span class="et neden">${esc(n)}</span>`)).join('');
+    const detay = String(k.detay || '').replace(/^Mesaj:\s*/, '');
+    return `<div class="kk"><div class="ad">${esc(k.ad || (k.kayitsiz ? 'WhatsApp sohbeti' : '(isim yok)'))}<span class="zaman">${esc(zaman(k.tarih))}</span></div>
+      <div class="tur">${et}</div>${k.danisman ? `<div class="ipucu">Şu an: ${esc(k.danisman)}</div>` : ''}
+      ${detay ? `<div class="detay">${esc(detay.length > 260 ? detay.slice(0, 260) + '…' : detay)}</div>` : ''}
+      <div class="alt">${k.tel && /\d{6}/.test(k.tel) ? `<a class="tel" href="tel:${esc(k.tel.replace(/[^0-9+]/g, ''))}">📞 ${esc(k.tel)}</a>` : ''}
+        <button data-kkarar="havuz" data-kanahtar="${esc(k.anahtar)}" ${d.gidiyor ? 'disabled' : ''}>Havuza al</button>
+        <button class="ghost" data-kkarar="arsiv" data-kanahtar="${esc(k.anahtar)}" ${d.gidiyor ? 'disabled' : ''}>Arşivle</button></div>
+      ${d.mesaj ? `<p class="durum${d.hata ? ' hata' : ''}">${esc(d.mesaj)}</p>` : ''}</div>`;
+  }).join('')) + (ars ? `<p class="ipucu" style="padding:0 4px">${ars} talep arşivde (kayıtları Müşteri Takip'te duruyor).</p>` : '');
+}
+async function kontrolKarar(anahtar, karar) {
+  KDURUM[anahtar] = { gidiyor: true, mesaj: karar === 'havuz' ? 'Havuza alınıyor…' : 'Arşivleniyor…' }; ciz();
+  try {
+    const j = await servis({ islem: 'kontrol', anahtar, karar }, 60000);
+    if (!j.ok) throw new Error(j.error || 'Kaydedilemedi.');
+    delete KDURUM[anahtar]; VERI = j; ciz();
+    gecici(karar === 'havuz' ? '✓ Talep havuza alındı, bekleyen talepler listesinde.' : '✓ Talep arşivlendi.', false);
+  } catch (e) { KDURUM[anahtar] = { mesaj: e.message, hata: true }; ciz(); }
+}
+
 document.addEventListener('click', async e => {
+  const kk = e.target.closest('[data-kkarar]');
+  if (kk) { kontrolKarar(kk.dataset.kanahtar, kk.dataset.kkarar); return; }
   const ac = e.target.closest('[data-ac]'), gon = e.target.closest('[data-gonder]');
   if (ac) { notSakla(); ACIK = ACIK === ac.dataset.ac ? '' : ac.dataset.ac; ciz(); return; }
   if (gon) {
