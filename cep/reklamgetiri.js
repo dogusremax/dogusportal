@@ -6,12 +6,13 @@
    dönemindeki bütün site talepleri (geniş bakış; etiketsiz talebin bir kısmı da reklamı görüp gelmiş olabilir).
    Yönetici ekranı (Uygulamalar › Yönetim › Sosyal medya getirisi, sekme 'rgetir'): yalnız Umut ve Makbule. Puansız.
    Tutarlar yuvarlanmadan tam yazılır (Umut 17.12: 1.000.000 TL biçimi).
-   Sunucu: danisman-takip CepReklamGetiri.js (action cepReklamGetiri) — onaydan sonra yazılacak. */
+   Sunucu: danisman-takip CepReklamGetiri.js (action cepReklamGetiri). WhatsApp reklam kimliği: whatsapp-service ReklamKaynak.js. */
 const RG = { v: null, t: 0, yuk: false, hata: '', donem: '3ay', bakis: 'etiket' };
 const RG_YON_ID = ['umut', 'makbule'];
 const RG_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const RG_KANAL = {
   meta: ['Meta reklamı', 'Instagram / Facebook reklam bağlantısı'],
+  wameta: ['WhatsApp reklamı', 'Meta reklamından 0216 WhatsApp\'a yazan'],
   igorg: ['Instagram organik', 'profil ve hikâye bağlantısı, ücretsiz'],
   site: ['Site, diğer', 'Google araması, doğrudan giriş, ChatGPT']
 };
@@ -36,7 +37,7 @@ async function rgYukle(zorla) {
 }
 function rgSay(L, pay) {
   const y = L.filter(x => x.y), K = L.filter(x => x.k), hb = K.reduce((t, x) => t + (x.hb || 0), 0);
-  return { n: L.length, mulk: L.filter(x => x.tip === 'Mülk sahibi').length, y: y.length, k: K.length, hb, net: Math.round(hb * pay) };
+  return { n: L.length, mulk: L.filter(x => x.tip === 'Mülk sahibi').length, y: y.length, k: K.length, hb, net: K.reduce((t, x) => t + (x.net != null ? x.net : Math.round((x.hb || 0) * pay)), 0) };
 }
 function vReklamGetiri() {
   if (!rgYetkili() || S.goz) return `<header class="ust"><div><h1>Sosyal medya getirisi</h1></div></header><section class="kart"><p class="not">Bu ekran yalnız Umut Bey ve Makbule Hanım'a açık.</p></section>`;
@@ -45,7 +46,7 @@ function vReklamGetiri() {
   const bas = RG.bakis === 'etiket' && V ? V.etiketBas || '' : '';   // etiketli bakışta harcama etiketin başladığı günden sayılır, adil karşılaştırma
   const H = V ? V.harcama.filter(x => rgDonemde(x.t) && x.t >= bas) : [], harc = H.reduce((t, x) => t + x.tl, 0);
   const Tum = V ? V.liste.filter(x => rgDonemde(x.t)) : [];
-  const T = RG.bakis === 'etiket' ? Tum.filter(x => x.kanal === 'meta') : Tum;
+  const T = RG.bakis === 'etiket' ? Tum.filter(x => x.kanal === 'meta' || x.kanal === 'wameta') : Tum;
   const s = rgSay(T, pay);
   const donemAd = { ay: 'Bu ay', '3ay': 'Son 3 ay', yil: rgBugun().slice(0, 4) }[RG.donem];
   const getiri = s.net ? `${rgKat(s.net, harc)} TL` : '0 TL';
@@ -74,20 +75,20 @@ function vReklamGetiri() {
     <p class="rgson">${s.net ? `${donemAd} reklama ${rgTL(harc)} gitti, ofise ${rgTL(s.net)} kaldı: <b>her 1 TL için ${rgKat(s.net, harc)} TL</b>.` : `${donemAd} reklama ${rgTL(harc)} gitti; bu taleplerden henüz kapanış yok. Değerleme talebi çoğu zaman 1-3 ayda yetkiye döner.`}</p></section>`;
 
   /* Kanallar */
-  const K = ['meta', 'igorg', 'site'].map(id => ({ id, ...rgSay(Tum.filter(x => x.kanal === id), pay) }));
+  const K = ['meta', 'wameta', 'igorg', 'site'].filter(id => id !== 'wameta' || Tum.some(x => x.kanal === id)).map(id => ({ id, ...rgSay(Tum.filter(x => x.kanal === id), pay) }));
   const ksat = x => `<div class="rgksat${x.id === 'meta' ? ' ana' : ''}">
       <div class="f"><b>${RG_KANAL[x.id][0]}</b><small>${RG_KANAL[x.id][1]}</small></div>
       <div class="dnhuc"><b class="num">${x.n}</b><small>talep</small></div>
       <div class="dnhuc"><b class="num">${x.y}</b><small>yetki</small></div>
       <div class="dnhuc"><b class="num">${x.k}</b><small>kapanış</small></div>
-      <div class="dnhuc dnhb"><b>${rgTL(x.net)} ofise kalan</b><small>${x.id === 'meta' ? (x.n ? `talep başı ${rgTL(harc / x.n)}` : '') : 'ücretsiz kanal'}</small></div></div>`;
+      <div class="dnhuc dnhb"><b>${rgTL(x.net)} ofise kalan</b><small>${x.id === 'meta' || x.id === 'wameta' ? (x.n ? `talep başı ${rgTL(harc / x.n)}` : '') : 'ücretsiz kanal'}</small></div></div>`;
   const kanal = `<section class="kart rgkanal"><div class="sb"><h2>Kanala göre</h2><small class="dnalt">${donemAd} · ofise kalan pay</small></div>
     ${K.map(ksat).join('')}
-    <div class="rgksat wa"><div class="f"><b>0216 WhatsApp</b><small>reklamdan mı geldi bilinmiyor</small></div><div class="dnhuc"><b class="num">${V.wa ? V.wa.n : '–'}</b><small>net sohbet</small></div><div class="rgwa">Reklam kimliği henüz kaydedilmiyor</div></div></section>`;
+    <div class="rgksat wa"><div class="f"><b>0216 WhatsApp</b><small>tüm WhatsApp talepleri</small></div><div class="dnhuc"><b class="num">${V.wa ? (V.wa.liste ? V.wa.liste.filter(rgDonemde).length : V.wa.n) : '–'}</b><small>kayıt</small></div><div class="rgwa">Reklamdan gelenler 20 Aralık'tan beri ayrıca sayılıyor; öncesinin kaynağı bilinmiyor</div></div></section>`;
 
   /* Ay ay: harcama ve getiri */
   const aylar = [...new Set(V.harcama.map(x => x.t.slice(0, 7)).concat(V.liste.map(x => x.t.slice(0, 7))))].sort().filter(a => rgDonemde(a + '-28') || (RG.donem !== 'ay' && rgDonemde(a + '-01')));
-  const Az = aylar.filter(a => !bas || a >= bas.slice(0, 7)).map(a => { const h = V.harcama.filter(x => x.t.slice(0, 7) === a && x.t >= bas).reduce((t, x) => t + x.tl, 0); const z = rgSay(V.liste.filter(x => x.t.slice(0, 7) === a && (RG.bakis === 'tum' || x.kanal === 'meta')), pay); return { a, h, ...z }; });
+  const Az = aylar.filter(a => !bas || a >= bas.slice(0, 7)).map(a => { const h = V.harcama.filter(x => x.t.slice(0, 7) === a && x.t >= bas).reduce((t, x) => t + x.tl, 0); const z = rgSay(V.liste.filter(x => x.t.slice(0, 7) === a && (RG.bakis === 'tum' || x.kanal === 'meta' || x.kanal === 'wameta')), pay); return { a, h, ...z }; });
   const enH = Math.max(1, ...Az.map(x => Math.max(x.h, x.net)));
   const ay = `<section class="kart rgay"><div class="sb"><h2>Ay ay</h2><small class="dnalt">talep geldiği aya göre</small></div>
     ${Az.map(x => `<div class="rgaysat"><b>${RG_AY[+x.a.slice(5, 7) - 1]}</b>
@@ -103,7 +104,7 @@ function vReklamGetiri() {
     <p class="rguy">Kampanya başına harcama makbuzda yazmıyor; kampanya maliyeti, sosyal medya müdürü bütçe satırına kampanya kimliğini yazınca burada çıkar.</p></section>`;
 
   /* Reklam talepleri kime gitti (puansız, sıralama değil) */
-  const M = Tum.filter(x => x.kanal === 'meta'), kimler = [...new Set(M.map(x => x.d || ''))];
+  const M = Tum.filter(x => x.kanal === 'meta' || x.kanal === 'wameta'), kimler = [...new Set(M.map(x => x.d || ''))];
   const Dk = kimler.map(id => ({ id, L: M.filter(x => (x.d || '') === id) })).sort((a, b) => b.L.length - a.L.length);
   const ofiste = Dk.find(x => x.id === 'umut' || !x.id);
   const kime = `<section class="kart rgkime"><div class="sb"><h2>Reklam talepleri kime gitti</h2><b class="num">${M.length}</b></div>
@@ -112,7 +113,7 @@ function vReklamGetiri() {
 
   /* Ölçümü tamamlamak için */
   const eks = `<section class="kart rgeks"><h2>Ölçümü tamamlamak için</h2>
-    <div class="rgem"><i>1</i><div><b>WhatsApp reklam kimliği</b><span>Meta'nın "WhatsApp'a mesaj gönder" reklamından gelen ilk mesajda reklam kimliği geliyor; 0216 sistemi bunu henüz kaydetmiyor. Kaydedilince WhatsApp talepleri de bu ekrana girer.</span></div></div>
+    <div class="rgem"><i>1</i><div><b>WhatsApp reklam kimliği</b><span>20 Aralık'tan beri Meta'nın "WhatsApp'a mesaj gönder" reklamından yazan müşteri ayrıca kaydediliyor ve "WhatsApp reklamı" kanalında sayılıyor. Öncesindeki WhatsApp taleplerinin kaynağı bilinmiyor.</span></div></div>
     <div class="rgem"><i>2</i><div><b>Kampanya başına harcama</b><span>Makbuz yalnız hesap toplamını veriyor. Bütçe satırına kampanya kimliği yazılınca kampanya başı maliyet çıkar.</span></div></div>
     <div class="rgem"><i>3</i><div><b>Her reklam bağlantısında etiket</b><span>Instagram uygulamasından öne çıkarılan gönderide bağlantı etiketsiz kalabiliyor; etiketsiz talep "Site, diğer"e düşer.</span></div></div>
     <div class="rgem"><i>4</i><div><b>Google Ads</b><span>Google Ads makbuzu e-postada yok; harcama girilirse ayrı kanal olarak eklenir.</span></div></div></section>`;
