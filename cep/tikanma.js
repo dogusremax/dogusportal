@@ -36,6 +36,7 @@ function tkRakam(id) {
   const P = TKN.v.donem[TKN.donem], D = TKN.v.disiplin;
   const topla = (L, k) => L.reduce((t, x) => t + ((x && x[k]) || 0), 0);
   if (id) return { ...P[id], ...D[id] };
+  if (P._ofis) return { ...P._ofis, ...(D._ofis || {}) };   // danışmana giden cevap: yalnız ofis toplamı (Gelişim planım)
   const r = {}; ['arama', 'randevu', 'sunum2', 'yetki', 'gosterim', 'kapora', 'kapanis'].forEach(k => r[k] = topla(TK_DAN.map(d => P[d]), k));
   ['acik', 'notlu', 'gecikmis', 'hatirlatma'].forEach(k => r[k] = topla(TK_DAN.map(d => D[d]), k));
   return r;

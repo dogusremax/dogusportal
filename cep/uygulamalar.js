@@ -27,6 +27,7 @@ window.CEP_UYG = [
   ]},
   { grup: 'Koç ve destek', l: [
     ['egitim', 'Eğitimlerim', 'Atanan eğitimler, izleme, puan', '#egitim'],
+    ['gelisim', 'Gelişim planım', 'Sana özel 4 haftalık yol, puansız', '/cep/'],
     ['dkoc', 'Danışman Koçu', 'Plan, yapılacaklar, süreç, itirazlar, prova', '#dkoc'],
     ['icoc', 'İçerik Koçu', 'Story, Reels, gönderi fikri ve hazır metin', '#icoc'],
     ['smu', 'Sosyal Medya Uzmanım', 'Hesap kurulumu, profil, çekim, yapay zekâ', '#smu'],
