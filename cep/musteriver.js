@@ -3,6 +3,7 @@
    Yalnız Umut ve Makbule (Uygulamalar › Yönetim › Müşteri ver, sekme 'mver').
    Yeni müşteri: ad, telefon, tip, nereden geldi, ne istiyor, danışman → Müşteri Takip'e açılır, danışmana bildirim + WhatsApp.
    Bekleyenler: ofis nöbetinde gelip broker adına kalan kayıtlar, tek dokunuşla danışmana.
+   Kontrol: talep filtresine takılanlar (neden etiketiyle), Havuza al / Arşivle (TalepFiltre.js, Umut 20.12).
    Verdiklerim: son 14 gün, WhatsApp/bildirim durumuyla. Verilen her müşteri "Atanan müşteri dönüşümü"ne girer.
    Sunucu: danisman-takip CepMusteriVer.js → dogus-whatsapp-service CepMusteriVer.js (action cepMusteriVer). */
 const MV = { sek: 'yeni', v: null, t: 0, yuk: false, hata: '', gonder: false, tip: '', kaynak: '', dan: '', acik: '', secim: {}, sonuc: '',
@@ -67,13 +68,13 @@ function mvDanSec(sec, veri) {
 function vMusteriVer() {
   if (!mvYetkili() || S.goz) return `<header class="ust"><div><h1>Müşteri ver</h1></div></header><section class="kart"><p class="not">Bu alan yalnız Umut Bey ve Makbule Hanım'a açık.</p></section>`;
   if (!MV.v && !MV.yuk && !MV.hata) setTimeout(mvYukle, 0);
-  const B = (MV.v && MV.v.bekleyen) || [], Vr = (MV.v && MV.v.verilen) || [];
+  const B = (MV.v && MV.v.bekleyen) || [], Vr = (MV.v && MV.v.verilen) || [], KL = (MV.v && MV.v.kontrol) || [];
   const hero = `<section class="kart mthero bvip mvhero">
     <div class="mthbas"><div><small>Ofis müşterileri · RE/MAX Doğuş</small><h1>Müşteri ver</h1><p class="mtnob">Ofise gelen müşteriyi ya da kendi portföy ve alıcınızı danışmana buradan verin: kayda geçer, danışmana görev olarak düşer, ne olduğu takipte görünür.</p></div>
     <button class="mtyen${MV.yuk ? ' don' : ''}" data-mvyenile="1" aria-label="Yenile" title="Yenile"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>
     <div class="mthsay mvsay">${[[MV.v ? B.length : '…', 'Ofiste bekleyen', B.length ? 'k' : ''], [MV.v ? Vr.length : '…', 'Son 90 günde verilen', 'y']].map(([n, a, c]) => `<div class="${c}"><b>${n}</b><span>${a}</span></div>`).join('')}</div>
     ${MV.hata ? `<p class="mthata">${esc(MV.hata)}</p>` : ''}</section>`;
-  const seg = `<nav class="mtseg mvseg" role="tablist">${[['yeni', 'Yeni müşteri'], ['bekle', `Bekleyenler${B.length ? ' · ' + B.length : ''}`], ['ver', 'Takip']].map(([id, ad]) => `<button role="tab" data-mvsek="${id}" aria-selected="${MV.sek === id}"><span>${ad}</span></button>`).join('')}</nav>`;
+  const seg = `<nav class="mtseg mvseg" role="tablist">${[['yeni', 'Yeni müşteri'], ['bekle', `Bekleyenler${B.length ? ' · ' + B.length : ''}`], ['kontrol', `Kontrol${KL.length ? ' · ' + KL.length : ''}`], ['ver', 'Takip']].map(([id, ad]) => `<button role="tab" data-mvsek="${id}" aria-selected="${MV.sek === id}"><span>${ad}</span></button>`).join('')}</nav>`;
   const sonuc = MV.sonuc ? `<p class="mvsonuc" role="status">${esc(MV.sonuc)}</p>` : '';
   let govde = '';
   if (MV.sek === 'yeni') {
@@ -112,6 +113,22 @@ function vMusteriVer() {
               ${mvDanSec(sec, 'data-mvbdan')}
               <button type="button" class="mvver" data-mvbver="${esc(x.id)}"${!sec || MV.gonder ? ' disabled' : ''}>${MV.gonder ? 'Veriliyor…' : sec ? esc(sec.split(' ')[0]) + "'a ver" : 'Danışman seçin'}</button></div>` : ''}</div>`; }).join('')
           : '<p class="not">Bekleyen müşteri yok. Ofise gelen her müşteri bir danışmanda.</p>'}</section>`;
+  } else if (MV.sek === 'kontrol') {
+    // Talep filtresi (TalepFiltre.js, Umut 20.12): kurala takılanlar havuza girmedi; silinmez, buradan havuza alınır ya da arşivlenir
+    const ars = (MV.v && MV.v.kontrolArsiv) || 0;
+    govde = !MV.v ? '<section class="kart"><div class="iskelet"><i></i><i></i><i class="h"></i></div></section>'
+      : `<section class="kart mvliste"><div class="sb"><h2>Kontrol bekleyen talepler</h2><b class="num">${KL.length}</b></div>
+        <p class="not">Kurala takılan talepler havuza girmedi. Silinmedi; bakıp havuza alabilir ya da arşivleyebilirsiniz.</p>${sonuc}
+        ${KL.length ? KL.map(x => { const ac = MV.acik === x.anahtar;
+          return `<div class="mvb${ac ? ' acik' : ''}"><button type="button" class="mvbbas" data-mvac="${esc(x.anahtar)}">
+            <div class="f"><b>${esc(x.ad || (x.kayitsiz ? 'WhatsApp sohbeti' : 'İsimsiz'))}</b><small>${esc([x.tur, x.danisman ? 'şu an ' + x.danisman : ''].filter(Boolean).join(' · '))}</small></div>
+            <div class="mvbsag"><span class="pill ${/WhatsApp/.test(x.kaynak) ? 'yesil' : 'mavi'}">${esc(x.kaynak || '')}</span><small>${esc(mvZaman(x.tarih))}</small></div></button>
+            <div class="mvneden">${(x.nedenler || []).map(n => `<span class="pill sari">${esc(n)}</span>`).join('')}</div>
+            ${ac ? `<div class="mvbic">${x.detay ? `<p class="mvdetay">${esc(String(x.detay).replace(/^Mesaj:\s*/, ''))}</p>` : ''}${x.tel && /\d{6}/.test(x.tel) ? `<a class="kbytel" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">${esc(x.tel)}</a>` : ''}
+              <div class="mvkkarar"><button type="button" class="mvver" data-mvkkarar="havuz" data-mvkk="${esc(x.anahtar)}"${MV.gonder ? ' disabled' : ''}>Havuza al</button>
+              <button type="button" class="mvarsiv" data-mvkkarar="arsiv" data-mvkk="${esc(x.anahtar)}"${MV.gonder ? ' disabled' : ''}>Arşivle</button></div></div>` : ''}</div>`; }).join('')
+          : '<p class="not">Kontrol bekleyen talep yok. Gelen talepler havuza net olarak akıyor.</p>'}
+        ${ars ? `<p class="mvalt">${ars} talep arşivde; kayıtları Müşteri Takip'te duruyor.</p>` : ''}</section>`;
   } else {
     const L = Vr.filter(x => !MV.filtre || (x.kim || 'ofis') === MV.filtre);
     const adim = (ad, t) => `<span class="mvad${t ? ' ok' : ''}"><i></i><b>${ad}</b><small>${t ? esc(mvZaman(t)) : '—'}</small></span>`;
@@ -153,10 +170,19 @@ async function mvHavuzVer(id) {
 }
 document.addEventListener('click', async e => {
   if (S.sekme !== 'mver') return;
-  const t = e.target.closest('[data-mvsek],[data-mvkim],[data-mvpas],[data-mvortak],[data-mvpay],[data-mvfil],[data-mvtip],[data-mvkay],[data-mvdan],[data-mvac],[data-mvbdan],[data-mvbver],[data-mvhver],[data-mvyenile]'); if (!t) return;
+  const t = e.target.closest('[data-mvkkarar],[data-mvsek],[data-mvkim],[data-mvpas],[data-mvortak],[data-mvpay],[data-mvfil],[data-mvtip],[data-mvkay],[data-mvdan],[data-mvac],[data-mvbdan],[data-mvbver],[data-mvhver],[data-mvyenile]'); if (!t) return;
   const d = t.dataset;
   if (d.mvyenile) { mvYukle(true); MV.hv = null; mvHavuzYukle(); return; }
   if (d.mvhver) { if (await mvHavuzVer(d.mvhver)) MV.acik = ''; ciz(); return; }
+  if (d.mvkkarar) {
+    if (MV.gonder) return; MV.gonder = true; MV.sonuc = ''; ciz();
+    try {
+      const r = await pfApi('cepMusteriVer', { islem: 'kontrol', kayit: d.mvkk, karar: d.mvkkarar });
+      if (r && r.success) { MV.v = r; MV.t = Date.now(); MV.acik = ''; MV.sonuc = d.mvkkarar === 'havuz' ? '✓ Talep havuza alındı, Bekleyenler sekmesinde.' : '✓ Talep arşivlendi.'; }
+      else MV.sonuc = (r && r.error) || 'Kaydedilemedi, tekrar deneyin.';
+    } catch (er) { MV.sonuc = 'Bağlantı hatası, tekrar deneyin.'; }
+    MV.gonder = false; ciz(); return;
+  }
   if (d.mvsek) { MV.sek = d.mvsek; MV.sonuc = ''; }
   else if (d.mvkim) { MV.kim = d.mvkim; MV.sonuc = ''; }
   else if (d.mvpas) MV.pas = d.mvpas;

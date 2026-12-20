@@ -4,6 +4,20 @@ const CO = () => (window.cepOturum ? window.cepOturum() : null);
 const MT_API = 'https://script.google.com/macros/s/AKfycbxO_8XnwUg88hl54DVwovsWRQmPF7_4kLuNNCsUXCrgDAEjZigdC_26ITobSAaAU2lG/exec';
 const KV = 'cep_kisi_v1';
 const K = { liste: null, yukleniyor: false, hata: '', seg: 'bugun', ara: '', acik: null, yeni: false, t: 0 };
+/* Talep filtresi (Umut 20.12): ofisten gelen talep yanlış numara / yalnız bilgi / ulaşılamadı çıkarsa danışman tek dokunuşla
+   bildirir. Not "TALEP SORUNLU: …" diye başlar, kategori Kayıp / Bıraktı; sunucu (TalepFiltre.js) talebi ofisin Kontrol listesine alır. */
+const TALEP_SORUN = ['Yanlış numara', 'Sadece bilgi istedi, aranmak istemiyor', 'Ulaşılamadı (3 deneme)'];
+function talepSorunAlan(notlar) {
+  if (!/^\[(Site talebi|WhatsApp|Ofis verdi) · /.test(String(notlar || ''))) return '';
+  return `<div class="tsorun"><small>Ofisten gelen talep sorunlu mu? Seçin, ofise bildirilsin:</small><div class="kcip kucuk">${TALEP_SORUN.map(c => `<button type="button" data-tsorun="${esc(c)}">${c}</button>`).join('')}</div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tsorun]'); if (!b) return;
+  const f = b.closest('form'); if (!f) return;
+  const kat = [...f.querySelectorAll('[data-kkat],[data-mtkat]')].find(x => (x.dataset.kkat || x.dataset.mtkat) === 'Kayıp / Bıraktı');
+  if (kat) kat.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === kat)));
+  const t = f.querySelector('textarea'); if (t) { t.value = 'TALEP SORUNLU: ' + b.dataset.tsorun; t.focus(); }
+});
 const NOT_KAT = ['Aradım', 'WhatsApp', 'SMS / Mesaj', 'Randevu', 'Gezdirdim', 'Pazarlık', 'Yetki görüşmesi', 'İşlem sonuçlandı', 'Kayıp / Bıraktı', 'Diğer'];
 const SONRAKI = ['Arayacağım', 'Yer göstereceğim', 'Teklif ileteceğim', 'Rapor hazırlayıp teslim edeceğim'];
 const SICAKAD = { sicak: ['Sıcak', '#C81E2A'], ilik: ['Ilık', '#B45309'], soguk: ['Soğuk', '#1D4ED8'], olu: ['Ölü', '#5F6676'] };
@@ -117,6 +131,7 @@ function vKisiDetay(m) {
   ${typeof fuKisiKart === 'function' ? fuKisiKart(m) : ''}
   <form id="kNotForm" class="kart form"><h2>Konuştum, not düş</h2>
     <div class="kcip" id="kKat">${NOT_KAT.map((c, i) => `<button type="button" data-kkat="${esc(c)}" aria-pressed="${K.notKat ? c === K.notKat : i === 0}">${c}</button>`).join('')}</div>
+    ${talepSorunAlan(m.notlar)}
     <label>Ne oldu?<textarea id="kDetay" rows="3" required placeholder="Örn: Cumartesi 14:00 randevu verdik, fiyatı düşürmeye razı"></textarea></label>
     <label>Sonraki adım <span class="ipucu">isteğe bağlı</span><textarea id="kSonraki" rows="2" placeholder="Örn: Yeni fiyatla tekrar arayacağım"></textarea></label>
     <div class="kcip kucuk">${SONRAKI.map(c => `<button type="button" data-ksonraki="${esc(c)}">${c}</button>`).join('')}</div>
