@@ -29,6 +29,7 @@ window.CEP_UYG = [
     ['egitim', 'Eğitimlerim', 'Atanan eğitimler, izleme, puan', '#egitim'],
     ['dkoc', 'Danışman Koçu', 'Plan, yapılacaklar, süreç, prova', '#dkoc'],
     ['icoc', 'İçerik Koçu', 'Story, Reels, gönderi fikri ve hazır metin', '#icoc'],
+    ['smu', 'Sosyal Medya Uzmanım', 'Hesap kurulumu, profil, çekim, yapay zekâ', '#smu'],
     ['moral', 'Psikoloğum', 'Zor bir günde konuşmak için, gizli', '#moral'],
     ['astro', 'Astroloğum', 'Burç ve yıldızlar, eğlence amaçlı', '#astro']
   ]},
