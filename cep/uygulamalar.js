@@ -27,7 +27,7 @@ window.CEP_UYG = [
   ]},
   { grup: 'Koç ve destek', l: [
     ['egitim', 'Eğitimlerim', 'Atanan eğitimler, izleme, puan', '#egitim'],
-    ['dkoc', 'Danışman Koçu', 'Plan, yapılacaklar, süreç, prova', '#dkoc'],
+    ['dkoc', 'Danışman Koçu', 'Plan, yapılacaklar, süreç, itirazlar, prova', '#dkoc'],
     ['icoc', 'İçerik Koçu', 'Story, Reels, gönderi fikri ve hazır metin', '#icoc'],
     ['smu', 'Sosyal Medya Uzmanım', 'Hesap kurulumu, profil, çekim, yapay zekâ', '#smu'],
     ['tasarla', 'RE/MAX ile Tasarla', 'Adınıza hazır sosyal medya ve baskı tasarımları', 'https://remaxletasarla.com/', 'yeni'],

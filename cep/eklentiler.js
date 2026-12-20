@@ -50,11 +50,11 @@ const ITIRAZ = [
     ['"Emlakçıyla çalışmıyorum."', 'Anlıyorum, kötü deneyimler olmuş olabilir. Ben size yalnız uygun olanı gösteririm; uymayanla vaktinizi almam. Numaranızı kaydedip sadece kriterinize uyan ev çıktığında haber vereyim, olur mu?']
   ]]
 ];
-function vItiraz() {
-  return `<div class="kgeri"><button class="link" data-git="uyg">‹ Uygulamalar</button></div>
-  <header class="ust"><div><div class="alt">Ne diyeceğini bil, sakin kal</div><h1>İtirazlara cevap</h1></div></header>
-  <section class="kart"><p class="not">Ezberleme, kendi cümlelerinle söyle. Önce dinle, itirazı tekrar et ("Yani komisyonu yüksek buluyorsunuz"), sonra cevap ver ve bir sonraki adımı sor.</p></section>
-  ${ITIRAZ.map(([g, l]) => `<section class="kart"><h2>${g}</h2>${l.map(([s, c]) => `<details class="itz"><summary>${esc(s)}</summary><p>${esc(c)}</p></details>`).join('')}</section>`).join('')}`;
+/* Umut 20.12: İtirazlar artık Danışman Koçu'nun içinde (cep/kocum.js sekme 'itiraz'). Bu ekran oraya yönlendirir;
+   Uygulamalar kartı, kısayol ve arama aynı yere açılır. */
+function vItiraz(k) {
+  S.sekme = 'dkoc'; DK.dkMod = 'itiraz'; DK.itAc = true;
+  return vKocum(k);
 }
 
 /* ── Haftalık özet ──
