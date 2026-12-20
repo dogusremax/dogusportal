@@ -594,6 +594,9 @@ var KAT = {gosterim:'gos',gosterim_imza:'gos',gosterim_coop:'gos',fzbo:'ara',etk
 var PUAN = {gosterim:3,gosterim_imza:5,gosterim_coop:3,fzbo:1,etki:2,sunum1:5,sunum2:8,yetki:20,kapora:20,kapora_ortak:10,kibris_sunum:8,emlak_nobet:5,brosur:2,story:1,story_ortak:0.5,
   sosyal_medya:6,sosyal_medya_ortak:3,egitim:4,musteri_kayit:2,musteri_not:1,kira_masasi:5,kapora_iste:5,kibris_davet:3,kibris_teyit:5,kibris_son:5,kibris_geldi:15,
   kibris_davet_ortak:1.5,kibris_teyit_ortak:2.5,kibris_son_ortak:2.5,kibris_geldi_ortak:7.5,yorum:15};
+/* Doğuş Cep puanları (Danışman Takip Kod.js CEP_PUAN ile aynı): bu tarihten önceki kayıtlar eski puanında kalır */
+var CEP_PUAN_TARIHI = '2027-01-01', CEP_PUAN = {sunum1:10,sunum2:10,gosterim:5,gosterim_imza:5,gosterim_coop:5};
+function kayitPuan(a){ var d = new Date(new Date(a.timestamp).getTime() + 3*3600e3).toISOString().slice(0,10); return (d >= CEP_PUAN_TARIHI && CEP_kayitPuan(a) != null) ? CEP_PUAN[a.type] : PUAN[a.type]; }
 var BUYUK = {yetki:1,kapora:1,kapora_ortak:1,yorum:1,sunum2:1,kibris_geldi:1,kibris_geldi_ortak:1};
 var AKIS_SON = null, GORULEN = null;
 var BANT_IMZA = '', BANT_DONEM = null, BANT_AY = {}, BANT_AY_SURUYOR = {};
@@ -650,7 +653,7 @@ function bantCiz(l){
   if (imza === BANT_IMZA) return;           // aynı veri: bant yeniden başlamasın
   BANT_IMZA = imza;
   var parca = l.map(function(a){
-    var t = TUR_AD[a.type] || ['•', a.type], k = KISILER[a.consultantId] || {}, pu = PUAN[a.type];
+    var t = TUR_AD[a.type] || ['•', a.type], k = KISILER[a.consultantId] || {}, pu = kayitPuan(a);
     var dk = (Date.now() - new Date(a.timestamp).getTime()) / 60000;
     return '<span class="ti k-' + (KAT[a.type] || 'ara') + (BUYUK[a.type] ? ' buyuk' : '') + '">' + yuz(a.consultantId) +
       '<b>' + esc(String(k.name || a.consultantId).split(' ')[0]) + '</b><em>' + t[0] + ' ' + esc(t[1]) + '</em>' +
@@ -672,7 +675,7 @@ function akisCiz(akt){
   var bugunkuler = liste.filter(function(a){ return gunu(a) === bugun; });
   $('kBugun').textContent = bugunkuler.length;
   var kisi = {}, puan = 0;
-  bugunkuler.forEach(function(a){ kisi[a.consultantId] = (kisi[a.consultantId] || 0) + 1; puan += PUAN[a.type] || 0; });
+  bugunkuler.forEach(function(a){ kisi[a.consultantId] = (kisi[a.consultantId] || 0) + 1; puan += kayitPuan(a) || 0; });
   var kimler = Object.keys(kisi).sort(function(a,b){ return kisi[b] - kisi[a]; });
   $('akisNot').innerHTML = bugunkuler.length ? 'Bugün <b>' + bugunkuler.length + '</b> hareket · <b>' + kimler.length + '</b> danışman · <b>+' + p(puan) + '</b> puan'
     : 'Bugün henüz hareket yok, ilk hamle kimden gelecek?';
@@ -683,7 +686,7 @@ function akisCiz(akt){
   var html = ust.map(function(a){
     var t = TUR_AD[a.type] || ['•', a.type], k = KISILER[a.consultantId] || {}, g = gunu(a), bas = '';
     if (g !== sonGun) { sonGun = g; var gd = new Date(g + 'T00:00:00Z'); bas = '<li class="gun">' + (g === bugun ? 'Bugün' : g === dun ? 'Dün' : gd.getUTCDate() + ' ' + AYLAR[gd.getUTCMonth()]) + '</li>'; }
-    var dk = (Date.now() - new Date(a.timestamp).getTime()) / 60000, pu = PUAN[a.type];
+    var dk = (Date.now() - new Date(a.timestamp).getTime()) / 60000, pu = kayitPuan(a);
     var taze = onceki !== null && String(a.timestamp) > onceki;
     return bas + '<li class="olay k-' + (KAT[a.type] || 'ara') + (BUYUK[a.type] ? ' buyuk' : '') + (taze ? ' taze' : '') + '">' +
       '<div class="av">' + yuz(a.consultantId) + '<span class="rozet">' + t[0] + '</span></div>' +

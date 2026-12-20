@@ -7,12 +7,26 @@
    Story/Reels/gönderi fikri + hazır açıklama metni + etiket; kendi portföyü ve story/içerik kotası özetle gider.
    Sosyal Medya Uzmanım (Umut 20.12 "sosyal medya ile alakalı a'dan z'ye güncel bilgiler olsun"): aynı ekran, sekme 'smu', mod 'sosyal'.
    Hesap kurulumu/ayarları, profil, çekim (ışık, ses, telefon), portföy fotoğrafı ve yapay zekâ düzenleme promptları; bilgi havuzu sunucuda SosyalBilgi.js.
-   Günlük içerik fikri İçerik Koçu'nda kalır: iki ekran birbirine düğmeyle yönlendirir (icerik / sosyal bayrakları). */
+   Günlük içerik fikri İçerik Koçu'nda kalır: iki ekran birbirine düğmeyle yönlendirir (icerik / sosyal bayrakları).
+   İtirazlar (Umut 20.12 "itirazlara cevap kartını danışman koçunun içine koyalım"): 4. sekme 'itiraz'. Rehber (eklentiler.js ITIRAZ)
+   koçun içinde açılır; her itirazda "Bana uyarla" (Soru sor'a rehber cevabıyla gider) ve "Prova et" (uygun senaryo) var.
+   Eski 'itiraz' ekranı (Uygulamalar kartı, kısayol, arama) artık bu sekmeyi açar. */
 const DK_V = 'cep_koc_v1';
 const DK = { m: null, dkMod: 'performans', mod: 'performans', senaryo: '', hedef: '', yuk: false, hata: '', kalan: null, not: null, notYuk: false };
-const DK_MOD = [['performans', 'Haftam', 'Plan ve yapılacaklar'], ['soru', 'Soru sor', 'Süreç, uygulama, belge'], ['prova', 'Prova', 'Arama ve itiraz provası']];
+const DK_MOD = [['performans', 'Haftam', 'Plan ve yapılacaklar'], ['soru', 'Soru sor', 'Süreç, uygulama, belge'], ['prova', 'Prova', 'Arama ve itiraz provası'], ['itiraz', 'İtirazlar', 'Hazır cevaplar']];
+/* İtiraz → en yakın prova senaryosu (DK_SEN id'leri; sunucu Koc.js senaryoları) */
+const DK_ITSEN = { 'Komisyon çok yüksek': 'fsbo', 'Kendim satarım': 'fsbo', 'Başka emlakçılara da verdim': 'yetki', 'Fiyatım bu, indirmem': 'dusuk', 'Acelem yok, bekleyeyim': 'hakSahibi', 'Yetki sözleşmesi imzalamak istemiyorum': 'yetki',
+  'Komisyonu neden ben ödüyorum?': 'alici', 'Daha ucuzunu sahibinden buluyorum': 'alici', 'Düşünüp döneceğim': 'alici', 'Kredi çıkar mı bilmiyorum': 'alici', 'Fiyatı çok yüksek': 'alici', 'Sadece fiyat soracaktım': 'alici', 'Emlakçıyla çalışmıyorum': 'fsbo' };
+const dkItSen = s => DK_ITSEN[String(s).replace(/^"|"$/g, '').replace(/\.$/, '')] || 'fsbo';
+const dkItL = () => (typeof ITIRAZ !== 'undefined' ? ITIRAZ : []).flatMap(([g, l]) => l.map(([s, c]) => ({ g, s, c })));
+function dkItiraz(kapali) {
+  let i = 0;
+  return `<div class="dkit"><p class="dkitnot">Ezberlemeyin, kendi cümlelerinizle söyleyin. Önce dinleyin, itirazı tekrar edin ("Yani hizmet bedelini yüksek buluyorsunuz"), sonra cevap verin ve bir sonraki adımı sorun.</p>
+    ${(typeof ITIRAZ !== 'undefined' ? ITIRAZ : []).map(([g, l]) => `<div class="dkitg"><h3>${esc(g)}</h3>${l.map(([s, c]) => { const n = i++; return `<details class="itz"><summary>${esc(s)}</summary><p>${esc(c)}</p><div class="dkitbtn"><button type="button" data-dkuyarla="${n}"${kapali ? ' disabled' : ''}>${DK_IK.koc}<span>Bana uyarla</span></button><button type="button" data-dkprova="${n}"${kapali ? ' disabled' : ''}>${DK_IK.gonder}<span>Prova et</span></button></div></details>`; }).join('')}</div>`).join('')}
+    ${kapali ? '<p class="not">"Bana uyarla" ve "Prova et" için soldan danışman seçin.</p>' : ''}</div>`;
+}
 const DK_CIP = {
-  performans: ['Bugün ne yapayım?', 'Kotamda ne eksik?', 'Bu haftaya plan çıkar', 'Yarışta nasıl öne geçerim?', 'Havuz hakkı için ne lazım?'],
+  performans: ['Bugün ne yapayım?', 'Kotamda ne eksik?', 'Bu haftaya plan çıkar', 'Sıralamada nasıl öne geçerim?', 'Havuz hakkı için ne lazım?'],
   icerik: ['Bugün ne paylaşayım?', 'Portföyümden bir Reels senaryosu yaz', 'Bu haftanın içerik planını çıkar', 'FSBO sahiplerine yönelik içerik', 'Yüzümü göstermeden ne çekebilirim?', 'Bölge bilgisi içeriği öner'],
   sosyal: ['Instagram hesabımı sıfırdan nasıl kurarım?', 'Bio\'m nasıl olmalı?', 'Portföy fotoğrafını ChatGPT\'de nasıl düzenlerim?', 'Telefonumun kamera ayarları nasıl olmalı?', 'Hangi mikrofonu ve ışığı almalıyım?', 'Haftada kaç story ve Reels atmalıyım?', 'Sosyal medyada ilan paylaşırken kural ne?'],
   soru: ['1. ve 2. sunumu nasıl kaydederim?', 'Yetki nasıl alınır, kaç puan?', 'Emlak Konut devrinde hangi belgeler lazım?', 'Satışta masraf ve vergi ne çıkar?', 'Kapora sürecinde sıra ne?', 'Kira Masası nasıl çalışır?', 'Tapuya hazırlıkta neler lazım?']
@@ -36,7 +50,7 @@ const dkAyri = m => m === 'icerik' || m === 'sosyal';   // kendi ekranı olan mo
 const dkAnahtar = () => (CO() ? CO().id : '') + '|' + dkKim();
 
 function dkOnbellek() {
-  DK.m = { performans: [], soru: [], prova: [], icerik: [], sosyal: [] };
+  DK.m = { performans: [], soru: [], prova: [], icerik: [], sosyal: [], itiraz: [] };
   try {
     const c = JSON.parse(localStorage.getItem(DK_V));
     if (c && c.k === dkAnahtar() && Date.now() - (c.t || 0) < 3 * 864e5) { DK.m = Object.assign(DK.m, c.m || {}); DK.dkMod = c.mod && !dkAyri(c.mod) ? c.mod : DK.dkMod; DK.senaryo = c.senaryo || ''; }
@@ -52,7 +66,7 @@ function dkOzet() {
       hafta: haftaYaz(wk), kota: o.kota.map(q => ({ id: q.id, ad: q.ad, yapilan: q.v, hedef: q.h, tamam: q.ok })), ortakKotaTamam: o.ortakOk,
       uretimPuani: o.uretim, kapanis: o.kapanis, surec: o.surec, yetki: o.yetki, sunum: o.sunum, gosterim: o.n('gosterim'), eksikler: eksikler(o)
     };
-    try { const s = sonuc(wk); x.yaristakiYer = {}; ['Islem', 'Portfoy', 'Uretim'].forEach(kat => { const i = s.L[kat].findIndex(z => z.k === k); x.yaristakiYer[KATAD[kat]] = i < 0 ? 'henüz yok' : (i + 1) + '. sıra'; }); x.havuzHakki = Object.keys(s.hak).filter(kat => s.hak[kat] === k).map(kat => KATAD[kat]); } catch (e) {}
+    try { const s = sonuc(wk); x.yaristakiYer = {}; ['Islem', 'Portfoy', 'Uretim'].forEach(kat => { const i = s.L[kat].findIndex(z => z.k === k); x.yaristakiYer[KATAD[kat]] = i < 0 ? 'henüz yok' : (i + 1) + '. sıra'; }); x.havuzHakki = Object.keys(s.hak).filter(kat => s.hak[kat].includes(k)).map(kat => KATAD[kat]); } catch (e) {}
     if (!S.goz && !dkYon() && typeof TK !== 'undefined' && TK.liste) {
       const b = typeof bugunYmd === 'function' ? bugunYmd() : new Date().toISOString().slice(0, 10), son = ekle(b, 7);
       x.takvim7Gun = TK.liste.filter(r => r.tarih >= b && r.tarih <= son && !r.bitti).slice(0, 10).map(r => (r.tarih + ' ' + (r.saat || '') + ' ' + (r.baslik || '')).trim().slice(0, 80));
@@ -73,11 +87,11 @@ async function dkApi(v) {
   const r = await fetch(TK_OFIS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: 'cepKoc', cep: CO().token, danisman: dkKim() }, v)) });
   return r.json();
 }
-async function dkGonder(metin) {
+async function dkGonder(metin, goster) {
   metin = String(metin || '').trim();
   const L = DK.m[DK.mod];
   if (DK.yuk || !dkKim() || (!metin && L.length)) return;
-  if (metin) L.push({ rol: 'ben', metin, ts: Date.now() });
+  if (metin) L.push(goster ? { rol: 'ben', metin, goster, ts: Date.now() } : { rol: 'ben', metin, ts: Date.now() });
   DK.yuk = true; DK.hata = ''; dkSakla(); dkAkisYenile();
   try {
     const r = await dkApi({ islem: 'sohbet', mod: DK.mod, senaryo: DK.senaryo, ozet: DK.mod === 'prova' ? null : dkOzet(), mesajlar: L.map(x => ({ rol: x.rol, metin: x.metin })) });
@@ -97,7 +111,7 @@ const dkParagraf = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n{
 function dkBalon(x, i) {
   return x.rol === 'koc'
     ? `<div class="mkb koc"><span class="mkav dkav">${dkIkon()}</span><div class="mkic">${dkParagraf(x.metin)}${(dkIc() || dkSm()) && i != null ? `<button type="button" class="dkkopya" data-dkkopya="${i}">${DK_IK.kopya}<span>Metni kopyala</span></button>` : ''}${x.psiko ? `<button type="button" class="dkpsiac" data-ac="moral">${DK_IK.kalp}<span>Psikoloğum'u aç</span></button>` : ''}${x.icerik && dkSm() ? `<button type="button" class="dkpsiac dkyonic" data-ac="icoc">${DK_IK.icerik}<span>İçerik Koçu'nu aç</span></button>` : ''}${x.sosyal && dkIc() ? `<button type="button" class="dkpsiac dkyonsm" data-ac="smu">${DK_IK.sosyal}<span>Sosyal Medya Uzmanım'ı aç</span></button>` : ''}</div></div>`
-    : `<div class="mkb ben"><div class="mkic">${dkParagraf(x.metin.replace(/^\[(DEĞERLENDİR|TEKRAR)\]$/, s => s === '[TEKRAR]' ? 'Baştan alalım' : 'Değerlendirir misiniz?'))}</div></div>`;
+    : `<div class="mkb ben"><div class="mkic">${dkParagraf((x.goster || x.metin).replace(/^\[(DEĞERLENDİR|TEKRAR)\]$/, s => s === '[TEKRAR]' ? 'Baştan alalım' : 'Değerlendirir misiniz?'))}</div></div>`;
 }
 function dkKarsila() {
   const ad = KISA(dkKim()) || '';
@@ -147,6 +161,7 @@ function dkHaftaKart() {
 function vKocum() {
   const geri = `<div class="kgeri"><button class="link" data-git="uyg">‹ Uygulamalar</button></div>`;
   if (!DK.m || DK._k !== dkAnahtar()) { dkOnbellek(); DK._k = dkAnahtar(); DK.hata = ''; }
+  if (DK.itAc) { DK.itAc = false; DK.dkMod = 'itiraz'; }
   const ic = dkIc(), sm = dkSm(), ayri = ic || sm, hedefMod = ic ? 'icerik' : sm ? 'sosyal' : (DK.dkMod || 'performans');
   if (DK.mod !== hedefMod) DK.hata = ''; DK.mod = hedefMod;
   if (!DK.m[DK.mod]) DK.m[DK.mod] = [];
@@ -168,20 +183,20 @@ function vKocum() {
     </section>` : `<section class="kart bvip mktan dktan">
       <span class="mktanik">${DK_IK.koc}</span>
       <div><h2>İşinizi planlayan koç</h2>
-      <p>Haftanızın rakamlarına bakar, bugün ne yapacağınızı söyler, süreç sorularınızı cevaplar, aramadan önce prova yaptırır.</p>
+      <p>Haftanızın rakamlarına bakar, bugün ne yapacağınızı söyler, süreç sorularınızı cevaplar, itirazlara hazır cevap verir, aramadan önce prova yaptırır.</p>
       ${secici}${dkHaftaKart()}</div>
     </section>`;
   const psiko = `<button type="button" class="pfkisa mkkisa dkpsi" data-ac="moral"><span class="mkr">${DK_IK.kalp}</span><b>Moral ve duygular için Psikoloğum</b><small>Koç işinizi konuşur; zor bir gün, isteksizlik, ruh hâli için Psikoloğum gizli ve ayrıdır.</small></button>`;
   const sekme = ayri ? '' : `<div class="dkmod" role="tablist">${DK_MOD.map(([id, ad, alt]) => `<button type="button" role="tab" aria-selected="${DK.mod === id}" class="${DK.mod === id ? 'ak' : ''}" data-dkmod="${id}"><b>${ad}</b><small>${alt}</small></button>`).join('')}</div>`;
-  const kapali = yon && !DK.hedef;
+  const kapali = yon && !DK.hedef, itm = !ayri && DK.mod === 'itiraz';
   const sohbet = `<section class="kart mksoh dksoh${ic ? ' icsoh' : sm ? ' smsoh' : ''}">
-      <div class="mkust"><span class="mkav dkav">${dkIkon()}</span><div><b>${ic ? 'İçerik Koçu' : sm ? 'Sosyal Medya Uzmanım' : 'Danışman Koçu'}</b><small>${kapali ? 'Önce soldan danışman seçin' : DK.mod === 'prova' && DK.senaryo ? 'Prova: ' + esc((DK_SEN.find(s => s[0] === DK.senaryo) || [])[1] || '') : yon || S.goz ? esc(KISI[dkKim()] || '') + ' gözüyle deneme' : ic ? 'Story, Reels, gönderi fikri ve hazır metin' : sm ? 'Kurulum, profil, çekim, yapay zekâ' : 'Yapay zekâ destekli iş koçu'}</small></div>${DK.kalan != null && DK.kalan < 15 ? `<em class="dkkalan">Bugün ${DK.kalan} mesaj kaldı</em>` : ''}${kapali ? '' : '<button type="button" class="mksifir" data-dktemiz="1" aria-label="Sohbeti sıfırla"' + (L.length ? '' : ' disabled title="Sohbet henüz boş"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Sohbeti sıfırla</span></button>'}</div>
+      <div class="mkust"><span class="mkav dkav">${dkIkon()}</span><div><b>${ic ? 'İçerik Koçu' : sm ? 'Sosyal Medya Uzmanım' : 'Danışman Koçu'}</b><small>${itm ? 'İtirazlara hazır cevaplar' : kapali ? 'Önce soldan danışman seçin' : DK.mod === 'prova' && DK.senaryo ? 'Prova: ' + esc((DK_SEN.find(s => s[0] === DK.senaryo) || [])[1] || '') : yon || S.goz ? esc(KISI[dkKim()] || '') + ' gözüyle deneme' : ic ? 'Story, Reels, gönderi fikri ve hazır metin' : sm ? 'Kurulum, profil, çekim, yapay zekâ' : 'Yapay zekâ destekli iş koçu'}</small></div>${DK.kalan != null && DK.kalan < 15 ? `<em class="dkkalan">Bugün ${DK.kalan} mesaj kaldı</em>` : ''}${kapali || itm ? '' : '<button type="button" class="mksifir" data-dktemiz="1" aria-label="Sohbeti sıfırla"' + (L.length ? '' : ' disabled title="Sohbet henüz boş"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Sohbeti sıfırla</span></button>'}</div>
       ${sekme}
-      <div class="mkakis" id="dkAkis" aria-live="polite">${kapali ? '<p class="not">Koçu bir danışmanın verisiyle denemek için soldan seçim yapabilirsiniz.</p>' : dkAkis()}</div>
-      <form class="mkyaz" id="dkYaz" autocomplete="off"><textarea id="dkMetin" rows="1" placeholder="${DK.mod === 'prova' ? 'Müşteriye ne dersiniz?' : ic ? 'Ne paylaşmak istersiniz? Örn. Fikirtepe 2+1 için Reels' : sm ? 'Sorunuzu yazın. Örn. Instagram bio\'mu nasıl yazarım?' : 'Koça yazın…'}" aria-label="Mesajınız" maxlength="2000"${kapali || (DK.mod === 'prova' && !DK.senaryo) ? ' disabled' : ''}></textarea><button class="mkgit" id="dkGit" type="submit" aria-label="Gönder"${DK.yuk || kapali ? ' disabled' : ''}>${DK_IK.gonder}</button></form>
+      ${itm ? `<div class="mkakis dkitakis">${dkItiraz(kapali)}</div>` : `<div class="mkakis" id="dkAkis" aria-live="polite">${kapali ? '<p class="not">Koçu bir danışmanın verisiyle denemek için soldan seçim yapabilirsiniz.</p>' : dkAkis()}</div>
+      <form class="mkyaz" id="dkYaz" autocomplete="off"><textarea id="dkMetin" rows="1" placeholder="${DK.mod === 'prova' ? 'Müşteriye ne dersiniz?' : ic ? 'Ne paylaşmak istersiniz? Örn. Fikirtepe 2+1 için Reels' : sm ? 'Sorunuzu yazın. Örn. Instagram bio\'mu nasıl yazarım?' : 'Koça yazın…'}" aria-label="Mesajınız" maxlength="2000"${kapali || (DK.mod === 'prova' && !DK.senaryo) ? ' disabled' : ''}></textarea><button class="mkgit" id="dkGit" type="submit" aria-label="Gönder"${DK.yuk || kapali ? ' disabled' : ''}>${DK_IK.gonder}</button></form>`}
     </section>`;
-  return geri + `<header class="ust"><div><div class="alt">${yon || S.goz ? 'Danışman gözüyle deneme' : ic ? 'Story, Reels, gönderi' : sm ? 'Kurulum, profil, çekim, yapay zekâ' : 'Plan, yapılacaklar, süreç'}</div><h1>${ic ? 'İçerik Koçu' : sm ? 'Sosyal Medya Uzmanım' : 'Danışman Koçu'}</h1></div></header>
-    <div class="mkduzen dkduzen${L.length ? ' dolu' : ''}"><div class="mksol">${tanit}${yon ? '' : psiko.replace('dkpsi', 'dkpsi dkpsi-d')}</div><div class="mksag">${sohbet}${yon ? '' : psiko.replace('dkpsi', 'dkpsi dkpsi-m')}</div></div>`;
+  return geri + `<header class="ust"><div><div class="alt">${yon || S.goz ? 'Danışman gözüyle deneme' : ic ? 'Story, Reels, gönderi' : sm ? 'Kurulum, profil, çekim, yapay zekâ' : 'Plan, yapılacaklar, süreç, itirazlar'}</div><h1>${ic ? 'İçerik Koçu' : sm ? 'Sosyal Medya Uzmanım' : 'Danışman Koçu'}</h1></div></header>
+    <div class="mkduzen dkduzen${L.length || itm ? ' dolu' : ''}"><div class="mksol">${tanit}${yon ? '' : psiko.replace('dkpsi', 'dkpsi dkpsi-d')}</div><div class="mksag">${sohbet}${yon ? '' : psiko.replace('dkpsi', 'dkpsi dkpsi-m')}</div></div>`;
 }
 
 /* ---- olaylar ---- */
@@ -192,9 +207,16 @@ document.addEventListener('click', e => {
     const t = x.metin.replace(/\*\*(.+?)\*\*/g, '$1'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => {}); else { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch (er) {} a.remove(); } return; }
   if (d.dkmod) { DK.mod = DK.dkMod = d.dkmod; DK.hata = ''; dkSakla(); ciz(); return; }
   if (d.dkcip) { dkGonder(d.dkcip); return; }
+  if (d.dkuyarla || d.dkprova) {
+    const x = dkItL()[+(d.dkuyarla || d.dkprova)]; if (!x || !dkKim()) return;
+    if (d.dkuyarla) { DK.mod = DK.dkMod = 'soru'; DK.hata = ''; dkSakla(); ciz(); window.scrollTo(0, 0);
+      dkGonder(`${x.g} itirazı: ${x.s.replace(/^"|"$/g, '')}\nOfis rehberindeki cevap: ${x.c}\nBu cevabı bana uyarlar mısınız? Müşteriye söyleyebileceğim kısa, doğal 2-3 cümle ve sonunda soracağım bir sonraki adım sorusu.`, `“${x.s.replace(/^"|"$/g, '')}” itirazına cevabı bana uyarlar mısınız?`); }
+    else { DK.mod = DK.dkMod = 'prova'; DK.senaryo = dkItSen(x.s); DK.m.prova = []; DK.hata = ''; dkSakla(); ciz(); window.scrollTo(0, 0); dkGonder(''); }
+    return;
+  }
   if (d.dksen) { DK.senaryo = d.dksen; DK.m.prova = []; dkSakla(); ciz(); dkGonder(''); return; }
   if (d.dksenyeni) { DK.senaryo = ''; DK.m.prova = []; dkSakla(); ciz(); return; }
-  if (d.dktekrar) { DK.hata = ''; const L = DK.m[DK.mod], son = L[L.length - 1]; if (son && son.rol === 'ben') { L.pop(); dkGonder(son.metin); } else dkGonder(''); return; }
+  if (d.dktekrar) { DK.hata = ''; const L = DK.m[DK.mod], son = L[L.length - 1]; if (son && son.rol === 'ben') { L.pop(); dkGonder(son.metin, son.goster); } else dkGonder(''); return; }
   if (d.dktemiz) { if (DK.yuk || !confirm('Sohbet sıfırlansın mı? Bu sekmedeki mesajlar bu cihazdan silinir.')) return; DK.m[DK.mod] = []; if (DK.mod === 'prova') DK.senaryo = ''; DK.hata = ''; dkSakla(); ciz(); }
 });
 document.addEventListener('submit', e => {

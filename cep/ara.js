@@ -35,7 +35,7 @@ const ARA_IKON = {
 /* Cep'in kendi ekranları ve Kaydet türleri; anahtar kelimeler danışmanın aklına gelecek sözcükler */
 const ARA_EKRAN = [
   ['bugun', 'Bugün', 'Ana sayfa, haftalık kota', 'ana sayfa kota disiplin halka hafta motivasyon'],
-  ['yaris', 'Yarış', 'İşlem, portföy, üretim sıralaması', 'sıralama skor kürsü şampiyon havuz madalya'],
+  ['yaris', 'Performans', 'İşlem, portföy, üretim sıralaması', 'performans yarış sıralama skor kürsü şampiyon birinci havuz madalya'],
   ['kaydet', 'Yeni kayıt', 'Kaydet ekranı', 'kaydet kayıt puan ekle'],
   ['kisi', 'Kişiler', 'Müşterilerin, bugün aranacaklar', 'müşteri rehber arama aranacak sessiz'],
   ['portfoy', 'Portföyüm', 'Yetkilerin, gösterimler, mal sahibine rapor', 'portföy yetki ilan ev daire mal sahibi rapor'],
@@ -46,7 +46,7 @@ const ARA_EKRAN = [
   ['mesaj', 'Hazır mesajlar', 'Kişiye özel WhatsApp', 'whatsapp mesaj şablon hazır'],
   ['hesap', 'Alıcı hesaplayıcı', 'Tapu harcı, masraf, kredi, bütçe', 'hesap harç tapu kredi masraf bütçe'],
   ['bolge', 'Bölge fiyatı', 'm² fiyatı, ev ne eder', 'fiyat metrekare m2 değer bölge sahibinden'],
-  ['itiraz', 'İtirazlara cevap', 'Komisyon çok, kendim satarım…', 'itiraz cevap komisyon ikna'],
+  ['itiraz', 'İtirazlara cevap', 'Hizmet bedeli çok, kendim satarım…', 'itiraz cevap komisyon hizmet bedeli ikna'],
   ['hafta', 'Haftalık özet', 'Bu hafta ne yaptın, önümüzdeki 7 gün', 'özet hafta rapor'],
   ['talep', 'Talepler', 'Site talepleri', 'talep site havuz form']
 ];
