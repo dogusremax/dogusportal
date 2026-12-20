@@ -26,7 +26,7 @@ const HZ_SVG = {
 const HZ_EKRAN = [
   ['e:portfoy', 'Portföyüm', 'portfoy'], ['e:mkap', 'Müşterilerim', 'mkap'], ['e:takvimim', 'Takvimim', 'takvimim'], ['e:evrak', 'Evrak Arşivim', 'evrak'],
   ['e:islem', 'İşlemlerim', 'islem'], ['e:mesaj', 'Hazır mesajlar', 'mesaj'], ['e:kisi', 'Kişiler', 'kisi'], ['e:bolge', 'Bölge fiyatı', 'bolge'],
-  ['e:itiraz', 'İtirazlara cevap', 'itiraz'], ['e:hafta', 'Haftalık özet', 'hafta'], ['e:yaris', 'Yarış', 'yaris']
+  ['e:itiraz', 'İtirazlara cevap', 'itiraz'], ['e:hafta', 'Haftalık özet', 'hafta'], ['e:yaris', 'Performans', 'yaris']
 ];
 const HZ_KAYDET = [['k:sunum', 'Sunum kaydet', 'sunum'], ['k:fsbo', 'FSBO araması', 'fsbo'], ['k:etki', 'Etki araması', 'etki']];
 /* Varsayılan: Umut'un saydıkları (Müşteri Takip, Posta, Yer Gösterme) + gerçek kullanıma göre (Aktiviteler, son 30 gün:
