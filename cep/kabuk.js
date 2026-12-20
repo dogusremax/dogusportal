@@ -177,7 +177,7 @@ function vKaydet(k) {
     ['🏠', 'Yetki', 'Techsign ile dijital imzalanınca', nYet ? `Bu hafta ${nYet}` : '', '<button class="kyek" data-tur="yetki">Elle yükle</button>'],
     ['🔑', 'İmzalı gösterim (+5)', 'Matbu yer gösterme belgesi imzalanınca', nGos ? `Bu hafta ${nGos}` : '', '<button class="kyek" data-ac="matbu">Belgeyi aç</button>'],
     ['📣', 'Story / post', '@remaxdogus etiketiyle', kq('story').h ? `${kq('story').v}/${kq('story').h}` : '', ''], ['🎬', 'İçerik', '@remaxdogus etiketiyle', kq('icerik').h ? `${kq('icerik').v}/${kq('icerik').h}` : '', ''],
-    ['💳', 'Kapora (+20)', 'Kapora İste linkiyle ödeme bankaya düşünce', '', ''], ['📂', 'Kapora İste, Kira Masası', 'uygulama kendisi yazar', '', ''], ['🤝', 'Kapanış', 'Kapanış Formu', '', ''], ['🛎', 'Nöbet', 'ofis takviminden', '', '']
+    ['💳', 'Kapora (+20)', 'Kapora İste linkiyle ödeme bankaya düşünce', '', ''], ['📂', 'Kapora İste, Kira Masası', 'uygulama kendisi yazar', '', ''], ['🤝', 'Kapanış', 'Kapanış Formu', '', ''], ['🛎', 'Emlak Konut nöbeti', 'Kayda geçer: takibiniz için tutulur; puan, kota ve aktif gün saymaz', '', '']
   ].map(([ik, a, b, n, ek]) => `<div class="kysat"><span class="kyik">${ik}</span><div class="f"><b>${a}</b><small>${b}</small></div>${n ? `<i class="kysay">${n}</i>` : ''}${ek}</div>`).join('')}</section>`;
   return `<header class="ust"><div><div class="alt">Kanıtı olmayan iş puan getirmez</div><h1>Yeni kayıt</h1></div></header><div class="tipler kytip">${tipler.map(([id, ad, alt, n]) => `<button data-tur="${id}" aria-pressed="${id === t}"><span class="kyik">${KY_IK[id]}</span><span class="f"><b>${ad}</b><small>${alt}</small>${n ? `<i>${n}</i>` : ''}</span></button>`).join('')}</div>${g}`;
 }
