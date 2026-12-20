@@ -46,6 +46,9 @@ const saatYaz = ts => { const d = yerel(ts); return ['Pzt', 'Sal', 'Çrş', 'Pr�
 const sayi = n => Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
 const simdi = () => new Date().toISOString();
 const BU = () => haftaKey(simdi());
+/* Sosyal medya standardı (Umut 20.12, 1 Ocak 2027'den): story/post günde en çok 2, içerik (reels, karusel, video) günde en çok 1 sayılır.
+   Aynı dakikada atılan story'lerle haftalık kotayı doldurmak sayılmaz; fazlası kayıtta kalır ama kotaya girmez. */
+const SM_GUNLUK = { story: 2, icerik: 1 }, SM_BAS = '2027-01-01';
 function gecerli(k, wk) {
   const r = S.kayitlar.filter(x => x.k === k && haftaKey(x.ts) === wk && x.durum !== 'red' && x.durum !== 'bekliyor').sort((a, b) => a.ts.localeCompare(b.ts));
   const son = {}, gunluk = {}, out = [];
@@ -55,6 +58,7 @@ function gecerli(k, wk) {
     if (x.o !== 'gosterim_imza' && son[x.t] != null && t - son[x.t] < 5000) continue;
     son[x.t] = t;
     if (x.t === 'kapora_iste' || x.t === 'kira_masasi') { const g = x.t + gunKey(x.ts); gunluk[g] = (gunluk[g] || 0) + 1; if (gunluk[g] > 2) continue; }
+    if (SM_GUNLUK[x.t] && gunKey(x.ts) >= SM_BAS) { const g = x.t + gunKey(x.ts); gunluk[g] = (gunluk[g] || 0) + 1; if (gunluk[g] > SM_GUNLUK[x.t]) continue; }
     out.push(x);
   }
   return out;
