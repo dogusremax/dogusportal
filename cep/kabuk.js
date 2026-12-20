@@ -223,7 +223,7 @@ function vYonetim() {
   if (typeof YT !== 'undefined' && YT.mt) { const g = YT.mt.reduce((t, x) => t + (x.geciken || 0), 0); if (g) uy.push(['turuncu', g + ' müşteri aramasının günü geçti', 'Müşteri takibi tablosunda danışman bazında', '']); }
   const sira = [...s.O].sort((a, b) => b.kota.filter(q => q.ok).length - a.kota.filter(q => q.ok).length || b.uretim - a.uretim || kayit(b) - kayit(a));
   const hucre = q => `<td class="${q.ok ? 'ok' : q.v === 0 ? 'sifir' : ''}">${q.v}/${q.h}</td>`;
-  const hak = (x, kat) => x.hak[kat].length ? `<b>${esc(x.hak[kat].map(KISA).join(' / '))}</b>` : x.unvan[kat].length ? `<span>${esc(x.unvan[kat].map(KISA).join(' / '))}</span><small>${x.unvan[kat].every(k => Object.values(x.hak).some(h => h.includes(k))) ? 'başka kategoride hakkını aldı' : 'kota eksik, hak yok'}</small>` : '<small>—</small>';
+  const hak = (x, kat) => x.hak[kat].length ? `<b>${esc(x.hak[kat].map(KISA).join(' / '))}</b>` : x.unvan[kat].length ? `<span>${esc(x.unvan[kat].map(KISA).join(' / '))}</span><small>${x.unvan[kat].every(k => Object.values(x.hak).some(h => h.includes(k))) ? 'başka kategoride hakkını aldı' : 'kota ya da şart eksik, hak yok'}</small>` : '<small>—</small>';
   const eksik = s.O.filter(o => !o.ortakOk);
   return `<header class="ust"><div class="kim">${FOTO(O.id, O.name, "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası · canlı</div><h1>Yönetim</h1></div></div></header>
   <div class="ypsol">
