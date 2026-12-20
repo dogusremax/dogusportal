@@ -66,7 +66,8 @@ const ARA_SSS = [
   ['Havuz hakkı nasıl alınır?', 'Kategoride birinci olup ortak kotayı tamamlayıp kategori şartını tutturan, siteden gelen müşteriyi alır.', 'yaris', 'havuz hak müşteri dağıtım'],
   ['Gösterim puanı nasıl düşer?', 'Matbu yer gösterme belgesi müşteriye imzalatılınca gösterim kendiliğinden yazılır (+5).', 'ac:yergoster', 'gösterim yer gösterme matbu'],
   ['Yetki nasıl sayılır?', 'Techsign ile dijital imzalanan yetki kendiliğinden düşer; diğerleri Kaydet › Yetkiyi elle yükle.', 'kaydet:yetki', 'yetki portföy techsign'],
-  ['Story / post nasıl sayılır?', '@remaxdogus etiketiyle paylaşılan story ve postlar kendiliğinden sayılır.', 'kaydet:oto', 'story post instagram etiket içerik'],
+  ['Story / post nasıl sayılır?', '@remaxdogus etiketiyle paylaşılan story ve postlar kendiliğinden sayılır. Story / post günde en çok 2, içerik (reels, karusel, video) günde en çok 1 sayılır.', 'kaydet:oto', 'story post instagram etiket içerik'],
+  ['Story\'den reels sayılır mı?', 'Hayır. Her içerik kendi sınıfında özgün olmalı: story\'den reels yapmak, reels\'i story\'de paylaşmak, aynı içeriği yeniden yüklemek ya da ofis paylaşımını tekrarlamak sayılmaz.', 'kaydet:oto', 'story reels özgün tekrar kopya sosyal medya standart karusel portföy'],
   ['Çıkış nasıl yapılır?', 'Başlıktaki fotoğrafınıza (bilgisayarda sol alttaki adınıza) dokunup Çıkış yap.', 'uyg', 'çıkış pin oturum']
 ];
 /* ekranların simgesi: uygulama simgelerinden en yakını */
