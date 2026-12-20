@@ -30,6 +30,7 @@ window.CEP_UYG = [
     ['dkoc', 'Danışman Koçu', 'Plan, yapılacaklar, süreç, prova', '#dkoc'],
     ['icoc', 'İçerik Koçu', 'Story, Reels, gönderi fikri ve hazır metin', '#icoc'],
     ['smu', 'Sosyal Medya Uzmanım', 'Hesap kurulumu, profil, çekim, yapay zekâ', '#smu'],
+    ['tasarla', 'RE/MAX ile Tasarla', 'Adınıza hazır sosyal medya ve baskı tasarımları', 'https://remaxletasarla.com/', 'yeni'],
     ['moral', 'Psikoloğum', 'Zor bir günde konuşmak için, gizli', '#moral'],
     ['astro', 'Astroloğum', 'Burç ve yıldızlar, eğlence amaçlı', '#astro']
   ]},
