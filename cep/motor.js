@@ -6,7 +6,9 @@ const ESIK = 40;
 /* danışman fotoğrafı (yuvarlak). Fotoğrafı olmayanda (Umut, yeni gelen) baş harf gösterilir */
 const FOTOLU = new Set(['aysegul_alpay', 'aysun', 'evsen', 'gamze', 'gizem', 'irem', 'ismet', 'orhan', 'ozlem_varol', 'umut', 'makbule']);
 const FOTO = (k, ad, cls = '') => FOTOLU.has(k) ? `<img class="av ${cls}" src="/assets/ekip/cep/${k}.webp?v=2" alt="" width="288" height="288" loading="lazy" decoding="async">` : `<span class="av bh ${cls}" aria-hidden="true">${esc(String(ad || KISI[k] || k || '?').trim().charAt(0).toLocaleUpperCase('tr'))}</span>`;
-const PUAN = { sunum1: 10, sunum2: 10, kibris: 8, gosterim: 5, nobet: 5, kapora: 20, kapora_ortak: 10, egitim: 4 };   // egitim: Cep › Eğitimlerim'de tamamlanan eğitim (Umut 17.12)
+const PUAN = { sunum1: 10, sunum2: 10, kibris: 8, gosterim: 5, kapora: 20, kapora_ortak: 10, egitim: 4 };   // egitim: Cep › Eğitimlerim'de tamamlanan eğitim (Umut 17.12)
+/* Emlak Konut nöbeti (Umut 20.12 "ölçülemiyor, süistimale açık"): yalnız kayda geçer; puan, kota, aktif gün ve havuz hakkı getirmez. */
+const KAYIT_YALNIZ = new Set(['nobet']);
 const AD = { sunum1: '1. sunum', sunum2: '2. sunum', kibris: 'Kıbrıs sunumu', gosterim: 'İmzalı gösterim', nobet: 'Emlak Konut nöbeti', kapora: 'Kapora (banka)', kapora_ortak: 'Ortak kapora', yetki: 'Yetki', kapanis: 'Kapanış', kapora_iste: 'Kapora İste linki', kira_masasi: 'Kira Masası dosyası', musteri: 'Müşteri takip', story: 'Story / post', icerik: 'Sosyal medya içerik', fsbo: 'FSBO araması', etki: 'Etki araması', yorum: 'Google yorumu', egitim: 'Eğitim' };
 const KANITLI = new Set(['sunum1', 'sunum2', 'kibris', 'gosterim', 'yetki']);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -68,7 +70,7 @@ function ozet(k, wk) {
   const surec = n('kapora_iste') + n('kira_masasi');
   const yetkiler = r.filter(x => x.t === 'yetki');
   const fsboSet = new Set(r.filter(x => x.t === 'fsbo').map(x => x.ilan || x.id));
-  const gunler = new Set(r.filter(x => x.t !== 'etki' && x.t !== 'yorum').map(x => gunKey(x.ts)));
+  const gunler = new Set(r.filter(x => x.t !== 'etki' && x.t !== 'yorum' && !KAYIT_YALNIZ.has(x.t)).map(x => gunKey(x.ts)));
   const fh = fsboHedef(k);
   const kota = [
     { id: 'musteri', ad: 'Müşteri takip', kisa: 'Müşteri', v: n('musteri'), h: 5, renk: '#4F8BFF' },
@@ -138,7 +140,7 @@ function vBugun(k) {
   const f = n => typeof window[n] === 'function' ? window[n]() || '' : '';
   /* Bu haftaki kayıtlar skorbord gibi kayan şerit (Umut 15.12 "skorbord gibi kaysa, hareket olur") */
   const tumK = [...o.r].reverse().slice(0, 24);
-  const kEt = x => PUAN[x.t] ? '+' + PUAN[x.t] : x.t === 'yetki' ? 'Portföy' : (x.t === 'kapanis' || x.t === 'kapora_iste' || x.t === 'kira_masasi') ? 'İşlem' : 'kota';
+  const kEt = x => PUAN[x.t] ? '+' + PUAN[x.t] : x.t === 'yetki' ? 'Portföy' : (x.t === 'kapanis' || x.t === 'kapora_iste' || x.t === 'kira_masasi') ? 'İşlem' : KAYIT_YALNIZ.has(x.t) ? 'kayıt' : 'kota';
   const kParca = tumK.map(x => `<span class="btoge${PUAN[x.t] ? ' puan' : ''}"><b>${esc(AD[x.t])}</b><em>${kEt(x)}</em><small>${saatYaz(x.ts)}</small></span><i class="btay" aria-hidden="true">◆</i>`).join('');
   /* akıcı ve kesintisiz: iki eş yarım, ekran yenilense de şerit kaldığı yerden devam eder (ortak başlangıç saatine göre gecikme) */
   const btSure = Math.max(20, tumK.length * 4), btGec = -(((Date.now() - BT_T0) / 1000) % btSure).toFixed(2);
