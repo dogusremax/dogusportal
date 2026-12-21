@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#020818">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#020818"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cep Video"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="img/ikon.png">
 <meta name="robots" content="noindex">
 <title>Doğuş Cep · Nasıl kullanılır</title>
 <meta name="claude:search" content="Doğuş Cep uygulamasını danışmanlara ekran ekran anlatan seslendirmeli animasyonlu video. Telefon çerçevesinde uygulama ekranları sesle eş zamanlı kayar, vurgular ve dokunma işaretleri gösterilir. Ses dalgası efektli, bölüm atlamalı oynatıcı.">
@@ -116,6 +116,7 @@ html,body{height:100%;background:#020818;overflow:hidden;font-family:F,system-ui
 #bas button{display:flex;align-items:center;gap:20px;padding:26px 46px 26px 36px;border:0;border-radius:24px;background:#e3262f;color:#fff;font:800 38px F,sans-serif;cursor:pointer;box-shadow:0 20px 60px rgba(227,38,47,.45)}
 #bas button svg{width:40px;height:40px;fill:#fff}
 #bas.git{opacity:0;pointer-events:none;transition:opacity .6s}
+#ios{display:none;position:fixed;inset:0;z-index:120;background:rgba(2,8,24,.92);align-items:center;justify-content:center;padding:20px}#ios.ac{display:flex}#ios div{max-width:520px;max-height:100%;overflow:auto;background:#0b1640;border-radius:18px;padding:16px 22px;font:600 14px/1.4 F,sans-serif;color:#dfe7ff;box-shadow:0 20px 60px rgba(0,0,0,.5)}#ios b{color:#fff;font-size:17px;display:block;margin-bottom:6px}#ios ol{margin:6px 0 12px 20px}#ios button{border:0;border-radius:12px;background:#e3262f;color:#fff;font:700 15px F,sans-serif;padding:9px 18px;margin-right:8px}#ios button.ik{background:rgba(255,255,255,.14)}
 #cevir{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;padding:12px 18px;border-radius:14px;background:rgba(227,38,47,.95);color:#fff;font:700 15px F,sans-serif;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}body.dikey #cevir{display:block}
 </style></head><body>
 <div id="wrap"><div id="st">
@@ -130,6 +131,7 @@ html,body{height:100%;background:#020818;overflow:hidden;font-family:F,system-ui
  <div id="kont"><button id="oyna" aria-label="Oynat">▶</button><div id="cub"><div class="yol"><i></i></div><div class="ip"></div></div><span id="sure">0:00</span><button id="tamb">Tam ekran</button></div>
  <div id="bas"><img src="img/logo.webp" alt=""><h1>Doğuş <em>Cep.</em></h1><p>Nasıl kullanılır? Ekran ekran, adım adım. Yaklaşık 14 dakika.</p><button id="basla"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Videoyu başlat</button></div>
 </div></div>
+<div id="ios"><div><b>iPhone'da tam ekran</b>iPhone, web sayfalarının tam ekrana geçmesine izin vermiyor. Videoyu uygulama gibi tam ekran izlemek için:<ol><li>Alttaki Paylaş düğmesine (kare ve yukarı ok) dokunun</li><li>"Ana Ekrana Ekle"yi seçin</li><li>Ana ekrandaki "Cep Video" simgesinden açıp telefonu yan çevirin</li></ol><button id="iosk">Tamam</button><button class="ik" id="iosd">Böyle devam et</button></div></div>
 <div id="cevir">📱↻ Daha rahat izlemek için telefonu yan çevirin</div>
 <audio id="ses" src="ses.mp3" preload="auto"></audio>
 <script>
@@ -301,12 +303,29 @@ cub.addEventListener('click', e => { const r = cub.getBoundingClientRect(); ses.
 cub.addEventListener('mousemove', e => { const r = cub.getBoundingClientRect(), t = (e.clientX - r.left) / r.width * D.dur; let c = D.chap[0]; for (const x of D.chap) if (t >= x.t - 0.8) c = x; const ip = $('#cub .ip'); ip.style.display = 'block'; ip.style.left = ((e.clientX - r.left) / r.width * 100) + '%'; ip.textContent = c.ey + ' · ' + c.ad; });
 cub.addEventListener('mouseleave', () => $('#cub .ip').style.display = 'none');
 const oyna = () => { $('#bas').classList.add('git'); sesBagla(); ses.play(); };
-$('#basla').onclick = oyna;
+let iosGos = 0;
+$('#basla').onclick = () => { if (iosMu && !bagimsiz && !tamDes && !iosGos) { iosGos = 1; $('#ios').classList.add('ac'); return; } tamGir(); oyna(); };
 $('#oyna').onclick = () => ses.paused ? oyna() : ses.pause();
 ses.onplay = () => $('#oyna').textContent = '❚❚'; ses.onpause = () => $('#oyna').textContent = '▶';
-const tamDes = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
-if (!tamDes) $('#tamb').style.display = 'none';
-$('#tamb').onclick = () => (document.fullscreenElement || document.webkitFullscreenElement) ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : tamDes.call(document.documentElement);
+const kok = document.documentElement, tamDes = kok.requestFullscreen || kok.webkitRequestFullscreen;
+const tamMi = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const iosMu = /iP(hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && !tamDes);
+const bagimsiz = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+function tamGir() {
+  if (tamMi() || bagimsiz) return;
+  if (tamDes) {
+    try {
+      const p = tamDes.call(kok, { navigationUI: 'hide' });
+      const kilit = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
+      if (p && p.then) p.then(kilit).catch(() => {}); else kilit();
+    } catch (e) {}
+  } else if (iosMu) $('#ios').classList.add('ac');
+}
+if (bagimsiz) $('#tamb').style.display = 'none';
+$('#tamb').onclick = () => tamMi() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (tamDes ? tamGir() : $('#ios').classList.add('ac'));
+const tamYazi = () => { $('#tamb').textContent = tamMi() ? 'Küçült' : 'Tam ekran'; setTimeout(olcek, 60); };
+document.addEventListener('fullscreenchange', tamYazi); document.addEventListener('webkitfullscreenchange', tamYazi);
+$('#iosk').onclick = $('#iosd').onclick = () => { $('#ios').classList.remove('ac'); if (ses.paused && ses.currentTime < .5) oyna(); };
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); $('#oyna').click(); } if (e.code === 'ArrowRight') ses.currentTime += 5; if (e.code === 'ArrowLeft') ses.currentTime -= 5; });
 let gizT = 0; addEventListener('mousemove', () => { $('#kont').style.opacity = 1; clearTimeout(gizT); gizT = setTimeout(() => { if (!ses.paused) $('#kont').style.opacity = 0; }, 2500); });
 (function dongu() { ciz(window.__T !== undefined ? window.__T : ses.currentTime); requestAnimationFrame(dongu); })();
