@@ -234,7 +234,6 @@ function mtDetay(k) {
   <div class="mtsag">
   <form id="mtNotForm" class="kart form mtnotf"><h2>Takip notu</h2>
     <div class="kcip" id="mtKat">${MT_KAT.map((c, i) => `<button type="button" data-mtkat="${esc(c)}" aria-pressed="${i === 0}">${c}</button>`).join('')}</div>
-    ${typeof talepSorunAlan === 'function' ? talepSorunAlan(k.notlar) : ''}
     <label>Ne oldu?<textarea id="mtDetay" rows="3" placeholder="Örn: Cumartesi 14:00 randevu verdik, fiyatı düşürmeye razı"></textarea></label>
     <label>Sonraki adım <span class="ipucu">isteğe bağlı</span><textarea id="mtSonraki" rows="2" placeholder="Örn: Yeni fiyatla tekrar arayacağım"></textarea></label>
     <div class="kcip kucuk">${MT_SONRAKI.map(c => `<button type="button" data-mtsonraki="${esc(c)}">${c}</button>`).join('')}</div>
