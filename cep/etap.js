@@ -2,7 +2,8 @@
    öyle bir alan aç ki Excel'e ihtiyacım olmasın. 17. etap bilgi bekleyenler vardı; bilgi geldi, Evşen bir tıkla 17. etap mülk
    sahiplerini çekebilsin, ara veya WhatsApp butonu olsun." "Evşen sadece Excel'i yükle desin, sistem alsın." "Girme formu da
    kolay pratik olsun.")
-   Uygulamalar › Etap Mülk Sahipleri (sekme 'etap'), yalnız Umut ve Evşen.
+   Uygulamalar › Etap Mülk Sahipleri (sekme 'etap'). Umut 21.12: "kayıtlarını sadece o görebilmeli dedim, herkese aç özelliği" →
+   tüm danışmanlara açık; her danışman yalnız kendi kayıtlarını görür (süzme sunucuda, CepEtap.js). Umut hepsini görür.
    - Liste: etap seç → o etabın mülk sahipleri; durum süzgeci (Bilgi bekliyor…); isim ya da telefonla arama; her kişide Ara ve WhatsApp.
    - Yeni kayıt / düzenle: etap, blok, daire, ad soyad, telefon (Android'de rehberden seç), durum tek dokunuş, not. "Kaydet + yeni" etabı korur.
    - Excel yükle: .xlsx/.xls/.csv telefonda okunur (SheetJS, yalnız yüklerken iner), sütunlar kendiliğinden eşleşir, önizleme, sonra
@@ -10,11 +11,10 @@
    Sunucu: danisman-takip CepEtap.js (action cepEtap). Liste telefonda saklanır; açılışta yalnız sürüm sorulur, değişmediyse tablo okunmaz. */
 const EP = { liste: null, surum: '', t: 0, yuk: false, hata: '', etap: '', durum: '', ara: '', form: null, sil: '', gonder: false, mesaj: '', limit: 150, imp: null };
 const ETV = 'cep_etap_v1';
-const ET_KIM = ['umut', 'evsen'];   // Umut 19.12: yalnız Umut ve Evşen görür
 const ET_DURUM = [['Bilgi bekliyor', '#B45309'], ['Arandı', '#1D4ED8'], ['Ulaşılamadı', '#5F6676'], ['Satmak istiyor', '#16794A'], ['Kiraya verir', '#0E7490'], ['İlgilenmiyor', '#9F1239'], ['Portföy alındı', '#7C3AED']];
 const ET_RENK = Object.fromEntries(ET_DURUM);
 const ET_XLSX = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
-const epYetkili = () => !!(CO() && ET_KIM.includes(CO().id));
+const epYetkili = () => !!CO();   // Umut 21.12: herkese açık, kayıtlar kişiye özel
 /* kayıt dizisi: [id, etap, blok, daire, ad, tel, tel2, durum, not, guncelleme, guncelleyen] */
 const epO = r => ({ id: r[0], etap: r[1], blok: r[2], daire: r[3], ad: r[4], tel: r[5], tel2: r[6], durum: r[7], not: r[8], gun: r[9], kim: r[10] });
 const epTel0 = t => { t = String(t || ''); return /^\d{10}$/.test(t) ? `0${t.slice(0, 3)} ${t.slice(3, 6)} ${t.slice(6, 8)} ${t.slice(8)}` : t; };
@@ -69,7 +69,7 @@ function epSatir(k) {
 }
 function vEtap() {
   const geri = `<div class="kgeri"><button class="link" data-git="uyg">‹ Uygulamalar</button></div>`;
-  if (!epYetkili() || S.goz) return geri + `<section class="kart"><p class="not">Etap Mülk Sahipleri yalnız Umut Bey ve Evşen Hanım'a açık.</p></section>`;
+  if (!epYetkili() || S.goz) return geri + `<section class="kart"><p class="not">Etap Mülk Sahipleri önizlemede gösterilmez; kayıtlar yalnız sahibine açıktır.</p></section>`;
   if (EP.form) return geri + epForm();
   if (EP.imp) return geri + epImp();
   epYukle();
@@ -84,7 +84,7 @@ function vEtap() {
     <div class="etust"><button type="button" class="ana" data-etpyeni="1">+ Yeni kayıt</button><button type="button" class="etikinci" data-etpexcel="1">Excel yükle</button></div>
     <input type="file" id="epDosya" accept=".xlsx,.xls,.csv,.ods" hidden></section>`;
   if (!EP.liste) return geri + hero + (EP.hata ? `<section class="kart"><p class="mesaj hata">${esc(EP.hata)}</p></section>` : '<section class="kart"><div class="iskelet"><i></i><i></i></div></section>');
-  if (!tum.length) return geri + hero + `<section class="kart"><h2>Liste boş</h2><p class="not">Elinizdeki Excel'i <b>Excel yükle</b> ile bir kez sisteme alın; sütunlar kendiliğinden tanınır, kaydetmeden önce önizlemesi gösterilir. Sonra yeni kişileri <b>+ Yeni kayıt</b> ile ekleyebilirsiniz.</p></section>`;
+  if (!tum.length) return geri + hero + `<section class="kart"><h2>Liste boş</h2><p class="not">Elinizdeki Excel'i <b>Excel yükle</b> ile bir kez sisteme alın; sütunlar kendiliğinden tanınır, kaydetmeden önce önizlemesi gösterilir. Sonra yeni kişileri <b>+ Yeni kayıt</b> ile ekleyebilirsiniz.</p><p class="not">Eklediğiniz kayıtları yalnız siz görürsünüz.</p></section>`;
   const fazla = L.length > EP.limit;
   return geri + hero + `${EP.hata ? `<p class="mesaj hata">${esc(EP.hata)}</p>` : ''}${EP.mesaj ? `<p class="mesaj iyi">${esc(EP.mesaj)}</p>` : ''}
     <div class="etara"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="epAra" type="search" inputmode="search" placeholder="İsim ya da telefonla ara" value="${esc(EP.ara)}" autocomplete="off"></div>
