@@ -145,7 +145,7 @@ var MAX=Math.max(60,L[0].ur), sira=0, onceki=null;
 $('satirlar').innerHTML=L.map(function(o,i){
   if(o.ur!==onceki){sira=i+1;onceki=o.ur}
   var gecti=o.ur>=ESIK, b1=sira===1&&gecti;
-  return '<div class="tr'+(b1?' b1':'')+'"><span class="no n">'+sira+'</span><img class="av" src="img/'+o.k+'.webp" alt="">'+
+  return '<div class="tr'+(b1?' b1':'')+'"><span class="no n">'+sira+'</span><img class="av" src="/assets/ekip/cep/'+o.k+'.webp" alt="">'+
    '<div class="ad"><b>'+kisa(o.ad)+'</b><span>'+(o.s1+o.s2+o.kib)+' sunum · '+o.gos+' gösterim'+'</span></div>'+
    '<div class="hucre n'+(o.kap||o.surec?'':' sifir')+'">'+(o.kap?o.kap+'<small>kapanış'+(o.surec?' · '+o.surec+' süreç':'')+'</small>':o.surec?o.surec+'<small>süreç</small>':'–')+'</div>'+
    '<div class="hucre n'+(o.yetki?'':' sifir')+'">'+(o.yetki?o.yetki+'<small>yetki</small>':'–')+'</div>'+
@@ -153,7 +153,7 @@ $('satirlar').innerHTML=L.map(function(o,i){
    '<div class="sart">'+KOTA.map(function(q){return '<span class="'+(o[q[0]]>=q[1]?'ok':'')+'">'+q[2]+'</span>'}).join('')+'</div></div>';
 }).join('');
 function kart(id,et,liste,ne,ikinci){
-  $(id).innerHTML='<div class="yuzler">'+liste.map(function(o){return '<img src="img/'+o.k+'.webp" alt="">'}).join('')+'</div>'+
+  $(id).innerHTML='<div class="yuzler">'+liste.map(function(o){return '<img src="/assets/ekip/cep/'+o.k+'.webp" alt="">'}).join('')+'</div>'+
   '<div><div class="et">'+et+'</div><div class="kim">'+(liste.length>1?liste.map(function(o){return ilk(o.ad)}):liste.map(function(o){return kisa(o.ad)})).join(' ve ')+'</div><div class="ne">'+ne+'</div>'+(ikinci?'<div class="ikinci">'+ikinci+'</div>':'')+'</div>';
 }
 var I=D.filter(function(o){return o.kap||o.surec}).sort(function(a,b){return b.kap-a.kap||b.surec-a.surec});
@@ -165,7 +165,7 @@ kart('kUretim','Üretim',U,'<b>'+U[0].ur+' puan</b> · eşit birinci','Sonraki: 
 
 /* Kayan şerit: 14–20 Aralık'ın son 22 hareketi (gerçek kayıt), Cep puanıyla */
 var BANT=[{"k": "evsen", "ne": "İçerik paylaştı", "p": 0, "z": "Paz 22:58", "b": false}, {"k": "gizem", "ne": "1. sunum yaptı", "p": 10, "z": "Paz 22:42", "b": false}, {"k": "irem", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Paz 18:28", "b": false}, {"k": "irem", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Paz 18:28", "b": false}, {"k": "evsen", "ne": "Google yorumu aldı", "p": 0, "z": "Paz 17:22", "b": true}, {"k": "irem", "ne": "2. sunum yaptı", "p": 10, "z": "Paz 16:57", "b": false}, {"k": "irem", "ne": "2. sunum yaptı", "p": 10, "z": "Paz 16:57", "b": false}, {"k": "gizem", "ne": "İçerik paylaştı", "p": 0, "z": "Cmt 22:35", "b": false}, {"k": "evsen", "ne": "Kapora aldı", "p": 20, "z": "Cmt 17:39", "b": true}, {"k": "ozlem_varol", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 17:29", "b": false}, {"k": "ozlem_varol", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 17:28", "b": false}, {"k": "irem", "ne": "İçerik paylaştı", "p": 0, "z": "Cmt 16:46", "b": false}, {"k": "ismet", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 14:57", "b": false}, {"k": "ismet", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 14:57", "b": false}, {"k": "ismet", "ne": "Kıbrıs sunumu yaptı", "p": 8, "z": "Cmt 14:55", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "orhan", "ne": "Ortak kapora aldı", "p": 10, "z": "Cmt 12:48", "b": true}, {"k": "aysun", "ne": "Ortak kapora aldı", "p": 10, "z": "Cmt 12:48", "b": true}, {"k": "evsen", "ne": "Kapora linki hazırladı", "p": 0, "z": "Cmt 12:28", "b": false}];
-var parca=BANT.map(function(x){return '<span class="ti'+(x.b?' buyuk':'')+'"><img src="img/'+x.k+'.webp" alt=""><b>'+ilk((D.filter(function(o){return o.k===x.k})[0]||{ad:x.k}).ad)+'</b><em>'+x.ne+'</em>'+(x.p?'<span class="pu">+'+x.p+'</span>':'')+'<time>'+x.z+'</time></span>'}).join('');
+var parca=BANT.map(function(x){return '<span class="ti'+(x.b?' buyuk':'')+'"><img src="/assets/ekip/cep/'+x.k+'.webp" alt=""><b>'+ilk((D.filter(function(o){return o.k===x.k})[0]||{ad:x.k}).ad)+'</b><em>'+x.ne+'</em>'+(x.p?'<span class="pu">+'+x.p+'</span>':'')+'<time>'+x.z+'</time></span>'}).join('');
 $('bantIc').innerHTML=parca+parca;
 /* Kayma motoru: mevcut ofis TV'sinden (danisman-skorbord-tv.html, 19.12 TV'de denenip düzeltilen sürüm) birebir */
 var BANT_X = 0, BANT_SON = 0, BANT_DONGU = false, BANT_YARIM = 0, BANT_HIZ = 0, BANT_ANIM = null, BANT_RAF = false, BANT_IZ = -1, BANT_DUR = 0;
