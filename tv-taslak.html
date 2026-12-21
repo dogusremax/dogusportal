@@ -10,7 +10,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--navy:#06112e;--navy2:#0b1c48;--red:#DC1C2E;--blue:#1d4fd8;--cizgi:rgba(255,255,255,.09);--dim:rgba(255,255,255,.58);--yesil:#2fbf71}
 html,body{width:100vw;height:100vh;overflow:hidden;background:var(--navy);color:#fff;font-family:Montserrat,system-ui,sans-serif}
-body{display:grid;grid-template-rows:9vh 1fr 10.5vh;
+body{display:grid;grid-template-rows:9vh 1fr 5.2vh 10.5vh;
   background:radial-gradient(60% 70% at 100% 0%,rgba(29,79,216,.28),transparent 60%),radial-gradient(45% 55% at 0% 100%,rgba(220,28,46,.16),transparent 60%),var(--navy)}
 .n{font-variant-numeric:tabular-nums}
 header{display:flex;align-items:center;gap:2vw;padding:0 2.6vw;border-bottom:1px solid var(--cizgi)}
@@ -101,6 +101,18 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
 .bosh{display:block;width:9vh;height:9vh;border-radius:50%;border:.4vh dashed rgba(255,255,255,.35)}
 .ti.mesaj img{object-fit:contain;border:0;background:none;border-radius:0}
 .ti.mesaj b{font-weight:700}
+.piyasa{display:flex;min-width:0;overflow:hidden;background:#071338;border-top:1px solid rgba(255,255,255,.08)}
+.piyasa-et{flex:0 0 auto;display:flex;align-items:center;padding:0 2.2vw;width:calc(2.2vw*2 + 13.6vh);background:#0d2260;font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:#c9d6ff;z-index:2}
+.piyasa-yol{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center}
+.piyasa-ic{display:flex;width:max-content;animation:pkay 60s linear infinite;will-change:transform}
+@keyframes pkay{to{transform:translate3d(-50%,0,0)}}
+.pk{display:flex;align-items:baseline;gap:.7vw;padding:0 2.4vw;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pk b{font-weight:800;font-size:2.1vh;color:#9fb3e8;letter-spacing:.06em}
+.pk span{font-weight:800;font-size:2.6vh}
+.pk i{font-style:normal;font-weight:700;font-size:1.8vh}
+.pk em{font-style:normal;font-weight:600;font-size:1.4vh;color:var(--dim);letter-spacing:.06em}
+.pk i.art{color:#3fd483}.pk i.dus{color:#ff6b7a}.pk i.sab{color:var(--dim)}
+.piyasa.yok{visibility:hidden}
 </style>
 </head>
 <body>
@@ -125,6 +137,7 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
     <div class="kat" id="kUretim"></div>
   </aside>
 </main>
+<div class="piyasa yok" id="piyasa"><div class="piyasa-et">KUR · ALTIN</div><div class="piyasa-yol"><div class="piyasa-ic" id="piyasaIc"></div></div></div>
 <div class="bant"><div class="bant-et"><i></i>CANLI</div><div class="bant-yol"><div class="bant-ic" id="bantIc"></div></div></div>
 <script>
 /* 14–20 Aralık 2026 Danışman Takip haftalık verisi, Cep 2027 puanlarıyla (sunum 10, Kıbrıs 8, gösterim 5, kapora 20, eğitim 4) */
@@ -239,6 +252,28 @@ bantBaslat();
 /* Canlı saat (İstanbul) */
 function saatYaz(){var d=new Date(Date.now()+3*3600e3),G=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],A=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];$('saat').innerHTML=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2)+'<em>:'+('0'+d.getUTCSeconds()).slice(-2)+'</em>';$('tarih').textContent=G[d.getUTCDay()]+', '+d.getUTCDate()+' '+A[d.getUTCMonth()]}
 saatYaz();setInterval(saatYaz,1000);
+/* Piyasa şeridi (Umut 21.12 "merkez bankası, güvenilir ve doğru"): dolar, euro, sterlin TCMB resmi döviz satış kuru
+   (assets/tv-kur.json, her iş günü 15:30 yayınından sonra GitHub Actions); değişim bir önceki TCMB gününe göre.
+   Gram altını TCMB yayımlamaz: piyasa fiyatı (finans.truncgil.com, dakikalık), yanında "piyasa" yazar.
+   Veri yoksa ya da eskiyse (TCMB 5 gün, altın 2 gün) o kalem görünmez; hiçbiri yoksa şerit gizlenir. */
+var PK={tcmb:null,altin:null};
+var pf=function(n){return n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})};
+function pkalem(ad,f,c,not){return '<span class="pk"><b>'+ad+'</b><span>'+pf(f)+'</span><i class="'+(c>0?'art':c<0?'dus':'sab')+'">'+(c>0?'▲ ':c<0?'▼ ':'')+'%'+pf(Math.abs(c))+'</i>'+(not?'<em>'+not+'</em>':'')+'</span>'}
+function piyasaYaz(){
+  var h='',t=PK.tcmb,a=PK.altin;
+  if(t){var d=t.tarih.split('-'),et='TCMB '+d[2]+'.'+d[1];[['USD','DOLAR'],['EUR','EURO'],['GBP','STERLİN']].forEach(function(k){if(t[k[0]]&&t[k[0]].kur>0)h+=pkalem(k[1],t[k[0]].kur,t[k[0]].degisim||0,et)})}
+  if(a)h+=pkalem('GRAM ALTIN',a.f,a.c,'piyasa');
+  if(!h){$('piyasa').classList.add('yok');return}
+  var ic=$('piyasaIc'),tum=h+h+h+h+h+h;if(ic.innerHTML!==tum)ic.innerHTML=tum;$('piyasa').classList.remove('yok');
+}
+function piyasaCiz(){
+  fetch('/assets/tv-kur.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    PK.tcmb=j&&j.tarih&&Date.now()-Date.parse(j.tarih+'T12:00:00Z')<5*864e5?j:null;piyasaYaz()}).catch(function(){PK.tcmb=null;piyasaYaz()});
+  fetch('https://finans.truncgil.com/v4/today.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    var m=j&&/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(j.Update_Date||''),g=j&&j.GRA;
+    PK.altin=m&&g&&+g.Selling>0&&Date.now()-Date.UTC(+m[1],m[2]-1,+m[3],m[4]-3,+m[5])<2*864e5?{f:+g.Selling,c:+g.Change||0}:null;piyasaYaz()}).catch(function(){PK.altin=null;piyasaYaz()});
+}
+piyasaCiz();setInterval(piyasaCiz,60000);
 </script>
 </body>
 </html>
