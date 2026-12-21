@@ -128,7 +128,8 @@ function sonuc(wk) {
   return { O, L, unvan, hak };
 }
 const KATAD = { Islem: 'İşlem', Portfoy: 'Portföy', Uretim: 'Üretim' };
-const deger = (kat, o) => kat === 'Islem' ? sayi(o.kapanis) + ' kapanış' + (o.surec ? ' · ' + o.surec + ' süreç' : '') : kat === 'Portfoy' ? o.yetki + ' yetki' : o.uretim + ' puan';
+/* Umut 21.12: İşlem sıralaması 'değer' toplar (satılık 2, kiralık 1); Kapora İste / Kira Masası yalnız eşitlikte öne geçirir */
+const deger = (kat, o) => kat === 'Islem' ? sayi(o.kapanis) + ' değer' + (o.surec ? '<br>+' + o.surec + ' Kapora/Kira' : '') : kat === 'Portfoy' ? o.yetki + ' yetki' : o.uretim + ' puan';
 
 function halka(q, koyu) {
   const C = 2 * Math.PI * 22, oran = q.h === 0 ? 1 : Math.min(1, q.v / q.h);
@@ -196,7 +197,7 @@ function vBugun(k) {
       <div class="byar">
         ${yarisMini('Üretim', `${o.uretim}<small>/${ESIK}</small>`, sira('Uretim'), 'Uretim')}
         ${yarisMini('Portföy', `${o.yetki}<small> yetki</small>`, sira('Portfoy'), 'Portfoy')}
-        ${yarisMini('İşlem', `${sayi(o.kapanis)}<small> kapanış</small>`, sira('Islem'), 'Islem')}
+        ${yarisMini('İşlem', `${sayi(o.kapanis)}<small> değer</small>`, sira('Islem'), 'Islem')}
       </div>
       <div class="bvesik"><div class="bar"><i style="width:${uOran}%"></i></div><span class="bvbayrak" title="Havuz hakkı eşiği">🏁 ${ESIK}</span></div>
       <p class="not">${o.uretim >= ESIK ? 'Üretim eşiğini geçtin, havuz hakkına adaysın.' : 'Üretim eşiğine ' + (ESIK - o.uretim) + ' puan: ' + Math.ceil((ESIK - o.uretim) / PUAN.sunum1) + ' sunum yeter.'}</p>
@@ -239,6 +240,7 @@ function vYaris(k) {
     <div class="sb"><h2>${KATIK[kat]} ${KATAD[kat]} sıralaması</h2><span class="ygeri">⏳ ${kalanGun ? kalanGun + ' gün kaldı' : 'bugün kapanıyor'}</span></div>
     ${L.length ? `<div class="ykurs">${kursu}</div>` : '<p class="ybos">Bu kategoride henüz kayıt yok. İlk kaydı yapan ilk sıraya geçer.</p>'}
     ${benSatir}
+    ${kat === 'Islem' ? `<p class="ynot"><b>İşlem sıralaması:</b> kapanışlarınız puan değil "değer" toplar. Bir satılık kapanış ${ISLEM_AG.satilik} değer, bir kiralık kapanış ${ISLEM_AG.kiralik} değerdir. Hedef ya da zorunluluk yoktur; ne kadar çok kapanış, o kadar yüksek değer. Ortak işlemde yalnızca payınız kadarı yazılır. Kapora İste ve Kira Masası kayıtları değer getirmez, yalnızca eşitlikte sizi öne geçirir. Örnek: 1 satılık + 2 kiralık = ${ISLEM_AG.satilik + 2 * ISLEM_AG.kiralik} değer.</p>` : ''}
     ${kat === 'Uretim' ? `<p class="ynot">Üretim'de havuz hakkı için en az ${ESIK} puan gerekir.${s.unvan.Uretim.length ? '' : ' Şu an eşiği geçen yok.'}</p>` : ''}
   </section>
   <div class="ysag">
@@ -246,7 +248,7 @@ function vYaris(k) {
       ${['Islem', 'Portfoy', 'Uretim'].map(x => { const u = gecen.unvan[x], h = gecen.hak[x]; return `<div class="yesk"><span class="yskik">${KATIK[x]}</span><div class="f"><small>${KATAD[x]}</small><b>${u.length ? esc(u.map(KISA).join(' / ')) : x === 'Uretim' ? 'Eşiği geçen yok' : 'Kayıt yok'}</b></div><span class="pill ${h.length ? 'yesil' : ''}">${h.length ? 'Hak: ' + esc(h.map(KISA).join(' / ')) : 'hak yok'}</span></div>`; }).join('')}
     </section>
     <section class="kart yhavuz"><h2>Havuz hakkı nasıl kazanılır</h2>
-      <ol><li><b>Kategorinde birinci ol</b><span>Birincinin kotası eksikse hak sıradakine geçer. Eşit birincilerin hepsi hak alır.</span></li><li><b>Ortak kotayı tamamla</b><span>${KOTA.musteri} müşteri takip, ${KOTA.story} story, ${KOTA.icerik} içerik, FSBO, ${KOTA.gun} aktif gün.</span></li><li><b>Kategori şartı</b><span>İşlem: kapanış ya da süreç. Portföy: 1 yetki. Üretim: ${ESIK} puan, 1 sunum ve 1 imzalı gösterim. Sıra İşlem → Portföy → Üretim; bir kişi haftada bir hak alır.</span></li></ol>
+      <ol><li><b>Kategorinde birinci ol</b><span>Birincinin kotası eksikse hak sıradakine geçer. Eşit birincilerin hepsi hak alır.</span></li><li><b>Ortak kotayı tamamla</b><span>${KOTA.musteri} müşteri takip, ${KOTA.story} story, ${KOTA.icerik} içerik, FSBO, ${KOTA.gun} aktif gün.</span></li><li><b>Kategori şartı</b><span>İşlem: kapanış ya da Kapora İste / Kira Masası kaydı. Portföy: 1 yetki. Üretim: ${ESIK} puan, 1 sunum ve 1 imzalı gösterim. Sıra İşlem → Portföy → Üretim; bir kişi haftada bir hak alır.</span></li></ol>
     </section>
   </div>`;
 }

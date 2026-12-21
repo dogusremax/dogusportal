@@ -33,7 +33,7 @@ function vPuanKural() {
     <section class="kart"><h2>Üretim puanı</h2>${uretim}
       <div class="pksat pkesik"><span>Havuz hakkı eşiği<small>Üretim kategorisinde, en az 1 sunum ve 1 imzalı gösterimle</small></span><b>${K.esik}</b></div></section>
     <section class="kart"><h2>Haftalık ortak kota</h2>${kota}<p class="not">Kota puan getirmez; havuz hakkı için tamamlanması gerekir. Hafta pazartesi başlar.</p></section>
-    <section class="kart"><h2>İşlem</h2>${sat('Satılık kapanış', isl.satilik)}${sat('Kiralık kapanış', isl.kiralik)}${sat('Ortak kapanış', '× 0,5', 'pay kadar sayılır')}${sat('Kapora İste / Kira Masası', 'günde ' + (K.surecGunluk || 2), 'süreç olarak sayılır')}</section>
+    <section class="kart"><h2>İşlem</h2><p class="not">Kapanışlar puan değil "değer" toplar; hedef ya da zorunluluk yoktur.</p>${sat('Satılık kapanış', isl.satilik + ' değer')}${sat('Kiralık kapanış', isl.kiralik + ' değer')}${sat('Ortak kapanış', 'pay kadar', 'yalnızca payınız kadarı yazılır')}${sat('Kapora İste / Kira Masası', 'günde ' + (K.surecGunluk || 2), 'değer getirmez, yalnızca eşitlikte öne geçirir')}<p class="not">Örnek: 1 satılık + 2 kiralık = ${isl.satilik + 2 * isl.kiralik} değer.</p></section>
     <section class="kart"><h2>Puansız kayıtlar</h2>${sat('Yetki', 'Portföy', 'Portföy kategorisinde sayılır, Üretim puanı yok')}${sat('Story, içerik, FSBO, müşteri takip', 'kota')}${sat('Emlak Konut nöbeti', 'yalnız kayıt', 'puan, kota, aktif gün getirmez')}${sat('Etki araması, Google yorumu', 'yalnız kayıt')}${sat('Aynı tür ' + (K.ciftKayitSn || 5) + ' sn içinde', 'sayılmaz', 'çok evli imzalı gösterim hariç')}</section>
   </div>
   <section class="kart"><h2>Bu tablo nerede kullanılıyor</h2>
