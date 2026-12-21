@@ -254,7 +254,7 @@ function saatYaz(){var d=new Date(Date.now()+3*3600e3),G=['Pazar','Pazartesi','S
 saatYaz();setInterval(saatYaz,1000);
 /* Piyasa şeridi (Umut 21.12 "merkez bankası, güvenilir ve doğru"): dolar, euro, sterlin TCMB resmi döviz satış kuru
    (assets/tv-kur.json, her iş günü 15:30 yayınından sonra GitHub Actions); değişim bir önceki TCMB gününe göre.
-   Gram altını TCMB yayımlamaz: piyasa fiyatı (finans.truncgil.com, dakikalık), yanında "piyasa" yazar.
+   Gram altını TCMB yayımlamaz: Altınkaynak satış fiyatı (yedek truncgil), yanında kaynağı yazar.
    Veri yoksa ya da eskiyse (TCMB 5 gün, altın 2 gün) o kalem görünmez; hiçbiri yoksa şerit gizlenir. */
 var PK={tcmb:null,altin:null};
 var pf=function(n){return n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})};
@@ -262,16 +262,24 @@ function pkalem(ad,f,c,not){return '<span class="pk"><b>'+ad+'</b><span>'+pf(f)+
 function piyasaYaz(){
   var h='',t=PK.tcmb,a=PK.altin;
   if(t){var d=t.tarih.split('-'),et='TCMB '+d[2]+'.'+d[1];[['USD','DOLAR'],['EUR','EURO'],['GBP','STERLİN']].forEach(function(k){if(t[k[0]]&&t[k[0]].kur>0)h+=pkalem(k[1],t[k[0]].kur,t[k[0]].degisim||0,et)})}
-  if(a)h+=pkalem('GRAM ALTIN',a.f,a.c,'piyasa');
+  if(a)h+=pkalem('GRAM ALTIN',a.f,a.c,a.n);
   if(!h){$('piyasa').classList.add('yok');return}
   var ic=$('piyasaIc'),tum=h+h+h+h+h+h;if(ic.innerHTML!==tum)ic.innerHTML=tum;$('piyasa').classList.remove('yok');
 }
 function piyasaCiz(){
   fetch('/assets/tv-kur.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
     PK.tcmb=j&&j.tarih&&Date.now()-Date.parse(j.tarih+'T12:00:00Z')<5*864e5?j:null;piyasaYaz()}).catch(function(){PK.tcmb=null;piyasaYaz()});
-  fetch('https://finans.truncgil.com/v4/today.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
-    var m=j&&/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(j.Update_Date||''),g=j&&j.GRA;
-    PK.altin=m&&g&&+g.Selling>0&&Date.now()-Date.UTC(+m[1],m[2]-1,+m[3],m[4]-3,+m[5])<2*864e5?{f:+g.Selling,c:+g.Change||0}:null;piyasaYaz()}).catch(function(){PK.altin=null;piyasaYaz()});
+  /* Gram altın (Umut 21.12 "başka bir yer bak"): önce Altınkaynak (static.altinkaynak.com/Gold, Kod GA, dakikalık satış);
+     okunamazsa finans.truncgil.com yedek. Etiket hangi kaynaktan geldiğini yazar. */
+  fetch('https://static.altinkaynak.com/Gold?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(L){
+    var g=(L||[]).filter(function(x){return x.Kod==='GA'})[0],f=g&&+String(g.Satis).replace(/\./g,'').replace(',','.'),m=g&&/^(\d\d)\.(\d\d)\.(\d{4}) (\d\d):(\d\d)/.exec(g.GuncellenmeZamani||'');
+    if(!(f>500)||!m||Date.now()-Date.UTC(+m[3],m[2]-1,+m[1],m[4]-3,+m[5])>2*864e5)throw 0;
+    PK.altin={f:f,c:+g.Change||0,n:'Altınkaynak'};piyasaYaz();
+  }).catch(function(){
+    fetch('https://finans.truncgil.com/v4/today.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+      var m=j&&/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(j.Update_Date||''),g=j&&j.GRA;
+      PK.altin=m&&g&&+g.Selling>0&&Date.now()-Date.UTC(+m[1],m[2]-1,+m[3],m[4]-3,+m[5])<2*864e5?{f:+g.Selling,c:+g.Change||0,n:'piyasa'}:null;piyasaYaz()}).catch(function(){PK.altin=null;piyasaYaz()});
+  });
 }
 piyasaCiz();setInterval(piyasaCiz,60000);
 </script>
