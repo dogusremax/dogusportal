@@ -13,6 +13,7 @@ window.CEP_UYG = [
     ['etap', 'Etap Mülk Sahipleri', 'Etap seç, ara, WhatsApp', '#etap'],
     ['notal', 'Not Al', 'Kareli defter, klavyeyle ya da sesle', '#notal'],
     ['takvim', 'Ofis Takvimi', 'Nöbet, toplantı, oda', '/takvim.html?v=3'],
+    ['oda', 'Oda Rezervasyonu', 'Toplantı ve nöbet odası', '#oda'],
     ['bildirim', 'Bildirimler', 'Hatırlatmalar', '/bildirimlerim.html'],
     ['posta', 'Doğuş Posta', 'Kurumsal e-posta', '/posta.html']
   ]},
