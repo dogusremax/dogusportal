@@ -57,8 +57,9 @@ async function kyGonder() {
 function kyBugunKart() {
   if (!CO() || CO().isAdmin || S.goz) return '';
   const L = kyBenim(), bozuk = L.filter(x => x.dene >= 3), bekl = L.filter(x => x.dene < 3);
-  if (!L.length) return navigator.onLine ? '' : '<section class="kart kykart"><b>📶 İnternet yok.</b> Not, kişi, takvim ve FSBO kayıtların telefonda saklanır, bağlantı gelince gider.</section>';
-  return `<section class="kart kykart"><div class="sb"><h2>📶 Telefonda bekleyen kayıt</h2><b class="num">${L.length}</b></div>
+  const yg = KY.ygKalan ? `<section class="kart kykart"><b>📶 ${KY.ygKalan} yer gösterme formu telefonda bekliyor.</b> İnternet gelince kendiliğinden gider; tekrar doldurmaya gerek yok.</section>` : '';
+  if (!L.length) return yg || (navigator.onLine ? '' : '<section class="kart kykart"><b>📶 İnternet yok.</b> Not, kişi, takvim ve FSBO kayıtların telefonda saklanır, bağlantı gelince gider.</section>');
+  return yg + `<section class="kart kykart"><div class="sb"><h2>📶 Telefonda bekleyen kayıt</h2><b class="num">${L.length}</b></div>
     ${bekl.length ? `<p class="not">${navigator.onLine ? 'Gönderiliyor…' : 'İnternet gelince kendiliğinden gönderilecek. Uygulamayı kapatsan da silinmez.'}</p>` : ''}
     ${L.map(x => `<div class="kysatir"><span class="f"><b>${esc(x.etiket || 'Kayıt')}</b><small>${esc(new Date(x.t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}${x.dene >= 3 ? ' · ' + esc(x.hata) : ''}</small></span>${x.dene >= 3 ? `<button class="link kirmizi" type="button" data-kysil="${esc(x.id)}">Sil</button>` : ''}</div>`).join('')}
     ${bozuk.length ? '<p class="not">Gönderilemeyenleri silip yeniden gir.</p>' : ''}
@@ -73,3 +74,30 @@ window.addEventListener('online', () => { kyGonder(); if (S.sekme === 'bugun') c
 window.addEventListener('offline', () => { if (S.sekme === 'bugun') ciz(); });
 setTimeout(kyGonder, 4000);
 setInterval(() => { if (kyBenim().length) kyGonder(); }, 45000);
+
+/* 19.12.2026 (Umut, Özlem'in telefonda kalan formu): Yer Gösterme formları ayrı sitede (github.io) telefonda bekler.
+   Cep açılınca / internet gelince / uygulamaya dönülünce o sitenin bekleyen.html'ini görünmez çerçevede açar;
+   bekleyen form danışman Yer Gösterme'yi yeniden açmadan gider. En sık 2 dakikada bir. */
+const YG_BK_URL = 'https://dogusremax.github.io/matbuevraklar/bekleyen.html';
+function ygBekleyenKontrol() {
+  if (!CO() || CO().isAdmin || !navigator.onLine || document.hidden) return;
+  if (KY.ygSon && Date.now() - KY.ygSon < 120000) return;
+  KY.ygSon = Date.now();
+  let f = document.getElementById('ygBkIf'); if (f) f.remove();
+  f = document.createElement('iframe'); f.id = 'ygBkIf'; f.title = 'Bekleyen formlar'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  f.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;top:0;border:0;opacity:0';
+  f.src = YG_BK_URL + '?t=' + Date.now();
+  document.body.appendChild(f);
+  setTimeout(() => { if (f.isConnected) f.remove(); }, 300000);
+}
+window.addEventListener('message', e => {
+  if (e.origin !== 'https://dogusremax.github.io' || !e.data || !e.data.ygBekleyen) return;
+  const o = e.data.ygBekleyen, f = document.getElementById('ygBkIf'); if (f) f.remove();
+  const onceki = KY.ygKalan || 0; KY.ygKalan = Number(o.kalan) || 0;
+  if (o.giden) kyToast(o.giden === 1 ? 'Bekleyen yer gösterme formu gönderildi ✓' : `Bekleyen ${o.giden} yer gösterme formu gönderildi ✓`);
+  if (o.red && o.red.length) alert('Yer gösterme formu kaydedilmedi:\n\n' + o.red.join('\n\n'));
+  if ((onceki !== KY.ygKalan || o.giden) && S.sekme === 'bugun') ciz();
+});
+window.addEventListener('online', () => { KY.ygSon = 0; ygBekleyenKontrol(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ygBekleyenKontrol(); });
+setTimeout(ygBekleyenKontrol, 6000);

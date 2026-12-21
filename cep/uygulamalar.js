@@ -10,6 +10,7 @@ window.CEP_UYG = [
   ]},
   { grup: 'Müşteri ve takvim', l: [
     ['musteri', 'Müşteri Takip', 'Müşteri ve talep yönetimi', 'https://script.google.com/macros/s/AKfycbxO_8XnwUg88hl54DVwovsWRQmPF7_4kLuNNCsUXCrgDAEjZigdC_26ITobSAaAU2lG/exec'],
+    ['etap', 'Etap Mülk Sahipleri', 'Etap seç, ara, WhatsApp', '#etap'],
     ['notal', 'Not Al', 'Kareli defter, klavyeyle ya da sesle', '#notal'],
     ['takvim', 'Ofis Takvimi', 'Nöbet, toplantı, oda', '/takvim.html?v=3'],
     ['bildirim', 'Bildirimler', 'Hatırlatmalar', '/bildirimlerim.html'],
@@ -18,21 +19,33 @@ window.CEP_UYG = [
   { grup: 'Portföy ve pazarlama', l: [
     ['karusel', 'İlan Karuseli', 'Instagram ve Facebook', '/karusel.html'],
     ['kart', 'Kartım ve Sitem', 'Dijital kart, QR, web sitem', '/dijitalkart.html'],
+    ['skart', 'Sahibinden Kartım', 'İlan açıklaması kartı, kiralık/satılık linki', '#skart'],
     ['yorum', 'Google Yorumları', 'Canlı liste', '/yorumlar.html']
   ]},
   { grup: 'Kıbrıs', l: [
     ['kibrisburda', 'Kıbrıs Burda', 'kibrisburda.com', 'https://kibrisburda.com/', 'yeni']
   ]},
   { grup: 'Koç ve destek', l: [
-    ['dkoc', 'Danışman Koçu', 'Plan, yapılacaklar, süreç, prova', '#dkoc'],
+    ['egitim', 'Eğitimlerim', 'Atanan eğitimler, izleme, puan', '#egitim'],
+    ['gelisim', 'Gelişim planım', 'Sana özel 4 haftalık yol, puansız', '/cep/'],
+    ['dkoc', 'Danışman Koçu', 'Plan, yapılacaklar, süreç, itirazlar, prova', '#dkoc'],
+    ['icoc', 'İçerik Koçu', 'Story, Reels, gönderi fikri ve hazır metin', '#icoc'],
+    ['smu', 'Sosyal Medya Uzmanım', 'Hesap kurulumu, profil, çekim, yapay zekâ', '#smu'],
+    ['tasarla', 'RE/MAX ile Tasarla', 'Adınıza hazır sosyal medya ve baskı tasarımları', 'https://remaxletasarla.com/', 'yeni'],
     ['moral', 'Psikoloğum', 'Zor bir günde konuşmak için, gizli', '#moral'],
-    ['astro', 'Astroğum', 'Burç ve yıldızlar, eğlence amaçlı', '#astro']
+    ['astro', 'Astroloğum', 'Burç ve yıldızlar, eğlence amaçlı', '#astro']
   ]},
   { grup: 'Skor', l: [
     ['dtskor', 'Danışman Takip Skorbordu', 'Hafta, ay, çeyrek', '/danisman-skorbord.html'],
     ['skor', 'Canlı Skorbord 2026', 'Ciro, kapanış, ortak işlem', '/canli-skorbord.html']
   ]},
   { grup: 'Yönetim', yon: 1, l: [
+    ['musteriver', 'Müşteri ver', 'Ofise gelen müşteriyi danışmana verin', '/cep/'],
+    ['donusum', 'Atanan müşteri dönüşümü', 'Ofisin verdiği müşteri: yetki ve kapanış', '/cep/'],
+    ['rgetiri', 'Sosyal medya getirisi', 'Reklam harcaması: talep, yetki, kapanış', '/cep/'],
+    ['tikanma', 'Nerede tıkanıyor', 'Arama, sunum, yetki, takip: danışman nerede geride', '/cep/'],
+    ['ciro', 'Ciro ve net katkı', 'Danışman başı ciro, ofise kalan', '/cep/'],
+    ['puankural', 'Puan kuralları', 'Tek tablo: puan, eşik, kota', '/cep/'],
     ['talepmasa', 'Talep Masası', '0216 WhatsApp, talep yönlendirme', '/gelen-kutusu.html'],
     ['fsbo', 'FSBO', 'Sahibinden ilanlar, WhatsApp takibi', '/fsbo.html'],
     ['duyuru', 'Duyuru Gönder', 'Bildirim ya da 0216 WhatsApp', '/bildirim-gonder.html'],
@@ -41,6 +54,7 @@ window.CEP_UYG = [
     ['evrak', 'Evraklar', 'Şirket ve işe başlama evrakları', '/sirket-evraklari.html'],
     ['kariyer', 'Doğuş Kariyer', 'Eğitim ve gelişim', 'https://dogusremax.github.io/kariyer/'],
     ['ekran', 'Ekranlar', "Ofis TV'leri", '/ekranlar.html'],
+    ['egitimyon', 'Eğitimler', 'Eğitim ata, kim izledi', '/cep/'],
     ['sunumyon', 'Sunum kayıtları', '1. ve 2. sunum: kime, hangi mülk', '/cep/'],
     ['kibrisyon', 'Kıbrıs sunumları', 'Kime, hangi proje anlatıldı', '/cep/'],
     ['yoklamasonuc', 'Kıbrıs yoklama sonucu', 'Danışmana göre liste', '/kibris-yoklama-sonuc.html'],

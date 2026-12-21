@@ -2,12 +2,27 @@
 let S;
 let KISI = {}, IDS = [];
 const KISA = id => (KISI[id] || 'Yönetim').split(' ')[0];
-const ESIK = 40;
+let ESIK = 40;   // havuz eşiği; sunucudaki tek kaynaktan (CEP_KURAL.esik) güncellenir
 /* danışman fotoğrafı (yuvarlak). Fotoğrafı olmayanda (Umut, yeni gelen) baş harf gösterilir */
 const FOTOLU = new Set(['aysegul_alpay', 'aysun', 'evsen', 'gamze', 'gizem', 'irem', 'ismet', 'orhan', 'ozlem_varol', 'umut', 'makbule']);
 const FOTO = (k, ad, cls = '') => FOTOLU.has(k) ? `<img class="av ${cls}" src="/assets/ekip/cep/${k}.webp?v=2" alt="" width="288" height="288" loading="lazy" decoding="async">` : `<span class="av bh ${cls}" aria-hidden="true">${esc(String(ad || KISI[k] || k || '?').trim().charAt(0).toLocaleUpperCase('tr'))}</span>`;
-const PUAN = { sunum1: 10, sunum2: 10, kibris: 8, gosterim: 5, nobet: 5, kapora: 20, kapora_ortak: 10 };
-const AD = { sunum1: '1. sunum', sunum2: '2. sunum', kibris: 'Kıbrıs sunumu', gosterim: 'İmzalı gösterim', nobet: 'Emlak Konut nöbeti', kapora: 'Kapora (banka)', kapora_ortak: 'Ortak kapora', yetki: 'Yetki', kapanis: 'Kapanış', kapora_iste: 'Kapora İste linki', kira_masasi: 'Kira Masası dosyası', musteri: 'Müşteri takip', story: 'Story / post', icerik: 'Sosyal medya içerik', fsbo: 'FSBO araması', etki: 'Etki araması', yorum: 'Google yorumu' };
+/* Puan kuralları TEK KAYNAKTAN gelir (Umut 20.12): Danışman Takip CepPuanKural.js → cepVeri "kural".
+   Aşağıdakiler yalnız yedek (sunucuya ulaşılamazsa); sunucudakiyle aynı tutulur. */
+let PUAN = { sunum1: 10, sunum2: 10, kibris: 8, gosterim: 5, kapora: 20, kapora_ortak: 10, egitim: 4 };
+let KOTA = { musteri: 5, story: 5, icerik: 3, fsbo: 10, gun: 5 };
+let ISLEM_AG = { satilik: 2, kiralik: 1 };
+const KURAL_YEDEK = { surum: '2027-1', uretim: { ...PUAN }, esik: ESIK, kota: { ...KOTA }, islem: { ...ISLEM_AG } };
+let KURAL = null;   // sunucudan gelen tablo (yoksa yedek kullanılıyor)
+function kuralUygula(k) {
+  if (!k || !k.uretim) return;
+  KURAL = k; PUAN = { ...k.uretim };
+  if (k.esik != null) ESIK = k.esik;
+  if (k.kota) KOTA = { ...KOTA, ...k.kota };
+  if (k.islem) ISLEM_AG = { ...ISLEM_AG, ...k.islem };
+}   // egitim: Cep › Eğitimlerim'de tamamlanan eğitim (Umut 17.12)
+/* Emlak Konut nöbeti (Umut 20.12 "ölçülemiyor, süistimale açık"): yalnız kayda geçer; puan, kota, aktif gün ve havuz hakkı getirmez. */
+const KAYIT_YALNIZ = new Set(['nobet']);
+const AD = { sunum1: '1. sunum', sunum2: '2. sunum', kibris: 'Kıbrıs sunumu', gosterim: 'İmzalı gösterim', nobet: 'Emlak Konut nöbeti', kapora: 'Kapora (banka)', kapora_ortak: 'Ortak kapora', yetki: 'Yetki', kapanis: 'Kapanış', kapora_iste: 'Kapora İste linki', kira_masasi: 'Kira Masası dosyası', musteri: 'Müşteri takip', story: 'Story / post', icerik: 'Sosyal medya içerik', fsbo: 'FSBO araması', etki: 'Etki araması', yorum: 'Google yorumu', egitim: 'Eğitim' };
 const KANITLI = new Set(['sunum1', 'sunum2', 'kibris', 'gosterim', 'yetki']);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* Fiyatlar her yerde 1.000.000 TL biçiminde (Umut 15.12): sayı olarak okunamayan metin olduğu gibi kalır. */
@@ -44,6 +59,9 @@ const saatYaz = ts => { const d = yerel(ts); return ['Pzt', 'Sal', 'Çrş', 'Pr�
 const sayi = n => Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
 const simdi = () => new Date().toISOString();
 const BU = () => haftaKey(simdi());
+/* Sosyal medya standardı (Umut 20.12, 1 Ocak 2027'den): story/post günde en çok 2, içerik (reels, karusel, video) günde en çok 1 sayılır.
+   Aynı dakikada atılan story'lerle haftalık kotayı doldurmak sayılmaz; fazlası kayıtta kalır ama kotaya girmez. */
+const SM_GUNLUK = { story: 2, icerik: 1 }, SM_BAS = '2027-01-01';
 function gecerli(k, wk) {
   const r = S.kayitlar.filter(x => x.k === k && haftaKey(x.ts) === wk && x.durum !== 'red' && x.durum !== 'bekliyor').sort((a, b) => a.ts.localeCompare(b.ts));
   const son = {}, gunluk = {}, out = [];
@@ -53,29 +71,30 @@ function gecerli(k, wk) {
     if (x.o !== 'gosterim_imza' && son[x.t] != null && t - son[x.t] < 5000) continue;
     son[x.t] = t;
     if (x.t === 'kapora_iste' || x.t === 'kira_masasi') { const g = x.t + gunKey(x.ts); gunluk[g] = (gunluk[g] || 0) + 1; if (gunluk[g] > 2) continue; }
+    if (SM_GUNLUK[x.t] && gunKey(x.ts) >= SM_BAS) { const g = x.t + gunKey(x.ts); gunluk[g] = (gunluk[g] || 0) + 1; if (gunluk[g] > SM_GUNLUK[x.t]) continue; }
     out.push(x);
   }
   return out;
 }
-function fsboHedef(k) { const n = (S.fsboAranabilir || {})[k]; return Math.min(10, n == null ? 10 : n); }
+function fsboHedef(k) { const n = (S.fsboAranabilir || {})[k]; return Math.min(KOTA.fsbo, n == null ? KOTA.fsbo : n); }
 function ozet(k, wk) {
   const r = gecerli(k, wk), c = {};
   for (const x of r) c[x.t] = (c[x.t] || 0) + 1;
   const n = t => c[t] || 0;
   let uretim = 0;
   for (const x of r) if (PUAN[x.t] && !((x.t === 'kapora' || x.t === 'kapora_ortak') && S.iade[x.id])) uretim += PUAN[x.t];
-  const kapanis = r.filter(x => x.t === 'kapanis').reduce((s, x) => s + (x.tur === 'Satılık' ? 2 : 1) * (x.pay || 1), 0);
+  const kapanis = r.filter(x => x.t === 'kapanis').reduce((s, x) => s + (x.tur === 'Satılık' ? ISLEM_AG.satilik : ISLEM_AG.kiralik) * (x.pay || 1), 0);
   const surec = n('kapora_iste') + n('kira_masasi');
   const yetkiler = r.filter(x => x.t === 'yetki');
   const fsboSet = new Set(r.filter(x => x.t === 'fsbo').map(x => x.ilan || x.id));
-  const gunler = new Set(r.filter(x => x.t !== 'etki' && x.t !== 'yorum').map(x => gunKey(x.ts)));
+  const gunler = new Set(r.filter(x => x.t !== 'etki' && x.t !== 'yorum' && !KAYIT_YALNIZ.has(x.t)).map(x => gunKey(x.ts)));
   const fh = fsboHedef(k);
   const kota = [
-    { id: 'musteri', ad: 'Müşteri takip', kisa: 'Müşteri', v: n('musteri'), h: 5, renk: '#4F8BFF' },
-    { id: 'story', ad: 'Story & post', kisa: 'Story', v: n('story'), h: 5, renk: '#FF5A6E' },
-    { id: 'icerik', ad: 'İçerik', kisa: 'İçerik', v: n('icerik'), h: 3, renk: '#FFB547' },
+    { id: 'musteri', ad: 'Müşteri takip', kisa: 'Müşteri', v: n('musteri'), h: KOTA.musteri, renk: '#4F8BFF' },
+    { id: 'story', ad: 'Story & post', kisa: 'Story', v: n('story'), h: KOTA.story, renk: '#FF5A6E' },
+    { id: 'icerik', ad: 'İçerik', kisa: 'İçerik', v: n('icerik'), h: KOTA.icerik, renk: '#FFB547' },
     { id: 'fsbo', ad: 'FSBO araması', kisa: 'FSBO', v: fsboSet.size, h: fh, renk: '#3DD68C' },
-    { id: 'gun', ad: 'Aktif gün', kisa: 'Gün', v: gunler.size, h: 5, renk: '#B18CFF' }
+    { id: 'gun', ad: 'Aktif gün', kisa: 'Gün', v: gunler.size, h: KOTA.gun, renk: '#B18CFF' }
   ];
   kota.forEach(q => q.ok = q.v >= q.h);
   const ortakOk = kota.every(q => q.ok);
@@ -95,13 +114,16 @@ function sonuc(wk) {
     Portfoy: L.Portfoy[0] ? [L.Portfoy[0].k] : [],
     Uretim: L.Uretim[0] && L.Uretim[0].uretim >= ESIK ? L.Uretim.filter(o => o.uretim === L.Uretim[0].uretim).map(o => o.k) : []
   };
+  /* Havuz hakkı (Umut 20.12): eşit birincilerin hepsi hak alır (kotası tamam olanlar); hak[kat] dizi.
+     Sıra İşlem → Portföy → Üretim, bir kişi haftada bir hak. Portföy eşitliği ilk yetkiyle çözülür (tek kişi). */
+  const esit = { Islem: (a, b) => a.kapanis === b.kapanis && a.surec === b.surec, Portfoy: (a, b) => a.k === b.k, Uretim: (a, b) => a.uretim === b.uretim };
   const hak = {}, alan = new Set();
   for (const kat of ['Islem', 'Portfoy', 'Uretim']) {
-    for (const o of L[kat]) {
-      if (alan.has(o.k)) continue;
-      if (kat === 'Uretim' && o.uretim < ESIK) break;
-      if (o.ortakOk && o.kat[kat]) { hak[kat] = o.k; alan.add(o.k); break; }
-    }
+    hak[kat] = [];
+    const uygun = o => !alan.has(o.k) && o.ortakOk && o.kat[kat] && !(kat === 'Uretim' && o.uretim < ESIK);
+    const ilk = L[kat].find(o => !(kat === 'Uretim' && o.uretim < ESIK) && uygun(o));
+    if (ilk) hak[kat] = L[kat].filter(o => uygun(o) && esit[kat](o, ilk)).map(o => o.k);
+    hak[kat].forEach(k => alan.add(k));
   }
   return { O, L, unvan, hak };
 }
@@ -135,7 +157,7 @@ function vBugun(k) {
   const f = n => typeof window[n] === 'function' ? window[n]() || '' : '';
   /* Bu haftaki kayıtlar skorbord gibi kayan şerit (Umut 15.12 "skorbord gibi kaysa, hareket olur") */
   const tumK = [...o.r].reverse().slice(0, 24);
-  const kEt = x => PUAN[x.t] ? '+' + PUAN[x.t] : x.t === 'yetki' ? 'Portföy' : (x.t === 'kapanis' || x.t === 'kapora_iste' || x.t === 'kira_masasi') ? 'İşlem' : 'kota';
+  const kEt = x => PUAN[x.t] ? '+' + PUAN[x.t] : x.t === 'yetki' ? 'Portföy' : (x.t === 'kapanis' || x.t === 'kapora_iste' || x.t === 'kira_masasi') ? 'İşlem' : KAYIT_YALNIZ.has(x.t) ? 'kayıt' : 'kota';
   const kParca = tumK.map(x => `<span class="btoge${PUAN[x.t] ? ' puan' : ''}"><b>${esc(AD[x.t])}</b><em>${kEt(x)}</em><small>${saatYaz(x.ts)}</small></span><i class="btay" aria-hidden="true">◆</i>`).join('');
   /* akıcı ve kesintisiz: iki eş yarım, ekran yenilense de şerit kaldığı yerden devam eder (ortak başlangıç saatine göre gecikme) */
   const btSure = Math.max(20, tumK.length * 4), btGec = -(((Date.now() - BT_T0) / 1000) % btSure).toFixed(2);
@@ -167,17 +189,17 @@ function vBugun(k) {
         </div>
       </div>
       <div class="halkalar bvhalkalar">${o.kota.map(q => halkaRenk(q)).join('')}</div>
-      ${e.length ? `<div class="bvcip"><small>Kalan işler</small>${o.kota.filter(q => !q.ok).map(q => `<button data-git="kaydet"><i style="background:${KOTA_RENK[q.id] || '#5B9BFF'}"></i>${q.h - q.v} ${esc(EK_AD[q.id] || q.ad)}</button>`).join('')}</div>` : '<div class="bvcip tamam">✓ Ortak kota tamam. Kategori kotanı da tamamlarsan havuz hakkı senin.</div>'}
+      ${e.length ? `<div class="bvcip"><small>Kalan işler</small>${o.kota.filter(q => !q.ok).map(q => `<button data-git="kaydet"><i style="background:${KOTA_RENK[q.id] || '#5B9BFF'}"></i>${q.h - q.v} ${esc(EK_AD[q.id] || q.ad)}</button>`).join('')}</div>` : '<div class="bvcip tamam">✓ Ortak kota tamam. Kategori şartını da tutturursan havuz hakkı senin.</div>'}
     </div>
     <div class="bozy">
-      <div class="sb"><h2>Yarıştaki yerin</h2><button class="link" data-git="yaris">Sıralama ›</button></div>
+      <div class="sb"><h2>Sıralamadaki yerin</h2><button class="link" data-git="yaris">Sıralama ›</button></div>
       <div class="byar">
         ${yarisMini('Üretim', `${o.uretim}<small>/${ESIK}</small>`, sira('Uretim'), 'Uretim')}
         ${yarisMini('Portföy', `${o.yetki}<small> yetki</small>`, sira('Portfoy'), 'Portfoy')}
         ${yarisMini('İşlem', `${sayi(o.kapanis)}<small> kapanış</small>`, sira('Islem'), 'Islem')}
       </div>
-      <div class="bvesik"><div class="bar"><i style="width:${uOran}%"></i></div><span class="bvbayrak" title="Şampiyonluk eşiği">🏁 ${ESIK}</span></div>
-      <p class="not">${o.uretim >= ESIK ? 'Üretim eşiğini geçtin, şampiyonluk yarışındasın.' : 'Üretim eşiğine ' + (ESIK - o.uretim) + ' puan: ' + Math.ceil((ESIK - o.uretim) / 10) + ' sunum yeter.'}</p>
+      <div class="bvesik"><div class="bar"><i style="width:${uOran}%"></i></div><span class="bvbayrak" title="Havuz hakkı eşiği">🏁 ${ESIK}</span></div>
+      <p class="not">${o.uretim >= ESIK ? 'Üretim eşiğini geçtin, havuz hakkına adaysın.' : 'Üretim eşiğine ' + (ESIK - o.uretim) + ' puan: ' + Math.ceil((ESIK - o.uretim) / PUAN.sunum1) + ' sunum yeter.'}</p>
     </div>
   </section>
   <div class="bkol bsol">
@@ -208,25 +230,25 @@ function vYaris(k) {
   const sekme = ['Islem', 'Portfoy', 'Uretim'].map(x => { const n = s.L[x].findIndex(o => o.k === k) + 1; return `<button role="tab" class="ysk${x === kat ? ' sec' : ''}" aria-selected="${x === kat}" data-ysek="${x}"><span class="yskik">${KATIK[x]}</span><span class="f"><b>${KATAD[x]}</b><small>${n ? n + '. sıradasın' : 'sırada değilsin'}</small></span>${n && n <= 3 ? `<i>${['🥇', '🥈', '🥉'][n - 1]}</i>` : ''}</button>`; }).join('');
   /* kürsü: ilk üç (2-1-3 dizilişi), altında senin satırın */
   const kursu = [1, 0, 2].map(j => { const o = L[j]; if (!o) return `<div class="ykb bos y${j + 1}"><div class="ykbas"></div><div class="ykblok"><b>${j + 1}</b></div></div>`; const ben = o.k === k; return `<div class="ykb y${j + 1}${ben ? ' ben' : ''}"><div class="ykbas"><span class="ykfoto">${FOTO(o.k)}<span class="ykmad">${['🥇', '🥈', '🥉'][j]}</span></span><b>${ben ? 'Sen' : esc(KISA(o.k))}</b><small>${deger(kat, o)}</small></div><div class="ykblok"><b>${j + 1}</b></div></div>`; }).join('');
-  const benSatir = i >= 3 ? `<div class="ybenn"><span class="ysira">${i + 1}</span>${FOTO(k)}<div class="f"><b>Sen</b><small>${deger(kat, L[i])}</small></div><em>${i + 1 - 3} sıra sonra kürsüdesin</em></div>` : i < 0 ? `<div class="ybenn yok"><span class="ysira">–</span>${FOTO(k)}<div class="f"><b>Sen</b><small>Bu kategoride henüz kaydın yok</small></div><em>İlk kayıtla sıraya gir</em></div>` : '';
+  const benSatir = i >= 3 ? `<div class="ybenn"><span class="ysira">${i + 1}</span>${FOTO(k)}<div class="f"><b>Sen</b><small>${deger(kat, L[i])}</small></div><em>${i + 1 - 3} sıra sonra ilk üçtesin</em></div>` : i < 0 ? `<div class="ybenn yok"><span class="ysira">–</span>${FOTO(k)}<div class="f"><b>Sen</b><small>Bu kategoride henüz kaydın yok</small></div><em>İlk kayıtla sıraya gir</em></div>` : '';
   const gecen = sonuc(ekle(wk, -7));
   return `
   <header class="ust"><div><div class="alt">${haftaYaz(wk)} · Pazar 23:59'da kapanır</div><h1>Bu hafta</h1></div></header>
   <div class="ysekme" role="tablist">${sekme}</div>
   <section class="kart ykursu${anim ? ' ygir' : ''}"><i class="ypar" aria-hidden="true">${'<b></b>'.repeat(14)}</i>
     <div class="sb"><h2>${KATIK[kat]} ${KATAD[kat]} sıralaması</h2><span class="ygeri">⏳ ${kalanGun ? kalanGun + ' gün kaldı' : 'bugün kapanıyor'}</span></div>
-    ${L.length ? `<div class="ykurs">${kursu}</div>` : '<p class="ybos">Bu kategoride henüz kayıt yok. İlk kaydı yapan kürsüye çıkar.</p>'}
+    ${L.length ? `<div class="ykurs">${kursu}</div>` : '<p class="ybos">Bu kategoride henüz kayıt yok. İlk kaydı yapan ilk sıraya geçer.</p>'}
     ${benSatir}
-    ${kat === 'Uretim' ? `<p class="ynot">Şampiyon olmak için en az ${ESIK} puan gerekir.${s.unvan.Uretim.length ? '' : ' Şu an eşiği geçen yok.'}</p>` : ''}
+    ${kat === 'Uretim' ? `<p class="ynot">Üretim'de havuz hakkı için en az ${ESIK} puan gerekir.${s.unvan.Uretim.length ? '' : ' Şu an eşiği geçen yok.'}</p>` : ''}
   </section>
   <div class="ysag">
-    <section class="kart yeski"><h2>🏆 Geçen haftanın şampiyonları <small>${haftaYaz(ekle(wk, -7))}</small></h2>
-      ${['Islem', 'Portfoy', 'Uretim'].map(x => { const u = gecen.unvan[x], h = gecen.hak[x]; return `<div class="yesk"><span class="yskik">${KATIK[x]}</span><div class="f"><small>${KATAD[x]}</small><b>${u.length ? esc(u.map(KISA).join(' / ')) : x === 'Uretim' ? 'Eşiği geçen yok' : 'Kayıt yok'}</b></div><span class="pill ${h ? 'yesil' : ''}">${h ? 'Hak: ' + esc(KISA(h)) : 'hak yok'}</span></div>`; }).join('')}
+    <section class="kart yeski"><h2>🏆 Geçen haftanın birincileri <small>${haftaYaz(ekle(wk, -7))}</small></h2>
+      ${['Islem', 'Portfoy', 'Uretim'].map(x => { const u = gecen.unvan[x], h = gecen.hak[x]; return `<div class="yesk"><span class="yskik">${KATIK[x]}</span><div class="f"><small>${KATAD[x]}</small><b>${u.length ? esc(u.map(KISA).join(' / ')) : x === 'Uretim' ? 'Eşiği geçen yok' : 'Kayıt yok'}</b></div><span class="pill ${h.length ? 'yesil' : ''}">${h.length ? 'Hak: ' + esc(h.map(KISA).join(' / ')) : 'hak yok'}</span></div>`; }).join('')}
     </section>
     <section class="kart yhavuz"><h2>Havuz hakkı nasıl kazanılır</h2>
-      <ol><li><b>Kategorinde birinci ol</b><span>Birincinin kotası eksikse hak sıradakine geçer.</span></li><li><b>Ortak kotayı tamamla</b><span>5 müşteri takip, 5 story, 3 içerik, FSBO, 5 aktif gün.</span></li><li><b>Kategori kotası</b><span>Sıra İşlem → Portföy → Üretim; bir kişi haftada bir hak alır.</span></li></ol>
+      <ol><li><b>Kategorinde birinci ol</b><span>Birincinin kotası eksikse hak sıradakine geçer. Eşit birincilerin hepsi hak alır.</span></li><li><b>Ortak kotayı tamamla</b><span>${KOTA.musteri} müşteri takip, ${KOTA.story} story, ${KOTA.icerik} içerik, FSBO, ${KOTA.gun} aktif gün.</span></li><li><b>Kategori şartı</b><span>İşlem: kapanış ya da süreç. Portföy: 1 yetki. Üretim: ${ESIK} puan, 1 sunum ve 1 imzalı gösterim. Sıra İşlem → Portföy → Üretim; bir kişi haftada bir hak alır.</span></li></ol>
     </section>
   </div>`;
 }
 function unvanListe(s) {
-  return ['Islem', 'Portfoy', 'Uretim'].map(kat => `<div class="satir"><div class="f"><b>${KATAD[kat]}</b><small>${s.unvan[kat].length ? esc(s.unvan[kat].map(KISA).join(' / ')) : kat === 'Uretim' ? 'eşiği geçen yok' : 'kayıt yok'}</small></div><span class="pill ${s.hak[kat] ? 'yesil' : ''}">${s.hak[kat] ? 'Hak: ' + esc(KISA(s.hak[kat])) : 'hak yok'}</span></div>`).join('');}
+  return ['Islem', 'Portfoy', 'Uretim'].map(kat => `<div class="satir"><div class="f"><b>${KATAD[kat]}</b><small>${s.unvan[kat].length ? esc(s.unvan[kat].map(KISA).join(' / ')) : kat === 'Uretim' ? 'eşiği geçen yok' : 'kayıt yok'}</small></div><span class="pill ${s.hak[kat].length ? 'yesil' : ''}">${s.hak[kat].length ? 'Hak: ' + esc(s.hak[kat].map(KISA).join(' / ')) : 'hak yok'}</span></div>`).join('');}

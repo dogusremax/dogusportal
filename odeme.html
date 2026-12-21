@@ -193,6 +193,9 @@ input.hata,select.hata{border-color:var(--kirmizi);background:rgba(220,28,46,.05
       <label class="alan"><span class="ad">Telefonun</span>
         <span class="ipucu">Seçince kendiliğinden gelir. Müşteri ödeme yapınca dekontu bu numaraya tek dokunuşla gönderir.</span>
         <input id="fDanTel" type="tel" inputmode="tel" autocomplete="off" placeholder="0 (5xx) xxx xx xx"></label>
+      <label class="alan"><span class="ad">Ortak danışman (varsa)</span>
+        <span class="ipucu">İşi ofisten bir arkadaşınla ortak yaptıysan seç. Kapora gelince ikinize de bildirim gider, puan ikinize 10'ar yazılır.</span>
+        <select id="fOrtak"><option value="">Ortak yok</option></select></label>
     </div></div>
 
     <div class="bolum"><div class="bb"><div class="no">3</div><div><h2>Müşteri ve ödeme</h2><small>Kime, ne kadar, ne için</small></div></div><div class="gv">
@@ -452,6 +455,7 @@ if(q.get('durum')){
     });
     if(son) sel.value=son;
     if(sel.value && !$('fDanTel').value) $('fDanTel').value=telYaz(sel.selectedOptions[0].dataset.tel||'');
+    ortakListe();
   }).catch(function(){ $('fDan').innerHTML='<option value="">Liste yüklenemedi, sayfayı yenile</option>'; });
   $('fDanTel').value=telMaske(ls('odm_tel'));
   document.querySelectorAll('input[name=islem]').forEach(function(r){ r.addEventListener('change',function(){ $('fIslem').classList.remove('hata'); $('hazirlaHata').textContent=''; }); });
@@ -459,8 +463,20 @@ if(q.get('durum')){
     var o=$('fDan').selectedOptions[0];
     $('fDanTel').value=o&&o.dataset.tel?telYaz(o.dataset.tel):'';
     ls('odm_dan',$('fDan').value); ls('odm_tel',$('fDanTel').value);
+    ortakListe();
     sifirla();
   });
+  // 20.12 (Umut): ofis içinden iki danışman ortak kapora alırsa ikisine de 10'ar puan. Liste: kendisi hariç tüm danışmanlar.
+  function ortakListe(){
+    var o=$('fOrtak'), eski=o.value, ben=$('fDan').value;
+    o.innerHTML='<option value="">Ortak yok</option>';
+    Array.prototype.forEach.call($('fDan').options,function(x){
+      if(!x.value||x.value===ben) return;
+      var y=document.createElement('option'); y.value=x.value; y.textContent=x.value; o.appendChild(y);
+    });
+    o.value=eski&&eski!==ben?eski:'';
+  }
+  $('fOrtak').addEventListener('change',sifirla);
 
   function secilenTur(){
     var v=document.querySelector('input[name=tur]:checked').value;
@@ -527,7 +543,7 @@ if(q.get('durum')){
     b.disabled=true; b.textContent='Gönderiliyor…'; $('hazirlaHata').textContent='';
     var u=tutarBicim(), m=$('fMusteri').value.trim(), t=secilenTur();
     api({islem:'olustur', m:m, mtel:$('fMTel').value, t:t, u:u, p:u?$('fPara').value:'',
-         gonder:'1', mulk:$('fMulk').value.trim(), a:$('fAciklama').value.trim()||otomatikAciklama(), d:$('fDan').value, dt:$('fDanTel').value, i:islemSecili.value})
+         gonder:'1', mulk:$('fMulk').value.trim(), a:$('fAciklama').value.trim()||otomatikAciklama(), d:$('fDan').value, o:$('fOrtak').value, dt:$('fDanTel').value, i:islemSecili.value})
     .then(function(j){
       if(!j.ok) throw new Error(j.error||'Kaydedilemedi.');
       kayit=j;

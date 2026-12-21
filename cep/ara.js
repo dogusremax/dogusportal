@@ -35,7 +35,7 @@ const ARA_IKON = {
 /* Cep'in kendi ekranları ve Kaydet türleri; anahtar kelimeler danışmanın aklına gelecek sözcükler */
 const ARA_EKRAN = [
   ['bugun', 'Bugün', 'Ana sayfa, haftalık kota', 'ana sayfa kota disiplin halka hafta motivasyon'],
-  ['yaris', 'Yarış', 'İşlem, portföy, üretim sıralaması', 'sıralama skor kürsü şampiyon havuz madalya'],
+  ['yaris', 'Performans', 'İşlem, portföy, üretim sıralaması', 'performans yarış sıralama skor kürsü şampiyon birinci havuz madalya'],
   ['kaydet', 'Yeni kayıt', 'Kaydet ekranı', 'kaydet kayıt puan ekle'],
   ['kisi', 'Kişiler', 'Müşterilerin, bugün aranacaklar', 'müşteri rehber arama aranacak sessiz'],
   ['portfoy', 'Portföyüm', 'Yetkilerin, gösterimler, mal sahibine rapor', 'portföy yetki ilan ev daire mal sahibi rapor'],
@@ -46,7 +46,7 @@ const ARA_EKRAN = [
   ['mesaj', 'Hazır mesajlar', 'Kişiye özel WhatsApp', 'whatsapp mesaj şablon hazır'],
   ['hesap', 'Alıcı hesaplayıcı', 'Tapu harcı, masraf, kredi, bütçe', 'hesap harç tapu kredi masraf bütçe'],
   ['bolge', 'Bölge fiyatı', 'm² fiyatı, ev ne eder', 'fiyat metrekare m2 değer bölge sahibinden'],
-  ['itiraz', 'İtirazlara cevap', 'Komisyon çok, kendim satarım…', 'itiraz cevap komisyon ikna'],
+  ['itiraz', 'İtirazlara cevap', 'Hizmet bedeli çok, kendim satarım…', 'itiraz cevap komisyon hizmet bedeli ikna'],
   ['hafta', 'Haftalık özet', 'Bu hafta ne yaptın, önümüzdeki 7 gün', 'özet hafta rapor'],
   ['talep', 'Talepler', 'Site talepleri', 'talep site havuz form']
 ];
@@ -58,15 +58,16 @@ const ARA_KAYDET = [
   ['yetki', 'Yetkiyi elle yükle', 'Techsign dışı yetki belgesi', 'yetki sözleşme pdf yükle techsign'],
   ['oto', 'Otomatik gelenler', 'Yetki, gösterim, story, kapora', 'otomatik story post içerik kapora nöbet']
 ];
-const ARA_UYG_EK = { odeme: 'kapora iban ödeme link', kira: 'kira kontrat kiracı', kapanis: 'kapanış satış kiralama ciro', matbu: 'sözleşme form belge yetki evrak', yergoster: 'yer gösterme gösterim imza', musteri: 'müşteri talep', posta: 'mail e-posta eposta', takvim: 'nöbet toplantı oda', karusel: 'instagram facebook ilan', kart: 'dijital kart qr web site', yorum: 'google yorum', dtskor: 'skorbord', skor: 'skorbord ciro', notal: 'not defter', moral: 'psikoloğum psikolog moral motivasyon psikolog dertleş moralim bozuk', astro: 'astroloji burç burcum yükselen ay burcu yıldız fal horoskop uyum', dkoc: 'koç koçum danışman koçu plan yapılacaklar kota prova itiraz soru hedef', kibrisyon: 'kıbrıs sunum müşteri proje liste', sunumyon: 'sunum kayıt liste 1. 2. mal sahibi', finans: 'gelir gider nakit fatura' };
+const ARA_UYG_EK = { odeme: 'kapora iban ödeme link', kira: 'kira kontrat kiracı', kapanis: 'kapanış satış kiralama ciro', matbu: 'sözleşme form belge yetki evrak', yergoster: 'yer gösterme gösterim imza', musteri: 'müşteri talep', posta: 'mail e-posta eposta', takvim: 'nöbet toplantı oda', karusel: 'instagram facebook ilan', kart: 'dijital kart qr web site', yorum: 'google yorum', dtskor: 'skorbord', skor: 'skorbord ciro', notal: 'not defter', moral: 'psikoloğum psikolog moral motivasyon psikolog dertleş moralim bozuk', astro: 'astroloğum astrogum astroloji burç burcum yükselen ay burcu yıldız fal horoskop uyum', dkoc: 'koç koçum danışman koçu plan yapılacaklar kota prova itiraz soru hedef', tasarla: 'tasarım tasarla şablon görsel broşür kartvizit sticker afiş remaxletasarla', smu: 'sosyal medya uzmanı uzmanım instagram facebook linkedin tiktok youtube hesap kurulum ayar bio profil fotoğraf çekim ışık ses mikrofon chatgpt yapay zeka prompt düzenleme meta business', icoc: 'içerik koçu story reels gönderi post paylaşım instagram sosyal medya açıklama etiket hashtag fikir video', kibrisyon: 'kıbrıs sunum müşteri proje liste', sunumyon: 'sunum kayıt liste 1. 2. mal sahibi', finans: 'gelir gider nakit fatura' };
 /* Kısa cevaplar: danışmanın en çok sorduğu kurallar (kılavuzdan) */
 const ARA_SSS = [
-  ['Puan nasıl yazılır?', '1. ve 2. sunum 10, Kıbrıs sunumu 8, imzalı gösterim 5, kapora 20, nöbet 5 puan. Kanıtı olmayan iş puan getirmez.', 'kaydet', 'puan üretim kural'],
+  ['Puan nasıl yazılır?', '1. ve 2. sunum 10, Kıbrıs sunumu 8, imzalı gösterim 5, kapora 20 puan. Emlak Konut nöbeti yalnız kayda geçer, puan getirmez. Kanıtı olmayan iş puan getirmez.', 'kaydet', 'puan üretim kural'],
   ['Haftalık kota nedir?', '5 müşteri takip, 5 story/post, 3 içerik, FSBO araması ve 5 aktif gün. Hafta pazartesi başlar.', 'bugun', 'kota haftalık disiplin'],
-  ['Havuz hakkı nasıl alınır?', 'Kategoride birinci olup ortak kotayı ve kategori kotasını tamamlayan, siteden gelen müşteriyi alır.', 'yaris', 'havuz hak müşteri dağıtım'],
+  ['Havuz hakkı nasıl alınır?', 'Kategoride birinci olup ortak kotayı tamamlayıp kategori şartını tutturan, siteden gelen müşteriyi alır.', 'yaris', 'havuz hak müşteri dağıtım'],
   ['Gösterim puanı nasıl düşer?', 'Matbu yer gösterme belgesi müşteriye imzalatılınca gösterim kendiliğinden yazılır (+5).', 'ac:yergoster', 'gösterim yer gösterme matbu'],
   ['Yetki nasıl sayılır?', 'Techsign ile dijital imzalanan yetki kendiliğinden düşer; diğerleri Kaydet › Yetkiyi elle yükle.', 'kaydet:yetki', 'yetki portföy techsign'],
-  ['Story / post nasıl sayılır?', '@remaxdogus etiketiyle paylaşılan story ve postlar kendiliğinden sayılır.', 'kaydet:oto', 'story post instagram etiket içerik'],
+  ['Story / post nasıl sayılır?', '@remaxdogus etiketiyle paylaşılan story ve postlar kendiliğinden sayılır. Story / post günde en çok 2, içerik (reels, karusel, video) günde en çok 1 sayılır.', 'kaydet:oto', 'story post instagram etiket içerik'],
+  ['Story\'den reels sayılır mı?', 'Hayır. Her içerik kendi sınıfında özgün olmalı: story\'den reels yapmak, reels\'i story\'de paylaşmak, aynı içeriği yeniden yüklemek ya da ofis paylaşımını tekrarlamak sayılmaz.', 'kaydet:oto', 'story reels özgün tekrar kopya sosyal medya standart karusel portföy'],
   ['Çıkış nasıl yapılır?', 'Başlıktaki fotoğrafınıza (bilgisayarda sol alttaki adınıza) dokunup Çıkış yap.', 'uyg', 'çıkış pin oturum']
 ];
 /* ekranların simgesi: uygulama simgelerinden en yakını */

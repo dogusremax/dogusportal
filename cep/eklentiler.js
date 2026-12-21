@@ -31,7 +31,7 @@ function bugunAliciUyari() {
 /* ── İtirazlara cevap rehberi ── */
 const ITIRAZ = [
   ['Mal sahibi', [
-    ['"Komisyon çok yüksek."', 'Komisyonu evi satmanın maliyeti olarak değil, eline geçecek fiyatın güvencesi olarak anlat. Doğru fiyatlama, profesyonel fotoğraf, ilan, alıcı havuzu ve pazarlığı sizin yerinize ben yönetiyorum. Tecrübe gösteriyor ki pazarlığı profesyonelin yürüttüğü evlerde satış fiyatı komisyondan daha fazla fark ediyor. İsterseniz bölgedeki son satışları birlikte inceleyelim.'],
+    ['"Komisyon çok yüksek."', 'Hizmet bedelini evi satmanın maliyeti olarak değil, eline geçecek fiyatın güvencesi olarak anlat. Doğru fiyatlama, profesyonel fotoğraf, ilan, alıcı havuzu ve pazarlığı sizin yerinize ben yönetiyorum. Tecrübe gösteriyor ki pazarlığı profesyonelin yürüttüğü evlerde satış fiyatı hizmet bedelinden daha fazla fark ediyor. İsterseniz bölgedeki son satışları birlikte inceleyelim.'],
     ['"Kendim satarım."', 'Elbette satabilirsiniz; sormak istediğim, bunun size zamanı ve güvenliği. Her gelen arayanı kim olduğunu bilmeden eve almak, kredisi çıkmayacak alıcıyla vakit kaybetmek, tapu ve kapora sürecini tek başına yürütmek riskli. Ben alıcıyı önceden eliyor, yalnız ciddi ve ödeme gücü olanı getiriyorum. 30 gün deneyelim; sonuç alamazsak yolumuza devam ederiz.'],
     ['"Başka emlakçılara da verdim."', 'Çok emlakçıya verilen ev ilan sitelerinde farklı fiyatlarla görünür, alıcı "bu ev satılmıyor, bir sorunu var" diye düşünür ve pazarlık gücünüz düşer. Tek yetkili danışman sizin evinizi kendi portföyü gibi sahiplenir, bütçe ayırır, raporlar. Size her hafta yazılı rapor veriyorum; bunu kaç kişi veriyor?'],
     ['"Fiyatım bu, indirmem."', 'Fiyatı siz belirlersiniz; benim görevim piyasanın ne söylediğini size göstermek. Bölgedeki benzer evlerin ilan ve satış fiyatlarına birlikte bakalım (Cep\'te Bölge fiyatı). İlk iki haftada gelen ilgiye göre birlikte karar verelim; ilgi yoksa piyasa bize bir şey söylüyordur.'],
@@ -39,7 +39,7 @@ const ITIRAZ = [
     ['"Yetki sözleşmesi imzalamak istemiyorum."', 'Yetki, benim sizin evinize zaman ve bütçe ayırmamın güvencesi; sizi değil, süreci bağlar. Süre kısa (3 ay) ve her hafta ne yaptığımı yazılı olarak görüyorsunuz. Sonuç vermezsem uzatmak zorunda değilsiniz.']
   ]],
   ['Alıcı / kiracı', [
-    ['"Komisyonu neden ben ödüyorum?"', 'Size yalnız ev göstermiyorum: tapu ve imar kontrolü, borç/haciz sorgusu, pazarlık, kredi ve tapu günü sürecini ben yürütüyorum. Bir sorun çıkarsa muhatabınız var. Komisyon, alacağınız evin güvencesi.'],
+    ['"Komisyonu neden ben ödüyorum?"', 'Size yalnız ev göstermiyorum: tapu ve imar kontrolü, borç/haciz sorgusu, pazarlık, kredi ve tapu günü sürecini ben yürütüyorum. Bir sorun çıkarsa muhatabınız var. Hizmet bedeli, alacağınız evin güvencesi.'],
     ['"Daha ucuzunu sahibinden buluyorum."', 'Olabilir; ilan fiyatı ile gerçek durum arasındaki farkı ben kontrol ediyorum. Gördüğünüz evi bana iletin, tapu ve borç durumuna bakayım. Ayrıca ilana çıkmadan önce bize gelen portföyleri ilk siz görürsünüz.'],
     ['"Düşünüp döneceğim."', 'Tabii, acele etmeyin. Kafanızdaki soru işareti fiyat mı, konum mu, yoksa evin kendisi mi? Söylerseniz o konuda size bilgi hazırlayayım. Bu arada aynı eve başka ilgilenen de var; karar vermeden önce sizi bilgilendireyim mi?'],
     ['"Kredi çıkar mı bilmiyorum."', 'Hemen bakalım: Cep\'teki Alıcı hesaplayıcı ile gelirinize göre çekebileceğiniz krediyi ve bakabileceğiniz ev fiyatını birlikte hesaplayalım. Bankalardan ön onay almanıza da yardımcı olurum.'],
@@ -50,16 +50,16 @@ const ITIRAZ = [
     ['"Emlakçıyla çalışmıyorum."', 'Anlıyorum, kötü deneyimler olmuş olabilir. Ben size yalnız uygun olanı gösteririm; uymayanla vaktinizi almam. Numaranızı kaydedip sadece kriterinize uyan ev çıktığında haber vereyim, olur mu?']
   ]]
 ];
-function vItiraz() {
-  return `<div class="kgeri"><button class="link" data-git="uyg">‹ Uygulamalar</button></div>
-  <header class="ust"><div><div class="alt">Ne diyeceğini bil, sakin kal</div><h1>İtirazlara cevap</h1></div></header>
-  <section class="kart"><p class="not">Ezberleme, kendi cümlelerinle söyle. Önce dinle, itirazı tekrar et ("Yani komisyonu yüksek buluyorsunuz"), sonra cevap ver ve bir sonraki adımı sor.</p></section>
-  ${ITIRAZ.map(([g, l]) => `<section class="kart"><h2>${g}</h2>${l.map(([s, c]) => `<details class="itz"><summary>${esc(s)}</summary><p>${esc(c)}</p></details>`).join('')}</section>`).join('')}`;
+/* Umut 20.12: İtirazlar artık Danışman Koçu'nun içinde (cep/kocum.js sekme 'itiraz'). Bu ekran oraya yönlendirir;
+   Uygulamalar kartı, kısayol ve arama aynı yere açılır. */
+function vItiraz(k) {
+  S.sekme = 'dkoc'; DK.dkMod = 'itiraz'; DK.itAc = true;
+  return vKocum(k);
 }
 
 /* ── Haftalık özet ──
    Umut 16.12 "haftalık özet sayfasının da tasarımını düzenleyelim": Cep'in koyu lacivert üst kartı (kota yüzdesi, kayıt, puan,
-   aktif gün, kapanış, gün gün şerit, yarıştaki yer), altında kota, yapılanlar, müşteri/portföy ve önümüzdeki 7 gün.
+   aktif gün, kapanış, gün gün şerit, sıralamadaki yer), altında kota, yapılanlar, müşteri/portföy ve önümüzdeki 7 gün.
    Rakamlar Bugün ile aynı motorla (ozet/sonuc) hesaplanır; danışman yalnız kendi verisini görür. Emoji yok. */
 function hfVeri(k) {
   const o = CO(); if (!o) return null;
@@ -128,7 +128,7 @@ function vHafta(k) {
   const bugunG = (new Date(Date.now() + 3 * 3600e3).getUTCDay() + 6) % 7, kalan = 6 - bugunG;
   const durum = !buHafta ? 'Hafta kapandı' : kalan ? kalan + ' gün kaldı' : 'bugün son gün';
   const fark = (a, b, ek) => { const d = a - b; return d > 0 ? `<em class="art">+${sayi(d)}${ek || ''}</em>` : d < 0 ? `<em class="eks">${sayi(d)}${ek || ''}</em>` : '<em>aynı</em>'; };
-  const yorum = yuzde >= 100 ? 'Ortak kota tamam. Kategori kotası da tamamlanırsa havuz hakkı gelir.' : yuzde >= 70 ? 'Kotanın büyük kısmı tamam, bitişe az kaldı.' : yuzde >= 40 ? 'Yarı yol geçildi, ritim korunmalı.' : yuzde > 0 ? 'İyi bir başlangıç; her gün küçük bir adım yeter.' : 'Bu hafta henüz kayıt yok; ilk adım bugün atılabilir.';
+  const yorum = yuzde >= 100 ? 'Ortak kota tamam. Kategori şartı da tutarsa havuz hakkı gelir.' : yuzde >= 70 ? 'Kotanın büyük kısmı tamam, bitişe az kaldı.' : yuzde >= 40 ? 'Yarı yol geçildi, ritim korunmalı.' : yuzde > 0 ? 'İyi bir başlangıç; her gün küçük bir adım yeter.' : 'Bu hafta henüz kayıt yok; ilk adım bugün atılabilir.';
   /* gün gün şerit: Pzt–Paz kayıt sayısı; aktif gün (etki ve yorum saymaz) dolu */
   const gunSay = {}, aktif = new Set();
   o.r.forEach(x => { const g = gunKey(x.ts); gunSay[g] = (gunSay[g] || 0) + 1; if (x.t !== 'etki' && x.t !== 'yorum') aktif.add(g); });
@@ -160,7 +160,7 @@ function vHafta(k) {
         ${kpi('Aktif gün', `${o.kota[4].v}<small>/5</small>`, 'geçen hafta ' + og.kota[4].v, fark(o.kota[4].v, og.kota[4].v))}
         ${kpi('Kapanış', sayi(o.kapanis), o.surec ? o.surec + ' süreç' : 'geçen hafta ' + sayi(og.kapanis), fark(o.kapanis, og.kapanis))}
       </div>
-      <div class="sb"><h2>Yarıştaki yer</h2><button class="link" data-git="yaris">Sıralama ›</button></div>
+      <div class="sb"><h2>Sıralamadaki yer</h2><button class="link" data-git="yaris">Sıralama ›</button></div>
       <div class="hfsira">
         ${sira('Uretim', 'Üretim', o.uretim + ' puan')}
         ${sira('Portfoy', 'Portföy', o.yetki + ' yetki')}

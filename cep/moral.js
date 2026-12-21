@@ -4,6 +4,12 @@
    Ofise yalnız isimsiz eğilim gider (gün, konu, ruh hâli). Yönetici (Umut/Makbule) o eğilimi görür ve koçu dener.
    Sunucu: dogus-whatsapp-service MoralKoc.js (action moralKoc). */
 const MK_V = 'cep_moral_v1';
+/* Sohbeti sıfırla düğmesi: mesaj gidip gelince yalnız akış yenilendiği için düğme ilk çizimdeki (boş = kapalı) hâlinde kalıyordu.
+   Psikoloğum, Danışman/İçerik Koçu, Sosyal Medya Uzmanım ve Astroloğum akışı yenilerken bunu çağırır. Cevap beklenirken kapalı. */
+function sifirDugme(sec, n, yuk) {
+  const b = document.querySelector('.mksifir' + sec); if (!b) return;
+  b.disabled = !n || !!yuk; if (n && !yuk) b.removeAttribute('title'); else b.title = yuk ? 'Cevap bekleniyor' : 'Sohbet henüz boş';
+}
 const MK = { m: null, oturum: '', t: 0, veri: false, yuk: false, hata: '', destek: false, kalan: null, eg: null, egYuk: false, egHata: '' };
 const MK_BASLA = ['Moralim bozuk', 'FSBO araması yapamıyorum, moralim çok bozuk', 'Reddedilmekten yoruldum', 'Bugün ofise gelmek istemiyorum', 'Uzun süredir işlem çıkmıyor', 'Sadece biraz dertleşmek istiyorum'];
 const MK_KONU = { motivasyon: 'Motivasyon düşüklüğü', yorgunluk: 'Yorgunluk, tükenmişlik', 'kapanis-yok': 'Uzun süre işlem çıkmaması', musteri: 'Müşteri kaynaklı stres', 'ofis-ekip': 'Ofis ve ekip', 'ozel-hayat': 'Özel hayat', para: 'Maddi kaygı', ozguven: 'Özgüven', diger: 'Diğer' };
@@ -78,6 +84,7 @@ function mkAkisYenile() {
   a.innerHTML = mkAkis();
   const d = document.getElementById('mkDestek'); if (d) d.innerHTML = MK.destek ? mkDestekKart() : '';
   const g = document.getElementById('mkGit'); if (g) g.disabled = MK.yuk;
+  sifirDugme('[data-mktemiz]', MK.m.length, MK.yuk);
   a.scrollTop = a.scrollHeight;
   if (window.innerWidth < 1100) { const y = document.getElementById('mkYaz'); if (y && MK.m.length) y.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
 }
@@ -114,7 +121,7 @@ function vMoral() {
       ${yon ? '' : `<label class="mkveri"><input type="checkbox" id="mkVeri"${MK.veri ? ' checked' : ''}><span><b>Haftalık rakamlarıma bakabilir</b><small>Kapalıyken iş verinize bakılmaz.</small></span></label>`}</div>
     </section>`;
   const sohbet = `<section class="kart mksoh">
-      <div class="mkust"><span class="mkav">${MK_IK.koc}</span><div><b>Psikoloğum</b><small>${yon ? 'Danışman gibi deneyebilirsiniz' : 'Gizli sohbet'}</small></div>${MK.m.length ? '<button type="button" class="mksifir" data-mktemiz="1" aria-label="Sohbeti sıfırla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Sohbeti sıfırla</span></button>' : ''}</div>
+      <div class="mkust"><span class="mkav">${MK_IK.koc}</span><div><b>Psikoloğum</b><small>${yon ? 'Danışman gibi deneyebilirsiniz' : 'Gizli sohbet'}</small></div>${'<button type="button" class="mksifir" data-mktemiz="1" aria-label="Sohbeti sıfırla"' + (MK.m.length ? '' : ' disabled title="Sohbet henüz boş"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Sohbeti sıfırla</span></button>'}</div>
       <div class="mkakis" id="mkAkis" aria-live="polite">${mkAkis()}</div>
       <form class="mkyaz" id="mkYaz" autocomplete="off"><textarea id="mkMetin" rows="1" placeholder="Mesajınız…" aria-label="Mesajınız" maxlength="2000"></textarea><button class="mkgit" id="mkGit" type="submit" aria-label="Gönder"${MK.yuk ? ' disabled' : ''}>${MK_IK.gonder}</button></form>
     </section>`;
@@ -129,7 +136,7 @@ document.addEventListener('click', e => {
   if (d.mkbasla) { mkGonder(d.mkbasla); return; }
   if (d.mkkoc) { mkKocAc(); return; }
   if (d.mktekrar) { MK.hata = ''; const son = MK.m[MK.m.length - 1]; if (son && son.rol === 'ben') { MK.m.pop(); mkGonder(son.metin); } else mkGonder(''); return; }
-  if (d.mktemiz) { if (!confirm('Sohbet sıfırlansın mı? Mesajlar bu cihazdan silinir.')) return; MK.m = []; MK.destek = false; MK.hata = ''; MK.oturum = mkYeniOturum(); mkSakla(); ciz(); }
+  if (d.mktemiz) { if (MK.yuk || !confirm('Sohbet sıfırlansın mı? Mesajlar bu cihazdan silinir.')) return; MK.m = []; MK.destek = false; MK.hata = ''; MK.oturum = mkYeniOturum(); mkSakla(); ciz(); }
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'mkYaz') return;

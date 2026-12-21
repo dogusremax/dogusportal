@@ -26,14 +26,14 @@ const HZ_SVG = {
 const HZ_EKRAN = [
   ['e:portfoy', 'Portföyüm', 'portfoy'], ['e:mkap', 'Müşterilerim', 'mkap'], ['e:takvimim', 'Takvimim', 'takvimim'], ['e:evrak', 'Evrak Arşivim', 'evrak'],
   ['e:islem', 'İşlemlerim', 'islem'], ['e:mesaj', 'Hazır mesajlar', 'mesaj'], ['e:kisi', 'Kişiler', 'kisi'], ['e:bolge', 'Bölge fiyatı', 'bolge'],
-  ['e:itiraz', 'İtirazlara cevap', 'itiraz'], ['e:hafta', 'Haftalık özet', 'hafta'], ['e:yaris', 'Yarış', 'yaris']
+  ['e:itiraz', 'İtirazlara cevap', 'itiraz'], ['e:hafta', 'Haftalık özet', 'hafta'], ['e:yaris', 'Performans', 'yaris']
 ];
 const HZ_KAYDET = [['k:sunum', 'Sunum kaydet', 'sunum'], ['k:fsbo', 'FSBO araması', 'fsbo'], ['k:etki', 'Etki araması', 'etki']];
 /* Varsayılan: Umut'un saydıkları (Müşteri Takip, Posta, Yer Gösterme) + gerçek kullanıma göre (Aktiviteler, son 30 gün:
    müşteri notu, etki, FSBO, sunum; Kapanış, Takvimim, Not Al) */
 const HZ_VARSAYILAN = ['musteri', 'yergoster', 'posta', 'k:fsbo', 'k:etki', 'e:takvimim', 'kapanis', 'notal'];
-const HZ_VARSAYILAN_YON = ['musteri', 'posta', 'talepmasa', 'fsbo', 'finans', 'kapanis', 'duyuru', 'takvim'];
-const HZ_KISA_AD = { musteri: 'Müşteri Takip', posta: 'Posta', matbu: 'Matbu Evrak Arşivim', kapanis: 'Kapanış', yergoster: 'Yer Gösterme', takvim: 'Ofis Takvimi', dtskor: 'Skorbord', skor: 'Canlı Skorbord', talepmasa: 'Talep Masası', duyuru: 'Duyuru Gönder', koc: 'Koç', finans: 'Finans', odeme: 'Kapora İste', kira: 'Kira Masası', hesap: 'Hesaplama', kart: 'Kartım', yorum: 'Yorumlar', karusel: 'Karusel', kibrisburda: 'Kıbrıs Burda', kibrisyon: 'Kıbrıs sunumları', sunumyon: 'Sunum kayıtları' };
+const HZ_VARSAYILAN_YON = ['musteri', 'musteriver', 'posta', 'talepmasa', 'fsbo', 'finans', 'kapanis', 'duyuru', 'takvim'];
+const HZ_KISA_AD = { musteri: 'Müşteri Takip', posta: 'Posta', matbu: 'Matbu Evrak Arşivim', kapanis: 'Kapanış', yergoster: 'Yer Gösterme', takvim: 'Ofis Takvimi', dtskor: 'Skorbord', skor: 'Canlı Skorbord', talepmasa: 'Talep Masası', duyuru: 'Duyuru Gönder', koc: 'Koç', finans: 'Finans', odeme: 'Kapora İste', kira: 'Kira Masası', hesap: 'Hesaplama', kart: 'Kartım', yorum: 'Yorumlar', karusel: 'Karusel', kibrisburda: 'Kıbrıs Burda', kibrisyon: 'Kıbrıs sunumları', sunumyon: 'Sunum kayıtları', donusum: 'Atanan dönüşüm', rgetiri: 'Sosyal medya getirisi', tikanma: 'Nerede tıkanıyor', ciro: 'Ciro ve katkı', puankural: 'Puan kuralları', gelisim: 'Gelişim planım', musteriver: 'Müşteri ver' };
 
 const hzK = () => window.cepKs;
 const hzO = () => (window.cepOturum ? window.cepOturum() : null);
