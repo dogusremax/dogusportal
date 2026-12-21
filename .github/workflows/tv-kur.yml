@@ -1,0 +1,24 @@
+name: Ofis TV TCMB kurları
+on:
+  schedule:
+    - cron: "40,55 12 * * 1-5"    # TCMB kurları 15:30'da (TSİ) yayımlar
+    - cron: "20 13,15 * * 1-5"    # gecikmeye karşı yedek
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tv-kur
+  cancel-in-progress: false
+jobs:
+  kur:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/tv-kur.js
+      - run: |
+          git config user.name "dogus-bot"
+          git config user.email "bot@dogusremax.com"
+          git add assets/tv-kur.json
+          git diff --cached --quiet || (git commit -m "Ofis TV TCMB kurları güncellendi" && git pull --rebase && git push)
