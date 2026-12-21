@@ -22,7 +22,8 @@ header h1 small{display:block;font-weight:600;font-size:1.9vh;color:var(--dim);m
 .canli{display:flex;align-items:center;gap:.6vw;font-weight:800;font-size:1.7vh;letter-spacing:.16em;color:#fff;background:var(--red);padding:.8vh 1vw;border-radius:.8vh}
 .canli i{width:1.1vh;height:1.1vh;border-radius:50%;background:#fff;animation:yanip 1.2s infinite}
 @keyframes yanip{50%{opacity:.2}}
-.saat{text-align:right}
+.saat{text-align:left;min-width:13.5vw}
+.saat b em{font-style:normal;color:#ff5a6a}
 .saat b{display:block;font-weight:800;font-size:4.4vh;line-height:1}
 .saat span{font-size:1.7vh;color:var(--dim);font-weight:600}
 
@@ -101,12 +102,14 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
 </head>
 <body>
 <header>
+  <div class="saat"><b class="n" id="saat">--:--<em>:--</em></b><span id="tarih"></span></div>
+  <div class="ayr"></div>
   <img src="/assets/dogus-logo.webp" alt="">
   <div class="ayr"></div>
   <h1>Haftalık Performans<small>14–20 Aralık 2026 · Doğuş Cep kuralları</small></h1>
   <div class="taslak">TASLAK · 14–20 ARALIK GERÇEK VERİSİ</div><div class="bos"></div>
   <div class="canli"><i></i>CANLI</div>
-  <div class="saat"><b class="n" id="saat">--:--</b><span id="tarih"></span></div>
+  
 </header>
 <main>
   <section class="tablo">
@@ -225,8 +228,8 @@ function bantBaslat(){
 }
 bantBaslat();
 /* Canlı saat (İstanbul) */
-function saatYaz(){var d=new Date(Date.now()+3*3600e3),G=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],A=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];$('saat').textContent=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2);$('tarih').textContent=G[d.getUTCDay()]+', '+d.getUTCDate()+' '+A[d.getUTCMonth()]}
-saatYaz();setInterval(saatYaz,10000);
+function saatYaz(){var d=new Date(Date.now()+3*3600e3),G=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],A=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];$('saat').innerHTML=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2)+'<em>:'+('0'+d.getUTCSeconds()).slice(-2)+'</em>';$('tarih').textContent=G[d.getUTCDay()]+', '+d.getUTCDate()+' '+A[d.getUTCMonth()]}
+saatYaz();setInterval(saatYaz,1000);
 </script>
 </body>
 </html>
