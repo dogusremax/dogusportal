@@ -158,13 +158,13 @@ function vHafta(k) {
         ${kpi('Kayıt', o.r.length, 'geçen hafta ' + og.r.length, fark(o.r.length, og.r.length))}
         ${kpi('Üretim puanı', `${o.uretim}<small>/${ESIK}</small>`, 'geçen hafta ' + og.uretim, fark(o.uretim, og.uretim))}
         ${kpi('Aktif gün', `${o.kota[4].v}<small>/5</small>`, 'geçen hafta ' + og.kota[4].v, fark(o.kota[4].v, og.kota[4].v))}
-        ${kpi('Kapanış', sayi(o.kapanis), o.surec ? o.surec + ' süreç' : 'geçen hafta ' + sayi(og.kapanis), fark(o.kapanis, og.kapanis))}
+        ${kpi('İşlem değeri', sayi(o.kapanis), o.surec ? o.surec + ' Kapora/Kira kaydı' : 'geçen hafta ' + sayi(og.kapanis), fark(o.kapanis, og.kapanis))}
       </div>
       <div class="sb"><h2>Sıralamadaki yer</h2><button class="link" data-git="yaris">Sıralama ›</button></div>
       <div class="hfsira">
         ${sira('Uretim', 'Üretim', o.uretim + ' puan')}
         ${sira('Portfoy', 'Portföy', o.yetki + ' yetki')}
-        ${sira('Islem', 'İşlem', sayi(o.kapanis) + ' kapanış')}
+        ${sira('Islem', 'İşlem', sayi(o.kapanis) + ' değer')}
       </div>
     </div>
   </section>`;

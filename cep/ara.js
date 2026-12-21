@@ -62,6 +62,7 @@ const ARA_UYG_EK = { odeme: 'kapora iban ödeme link', kira: 'kira kontrat kirac
 /* Kısa cevaplar: danışmanın en çok sorduğu kurallar (kılavuzdan) */
 const ARA_SSS = [
   ['Puan nasıl yazılır?', '1. ve 2. sunum 10, Kıbrıs sunumu 8, imzalı gösterim 5, kapora 20 puan. Emlak Konut nöbeti yalnız kayda geçer, puan getirmez. Kanıtı olmayan iş puan getirmez.', 'kaydet', 'puan üretim kural'],
+  ['İşlem sıralaması nasıl hesaplanır?', 'Kapanışlarınız puan değil "değer" toplar. Bir satılık kapanış 2 değer, bir kiralık kapanış 1 değerdir. Hedef ya da zorunluluk yoktur; ne kadar çok kapanış, o kadar yüksek değer. Ortak işlemde yalnızca payınız kadarı yazılır. Kapora İste ve Kira Masası kayıtları değer getirmez, yalnızca eşitlikte sizi öne geçirir. Örnek: 1 satılık + 2 kiralık = 4 değer.', 'yaris', 'işlem sıralama değer kapanış satılık kiralık kapora kira masası'],
   ['Haftalık kota nedir?', '5 müşteri takip, 5 story/post, 3 içerik, FSBO araması ve 5 aktif gün. Hafta pazartesi başlar.', 'bugun', 'kota haftalık disiplin'],
   ['Havuz hakkı nasıl alınır?', 'Kategoride birinci olup ortak kotayı tamamlayıp kategori şartını tutturan, siteden gelen müşteriyi alır.', 'yaris', 'havuz hak müşteri dağıtım'],
   ['Gösterim puanı nasıl düşer?', 'Matbu yer gösterme belgesi müşteriye imzalatılınca gösterim kendiliğinden yazılır (+5).', 'ac:yergoster', 'gösterim yer gösterme matbu'],
