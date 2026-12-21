@@ -106,7 +106,7 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
   <h1>Haftalık Performans<small>14–20 Aralık 2026 · Doğuş Cep kuralları</small></h1>
   <div class="taslak">TASLAK · 14–20 ARALIK GERÇEK VERİSİ</div><div class="bos"></div>
   <div class="canli"><i></i>CANLI</div>
-  <div class="saat"><b class="n">10:42</b><span>Pazartesi, 21 Aralık</span></div>
+  <div class="saat"><b class="n" id="saat">--:--</b><span id="tarih"></span></div>
 </header>
 <main>
   <section class="tablo">
@@ -224,6 +224,9 @@ function bantBaslat(){
   if (BANT_RAF) bantRaf(); else bantAnim();
 }
 bantBaslat();
+/* Canlı saat (İstanbul) */
+function saatYaz(){var d=new Date(Date.now()+3*3600e3),G=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],A=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];$('saat').textContent=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2);$('tarih').textContent=G[d.getUTCDay()]+', '+d.getUTCDate()+' '+A[d.getUTCMonth()]}
+saatYaz();setInterval(saatYaz,10000);
 </script>
 </body>
 </html>
