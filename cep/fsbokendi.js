@@ -5,21 +5,25 @@
    Eklenen ilan "Aradığım ilanlar"da "Kendi ilanım" etiketiyle takipte durur. Umut 17.12 "kendi fsbo ekleyince fsbo yapmış kabul
    edilecek": ilk arama sonucu FSBO kotasına bir kez sayılır (mal sahibi telefonu yazılıysa, haftada en çok 5 kendi ilan); takip notu
    +1 müşteri takip. Danışman yalnız kendi eklediklerini görür; Umut ve Makbule Yönetim'de hepsini görür. */
-const FSK = { acik: false, gonder: false, tur: 'Satılık', sonuc: '' };
+const FSK = { acik: false, gonder: false, tur: 'Satılık', sonuc: '', siteAd: 'sahibinden.com' };
+/* Umut 21.12: site seçilir, ilan numarası o sitenin biçimine göre kontrol edilir (sunucuda CEP_FSBO_KENDI_SITE_ ile aynı) */
+const FSK_SITE = { 'sahibinden.com': [/^\d{9,11}$/, 'Örn: 1287766554', '10 haneli rakam'], 'Hepsiemlak': [/^\d{4,9}-\d{1,6}$|^\d{6,12}$/, 'Örn: 141906-1234', 'örn. 141906-1234'], 'Emlakjet': [/^\d{6,10}$/, 'Örn: 15123456', '6-10 haneli rakam'], 'Zingat': [/^\d{5,10}$/, 'Örn: 3456789', '5-10 haneli rakam'], 'Diğer': [/^[A-Za-z0-9-]{4,20}$/, 'İlan numarası', '4-20 karakter'] };
+const fskNoTemiz = (site, no) => { let n = String(no || '').replace(/\s+/g, '').replace(/^#/, ''); if (site !== 'Diğer' && site !== 'Hepsiemlak') n = n.replace(/\./g, ''); return n; };
+const fskNoGecerli = (site, no) => !!FSK_SITE[site] && FSK_SITE[site][0].test(fskNoTemiz(site, no));
 const FSK_SONUC = [['', 'Henüz aramadım'], ['Ulaşıldı', 'Ulaşıldı'], ['Ulaşılamadı', 'Ulaşılamadı'], ['Randevu', 'Randevu'], ['İstemiyor', 'İstemiyor']];
 const fskNo = (no, link) => { const d = String(no || '').replace(/\D/g, ''); if (d.length >= 5) return d; const m = /(\d{6,12})(?:\/detay|\/?$)/.exec(String(link || '').split(/[?#]/)[0]) || /-(\d{6,12})\b/.exec(String(link || '')); return m ? m[1] : ''; };
 const fskLinkA = l => String(l || '').toLowerCase().replace(/^https?:\/\/(www\.|m\.)?/, '').split(/[?#]/)[0].replace(/\/+$/, '');
 /* Danışman gözüyle önizlemede yönetici tüm listeyi alır; ekranda yalnız o danışmanınkiler */
 const fskBenim = k => (S.fsboKendi || []).filter(x => !x.k || x.k === k);
 function fskAcButon() {
-  return `<div class="fskbar"><div class="f"><b>Listede olmayan bir ilan mı buldunuz?</b><small>Başka bölge dahil, kendi bulduğunuz sahibinden ilanı ekleyip takip edin.</small></div><button type="button" class="fskac${FSK.acik ? ' acik' : ''}" data-fskac="1" aria-expanded="${FSK.acik}">${FSK.acik ? 'Kapat' : '+ Kendi ilanımı ekle'}</button></div>`;
+  return `<div class="fskbar"><div class="f"><b>Listede olmayan bir ilan mı buldunuz?</b><small>Başka bölge dahil, kendi bulduğunuz ilanı (sahibinden, Hepsiemlak, Emlakjet…) ekleyip takip edin.</small></div><button type="button" class="fskac${FSK.acik ? ' acik' : ''}" data-fskac="1" aria-expanded="${FSK.acik}">${FSK.acik ? 'Kapat' : '+ Kendi ilanımı ekle'}</button></div>`;
 }
 function fskForm() {
   if (!FSK.acik) return '';
   const cip = (ad, L, sec) => `<div class="kycip" role="radiogroup" data-fskcip="${ad}">${L.map(([v, a]) => `<button type="button" role="radio" aria-checked="${v === sec}" data-fsksec="${esc(v)}">${a}</button>`).join('')}</div>`;
   const ist = (n, b, ic) => kyAdim(n, b + ' <em class="etist">isteğe bağlı</em>', ic).replace(`data-ky="${n}"`, `data-ky="${n}" data-istege="1"`);
   return `<form id="fskForm" class="fskform" novalidate>
-    ${kyAdim(1, 'İlan', `<div class="fskiki"><label><span>İlan linki</span><input id="fskLink" type="url" inputmode="url" autocomplete="off" placeholder="https://www.sahibinden.com/ilan/…"></label><label><span>İlan numarası <em class="etist">isteğe bağlı</em></span><input id="fskNo" inputmode="numeric" autocomplete="off" placeholder="Örn: 1234567890"></label></div><small class="kyalt">Link zorunlu. Aynı ilan ekipte bir kez kaydedilir.</small>`)}
+    ${kyAdim(1, 'İlan', `${cip('siteAd', Object.keys(FSK_SITE).map(x => [x, x]), FSK.siteAd)}<label class="fsktek fskno1"><span>İlan numarası</span><input id="fskNo" inputmode="${FSK.siteAd === 'Diğer' || FSK.siteAd === 'Hepsiemlak' ? 'text' : 'numeric'}" maxlength="20" autocomplete="off" placeholder="${esc(FSK_SITE[FSK.siteAd][1])}"></label><small class="kyalt" id="fskNoYaz">${esc(FSK.siteAd)} ilan numarası (${esc(FSK_SITE[FSK.siteAd][2])}). İlan yayından kalksa da kayıt numarayla durur; aynı ilan ekipte bir kez kaydedilir.</small>`)}
     ${kyAdim(2, 'İlan bilgisi', `<label class="fsktek"><span>Başlık</span><input id="fskBaslik" maxlength="120" autocomplete="off" placeholder="Örn: Sahibinden 3+1 bahçe katı"></label>
       <label class="fsktek"><span>Bölge / adres</span><input id="fskSite" maxlength="120" autocomplete="off" placeholder="Örn: Ataşehir, Barbaros Mh."></label>
       ${cip('tur', [['Satılık', 'Satılık'], ['Kiralık', 'Kiralık']], FSK.tur)}
@@ -32,7 +36,7 @@ function fskForm() {
 }
 /* "Aradığım ilanlar" kartı (kabuk.js'teki ofis ilanı kartıyla aynı dil, düğmeler data-fskendi) */
 function fskKart(f, SON, FS_RENK, telL) {
-  const meta = [f.site, f.oda, f.m2 && f.m2 + ' m²', f.no && 'İlan no ' + f.no].filter(Boolean).join(' · '), sn = (f.son || {}).s || '', st = String((f.son || {}).t || '');
+  const meta = [f.site, f.oda, f.m2 && f.m2 + ' m²', f.no && (f.siteAd || 'sahibinden.com') + ' · ' + f.no].filter(Boolean).join(' · '), sn = (f.son || {}).s || '', st = String((f.son || {}).t || '');
   const gec = (f.gecmis || []).filter(g => g.s);
   return `<article class="fsilan fstk fskendi">
     <div class="fsbas"><b>${esc(f.baslik || f.site || 'İlan ' + (f.no || ''))}</b><span class="fsdurum ${FS_RENK[sn] || ''}">${esc(sn || 'Aranmadı')}</span></div>
@@ -53,13 +57,13 @@ function yonetimFsboKendiKart() {
   return `<section class="kart fskyon"><h2>Danışmanların kendi FSBO ilanları <em class="fssay">${L.length}</em></h2><p class="not">Ofis listesi dışında danışmanın kendi bulup eklediği ilanlar. İlk arama FSBO kotasına sayılır (telefonlu, haftada en çok 5).</p>
   ${L.length ? `<div class="fskozet">${Object.keys(say).map(k => `<span>${esc(typeof KISA === "function" ? KISA(k) : (KISI[k] || k))} <b>${say[k]}</b></span>`).join('')}</div>
   <div class="scroll"><table class="t"><thead><tr><th scope="col">Danışman</th><th scope="col">İlan</th><th scope="col">Fiyat</th><th scope="col">Son durum</th><th scope="col">Tarih</th></tr></thead><tbody>
-  ${L.slice(0, 60).map(x => `<tr><th scope="row">${esc(x.dad || KISI[x.k] || x.k)}</th><td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.baslik || x.no || 'İlan')}</a>` : esc(x.baslik || x.no)}<small class="fskno">${esc([x.site, x.no && 'No ' + x.no].filter(Boolean).join(' · '))}</small></td><td>${x.fiyat ? esc(TLF(x.fiyat)) : ''}</td><td><span class="fsdurum ${R[(x.son || {}).s] || ''}">${esc((x.son || {}).s || 'Aranmadı')}</span></td><td>${esc(tarihYaz(String((x.son || {}).t || x.eklendi || '').slice(0, 10)))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="not">Henüz kendi ilanını ekleyen danışman yok.</p>'}</section>`;
+  ${L.slice(0, 60).map(x => `<tr><th scope="row">${esc(x.dad || KISI[x.k] || x.k)}</th><td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.baslik || x.no || 'İlan')}</a>` : esc(x.baslik || x.no)}<small class="fskno">${esc([x.site, x.no && (x.siteAd || 'sahibinden.com') + ' ' + x.no].filter(Boolean).join(' · '))}</small></td><td>${x.fiyat ? esc(TLF(x.fiyat)) : ''}</td><td><span class="fsdurum ${R[(x.son || {}).s] || ''}">${esc((x.son || {}).s || 'Aranmadı')}</span></td><td>${esc(tarihYaz(String((x.son || {}).t || x.eklendi || '').slice(0, 10)))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="not">Henüz kendi ilanını ekleyen danışman yok.</p>'}</section>`;
 }
 function fskDurum() {
   const f = document.getElementById('fskForm'); if (!f) return;
   const v = id => (document.getElementById(id) || {}).value || '';
   const a = n => f.querySelector(`.kyadim[data-ky="${n}"]`);
-  a(1).classList.toggle('tamam', v('fskLink').trim().length > 8);
+  a(1).classList.toggle('tamam', fskNoGecerli(FSK.siteAd, v('fskNo')));
   a(2).classList.toggle('tamam', v('fskBaslik').trim().length >= 3 || v('fskSite').trim().length >= 3);
   a(3).classList.toggle('tamam', fskAdSoyad(v('fskSahip')));
   a(4).classList.toggle('tamam', !!(FSK.sonuc || v('fskNot').trim()));
@@ -71,7 +75,9 @@ document.addEventListener('click', async e => {
   if (d.fskac) { FSK.acik = !FSK.acik; ciz(); if (FSK.acik) setTimeout(() => { const i = document.getElementById('fskNo'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 50); return; }
   if (d.fsksec !== undefined) {
     const g = b.closest('[data-fskcip]'); FSK[g.dataset.fskcip] = d.fsksec;
-    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b)); fskDurum(); return;
+    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b));
+    if (g.dataset.fskcip === 'siteAd') { const i = document.getElementById('fskNo'), y = document.getElementById('fskNoYaz'), k = FSK_SITE[d.fsksec]; i.placeholder = k[1]; i.inputMode = d.fsksec === 'Diğer' || d.fsksec === 'Hepsiemlak' ? 'text' : 'numeric'; y.textContent = d.fsksec + ' ilan numarası (' + k[2] + '). İlan yayından kalksa da kayıt numarayla durur; aynı ilan ekipte bir kez kaydedilir.'; }
+    fskDurum(); return;
   }
   if (d.fskkaldir) {
     if (S.goz) { b.textContent = 'Önizleme: kayıt yapılmaz'; b.disabled = true; return; }
@@ -103,21 +109,20 @@ document.addEventListener('submit', async e => {
   if (S.goz) { yaz('Önizleme: danışman gözüyle bakarken kayıt yapılmaz.'); return; }
   if (FSK.gonder) return;
   const v = id => (document.getElementById(id).value || '').trim();
-  const x = { no: v('fskNo').replace(/\D/g, ''), link: v('fskLink'), baslik: v('fskBaslik'), site: v('fskSite'), tur: FSK.tur, fiyat: v('fskFiyat').replace(/\D/g, ''), oda: v('fskOda'), m2: v('fskM2').replace(/\D/g, ''), sahip: v('fskSahip'), tel: v('fskTel'), sonuc: FSK.sonuc, not: v('fskNot') };
-  if (!x.link) { yaz('İlan linki gerekli.'); return; }
+  const x = { siteAd: FSK.siteAd, no: fskNoTemiz(FSK.siteAd, v('fskNo')), link: '', baslik: v('fskBaslik'), site: v('fskSite'), tur: FSK.tur, fiyat: v('fskFiyat').replace(/\D/g, ''), oda: v('fskOda'), m2: v('fskM2').replace(/\D/g, ''), sahip: v('fskSahip'), tel: v('fskTel'), sonuc: FSK.sonuc, not: v('fskNot') };
+  if (!fskNoGecerli(x.siteAd, x.no)) { yaz(x.siteAd + ' ilan numarası biçimi tutmuyor (' + FSK_SITE[x.siteAd][2] + ').'); return; }   // Umut 21.12: link yok, site + ilan numarası
   if (!fskAdSoyad(x.sahip)) { yaz('Mal sahibinin adı ve soyadı gerekli.'); return; }
   if (x.baslik.length < 3 && x.site.length < 3) { yaz('Kısa bir başlık ya da bölge/adres yazın.'); return; }
   if (x.tel) { const h = typeof kfTelHata === 'function' ? kfTelHata(x.tel, x.sahip, { sabit: 1 }) : ''; if (h) { yaz('Telefon: ' + h + '.'); return; } }   // ortak kimlik filtresi
   // Ofisin listesindeki ya da daha önce eklediğiniz ilan: sunucuya gitmeden uyar (sunucu ekipteki tüm kayıtlara da bakar)
-  const no = fskNo(x.no, x.link), la = fskLinkA(x.link);
-  const ayni = f => (no && String(f.id || '').replace(/\D/g, '') === no) || (no && String(f.no || '') === no) || (la && f.link && fskLinkA(f.link) === la);
-  if ([...(S.fsboListe || []), ...(S.fsboDusen || []), ...(S.fsboTakip || [])].some(ayni)) { yaz('Bu ilan ofisin FSBO listesinde. Yukarıdaki listeden ya da "Aradığım ilanlar"dan arayın; kotanıza oradan sayılır.'); return; }
-  if (fskBenim(CO().id).some(ayni)) { yaz('Bu ilanı zaten eklemişsiniz; "Aradığım ilanlar"da duruyor.'); return; }
+  const no = x.no;
+  if (x.siteAd === 'sahibinden.com' && [...(S.fsboListe || []), ...(S.fsboDusen || []), ...(S.fsboTakip || [])].some(f => String(f.id || '').replace(/\D/g, '') === no)) { yaz('Bu ilan ofisin FSBO listesinde. Yukarıdaki listeden ya da "Aradığım ilanlar"dan arayın; kotanıza oradan sayılır.'); return; }
+  if (fskBenim(CO().id).some(f => String(f.no || '') === no && (f.siteAd || 'sahibinden.com') === x.siteAd)) { yaz('Bu ilanı zaten eklemişsiniz; "Aradığım ilanlar"da duruyor.'); return; }
   FSK.gonder = true; yaz('Kaydediliyor…', 1);
   try {
     const r = await pfApi('cepFsboKendi', { islem: 'ekle', ...x });
     if (!r || !r.success) { yaz((r && r.error) || 'Kaydedilemedi.'); return; }
-    S.fsboKendi = [r.ilan, ...(S.fsboKendi || [])]; FSK.acik = false; FSK.sonuc = ''; FSK.tur = 'Satılık';
+    S.fsboKendi = [r.ilan, ...(S.fsboKendi || [])]; FSK.acik = false; FSK.sonuc = ''; FSK.tur = 'Satılık'; FSK.siteAd = 'sahibinden.com';
     if (r.kota && r.kota.id) S.kayitlar.push({ id: r.kota.id, k: CO().id, t: 'fsbo', o: 'fzbo', ts: r.kota.ts, ilan: r.ilan.id });
     ciz(); if (typeof kyToast === 'function') kyToast(fskKotaMesaj(r.kota, false, !!r.mt, 1));
     setTimeout(() => { const k = document.querySelector('.fskendi'); if (k) k.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
