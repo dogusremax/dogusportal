@@ -98,6 +98,9 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
 .ti.buyuk em{color:#ff7a88}
 .ti .pu{font-weight:900;font-size:2.8vh;color:#3fd483}
 .ti time{font-weight:600;font-size:1.9vh;color:var(--dim)}
+.bosh{display:block;width:9vh;height:9vh;border-radius:50%;border:.4vh dashed rgba(255,255,255,.35)}
+.ti.mesaj img{object-fit:contain;border:0;background:none;border-radius:0}
+.ti.mesaj b{font-weight:700}
 </style>
 </head>
 <body>
@@ -137,38 +140,45 @@ var D = [
  {k:'gamze',ad:'Gamze Yetkin',kap:0,surec:0,yetki:0,s1:0,s2:0,kib:0,gos:0,kpr:0,egt:0,mus:0,story:2,ic:2,fsbo:0,gun:3},
  {k:'aysegul_alpay',ad:'Ayşegül Alpay',kap:0,surec:0,yetki:0,s1:0,s2:0,kib:0,gos:1,kpr:0,egt:0,mus:2,story:1,ic:0,fsbo:0,gun:2}
 ];
+/* ?bos=1: hiç hareket olmayan hafta önizlemesi (pazartesi sabahı) */
+if(/[?&]bos=1/.test(location.search))D.forEach(function(o){for(var x in o)if(typeof o[x]==='number')o[x]=0});
 var ESIK=40, KOTA=[['mus',5,'M'],['story',5,'S'],['ic',3,'İ'],['fsbo',10,'F'],['gun',5,'G']];
 var $=function(i){return document.getElementById(i)};
 var tl=function(n){return n.toLocaleString('tr-TR')+' TL'};
 var ilk=function(a){return a.split(' ')[0]};
 var kisa=function(a){var x=a.split(' ');return x.length>2?x[0]+' '+x[x.length-1]:a};
 D.forEach(function(o){o.ur=(o.s1+o.s2)*10+o.kib*8+o.gos*5+o.kpr*20+o.egt*4; o.sart=KOTA.filter(function(q){return o[q[0]]>=q[1]}).length});
-var L=D.slice().sort(function(a,b){return b.ur-a.ur||b.yetki-a.yetki||b.kap-a.kap});
+var L=D.slice().sort(function(a,b){return b.ur-a.ur||b.yetki-a.yetki||b.kap-a.kap||a.ad.localeCompare(b.ad,'tr')});
 var MAX=Math.max(60,L[0].ur), sira=0, onceki=null;
 $('satirlar').innerHTML=L.map(function(o,i){
   if(o.ur!==onceki){sira=i+1;onceki=o.ur}
   var gecti=o.ur>=ESIK, b1=sira===1&&gecti;
-  return '<div class="tr'+(b1?' b1':'')+'"><span class="no n">'+sira+'</span><img class="av" src="/assets/ekip/cep/'+o.k+'.webp" alt="">'+
+  return '<div class="tr'+(b1?' b1':'')+'"><span class="no n">'+(o.ur||o.kap||o.surec||o.yetki?sira:'–')+'</span><img class="av" src="/assets/ekip/cep/'+o.k+'.webp" alt="">'+
    '<div class="ad"><b>'+kisa(o.ad)+'</b><span>'+(o.s1+o.s2+o.kib)+' sunum · '+o.gos+' gösterim'+'</span></div>'+
    '<div class="hucre n'+(o.kap||o.surec?'':' sifir')+'">'+(o.kap?o.kap+'<small>kapanış'+(o.surec?' · '+o.surec+' süreç':'')+'</small>':o.surec?o.surec+'<small>süreç</small>':'–')+'</div>'+
    '<div class="hucre n'+(o.yetki?'':' sifir')+'">'+(o.yetki?o.yetki+'<small>yetki</small>':'–')+'</div>'+
    '<div class="uretim"><div class="cubuk"><i class="'+(gecti?'gecti':'')+'" style="width:'+(o.ur/MAX*100)+'%"></i><u style="left:'+(ESIK/MAX*100)+'%"></u></div><b class="n">'+o.ur+'<small>puan</small></b></div>'+
    '<div class="sart">'+KOTA.map(function(q){return '<span class="'+(o[q[0]]>=q[1]?'ok':'')+'">'+q[2]+'</span>'}).join('')+'</div></div>';
 }).join('');
-function kart(id,et,liste,ne,ikinci){
+function kart(id,et,liste,ne,ikinci,bosYazi){
+  if(!liste.length||!liste[0]){$(id).innerHTML='<div class="yuzler"><span class="bosh"></span></div><div><div class="et">'+et+'</div><div class="kim">Henüz birinci yok</div><div class="ne">'+bosYazi+'</div></div>';return}
   $(id).innerHTML='<div class="yuzler">'+liste.map(function(o){return '<img src="/assets/ekip/cep/'+o.k+'.webp" alt="">'}).join('')+'</div>'+
   '<div><div class="et">'+et+'</div><div class="kim">'+(liste.length>1?liste.map(function(o){return ilk(o.ad)}):liste.map(function(o){return kisa(o.ad)})).join(' ve ')+'</div><div class="ne">'+ne+'</div>'+(ikinci?'<div class="ikinci">'+ikinci+'</div>':'')+'</div>';
 }
 var I=D.filter(function(o){return o.kap||o.surec}).sort(function(a,b){return b.kap-a.kap||b.surec-a.surec});
 var P=D.filter(function(o){return o.yetki}).sort(function(a,b){return b.yetki-a.yetki});
 var U=L.filter(function(o){return o.ur===L[0].ur&&o.ur>=ESIK});
-kart('kIslem','İşlem',[I[0]],'<b>'+I[0].kap+' kapanış</b> · '+I[0].surec+' süreç','2. '+kisa(I[1].ad)+' · '+I[1].kap+' kapanış');
-kart('kPortfoy','Portföy',[P[0]],'<b>'+P[0].yetki+' yetki</b>','2. '+kisa(P[1].ad)+' · '+P[1].yetki+' yetki');
-kart('kUretim','Üretim',U,'<b>'+U[0].ur+' puan</b> · eşit birinci','Sonraki: '+kisa(L[U.length].ad)+' · '+L[U.length].ur+' puan');
+var ik=function(x,f){return x?f(x):''};
+kart('kIslem','İşlem',I.slice(0,1),I[0]?'<b>'+I[0].kap+' kapanış</b>'+(I[0].surec?' · '+I[0].surec+' süreç':''):'',ik(I[1],function(x){return '2. '+kisa(x.ad)+' · '+(x.kap?x.kap+' kapanış':x.surec+' süreç')}),'İlk kapanış kimden gelecek?');
+kart('kPortfoy','Portföy',P.slice(0,1),P[0]?'<b>'+P[0].yetki+' yetki</b>':'',ik(P[1],function(x){return '2. '+kisa(x.ad)+' · '+x.yetki+' yetki'}),'İlk yetki kimden gelecek?');
+kart('kUretim','Üretim',U,U[0]?'<b>'+U[0].ur+' puan</b>'+(U.length>1?' · eşit birinci':''):'',U[0]?ik(L[U.length]&&L[U.length].ur?L[U.length]:null,function(x){return 'Sonraki: '+kisa(x.ad)+' · '+x.ur+' puan'}):'','40 puana ilk kim ulaşacak?');
 
 /* Kayan şerit: 14–20 Aralık'ın son 22 hareketi (gerçek kayıt), Cep puanıyla */
 var BANT=[{"k": "evsen", "ne": "İçerik paylaştı", "p": 0, "z": "Paz 22:58", "b": false}, {"k": "gizem", "ne": "1. sunum yaptı", "p": 10, "z": "Paz 22:42", "b": false}, {"k": "irem", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Paz 18:28", "b": false}, {"k": "irem", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Paz 18:28", "b": false}, {"k": "evsen", "ne": "Google yorumu aldı", "p": 0, "z": "Paz 17:22", "b": true}, {"k": "irem", "ne": "2. sunum yaptı", "p": 10, "z": "Paz 16:57", "b": false}, {"k": "irem", "ne": "2. sunum yaptı", "p": 10, "z": "Paz 16:57", "b": false}, {"k": "gizem", "ne": "İçerik paylaştı", "p": 0, "z": "Cmt 22:35", "b": false}, {"k": "evsen", "ne": "Kapora aldı", "p": 20, "z": "Cmt 17:39", "b": true}, {"k": "ozlem_varol", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 17:29", "b": false}, {"k": "ozlem_varol", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 17:28", "b": false}, {"k": "irem", "ne": "İçerik paylaştı", "p": 0, "z": "Cmt 16:46", "b": false}, {"k": "ismet", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 14:57", "b": false}, {"k": "ismet", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 14:57", "b": false}, {"k": "ismet", "ne": "Kıbrıs sunumu yaptı", "p": 8, "z": "Cmt 14:55", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "orhan", "ne": "Ortak kapora aldı", "p": 10, "z": "Cmt 12:48", "b": true}, {"k": "aysun", "ne": "Ortak kapora aldı", "p": 10, "z": "Cmt 12:48", "b": true}, {"k": "evsen", "ne": "Kapora linki hazırladı", "p": 0, "z": "Cmt 12:28", "b": false}];
-var parca=BANT.map(function(x){return '<span class="ti'+(x.b?' buyuk':'')+'"><img src="/assets/ekip/cep/'+x.k+'.webp" alt=""><b>'+ilk((D.filter(function(o){return o.k===x.k})[0]||{ad:x.k}).ad)+'</b><em>'+x.ne+'</em>'+(x.p?'<span class="pu">+'+x.p+'</span>':'')+'<time>'+x.z+'</time></span>'}).join('');
+if(/[?&]bos=1/.test(location.search))BANT=[];
+/* Haftada hiç hareket yoksa şeritte sakin mesajlar döner */
+var MESAJ=['Yeni hafta başladı','Haftanın ilk sunumu kimden gelecek?','Haftanın ilk yetkisi kimden gelecek?','Haftanın ilk kaporası kimden gelecek?','Bol kazançlı bir hafta dileriz'];
+var parca=!BANT.length?MESAJ.map(function(m,i){return '<span class="ti mesaj"><img src="/assets/remax-balon.png" alt=""><b>'+m+'</b></span>'}).join(''):BANT.map(function(x){return '<span class="ti'+(x.b?' buyuk':'')+'"><img src="/assets/ekip/cep/'+x.k+'.webp" alt=""><b>'+ilk((D.filter(function(o){return o.k===x.k})[0]||{ad:x.k}).ad)+'</b><em>'+x.ne+'</em>'+(x.p?'<span class="pu">+'+x.p+'</span>':'')+'<time>'+x.z+'</time></span>'}).join('');
 $('bantIc').innerHTML=parca+parca;
 /* Kayma motoru: mevcut ofis TV'sinden (danisman-skorbord-tv.html, 19.12 TV'de denenip düzeltilen sürüm) birebir */
 var BANT_X = 0, BANT_SON = 0, BANT_DONGU = false, BANT_YARIM = 0, BANT_HIZ = 0, BANT_ANIM = null, BANT_RAF = false, BANT_IZ = -1, BANT_DUR = 0;
