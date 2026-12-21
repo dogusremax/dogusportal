@@ -59,7 +59,7 @@ function mvHavuzKart() {
       : '<p class="not">Geçen hafta havuz hakkı kazanan yok.</p>'}
     <p class="not">${h.kip === 'kapali' ? 'Dağıtım kapalı; açılması Umut Bey\'in onayıyla olur. Bekleyenleri her zamanki gibi elle verebilirsiniz.'
       : h.kip === 'test' ? 'Test kipi: "Sıradakine ver" yalnız kime gideceğini kaydeder; danışmana ve müşteriye hiçbir mesaj gitmez.'
-      : 'Talep sorunlu işaretlenirse sayılmaz, hak sahibinin sırası yanmaz. Herkes bir talep alınca sıra başa döner.'}</p></section>`;
+      : 'Verilen her talep hak sahibinin sırasından sayılır. Herkes bir talep alınca sıra başa döner.'}</p></section>`;
 }
 /* 9 danışman fotoğraflı seçim (tek dokunuş) */
 function mvDanSec(sec, veri) {
