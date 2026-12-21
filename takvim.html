@@ -267,7 +267,8 @@ const TURLER = {
   nobet:{ad:'Nöbet',renk:'kirmizi',ikon:'🛡️'}, toplanti:{ad:'Toplantı',renk:'mavi',ikon:'👥'},
   birebir:{ad:'Bire bir',renk:'mor',ikon:'🤝'}, egitim:{ad:'Eğitim',renk:'turuncu',ikon:'🎓'},
   dogumgunu:{ad:'Doğum günü',renk:'pembe',ikon:'🎂'}, etkinlik:{ad:'Etkinlik',renk:'turkuaz',ikon:'📌'},
-  izin:{ad:'İzin',renk:'yesil',ikon:'🌴'}, duyuru:{ad:'Duyuru',renk:'sari',ikon:'📢'}, tatil:{ad:'Resmi tatil',renk:'gri',ikon:'🇹🇷'}
+  izin:{ad:'İzin',renk:'yesil',ikon:'🌴'}, duyuru:{ad:'Duyuru',renk:'sari',ikon:'📢'}, tatil:{ad:'Resmi tatil',renk:'gri',ikon:'🇹🇷'},
+  oda:{ad:'Oda rezervasyonu',renk:'turkuaz',ikon:'🚪'}
 };
 const RENKLER = ['kirmizi','mavi','yesil','mor','turuncu','pembe','sari','turkuaz','gri'];
 const TEKRAR = {'':'Tekrar yok','haftalik':'Her hafta','aylik':'Her ay (aynı gün)','aylik-hafta':'Her ay (ör. ilk pazartesi)','yillik':'Her yıl'};
@@ -584,7 +585,7 @@ async function sil(o, gun){
 function form(o){
   const yeni=!o; o = o ? Object.assign({},o,{tarih:o.ilkTarih||o.tarih}) : {tur:'toplanti',tarih:S.secili||bugun(),bas:'10:00',bit:'11:00',tumGun:false,kisiler:[],hatirlatma:[1440,60],konum:'RE/MAX Doğuş',renk:''};
   const f={...o, kisiler:[...(o.kisiler||[])], hatirlatma:[...(o.hatirlatma||[])]};
-  const turSec=Object.keys(TURLER).filter(t=>t!=='nobet'&&t!=='tatil');
+  const turSec=Object.keys(TURLER).filter(t=>t!=='nobet'&&t!=='tatil'&&t!=='oda');   // oda rezervasyonu Cep'ten yapılır
   ac(`<h2>${yeni?'Yeni etkinlik':'Etkinliği düzenle'}</h2><form id="frm" onsubmit="return false">
     <label>Tür</label><div class="secim" id="fTur">${turSec.map(t=>`<button type="button" data-v="${t}">${TURLER[t].ikon} ${TURLER[t].ad}</button>`).join('')}</div>
     <label>Başlık</label><input type="text" id="fBaslik" value="${esc(f.baslik||'')}" placeholder="Örn. Aylık ofis toplantısı" maxlength="140">
