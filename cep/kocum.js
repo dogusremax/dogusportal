@@ -102,6 +102,12 @@ async function dkGonder(metin, goster) {
   } catch (e) { DK.hata = navigator.onLine ? 'Bağlantı kurulamadı, birazdan tekrar deneyebilirsiniz.' : 'İnternet yok. Bağlantı gelince yeniden deneyebilirsiniz.'; }
   DK.yuk = false; dkSakla(); dkAkisYenile();
 }
+/* Hız (Umut 22.12): ekran açılınca sunucu danışmanın verisini, takvimi ve rehberi önden hazırlar; ilk cevap bunları beklemez.
+   Yapay zekâ çağrısı yapmaz, cevabı beklenmez; aynı kişi için 5 dakikada bir. */
+function dkHazirla() {
+  const k = dkKim(), t = Date.now(); if (!k || (DK.hzKim === k && t - DK.hzT < 3e5)) return;
+  DK.hzKim = k; DK.hzT = t; dkApi({ islem: 'hazirla' }).catch(() => {});
+}
 async function dkNotYukle() {
   if (DK.notYuk || DK.not || S.goz || dkYon()) return;
   DK.notYuk = true;
@@ -168,7 +174,7 @@ function vKocum() {
   if (DK.mod !== hedefMod) DK.hata = ''; DK.mod = hedefMod;
   if (!DK.m[DK.mod]) DK.m[DK.mod] = [];
   const yon = dkYon() && !S.goz;
-  dkNotYukle();
+  dkNotYukle(); dkHazirla();
   if (!yon || DK.hedef) Promise.resolve().then(() => { const a = document.getElementById('dkAkis'); if (a) a.scrollTop = a.scrollHeight; });
   const L = DK.m[DK.mod] || [];
   const secici = yon ? `<label class="dksec"><span>Hangi danışmanın gözünden denensin?</span><select id="dkHedef"><option value="">Danışman seçin</option>${IDS.map(k => `<option value="${esc(k)}"${DK.hedef === k ? ' selected' : ''}>${esc(KISI[k] || k)}</option>`).join('')}</select></label>` : '';
