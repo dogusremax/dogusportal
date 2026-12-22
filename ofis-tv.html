@@ -129,6 +129,8 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
 .yukleniyor{padding:4vh 1.3vw;color:var(--dim);font-size:2.2vh;font-weight:600}
 .piyasa-et{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.15}
 .piyasa-et small{font-weight:600;font-size:1.15vh;letter-spacing:.06em;color:var(--dim)}
+.tamIpucu{position:fixed;left:50%;top:11vh;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.8);color:#fff;font:700 2.6vh Montserrat,sans-serif;padding:1.6vh 3.4vh;border-radius:5vh;border:.25vh solid rgba(255,255,255,.25);display:none}
+.tamIpucu b{color:#FFB547}
 </style>
 </head>
 <body>
@@ -340,6 +342,21 @@ function piyasaCiz(){
   });
 }
 piyasaCiz();setInterval(piyasaCiz,60000);
+})();
+</script>
+<div class="tamIpucu" id="tamIpucu">Tam ekran için kumandada <b>OK</b> tuşuna bas</div>
+<script>
+/* Tam ekran (eski TV ekranından aynen, Umut 22.12 "tv yi de tam ekrana al"): tarayıcılar ancak bir tuşa basılınca izin veriyor; TV kumandasında OK yeterli (nöbet ekranıyla aynı) */
+(function(){
+  var tv = false; try { tv = localStorage.getItem('tvEkran') === '1'; } catch (e) {}
+  function tamMi(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function tamYap(){ var e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen;
+    if (f && !tamMi()) { try { var p = f.call(e); if (p && p.catch) p.catch(function(){}); } catch (x) {} } }
+  function ipucu(){ document.getElementById('tamIpucu').style.display = tv && !tamMi() ? 'block' : 'none'; }
+  ['keydown','click','touchend'].forEach(function(t){ document.addEventListener(t, function(){ tamYap(); setTimeout(ipucu, 600); }); });
+  document.addEventListener('fullscreenchange', ipucu); document.addEventListener('webkitfullscreenchange', ipucu);
+  setTimeout(function(){ tamYap(); ipucu(); }, 800);   // bazı TV tarayıcıları kendiliğinden izin verir
+  setInterval(ipucu, 5000);
 })();
 </script>
 <script src="/assets/tv-sec.js?v=12" data-ben="skorbord"></script>
