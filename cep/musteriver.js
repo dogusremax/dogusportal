@@ -82,7 +82,7 @@ function vMusteriVer() {
       <div class="mvkim" role="radiogroup" aria-label="Müşteri kimden">${[['ofis', 'Ofise gelen müşteri', 'Site, 0216 WhatsApp, nöbet, ofise arayan'], ['benim', 'Benim müşterim', 'Portföyümden, alıcımdan: pas ya da ortaklık']].map(([v, a, e]) => `<button type="button" role="radio" aria-checked="${MV.kim === v}" data-mvkim="${v}"><b>${a}</b><small>${e}</small></button>`).join('')}</div>
       <h2>Müşteri</h2>
       <label class="ettel"><span>Ad soyad</span><input id="mvAd" required minlength="2" maxlength="80" placeholder="Örn. Ahmet Yılmaz"></label>
-      <label class="ettel"><span>Cep telefonu</span><input id="mvTel" required inputmode="tel" maxlength="20" placeholder="05xx xxx xx xx"></label>
+      <label class="ettel"><span>Cep telefonu</span><input id="mvTel" required inputmode="tel" maxlength="20" placeholder="0 ( 5xx ) xxx xx xx"></label>
       <h3>Müşteri tipi</h3>
       <div class="kycip" role="radiogroup">${MV_TIP.map(t => `<button type="button" role="radio" aria-checked="${MV.tip === t}" data-mvtip="${esc(t)}">${esc(t)}</button>`).join('')}</div>
       ${MV.kim === 'ofis' ? `<h3>Nereden geldi</h3>
@@ -108,7 +108,7 @@ function vMusteriVer() {
           return `<div class="mvb${ac ? ' acik' : ''}"><button type="button" class="mvbbas" data-mvac="${esc(x.id)}">
             <div class="f"><b>${esc(x.ad || 'İsimsiz')}</b><small>${esc([x.tip, x.tur, x.bolge].filter(Boolean).join(' · '))}</small></div>
             <div class="mvbsag"><span class="pill ${x.kaynak === 'WhatsApp' ? 'yesil' : 'mavi'}">${esc(x.kaynak || '')}</span><small>${esc(mvZaman(x.tarih))}</small></div></button>
-            ${ac ? `<div class="mvbic">${x.detay ? `<p class="mvdetay">${esc(x.detay)}</p>` : ''}${x.tel ? `<a class="kbytel" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">${esc(x.tel)}</a>` : ''}
+            ${ac ? `<div class="mvbic">${x.detay ? `<p class="mvdetay">${esc(x.detay)}</p>` : ''}${x.tel ? `<a class="kbytel" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">${esc(TELF(x.tel))}</a>` : ''}
               ${x.havuz === false ? '<p class="mvalt">Havuz dışı talep (Kıbrıs, Akasya ya da başka site): ofiste kalır, danışmanı kendiniz seçin.</p>' : ''}${x.havuz !== false && MV.hv && MV.hv.siradaki && (MV.hv.kip === 'test' || MV.hv.kip === 'acik') ? `<button type="button" class="mvver mvsira" data-mvhver="${esc(x.id)}"${MV.gonder ? ' disabled' : ''}>${MV.hv.kip === 'test' ? 'Test · ' : ''}Sıradaki hak sahibine ver: ${esc(MV.hv.siradaki.split(' ')[0])}</button><small class="mvalt">ya da danışmanı kendiniz seçin:</small>` : ''}
               ${mvDanSec(sec, 'data-mvbdan')}
               <button type="button" class="mvver" data-mvbver="${esc(x.id)}"${!sec || MV.gonder ? ' disabled' : ''}>${MV.gonder ? 'Veriliyor…' : sec ? esc(sec.split(' ')[0]) + "'a ver" : 'Danışman seçin'}</button></div>` : ''}</div>`; }).join('')
@@ -124,7 +124,7 @@ function vMusteriVer() {
             <div class="f"><b>${esc(x.ad || (x.kayitsiz ? 'WhatsApp sohbeti' : 'İsimsiz'))}</b><small>${esc([x.tur, x.danisman ? 'şu an ' + x.danisman : ''].filter(Boolean).join(' · '))}</small></div>
             <div class="mvbsag"><span class="pill ${/WhatsApp/.test(x.kaynak) ? 'yesil' : 'mavi'}">${esc(x.kaynak || '')}</span><small>${esc(mvZaman(x.tarih))}</small></div></button>
             <div class="mvneden">${(x.nedenler || []).map(n => `<span class="pill sari">${esc(n)}</span>`).join('')}</div>
-            ${ac ? `<div class="mvbic">${x.detay ? `<p class="mvdetay">${esc(String(x.detay).replace(/^Mesaj:\s*/, ''))}</p>` : ''}${x.tel && /\d{6}/.test(x.tel) ? `<a class="kbytel" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">${esc(x.tel)}</a>` : ''}
+            ${ac ? `<div class="mvbic">${x.detay ? `<p class="mvdetay">${esc(String(x.detay).replace(/^Mesaj:\s*/, ''))}</p>` : ''}${x.tel && /\d{6}/.test(x.tel) ? `<a class="kbytel" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">${esc(TELF(x.tel))}</a>` : ''}
               <div class="mvkkarar"><button type="button" class="mvver" data-mvkkarar="havuz" data-mvkk="${esc(x.anahtar)}"${MV.gonder ? ' disabled' : ''}>Havuza al</button>
               <button type="button" class="mvarsiv" data-mvkkarar="arsiv" data-mvkk="${esc(x.anahtar)}"${MV.gonder ? ' disabled' : ''}>Arşivle</button></div></div>` : ''}</div>`; }).join('')
           : '<p class="not">Kontrol bekleyen talep yok. Gelen talepler havuza net olarak akıyor.</p>'}

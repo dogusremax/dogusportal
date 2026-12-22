@@ -37,12 +37,12 @@ function vMesaj() {
     return `${ust}<section class="kart"><h2>${esc(s ? s[1] : HM.sec === 'kira' ? 'Kira yenileme' : HM.sec === 'yetkiuzat' ? 'Yetki uzatma' : 'Mesaj')}</h2>
       <p class="not">Göndermeden önce metni düzeltebilirsin. ___ olan yerleri doldurmayı unutma.</p>
       <textarea id="hmMetin" class="hmmetin" rows="9">${esc(HM.metin)}</textarea>
-      ${k.tel ? '' : `<label>Telefon <span class="ipucu">boş bırakırsan WhatsApp'ta kişiyi sen seçersin</span><input id="hmTel" type="tel" inputmode="tel" placeholder="05xx xxx xx xx" value="${esc(k.telElle || '')}"></label>`}
+      ${k.tel ? '' : `<label>Telefon <span class="ipucu">boş bırakırsan WhatsApp'ta kişiyi sen seçersin</span><input id="hmTel" type="tel" inputmode="tel" placeholder="0 ( 5xx ) xxx xx xx" value="${esc(k.telElle || '')}"></label>`}
       <div class="ikili-b"><button class="ana" type="button" data-hmgonder="1">WhatsApp'ta aç</button><button class="ana ikincil" type="button" data-hmkopya="1">Kopyala</button></div>
       <p class="mesaj" id="hmDurum"></p>
       <button class="link" data-hmsec="">‹ Başka mesaj seç</button></section>`;
   }
-  return `${ust}<header class="ust"><div><div class="alt">${k.ad ? esc(k.ad) + (k.tel ? ' · ' + esc(k.tel) : '') : 'Tek dokunuşla, kişiye özel'}</div><h1>Hazır mesajlar</h1></div></header>
+  return `${ust}<header class="ust"><div><div class="alt">${k.ad ? esc(k.ad) + (k.tel ? ' · ' + esc(TELF(k.tel)) : '') : 'Tek dokunuşla, kişiye özel'}</div><h1>Hazır mesajlar</h1></div></header>
     ${k.ad ? '' : `<section class="kart form"><label>Kime? <span class="ipucu">isteğe bağlı, mesajdaki isim</span><input id="hmAd" autocomplete="off" placeholder="Ad" value="${esc(k.adElle || '')}"></label></section>`}
     ${HM_SABLON.map(([g, l]) => `<section class="kart"><h2>${g}</h2><div class="hmliste">${l.map(([id, ad, f]) => `<button type="button" class="hmsatir" data-hmsec="${id}"><b>${ad}</b><small>${esc(f(Object.assign({}, k, { ad: k.ad || k.adElle || '' })).replace(/\s+/g, ' ').slice(0, 90))}…</small></button>`).join('')}</div></section>`).join('')}`;
 }

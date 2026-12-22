@@ -238,7 +238,7 @@ function fnBorcKart(b) {
     <div class="fnbkrak"><div><small>Kalan</small><b>${fnPara(b.kalanTutar, b.paraBirimi)}</b></div>${b.paraBirimi !== 'TL' ? `<div><small>TL karşılığı</small><b>${fnTL(b.tlKarsiligi)}</b></div>` : ''}${b.aylikTaksit ? `<div><small>Aylık taksit</small><b>${fnPara(b.aylikTaksit, b.paraBirimi)}</b></div>` : ''}</div>
     ${b.orijinalTutar > 0 ? `<div class="fnbkil">${fnCubuk(oran, k[1])}<small>%${Math.round(oran * 100)} ödendi · başta ${fnPara(b.orijinalTutar, b.paraBirimi)}${b.kalanVade ? ' · ' + b.kalanVade + ' taksit kaldı' : ''}</small></div>` : ''}
     ${b.notlar ? `<p class="not">${esc(b.notlar)}</p>` : ''}
-    ${ac ? `<form class="fnform" data-fnodemeform="${esc(b.id)}"><label><span>Ödeme tutarı (${esc(b.paraBirimi)})</span><input name="tutar" type="text" inputmode="decimal" data-tl required autocomplete="off"></label><label><span>Not (isteğe bağlı)</span><input name="not" type="text" placeholder="Örn. banka havalesi" data-tl="0"></label><div class="fnformbt"><button type="button" class="ikincil" data-fnodeme="">Vazgeç</button><button class="ana" ${FN.kay ? 'disabled' : ''}>${FN.kay ? 'Kaydediliyor…' : 'Ödemeyi kaydet'}</button></div></form>`
+    ${ac ? `<form class="fnform" data-fnodemeform="${esc(b.id)}"><label><span>Ödeme tutarı (${esc(b.paraBirimi)})</span><input name="tutar" type="text" inputmode="decimal" data-tl data-tl-birim="${esc(b.paraBirimi)}" required autocomplete="off"></label><label><span>Not (isteğe bağlı)</span><input name="not" type="text" placeholder="Örn. banka havalesi" data-tl="0"></label><div class="fnformbt"><button type="button" class="ikincil" data-fnodeme="">Vazgeç</button><button class="ana" ${FN.kay ? 'disabled' : ''}>${FN.kay ? 'Kaydediliyor…' : 'Ödemeyi kaydet'}</button></div></form>`
       : `<button class="ikincil fnode" data-fnodeme="${esc(b.id)}">Ödeme kaydet</button>`}
   </section>`;
 }
@@ -247,8 +247,8 @@ function fnBorcForm() {
   return `<section class="kart"><div class="sb"><h2>Yeni borç</h2></div><form class="fnform fnform2" data-fnborcform="1">
     <label class="tam"><span>Alacaklı</span><input name="alacakli" required data-tl="0"></label>
     <label><span>Tür</span>${sec('tur', FN_TUR)}</label><label><span>Para birimi</span>${sec('paraBirimi', FN_PB)}</label>
-    <label><span>Tutar</span><input name="orijinalTutar" type="text" inputmode="decimal" data-tl required autocomplete="off"></label>
-    <label><span>Aylık taksit</span><input name="aylikTaksit" type="text" inputmode="decimal" data-tl autocomplete="off"></label>
+    <label><span>Tutar</span><input name="orijinalTutar" type="text" inputmode="decimal" data-tl data-tl-para="[name=paraBirimi]" required autocomplete="off"></label>
+    <label><span>Aylık taksit</span><input name="aylikTaksit" type="text" inputmode="decimal" data-tl data-tl-para="[name=paraBirimi]" autocomplete="off"></label>
     <label><span>Aylık faiz (%)</span><input name="aylikFaiz" type="text" inputmode="decimal" data-tl="0" autocomplete="off"></label>
     <label><span>Kalan taksit sayısı</span><input name="kalanVade" type="text" inputmode="numeric" data-tl="0" autocomplete="off"></label>
     <label><span>Durum</span>${sec('gecikme', FN_DURUM)}</label>
@@ -260,7 +260,7 @@ function fnBorcForm() {
 function fnKur() {
   const K2 = FN.d.kurlar || {};
   return `<section class="kart"><div class="sb"><h2>Kurlar</h2></div><p class="not">Döviz ve altın borçlarının TL karşılığı bu kurlarla hesaplanır.</p>
-    ${Object.keys(K2).map(k => `<form class="fnkur" data-fnkurform="${esc(k)}"><span><b>${esc(k)}</b><small>${esc(K2[k].aciklama || '')}${K2[k].tarih ? ' · ' + TRT(String(K2[k].tarih).slice(0, 10)) : ''}</small></span><label><input name="kur" type="text" inputmode="decimal" data-tl value="${esc(String(K2[k].kur).replace('.', ','))}" aria-label="${esc(k)} kuru (TL)"><em>TL</em></label><button class="ikincil" ${FN.kay ? 'disabled' : ''}>Güncelle</button></form>`).join('') || '<p class="not">Kur yok.</p>'}</section>`;
+    ${Object.keys(K2).map(k => `<form class="fnkur" data-fnkurform="${esc(k)}"><span><b>${esc(k)}</b><small>${esc(K2[k].aciklama || '')}${K2[k].tarih ? ' · ' + TRT(String(K2[k].tarih).slice(0, 10)) : ''}</small></span><label><input name="kur" type="text" inputmode="decimal" data-tl data-tl-birim="" value="${esc(String(K2[k].kur).replace('.', ','))}" aria-label="${esc(k)} kuru (TL)"><em>TL</em></label><button class="ikincil" ${FN.kay ? 'disabled' : ''}>Güncelle</button></form>`).join('') || '<p class="not">Kur yok.</p>'}</section>`;
 }
 
 /* ---------- olaylar ---------- */

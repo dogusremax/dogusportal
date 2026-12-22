@@ -146,7 +146,7 @@ function vKisiYeni() {
   <form id="kYeniForm" class="kart form"><h2>Yeni kişi</h2>
     <div class="kcip" id="kTip">${['Alıcı adayı', 'Kiracı adayı', 'Mülk sahibi'].map((c, i) => `<button type="button" data-ktip="${c}" aria-pressed="${i === 0}">${c}</button>`).join('')}</div>
     <label>Ad soyad<input id="kAd" data-ses required autocomplete="off"></label>
-    <label>Telefon<input id="kTel" type="tel" inputmode="tel" required placeholder="05xx xxx xx xx"></label>
+    <label>Telefon<input id="kTel" type="tel" inputmode="tel" required placeholder="0 ( 5xx ) xxx xx xx"></label>
     <label>Bölge <span class="ipucu">isteğe bağlı</span><input id="kBolge" data-ses placeholder="Fikirtepe, Kadıköy"></label>
     <label>Not<textarea id="kNot" rows="3" placeholder="Örn: 3+1 arıyor, otopark şart, bütçesi 9M"></textarea></label>
     <button class="ana" type="submit">Kişiyi ekle</button><p class="not">Kayıt Müşteri Takip'e yazılır, yeni müşteri puanın oradaki kuralla verilir.</p><p id="kMesaj" class="mesaj" role="status"></p>
