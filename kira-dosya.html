@@ -100,7 +100,8 @@ button{font-family:inherit;cursor:pointer}
 <script src="assets/broker.js"></script>
 <script src="assets/puan-jeton.js"></script>
 <style id="ios-zoom">/* iPhone, 16px altı yazılı kutuya dokununca sayfayı büyütür; telefonda engelle */@media (max-width:900px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}</style>
-<script src="/assets/tl-giris.js?v=1" defer></script>
+<script src="/assets/tl-giris.js?v=3" data-ek="TL" defer></script>
+<script src="/assets/tel-giris.js?v=1"></script>
 <script src="/assets/tr-bicim.js?v=1" defer></script>
 </head>
 <body>
@@ -373,7 +374,7 @@ function yeniEkrani(){
       '<input type="checkbox" id="kefilVar" style="width:20px;height:20px;margin:0;accent-color:var(--kirmizi)"> Kefil istenecek</label>' +
     '<div class="ikili" id="kefilKutu" style="display:none">' +
       '<div><span class="etiket">Kefil adı</span><input id="fad"></div>' +
-      '<div><span class="etiket">Kefil telefonu</span><input id="ftel" inputmode="tel"></div>' +
+      '<div><span class="etiket">Kefil telefonu</span><input id="ftel" inputmode="tel" data-tel="parantez" placeholder="0 ( 5xx ) xxx xx xx"></div>' +
     '</div>' +
     '<div id="yeniBelge"></div>' +
     '<button class="ana" id="ac">Dosyayı aç ve linkleri üret</button>' +
@@ -411,7 +412,7 @@ function yeniEkrani(){
              '<div><span class="etiket">' + on + baslik + ' adı</span>' +
                '<input id="ad_' + rol + '" placeholder="' + (i === 1 ? ornekAd : '') + '" oninput="kelimeBuyut(this)"></div>' +
              '<div><span class="etiket">' + on + baslik + ' telefonu</span>' +
-               '<input id="tel_' + rol + '" inputmode="tel" placeholder="0 (5__) ___ __ __"></div>' +
+               '<input id="tel_' + rol + '" inputmode="tel" data-tel="parantez" placeholder="0 ( 5xx ) xxx xx xx"></div>' +
            '</div>';
     }
     $(kutu).innerHTML = h;
@@ -505,7 +506,7 @@ function kontratHtml(k){
     '<div class="ikili">' +
       '<div><span class="etiket">Kira başlangıcı</span><input id="k_baslangic" type="date" value="' + isoTarih(k.baslangic) + '"></div>' +
       '<div><span class="etiket">Depozito</span><div style="display:flex;gap:8px">' +
-        '<input id="k_depozito" inputmode="numeric" placeholder="70.000" value="' + htmlEsc(k.depozito) + '">' +
+        '<input id="k_depozito" inputmode="numeric" data-tl data-tl-para="#k_depozitoBirim" placeholder="70.000" value="' + htmlEsc(k.depozito) + '">' +
         '<select id="k_depozitoBirim" style="width:96px;flex:0 0 96px">' + KONTRAT_SEC.depozitoBirim.map(function(o){
           return '<option' + (o === (k.depozitoBirim || 'TL') ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div></div>' +
     '</div>' +

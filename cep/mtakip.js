@@ -223,7 +223,7 @@ function mtDetay(k) {
   <div class="mtsol">
   <section class="kart mtdbas bvip">
     <div class="mtdkim">${mtAv(k, 'buyuk')}<div><h1>${esc(k.ad || 'İsimsiz')}</h1><small>${esc(mtTip(k))}${admin ? ' · ' + esc(k.danisman) : ''}${k.sonTemas ? ' · son temas ' + esc(mtZaman(k.sonTemas)) : ''}</small></div>${mtPill(k.sicaklik)}</div>
-    ${k.tel ? `<div class="mtdtel"><b>${esc(String(k.tel))}</b><div><a href="${telAra(k.tel)}">${MT_IK.tel}Ara</a><a class="wa" href="${telWa(k.tel)}" target="_blank" rel="noopener">${MT_IK.wa}WhatsApp</a></div></div>` : ''}
+    ${k.tel ? `<div class="mtdtel"><b>${esc(TELF(k.tel))}</b><div><a href="${telAra(k.tel)}">${MT_IK.tel}Ara</a><a class="wa" href="${telWa(k.tel)}" target="_blank" rel="noopener">${MT_IK.wa}WhatsApp</a></div></div>` : ''}
     <div class="mtdsic"><span>Sıcaklık${k.sicaklikOto ? ` <em>· otomatik olsa ${MT_SICAK[k.sicaklikOto] ? MT_SICAK[k.sicaklikOto][0] : ''}</em>` : ''}</span><div>${[['sicak', 'Sıcak'], ['ilik', 'Ilık'], ['soguk', 'Soğuk'], ['', 'Otomatik']].map(([s, a]) => `<button data-mtsicak="${s}" aria-pressed="${(k.sicaklikElle || '') === s}"${s ? ` style="--c:${MT_SICAK[s][1]}"` : ''}>${a}</button>`).join('')}</div></div>
   </section>
   <section class="kart"><h2>Bilgiler</h2><dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${notlar ? `<p class="alinti">${esc(notlar).replace(/\n/g, '<br>')}</p>` : ''}${mtDnotKutu(k)}
@@ -314,7 +314,7 @@ function mtYeniForm() {
   <section class="kart form"><div class="mtbol"><span>1</span><h2>Kim?</h2></div>
     <div class="mttamseg">${['Alıcı adayı', 'Kiracı adayı', 'Mülk sahibi'].map(t => `<button type="button" data-mtftip="${t}" aria-pressed="${F.tip === t}">${t}</button>`).join('')}</div>
     <label>Ad soyad<input id="mfAd" data-ses autocomplete="off" autocapitalize="words"></label>
-    <label>Telefon<input id="mfTel" type="tel" inputmode="tel" autocomplete="off" placeholder="0 (532) 478 13 31"></label>
+    <label>Telefon<input id="mfTel" type="tel" inputmode="tel" data-tel="parantez" autocomplete="off" placeholder="0 ( 5xx ) xxx xx xx"></label>
     <label class="mtcheck"><input type="checkbox" id="mfYab"> Yabancı numara (ülke koduyla, örn. +49 151 2345 6789)</label>
     <div id="mfTelUyari"></div>
     <label>E-posta <span class="ipucu">bilinmiyorsa boş kalabilir</span><input id="mfEmail" type="email" inputmode="email" autocapitalize="off"></label>
@@ -458,7 +458,7 @@ function mtSkor() {
   <div class="mtpsol"><section class="kart"><div class="sb"><h2>Talepler</h2><small>${L.length} kayıt</small></div>
     <div class="mtfil">${[['', 'Tümü', T.length], ['bekliyor', 'Aranmadı', say.bekliyor], ['gorusuldu', 'Görüşüldü', say.gorusuldu], ['sonuc', 'Sonuca gitti', say.sonuc]].map(([f, a, n]) => `<button data-mtskf="${f}" aria-pressed="${MT.sk.f === f}">${a} <span>${n}</span></button>`).join('')}${MT.sk.dan ? `<button data-mtskdan="" aria-pressed="true">${esc(MT.sk.dan)} ✕</button>` : ''}</div>
     <div class="mtsklist">${L.map(t => { const k = t.k, s = t.son, yer = [k.bolge, t.kat].filter(x => x && String(x).trim()).join(' · '), daire = [k.odalar, k.m2Min ? k.m2Min + ' m²' : ''].filter(x => x && String(x).trim()).join(' · ');
-      return `<article class="mtsk ${t.durum}"><div class="sb"><div><b>${esc(k.ad)}</b>${k.tel ? `<a href="${telAra(k.tel)}">${esc(k.tel)}</a>` : ''}</div><span class="mttag ${t.durum === 'sonuc' ? 'g' : t.durum === 'bekliyor' ? 'k' : ''}">${t.durum === 'sonuc' ? 'Sonuca gitti' : t.durum === 'gorusuldu' ? 'Görüşüldü' : 'Aranmadı'}</span></div>
+      return `<article class="mtsk ${t.durum}"><div class="sb"><div><b>${esc(k.ad)}</b>${k.tel ? `<a href="${telAra(k.tel)}">${esc(TELF(k.tel))}</a>` : ''}</div><span class="mttag ${t.durum === 'sonuc' ? 'g' : t.durum === 'bekliyor' ? 'k' : ''}">${t.durum === 'sonuc' ? 'Sonuca gitti' : t.durum === 'gorusuldu' ? 'Görüşüldü' : 'Aranmadı'}</span></div>
         <p class="mtsktal">${yer ? `<b>${esc(yer)}</b>${daire ? ' · ' : ''}` : ''}${esc(daire)}${yer || daire ? '<br>' : ''}${esc(t.talep)}</p>
         <div class="mtskson">${s ? `<small>${esc(s.kategori)} · ${esc(TRT(String(s.tarih).slice(0, 10)))} · ${esc(s.yazan)}</small>${esc(s.detay)}${s.sonrakiAdim ? `<br><b>Sonraki adım:</b> ${esc(s.sonrakiAdim)}` : ''}` : '<em>Danışman henüz not girmemiş</em>'}</div>
         <div class="mttags"><span class="mttag">${esc(t.kaynak)}</span><span class="mttag">${esc(t.danisman)}</span><span class="mttag">${esc(mtZaman(k.tarih))} · ${esc(TRT(String(k.tarih).slice(0, 16)))}</span>${t.ilkSa != null ? `<span class="mttag">ilk dönüş ${mtSure(t.ilkSa)}</span>` : ''}</div>
@@ -543,7 +543,7 @@ document.addEventListener('click', e => {
 /* Form baştan çizilince yazılanlar kaybolmasın */
 function mtFormYeniden() {
   const al = ['mfAd', 'mfTel', 'mfEmail', 'mfBolge', 'mfBMin', 'mfBMax', 'mfTek', 'mfM2Min', 'mfM2Max', 'mfM2Tek', 'mfNot'].map(id => [id, $('#' + id) ? $('#' + id).value : null]), yab = $('#mfYab') && $('#mfYab').checked, y = window.scrollY;
-  ciz(); al.forEach(([id, v]) => { const i = $('#' + id); if (i && v != null) i.value = v; }); if ($('#mfYab')) $('#mfYab').checked = yab; window.scrollTo(0, y);
+  ciz(); al.forEach(([id, v]) => { const i = $('#' + id); if (i && v != null) i.value = v; }); if ($('#mfYab')) { $('#mfYab').checked = yab; if (yab) $('#mfTel').dataset.tel = '0'; } window.scrollTo(0, y);
 }
 document.addEventListener('input', e => {
   const i = e.target; if (!i.closest || !i.closest('#uyg')) return;
@@ -559,7 +559,7 @@ document.addEventListener('change', e => {
   const i = e.target; if (!i.closest || !i.closest('#uyg')) return;
   if (i.id === 'mtBrDan') { MT.br.dan = i.value; MT.br.hepsi = false; $('#mtListeKap').innerHTML = mtBrListeIc(); }
   else if (i.id === 'mtBrTip') { MT.br.tip = i.value; MT.br.hepsi = false; $('#mtListeKap').innerHTML = mtBrListeIc(); }
-  else if (i.id === 'mfYab') { const t = $('#mfTel'); t.value = ''; t.placeholder = i.checked ? '+49 151 2345 6789' : '0 (532) 478 13 31'; $('#mfTelUyari').innerHTML = ''; }
+  else if (i.id === 'mfYab') { const t = $('#mfTel'); t.dataset.tel = i.checked ? '0' : 'parantez'; t.value = ''; t.placeholder = i.checked ? '+49 151 2345 6789' : '0 ( 5xx ) xxx xx xx'; $('#mfTelUyari').innerHTML = ''; }
 });
 document.addEventListener('focusout', async e => {
   const i = e.target; if (i.id !== 'mfTel' || String(i.value).replace(/\D/g, '').length < 10) return;

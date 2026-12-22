@@ -28,7 +28,7 @@ function vEtkiForm(k) {
   const cip = (ad, L, sec) => `<input type="hidden" id="${ad}" value="${esc(sec || '')}"><div class="kycip" role="radiogroup" data-etcip="${ad}">${L.map(([v, a]) => `<button type="button" role="radio" aria-checked="${v === (sec || '')}" data-etsec="${esc(v)}">${a}</button>`).join('')}</div>`;
   const rehber = 'contacts' in navigator && 'select' in (navigator.contacts || {});
   const adim1 = `<div class="etkisi"><label><span>Ad</span><input id="etAd" required data-min="2" autocomplete="off" autocapitalize="words" placeholder="Ahmet" value="${esc(on.ad || '')}"></label><label><span>Soyad</span><input id="etSoyad" required data-min="2" autocomplete="off" autocapitalize="words" placeholder="Yılmaz" value="${esc(on.soyad || '')}"></label></div>
-    <label class="ettel"><span>Telefon</span><input id="etTel" type="tel" inputmode="tel" required autocomplete="off" placeholder="05xx xxx xx xx" value="${esc(on.tel ? etBicim(on.tel) : '')}"></label>
+    <label class="ettel"><span>Telefon</span><input id="etTel" type="tel" inputmode="tel" required autocomplete="off" placeholder="0 ( 5xx ) xxx xx xx" value="${esc(on.tel ? etBicim(on.tel) : '')}"></label>
     ${rehber ? '<button type="button" class="kybtn etrehber" data-etrehber="1">📒 Rehberden seç</button>' : ''}`;
   const adim2 = `<small class="kyalt">Kim, nasıl geçti?</small>${cip('etYakin', ET_YAKIN.map(x => [x, x]))}${cip('etSonuc', ET_SONUC.map(x => [x, x]))}`;
   const adim3 = `<small class="kyalt">Seçilen gün Takvimim'e "${ET_ONEK}Ad Soyad" olarak düşer, o gün Bugün ekranında hatırlatılır.</small>${cip('etHatSec', ET_HAT, '')}
@@ -44,7 +44,7 @@ function vEtkiForm(k) {
     <button class="ana kykaydet" type="submit"><span>Kaydet</span><em>Etki +1</em></button>
     <p id="etMesaj" class="mesaj" role="status"></p></form>`;
   const L = (ET.liste || []).slice(0, 6), yak = (ET.liste || []).filter(x => x.hatirlat && x.hatirlat >= bugun).sort((a, b) => a.hatirlat.localeCompare(b.hatirlat)).slice(0, 4);
-  const satir = x => `<div class="etsatir"><span class="etbas" aria-hidden="true">${esc((x.ad || '?').charAt(0))}</span><div class="f"><b>${esc(x.ad + ' ' + x.soyad)}</b><small>${esc(x.tel)}${x.sonuc ? ' · ' + esc(x.sonuc) : ''}</small></div><small class="etzaman">${esc(TRT(x.ts.slice(0, 10)).slice(0, 5))}${x.sayildi ? '' : '<br><i>sayılmadı</i>'}</small></div>`;
+  const satir = x => `<div class="etsatir"><span class="etbas" aria-hidden="true">${esc((x.ad || '?').charAt(0))}</span><div class="f"><b>${esc(x.ad + ' ' + x.soyad)}</b><small>${esc(TELF(x.tel))}${x.sonuc ? ' · ' + esc(x.sonuc) : ''}</small></div><small class="etzaman">${esc(TRT(x.ts.slice(0, 10)).slice(0, 5))}${x.sayildi ? '' : '<br><i>sayılmadı</i>'}</small></div>`;
   const yan = `<aside class="kart kyyan"><div class="sb"><h2>Bu hafta</h2><b class="num">${etHafta(k)}</b></div>
     <ul class="kykural"><li><b>📇 Kim aradı, kimi aradı</b><span>Ad, soyad ve telefon olmadan arama sayılmaz; elle sayı girilmez.</span></li><li><b>🔁 Haftada bir kez</b><span>Aynı numara aynı hafta ikinci kez sayılmaz; not ve hatırlatma yine kaydedilir.</span></li><li><b>⏰ Hatırlatma</b><span>Takvimim'e düşer, günü gelince Bugün ekranında çıkar.</span></li><li><b>🔒 Gizli</b><span>Numaralar yalnız kaydeden danışmanda ve yönetimde görünür.</span></li></ul>
     ${yak.length ? `<h2 class="etalt">Yaklaşan hatırlatmalar</h2>${yak.map(x => `<div class="etsatir"><span class="etbas hat" aria-hidden="true">⏰</span><div class="f"><b>${esc(x.ad + ' ' + x.soyad)}</b><small>${esc(x.not || x.tel)}</small></div><small class="etzaman">${esc(etTarihYaz(x.hatirlat))}</small></div>`).join('')}` : ''}
@@ -92,7 +92,7 @@ document.addEventListener('submit', async e => {
   if (ET.gonder) return;
   const v = { ad: $('#etAd').value.trim(), soyad: $('#etSoyad').value.trim(), tel: etNet($('#etTel').value), yakinlik: $('#etYakin').value, sonuc: $('#etSonuc').value, not: $('#etNot').value.trim(), hatirlat: $('#etHat').value };
   if (v.ad.length < 2 || v.soyad.length < 2) { yaz('Ad ve soyad gerekli.'); return; }
-  if (!v.tel) { yaz('Telefon numarası 10 haneli olmalı (05xx xxx xx xx).'); return; }
+  if (!v.tel) { yaz('Telefon numarası 10 haneli olmalı (0 ( 5xx ) xxx xx xx).'); return; }
   { const h = typeof kfTelHata === 'function' ? kfTelHata(v.tel, v.ad + ' ' + v.soyad, { sabit: 1 }) : ''; if (h) { yaz('Telefon: ' + h + '.'); return; } }   // ortak kimlik filtresi (16.12)
   if (ET.on && ET.on.tkId) v.tkId = ET.on.tkId;
   ET.gonder = true; yaz('Kaydediliyor…', 1);
