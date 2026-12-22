@@ -20,6 +20,7 @@ const api = async (action, veri) => {
 const fsBaska = b => !b ? '' : b.s === 'Randevu' ? `<span class="turuncu">Ofisten biri görüşüyor · randevu ${esc(tarihYaz(b.t))}</span>` : `<span class="mavi">Ekipten biri aradı · ${esc(b.s)} · ${esc(tarihYaz(b.t))}</span>`;
 const fsSimdi = () => { const d = new Date(Date.now() + 3 * 36e5); return d.toISOString().slice(0, 10) + ' ' + d.toISOString().slice(11, 16); };
 const TUR = { sunum1: 'sunum1', sunum2: 'sunum2', kibris_sunum: 'kibris', gosterim_imza: 'gosterim', gosterim_coop: 'gosterim', gosterim: 'gosterim', emlak_nobet: 'nobet', kapora: 'kapora', kapora_ortak: 'kapora_ortak', yetki: 'yetki', kapora_iste: 'kapora_iste', kira_masasi: 'kira_masasi', musteri_not: 'musteri', musteri_kayit: 'musteri', story: 'story', story_ortak: 'story', sosyal_medya: 'icerik', sosyal_medya_ortak: 'icerik', fzbo: 'fsbo', etki: 'etki', yorum: 'yorum', egitim: 'egitim' };
+window.cepTur = TUR;   // danismanlarim.js: geçmiş haftaların kayıtları aynı eşlemeyle okunur
 let yukleniyor = false, hata = '';
 /* Son veri telefonda saklanır: Cep açılınca ekran anında gelir, güncel veri arkadan yüklenir. */
 const VK = 'cep_veri_v1';
@@ -43,7 +44,7 @@ async function veriAl() {
   } catch (e) { if (!IDS.length) hata = 'Veri alınamadı. İnternet bağlantını kontrol edip yenile.'; }
   yukleniyor = false; ciz();
 }
-function cikis() { O = null; S.goz = null; try { sessionStorage.removeItem('cep_ekran_v1'); sessionStorage.removeItem('cep_ekran_uyg_v1'); } catch (e) {} KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_mtak_yon_v1'); localStorage.removeItem('cep_mtak_ben_v1'); localStorage.removeItem('cep_not_v1'); localStorage.removeItem('cep_moral_v1'); localStorage.removeItem('cep_koc_v1'); localStorage.removeItem('cep_astro_v1'); localStorage.removeItem('cep_finans_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; } if (typeof MK !== 'undefined') { MK.m = null; MK.destek = false; MK.eg = null; } if (typeof DK !== 'undefined') { DK.m = null; DK.not = null; DK.hedef = ''; } if (typeof AS !== 'undefined') { AS.m = null; AS.h = null; AS.dogum = null; } ciz(); }
+function cikis() { O = null; YD.tr = null; YD.t = 0; ydKapat(); S.goz = null; try { sessionStorage.removeItem('cep_ekran_v1'); sessionStorage.removeItem('cep_ekran_uyg_v1'); } catch (e) {} KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_mtak_yon_v1'); localStorage.removeItem('cep_mtak_ben_v1'); localStorage.removeItem('cep_not_v1'); localStorage.removeItem('cep_moral_v1'); localStorage.removeItem('cep_koc_v1'); localStorage.removeItem('cep_astro_v1'); localStorage.removeItem('cep_finans_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; } if (typeof MK !== 'undefined') { MK.m = null; MK.destek = false; MK.eg = null; } if (typeof DK !== 'undefined') { DK.m = null; DK.not = null; DK.hedef = ''; } if (typeof AS !== 'undefined') { AS.m = null; AS.h = null; AS.dogum = null; } ciz(); }
 
 function vGiris() {
   const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
@@ -221,14 +222,11 @@ function vYonetim() {
   const kayit = o => o.r.filter(x => x.t !== 'etki' && x.t !== 'yorum').length;
   const kalanGun = Math.max(0, 6 - ((yerel(simdi()).getUTCDay() + 6) % 7));
   const met = [
-    ['Kotayı tutan', s.O.filter(o => o.ortakOk).length + '/' + IDS.length, gs.O.filter(o => o.ortakOk).length + '/' + IDS.length],
-    ['İşlem', sayi(top(s.O, o => o.kapanis)), sayi(top(gs.O, o => o.kapanis)), top(s.O, o => o.surec) ? top(s.O, o => o.surec) + ' süreçte' : ''],
-    ['Yetki', top(s.O, o => o.yetki), top(gs.O, o => o.yetki)],
-    ['Sunum', top(s.O, o => o.sunum), top(gs.O, o => o.sunum)],
-    ['Kayıt', top(s.O, kayit), top(gs.O, kayit)]
+    ['İşlem', sayi(top(s.O, o => o.kapanis)), sayi(top(gs.O, o => o.kapanis)), top(s.O, o => o.surec) ? top(s.O, o => o.surec) + ' süreçte' : '', 'kapanis'],
+    ['Yetki', top(s.O, o => o.yetki), top(gs.O, o => o.yetki), '', 'yetki'],
+    ['Sunum', top(s.O, o => o.sunum), top(gs.O, o => o.sunum), '', 'sunum'],
+    ['Kayıt', top(s.O, kayit), top(gs.O, kayit), '', 'kayit']
   ];
-  const KID = ['musteri', 'story', 'icerik', 'fsbo', 'gun'];
-  const ofisKota = KID.map(id => { const L = s.O.map(o => o.kota.find(q => q.id === id)); return { ad: L[0] ? L[0].kisa : id, tut: L.filter(q => q && q.ok).length }; });
   /* dikkat isteyenler: yalnız gerçekten bakılması gereken şeyler */
   const uy = [];
   const bos = s.O.filter(o => !kayit(o));
@@ -247,11 +245,11 @@ function vYonetim() {
   return `<header class="ust"><div class="kim">${FOTO(O.id, O.name, "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası · canlı</div><h1>Yönetim</h1></div></div></header>
   <div class="ypsol">
   <section class="kart ypozet"><div class="sb"><h2>Bu hafta ofis</h2><small>${kalanGun ? `Haftanın bitimine ${kalanGun} gün` : 'Haftanın son günü'}</small></div>
-    <div class="ypmet">${met.map(([ad, v, g, ek]) => `<div><span>${ad}</span><b class="num">${v}</b><small>${ek ? esc(ek) + ' · ' : ''}geçen hafta ${g}</small></div>`).join('')}</div>
-    <div class="ypkota"><span class="ypkb">Ortak kota, kategori bazında</span>${ofisKota.map(k => `<div><small>${esc(k.ad)}</small><i><em style="width:${Math.round(k.tut / Math.max(1, IDS.length) * 100)}%"></em></i><b>${k.tut}/${IDS.length}</b></div>`).join('')}</div>
+    ${ydOfisHalka(s, gs)}
+    <div class="ypmet">${met.map(([ad, v, g, ek, m]) => `<div><span>${ad}</span><b class="num">${v}</b><small>${ek ? esc(ek) + ' · ' : ''}geçen hafta ${g}</small>${ydOfisSerisi(s, m)}</div>`).join('')}</div>
   </section>
-  <section class="kart ypdan"><div class="sb"><h2>Danışmanlar · bu hafta</h2><small>Kotası en dolu olan üstte</small></div><div class="scroll"><table class="t ypt"><thead><tr><th scope="col">Danışman</th><th scope="col">Kota</th><th scope="col">Müşteri</th><th scope="col">Story</th><th scope="col">İçerik</th><th scope="col">FSBO</th><th scope="col">Gün</th><th scope="col">Üretim</th><th scope="col">Yetki</th><th scope="col">İşlem</th></tr></thead><tbody>
-  ${sira.map(o => { const n = o.kota.filter(q => q.ok).length; return `<tr><th scope="row"><span class="ypad">${FOTO(o.k)}${esc(KISA(o.k))}</span></th><td class="ypk ${n === o.kota.length ? 'tam' : n === 0 ? 'yok' : ''}">${n}/${o.kota.length}</td>${o.kota.map(hucre).join('')}<td>${o.uretim}</td><td>${o.yetki}</td><td>${sayi(o.kapanis)}${o.surec ? ' +' + o.surec : ''}</td></tr>`; }).join('')}</tbody></table></div></section>
+  ${ydKart(s, `<div class="scroll"><table class="t ypt"><thead><tr><th scope="col">Danışman</th><th scope="col">Kota</th><th scope="col">Müşteri</th><th scope="col">Story</th><th scope="col">İçerik</th><th scope="col">FSBO</th><th scope="col">Gün</th><th scope="col">Üretim</th><th scope="col">Yetki</th><th scope="col">İşlem</th></tr></thead><tbody>
+  ${sira.map(o => { const n = o.kota.filter(q => q.ok).length; return `<tr><th scope="row"><span class="ypad">${FOTO(o.k)}${esc(KISA(o.k))}</span></th><td class="ypk ${n === o.kota.length ? 'tam' : n === 0 ? 'yok' : ''}">${n}/${o.kota.length}</td>${o.kota.map(hucre).join('')}<td>${o.uretim}</td><td>${o.yetki}</td><td>${sayi(o.kapanis)}${o.surec ? ' +' + o.surec : ''}</td></tr>`; }).join('')}</tbody></table></div>`)}
   ${typeof yonetimTakipKart === 'function' ? yonetimTakipKart() : ''}
   ${typeof yonetimFsboKendiKart === 'function' ? yonetimFsboKendiKart() : ''}
   </div>
@@ -439,6 +437,7 @@ function ciz() {
   kok.querySelectorAll('header.ust').forEach(h => { if (!h.querySelector('.ustlogo')) h.insertAdjacentHTML('beforeend', '<button type="button" class="ustlogo" data-git="bugun" data-anasayfa="1" aria-label="Ana sayfaya dön" title="Ana sayfa"></button>'); h.classList.add('logolu'); });
   const sf = $('#soyleFab'); if (sf) sf.hidden = !!(O.isAdmin || S.goz || (S.sekme === 'takvimim' && typeof TK !== 'undefined' && TK.form) || S.sekme === 'notal' || S.sekme === 'skart' || S.sekme === 'etap' || S.sekme === 'oda' || S.sekme === 'moral' || S.sekme === 'dkoc' || S.sekme === 'icoc' || S.sekme === 'smu' || S.sekme === 'astro');
   halkaAnim();
+  ydAnim(kok);   // Yönetim › Danışmanlarım dolma efekti (danismanlarim.js)
   if (IDS.length) onYukle();
   const kim = (O.isAdmin && S.goz) || O.id;
   const yeni = S.talepler.filter(t => t.k === kim && !t.not).length;
