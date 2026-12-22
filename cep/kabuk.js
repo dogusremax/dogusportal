@@ -78,6 +78,7 @@ function cepCihaz() {
 }
 /* Gir düğmesi yok (Umut 15.12): bu cihazda daha önce girilen PIN uzunluğuna (ya da 6 haneye) ulaşınca hemen,
    4-5 hanede yazmayı bırakınca 1,2 sn sonra kendiliğinden gönderilir. Ara uzunluklar sunucuya gitmez (hatalı deneme sayılmaz). */
+/* Umut 22.12 "kendi şifremle giremiyorum": cihaz son 4 haneli girişi hatırlayınca 6 haneli PIN 4. hanede gidiyordu; hatalı denemede hatırlanan uzunluk silinir. */
 const PIN_UZ = () => { const n = +localStorage.getItem('cep_pin_uz'); return n >= 4 && n <= 6 ? n : 0; };
 let pinZaman = 0;
 function pinOtoGir() {
@@ -618,7 +619,7 @@ document.addEventListener('submit', async e => {
       f.classList.add('bekle'); yaz('#gMesaj', 'Giriş yapılıyor…', 1);
       // veri: 1 → sunucu giriş cevabıyla birlikte Bugün verisini de yollar (ikinci istek beklenmez)
       const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin, veri: 1, cihaz: cepCihaz() }) })).json();
-      if (!r.success) { f.classList.remove('bekle'); $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
+      if (!r.success) { try { localStorage.removeItem('cep_pin_uz'); } catch (x) {} f.classList.remove('bekle'); $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
       try { localStorage.setItem('cep_pin_uz', String(pin.length)); } catch (x) {}
       O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() };
       try { localStorage.setItem(OT, JSON.stringify(O)); if (!O.isAdmin) localStorage.setItem('cep_son', JSON.stringify({ id: O.id, ad: O.name })); } catch (x) {}
