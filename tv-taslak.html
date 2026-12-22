@@ -300,6 +300,11 @@ function ciz(v){
   /* Kayan şerit: haftanın son 30 geçerli hareketi (Cep'in saydığı kayıtlar), yeniden eskiye */
   var R=[];s.O.forEach(function(o){o.r.forEach(function(x){if(NE[x.t]||x.t==='kapanis')R.push(x)})});
   R.sort(function(a,b){return b.ts.localeCompare(a.ts)});if(!BOS)kutlamaBak(R);R=R.slice(0,30);
+  /* Umut 22.12: Danışman Takip ?action=cepTvKutla ile seçilen kaydın kartı bir kez yeniden gösterilir */
+  if(v.kutla&&v.kutla.id&&!BOS){var ks='';try{ks=localStorage.getItem('tv_kutla_son')||''}catch(e){}
+    if(v.kutla.zaman!==ks&&Date.now()-Date.parse(v.kutla.zaman)<30*60*1000){try{localStorage.setItem('tv_kutla_son',v.kutla.zaman)}catch(e){}
+      var kx=S.kayitlar.filter(function(x){return x.id===v.kutla.id})[0];if(kx&&KUTLA[kx.t]){KUYRUK.push(kx);kutlaSiradaki()}}}
+
   var parca=!R.length?MESAJ.map(function(m){return '<span class="ti mesaj"><img src="/assets/remax-balon.png" alt=""><b>'+m+'</b></span>'}).join(''):R.map(function(x){
     var p=PUAN[x.t]&&!((x.t==='kapora'||x.t==='kapora_ortak')&&S.iade[x.id])?PUAN[x.t]:0;
     var ne=x.t==='kapanis'?(x.tur==='Satılık'?'Satılık kapanış yaptı':'Kiralık kapanış yaptı'):NE[x.t];

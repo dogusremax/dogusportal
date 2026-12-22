@@ -129,6 +129,28 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
 .yukleniyor{padding:4vh 1.3vw;color:var(--dim);font-size:2.2vh;font-weight:600}
 .piyasa-et{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.15}
 .piyasa-et small{font-weight:600;font-size:1.15vh;letter-spacing:.06em;color:var(--dim)}
+/* Yeni hareket kutlaması (eski TV ekranından; Umut 22.12 "ekranda gene çıkıyor mu danışman puan alınca") */
+.kutlama{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(4,9,26,.72);opacity:0;pointer-events:none;transition:opacity .5s;z-index:50}
+.kutlama.acik{opacity:1}
+.kutlama-ic{--r:#33d17a;display:flex;align-items:center;padding:5vh 4vw;border-radius:4vh;background:linear-gradient(135deg,#0d1d4a,#071233);border:.5vh solid var(--r);box-shadow:0 0 12vh rgba(0,0,0,.6);transform:scale(.85);transition:transform .6s cubic-bezier(.2,.9,.3,1.3)}
+.kutlama.acik .kutlama-ic{transform:none}
+.kutlama-ic img,.kutlama-ic .bosh{width:26vh;height:26vh;border-radius:50%;object-fit:cover;border:.8vh solid var(--r);margin-right:3vw}
+.kutlama small{display:block;font-weight:800;font-size:2.4vh;letter-spacing:.2em;color:var(--r)}
+.kutlama strong{display:block;font-weight:900;font-size:8vh;line-height:1.05;margin-top:1vh}
+.kutlama p{font-weight:700;font-size:4.6vh;margin-top:1.4vh}
+.kutlama .yuk{display:inline-block;margin-top:2vh;font-weight:900;font-size:7vh;color:#33d17a}
+.kutlama-ic.k-yet{--r:#3b6fe0}.kutlama-ic.k-kap{--r:#DC1C2E}.kutlama-ic.k-sun{--r:#b39bff}.kutlama-ic.k-gos{--r:#4fd18b}.kutlama-ic.k-egt{--r:#ffc24d}
+/* Büyük hareket (yetki, kapanış, kapora; Umut 22.12 "ekran titresin, güzel bir efektle"): ekran sarsılır, ortadan parıltı saçılır */
+@keyframes titre{0%{transform:translate3d(0,0,0)}2.9%{transform:translate3d(-0.29vh,0.13vh,0) rotate(-0.09deg)}5.9%{transform:translate3d(0.33vh,-0.15vh,0) rotate(0.1deg)}8.8%{transform:translate3d(-0.37vh,0.17vh,0) rotate(-0.11deg)}11.8%{transform:translate3d(0.41vh,-0.18vh,0) rotate(0.12deg)}14.7%{transform:translate3d(-0.45vh,0.2vh,0) rotate(-0.13deg)}17.6%{transform:translate3d(0.49vh,-0.22vh,0) rotate(0.15deg)}20.6%{transform:translate3d(-0.53vh,0.24vh,0) rotate(-0.16deg)}23.5%{transform:translate3d(0.57vh,-0.26vh,0) rotate(0.17deg)}26.5%{transform:translate3d(-0.61vh,0.27vh,0) rotate(-0.18deg)}29.4%{transform:translate3d(0.65vh,-0.29vh,0) rotate(0.19deg)}32.4%{transform:translate3d(-0.69vh,0.31vh,0) rotate(-0.21deg)}35.3%{transform:translate3d(0.73vh,-0.33vh,0) rotate(0.22deg)}38.2%{transform:translate3d(-0.77vh,0.34vh,0) rotate(-0.23deg)}41.2%{transform:translate3d(0.81vh,-0.36vh,0) rotate(0.24deg)}44.1%{transform:translate3d(-0.85vh,0.38vh,0) rotate(-0.25deg)}47.1%{transform:translate3d(0.89vh,-0.4vh,0) rotate(0.27deg)}50.0%{transform:translate3d(-0.93vh,0.42vh,0) rotate(-0.28deg)}52.9%{transform:translate3d(0.96vh,-0.43vh,0) rotate(0.29deg)}55.9%{transform:translate3d(-1.0vh,0.45vh,0) rotate(-0.3deg)}58.8%{transform:translate3d(1.04vh,-0.47vh,0) rotate(0.31deg)}61.8%{transform:translate3d(-1.08vh,0.49vh,0) rotate(-0.33deg)}64.7%{transform:translate3d(1.12vh,-0.51vh,0) rotate(0.34deg)}67.6%{transform:translate3d(-1.16vh,0.52vh,0) rotate(-0.35deg)}70.6%{transform:translate3d(1.2vh,-0.54vh,0) rotate(0.36deg)}73.5%{transform:translate3d(-1.24vh,0.56vh,0) rotate(-0.37deg)}76.5%{transform:translate3d(1.28vh,-0.58vh,0) rotate(0.38deg)}79.4%{transform:translate3d(-1.32vh,0.59vh,0) rotate(-0.4deg)}82.4%{transform:translate3d(1.36vh,-0.61vh,0) rotate(0.41deg)}85.3%{transform:translate3d(-1.4vh,0.63vh,0) rotate(-0.42deg)}88.2%{transform:translate3d(1.44vh,-0.65vh,0) rotate(0.43deg)}91.2%{transform:translate3d(-1.48vh,0.67vh,0) rotate(-0.44deg)}94.1%{transform:translate3d(1.18vh,-0.53vh,0) rotate(0.35deg)}97.1%{transform:translate3d(-0.59vh,0.26vh,0) rotate(-0.18deg)}100%{transform:translate3d(0,0,0)}}
+body.titre header,body.titre main,body.titre .piyasa,body.titre .bant{animation:titre 3.4s linear 1}
+@keyframes kfUc{0%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(.6)}75%{opacity:1}100%{opacity:0;transform:translate3d(var(--x),var(--y),0) rotate(var(--r)) scale(1)}}
+.kutlama-ic{position:relative;z-index:2}
+.kf{position:fixed;left:50%;top:50%;width:1.3vh;height:2.2vh;margin:-1.1vh 0 0 -.65vh;border-radius:.3vh;z-index:1;pointer-events:none;animation:kfUc var(--s) cubic-bezier(.1,.7,.3,1) forwards}
+.kf.y{border-radius:50%;width:1.4vh;height:1.4vh}
+@keyframes halka{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(3.2)}}
+.halka{position:fixed;left:50%;top:50%;width:40vh;height:40vh;margin:-20vh 0 0 -20vh;border-radius:50%;border:1.2vh solid var(--r,#ffc24d);box-shadow:0 0 8vh var(--r,#ffc24d);z-index:54;pointer-events:none;animation:halka 1.4s ease-out forwards}
+.kutlama-ic.buyuk{border-width:.8vh;box-shadow:0 0 14vh var(--r)}
+.kutlama-ic.buyuk strong{font-size:9vh}
 .tamIpucu{position:fixed;left:50%;top:11vh;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.8);color:#fff;font:700 2.6vh Montserrat,sans-serif;padding:1.6vh 3.4vh;border-radius:5vh;border:.25vh solid rgba(255,255,255,.25);display:none}
 .tamIpucu b{color:#FFB547}
 </style>
@@ -156,6 +178,7 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
   </aside>
 </main>
 <div class="piyasa yok" id="piyasa"><div class="piyasa-et">KUR · ALTIN<small id="piyasaKay"></small></div><div class="piyasa-yol"><div class="piyasa-ic" id="piyasaIc"></div></div></div>
+<div class="kutlama" id="kutlama"><div class="kutlama-ic" id="kutlamaIc"></div></div>
 <div class="bant"><div class="bant-et"><i></i>CANLI</div><div class="bant-yol"><div class="bant-ic" id="bantIc"></div></div></div>
 <script>
 (function(){
@@ -278,13 +301,90 @@ function ciz(v){
   }
   /* Kayan şerit: haftanın son 30 geçerli hareketi (Cep'in saydığı kayıtlar), yeniden eskiye */
   var R=[];s.O.forEach(function(o){o.r.forEach(function(x){if(NE[x.t]||x.t==='kapanis')R.push(x)})});
-  R.sort(function(a,b){return b.ts.localeCompare(a.ts)});R=R.slice(0,30);
+  R.sort(function(a,b){return b.ts.localeCompare(a.ts)});if(!BOS)kutlamaBak(R);R=R.slice(0,30);
+  /* Umut 22.12: Danışman Takip ?action=cepTvKutla ile seçilen kaydın kartı bir kez yeniden gösterilir */
+  if(v.kutla&&v.kutla.id&&!BOS){var ks='';try{ks=localStorage.getItem('tv_kutla_son')||''}catch(e){}
+    if(v.kutla.zaman!==ks&&Date.now()-Date.parse(v.kutla.zaman)<30*60*1000){try{localStorage.setItem('tv_kutla_son',v.kutla.zaman)}catch(e){}
+      var kx=S.kayitlar.filter(function(x){return x.id===v.kutla.id})[0];if(kx&&KUTLA[kx.t]){KUYRUK.push(kx);kutlaSiradaki()}}}
+
   var parca=!R.length?MESAJ.map(function(m){return '<span class="ti mesaj"><img src="/assets/remax-balon.png" alt=""><b>'+m+'</b></span>'}).join(''):R.map(function(x){
     var p=PUAN[x.t]&&!((x.t==='kapora'||x.t==='kapora_ortak')&&S.iade[x.id])?PUAN[x.t]:0;
     var ne=x.t==='kapanis'?(x.tur==='Satılık'?'Satılık kapanış yaptı':'Kiralık kapanış yaptı'):NE[x.t];
     return '<span class="ti'+(BUYUK[x.t]?' buyuk':'')+'">'+foto(x.k)+'<b>'+esc(ilk(KISI[x.k]))+'</b><em>'+ne+'</em>'+(p?'<span class="pu">+'+p+'</span>':'')+'<time>'+saatYaz(x.ts)+'</time></span>'}).join('');
   if(parca!==BSON){BSON=parca;el('bantIc').innerHTML=parca+parca;el('bantIc').style.setProperty('--sure',Math.max(30,(R.length||MESAJ.length)*9)+'s')}
 }
+
+/* Kutlama: yeni gelen önemli hareket ekranın ortasında 6–9 sn görünür (ilk açılışta değil; son 20 dk, en çok 5) */
+var GORULDU=null, KUYRUK=[], KUTLANIYOR=false;
+var KUTLA={sunum1:'sun',sunum2:'sun',kibris:'sun',gosterim:'gos',kapora:'kap',kapora_ortak:'kap',kapanis:'kap',yetki:'yet',kapora_iste:'kap',kira_masasi:'kap',egitim:'egt'};
+function kutlamaBak(R){
+  var yeni=[];
+  if(GORULDU){R.forEach(function(x){if(!GORULDU[x.id]&&KUTLA[x.t]&&Date.now()-Date.parse(x.ts)<20*60*1000)yeni.push(x)})}
+  GORULDU={};R.forEach(function(x){GORULDU[x.id]=1});
+  yeni.slice(0,5).reverse().forEach(function(x){KUYRUK.push(x)});
+  kutlaSiradaki();
+}
+function kutlaSiradaki(){
+  if(KUTLANIYOR||!KUYRUK.length)return;
+  var x=KUYRUK.shift(),p=PUAN[x.t]&&!((x.t==='kapora'||x.t==='kapora_ortak')&&S.iade[x.id])?PUAN[x.t]:0;
+  var ne=x.t==='kapanis'?(x.tur==='Satılık'?'Satılık kapanış yaptı':'Kiralık kapanış yaptı'):NE[x.t];
+  KUTLANIYOR=true;
+  var ic=el('kutlamaIc');ic.className='kutlama-ic k-'+KUTLA[x.t];
+  ic.innerHTML=foto(x.k)+'<div><small>YENİ HAREKET</small><strong>'+esc(kisa(KISI[x.k]))+'</strong><p>'+ne+'</p>'+(p?'<span class="yuk">▲ +'+p+' puan</span>':x.t==='yetki'?'<span class="yuk" style="color:#8fb0ff">▲ Portföy</span>':x.t==='kapanis'?'<span class="yuk" style="color:#ff6b7a">▲ İşlem</span>':'')+'</div>';
+  /* Umut 22.12: büyük harekette önce ekran sarsılır, biraz sonra kart parıltıyla açılır */
+  var ac=function(){el('kutlama').className='kutlama acik';if(BUYUK[x.t])patlat(KUTLA[x.t]==='yet'?'#3b6fe0':'#DC1C2E');
+    setTimeout(function(){el('kutlama').className='kutlama';setTimeout(function(){KUTLANIYOR=false;kutlaSiradaki()},800)},BUYUK[x.t]?9000:6000)};
+  sesCal(!!BUYUK[x.t]);
+  if(BUYUK[x.t]){ic.className+=' buyuk';titret();setTimeout(ac,3400)}else ac();
+}
+
+var RENK=['#DC1C2E','#ffffff','#3b6fe0','#ffc24d','#ff6b7a','#8fb0ff'];
+function titret(){
+  var b=document.body;b.className=b.className.replace(/\s*titre/g,'');void b.offsetWidth;b.className+=' titre';
+  setTimeout(function(){b.className=b.className.replace(/\s*titre/g,'')},3500);
+}
+function patlat(r){
+  var b=document.body;
+  var h=document.createElement('div');h.className='halka';h.style.setProperty('--r',r);b.appendChild(h);
+  setTimeout(function(){if(h.parentNode)h.parentNode.removeChild(h)},1500);
+  var dalga=function(){for(var i=0;i<70;i++){var k=document.createElement('i'),a=Math.random()*Math.PI*2,d=25+Math.random()*45;
+    k.className='kf'+(i%3===0?' y':'');k.style.background=RENK[i%RENK.length];
+    k.style.setProperty('--x',(Math.cos(a)*d*1.6).toFixed(1)+'vh');k.style.setProperty('--y',(Math.sin(a)*d+18).toFixed(1)+'vh');
+    k.style.setProperty('--r',Math.round(Math.random()*720-360)+'deg');k.style.setProperty('--s',(1.6+Math.random()*1.4).toFixed(2)+'s');
+    el('kutlama').appendChild(k);(function(k){setTimeout(function(){if(k.parentNode)k.parentNode.removeChild(k)},3300)})(k)}};
+  dalga();setTimeout(dalga,700);
+}
+/* Önizleme: ?demo=1 ile 14 sn'de bir sırayla yetki, kapanış, kapora kartı (gerçek kayıt değil, yalnız görüntü denemesi) */
+var DEMO=/[?&]demo=1/.test(location.search), DEMO_I=0;
+function demo(){if(!IDS.length)return;var T=['yetki','kapanis','kapora','sunum1'],t=T[DEMO_I%4],k=IDS[(DEMO_I*4+1)%IDS.length];DEMO_I++;
+  KUYRUK.push({id:'demo'+DEMO_I,k:k,t:t,ts:new Date().toISOString(),tur:'Satılık'});kutlaSiradaki()}
+/* Ses (Umut 22.12 "titreme heyecan sesi, kart sesi"): dosya yok, tarayıcı sesi kendisi üretir (WebAudio).
+   TV tarayıcısı sesi ancak bir tuşa basılınca açar: tam ekran için kumandada OK'e basılınca ses de açılır.
+   Efekt sırasında müzik kısılır (tv-sec.js window.tvMuzikSes varsa), sonra eski seviyesine döner. */
+var SES=null;
+function sesAc(){try{if(!SES){var C=window.AudioContext||window.webkitAudioContext;if(C)SES=new C()}if(SES&&SES.state==='suspended')SES.resume()}catch(e){}}
+['keydown','click','touchend','pointerdown'].forEach(function(t){document.addEventListener(t,sesAc,true)});
+setTimeout(sesAc,500);
+function gurultu(c){var n=c.sampleRate,b=c.createBuffer(1,n,n),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+function ton(c,cik,t,f,sure,tip,vol,f2){var o=c.createOscillator(),g=c.createGain();o.type=tip||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+sure);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+sure);o.connect(g);g.connect(cik);o.start(t);o.stop(t+sure+0.05)}
+function vurus(c,cik,nb,t,sure,vol,fq,tip){var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nb;f.type=tip||'bandpass';f.frequency.value=fq||1800;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+sure);s.connect(f);f.connect(g);g.connect(cik);s.start(t,Math.random()*0.5);s.stop(t+sure+0.05)}
+/* Büyük hareket: 1,7 sn davul gerilimi (sıklaşan trampet + yükselen alçak gürleme), sonunda vuruş + zil arpeji + parıltı */
+function sesBuyuk(c,t0,cik){var nb=gurultu(c),t=t0,ara=0.075;
+  while(t<t0+3.3){var k=(t-t0)/3.3;vurus(c,cik,nb,t,0.06,0.12+0.35*k,2200,'bandpass');t+=ara;ara=Math.max(0.026,ara*0.965)}
+  var o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(48,t0);o.frequency.linearRampToValueAtTime(75,t0+3.4);
+  var lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.35,t0+3.3);g.gain.exponentialRampToValueAtTime(0.0001,t0+3.6);
+  o.connect(lp);lp.connect(g);g.connect(cik);o.start(t0);o.stop(t0+3.7);
+  var h=t0+3.4;ton(c,cik,h,150,0.5,'sine',0.9,40);vurus(c,cik,nb,h,1.4,0.45,6000,'highpass');
+  [523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){ton(c,cik,h+0.08+i*0.07,f,0.9,'triangle',0.22);ton(c,cik,h+0.08+i*0.07,f*2,0.5,'sine',0.06)});
+  for(var i=0;i<26;i++)ton(c,cik,h+0.3+Math.random()*1.6,2400+Math.random()*2600,0.12,'sine',0.05+Math.random()*0.05)}
+/* Normal hareket (sunum, gösterim, eğitim): kısa çift zil */
+function sesKucuk(c,t0,cik){ton(c,cik,t0,880,0.5,'triangle',0.25);ton(c,cik,t0+0.12,1318.5,0.7,'triangle',0.22);ton(c,cik,t0+0.12,2637,0.4,'sine',0.05)}
+function sesCal(buyuk){if(!SES||SES.state!=='running')return;try{
+  var m=SES.createGain();m.gain.value=0.6;m.connect(SES.destination);var t=SES.currentTime+0.05;(buyuk?sesBuyuk:sesKucuk)(SES,t,m);
+  if(window.tvMuzikSes){window.tvMuzikSes(25);setTimeout(function(){window.tvMuzikSes(100)},buyuk?6500:2000)}
+}catch(e){}}
 /* Haftada hiç hareket yoksa şeritte sakin mesajlar döner */
 var MESAJ=['Yeni hafta başladı','Haftanın ilk sunumu kimden gelecek?','Haftanın ilk yetkisi kimden gelecek?','Haftanın ilk kaporası kimden gelecek?','Bol kazançlı bir hafta dileriz'];
 function yukle(){
@@ -295,6 +395,7 @@ function yukle(){
 try{var es=JSON.parse(localStorage.getItem(SAK)||'null');if(es&&es.success)ciz(es)}catch(e){}
 if(!SON)el('satirlar').innerHTML='<div class="yukleniyor">Veriler yükleniyor…</div>';
 yukle();setInterval(yukle,60000);
+if(DEMO)setTimeout(function(){demo();setInterval(demo,14000)},4000);
 })();
 </script>
 <script>
@@ -359,6 +460,6 @@ piyasaCiz();setInterval(piyasaCiz,60000);
   setInterval(ipucu, 5000);
 })();
 </script>
-<script src="/assets/tv-sec.js?v=12" data-ben="skorbord"></script>
+<script src="/assets/tv-sec.js?v=13" data-ben="skorbord"></script>
 </body>
 </html>
