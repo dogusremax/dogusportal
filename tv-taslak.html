@@ -112,6 +112,21 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
 .pk em{font-style:normal;font-weight:600;font-size:1.4vh;color:var(--dim);letter-spacing:.06em}
 .pk i.art{color:#3fd483}.pk i.dus{color:#ff6b7a}.pk i.sab{color:var(--dim)}
 .piyasa.yok{visibility:hidden}
+.blok{position:relative;border-radius:1.6vh;background:linear-gradient(135deg,#0c2054,rgba(11,28,72,.6));border:1px solid rgba(255,255,255,.1);padding:1.6vh 1.4vw 1.4vh 1.8vw;display:grid;grid-template-rows:auto 1fr auto auto;gap:.8vh;overflow:hidden}
+.blok::before{content:"";position:absolute;left:0;top:0;bottom:0;width:.5vw;background:var(--ac)}
+.blok h3{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--ac2);text-transform:uppercase}
+.bir{display:flex;align-items:center;gap:1.1vw}
+.bir img{width:8.5vh;height:8.5vh;border-radius:50%;object-fit:cover;border:.4vh solid #fff}
+.bir img+img{margin-left:-3vh}
+.bir b{display:block;font-weight:900;font-size:2.7vh}.bir span{font-weight:700;font-size:2vh;color:#dfe6ff}
+.alt3{display:flex;align-items:center;gap:.8vw;font-size:1.8vh;font-weight:600;color:var(--dim)}
+.alt3 img{width:3.8vh;height:3.8vh;border-radius:50%;object-fit:cover;opacity:.9}
+.alt3 em{font-style:normal;font-weight:800;color:#fff;width:1.6vw}
+.alt3 b{margin-left:auto;color:#fff;font-weight:800}
+.alt3.yok{opacity:.6}
+.bir .bosh{width:8.5vh;height:8.5vh}
+
+.yukleniyor{padding:4vh 1.3vw;color:var(--dim);font-size:2.2vh;font-weight:600}
 .piyasa-et{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.15}
 .piyasa-et small{font-weight:600;font-size:1.15vh;letter-spacing:.06em;color:var(--dim)}
 </style>
@@ -120,7 +135,7 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
 <header>
   <img src="/assets/dogus-logo.webp" alt="">
   <div class="ayr"></div>
-  <h1>Haftalık Performans<small>14–20 Aralık 2026</small></h1>
+  <h1>Haftalık Performans<small id="hafta"></small></h1>
   <div class="bos"></div>
   <div class="canli"><i></i>CANLI</div>
   <div class="saat"><b class="n" id="saat">--:--<em>:--</em></b><span id="tarih"></span></div>
@@ -133,74 +148,97 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
   </section>
   <aside>
     <h2>Haftanın birincileri</h2>
-    <div class="kat" id="kIslem"></div>
-    <div class="kat" id="kPortfoy"></div>
-    <div class="kat" id="kUretim"></div>
+    <div class="blok" id="kIslem" style="--ac:#DC1C2E;--ac2:#ff6b7a"></div>
+    <div class="blok" id="kPortfoy" style="--ac:#3b6fe0;--ac2:#8fb0ff"></div>
+    <div class="blok" id="kUretim" style="--ac:#ffffff;--ac2:#ffffff"></div>
   </aside>
 </main>
 <div class="piyasa yok" id="piyasa"><div class="piyasa-et">KUR · ALTIN<small id="piyasaKay"></small></div><div class="piyasa-yol"><div class="piyasa-ic" id="piyasaIc"></div></div></div>
 <div class="bant"><div class="bant-et"><i></i>CANLI</div><div class="bant-yol"><div class="bant-ic" id="bantIc"></div></div></div>
+<script src="/cep/motor.js?v=49"></script>
 <script>
-/* 14–20 Aralık 2026 Danışman Takip haftalık verisi, Cep 2027 puanlarıyla (sunum 10, Kıbrıs 8, gösterim 5, kapora 20, eğitim 4) */
-var D = [
- {k:'evsen',ad:'Evşen Özazman',kap:0,surec:1,yetki:0,s1:0,s2:0,kib:0,gos:6,kpr:1,egt:0,mus:2,story:4,ic:5,fsbo:0,gun:6},
- {k:'irem',ad:'İrem Aleyna Tetik',kap:0,surec:0,yetki:0,s1:0,s2:2,kib:0,gos:2,kpr:0,egt:0,mus:1,story:9,ic:6,fsbo:0,gun:7},
- {k:'ismet',ad:'İsmet Aydın',kap:0,surec:0,yetki:0,s1:2,s2:0,kib:1,gos:1,kpr:0,egt:0,mus:28,story:4,ic:3,fsbo:18,gun:6},
- {k:'orhan',ad:'Orhan Özazman',kap:1,surec:1,yetki:0,s1:2,s2:0,kib:0,gos:1,kpr:1,egt:0,mus:7,story:5,ic:1,fsbo:5,gun:7},
- {k:'gizem',ad:'Gizem Gök',kap:0,surec:0,yetki:2,s1:1,s2:0,kib:0,gos:0,kpr:0,egt:0,mus:3,story:8,ic:4,fsbo:0,gun:6},
- {k:'aysun',ad:'Aysun Yılmaz',kap:1,surec:0,yetki:0,s1:0,s2:0,kib:0,gos:1,kpr:1,egt:0,mus:0,story:11,ic:1,fsbo:3,gun:7},
- {k:'ozlem_varol',ad:'Özlem Varol',kap:0,surec:0,yetki:1,s1:3,s2:0,kib:0,gos:4,kpr:0,egt:0,mus:0,story:5,ic:2,fsbo:0,gun:6},
- {k:'gamze',ad:'Gamze Yetkin',kap:0,surec:0,yetki:0,s1:0,s2:0,kib:0,gos:0,kpr:0,egt:0,mus:0,story:2,ic:2,fsbo:0,gun:3},
- {k:'aysegul_alpay',ad:'Ayşegül Alpay',kap:0,surec:0,yetki:0,s1:0,s2:0,kib:0,gos:1,kpr:0,egt:0,mus:2,story:1,ic:0,fsbo:0,gun:2}
-];
-/* ?bos=1: hiç hareket olmayan hafta önizlemesi (pazartesi sabahı) */
-if(/[?&]bos=1/.test(location.search))D.forEach(function(o){for(var x in o)if(typeof o[x]==='number')o[x]=0});
-var ESIK=40, KOTA=[['mus',5,'M'],['story',5,'S'],['ic',3,'İ'],['fsbo',10,'F'],['gun',5,'G']];
-var $=function(i){return document.getElementById(i)};
-var tl=function(n){return n.toLocaleString('tr-TR')+' TL'};
-var ilk=function(a){return a.split(' ')[0]};
-var kisa=function(a){var x=a.split(' ');return x.length>2?x[0]+' '+x[x.length-1]:a};
-D.forEach(function(o){o.ur=(o.s1+o.s2)*10+o.kib*8+o.gos*5+o.kpr*20+o.egt*4; o.sart=KOTA.filter(function(q){return o[q[0]]>=q[1]}).length});
-var L=D.slice().sort(function(a,b){return b.ur-a.ur||b.yetki-a.yetki||b.kap-a.kap||a.ad.localeCompare(b.ad,'tr')});
-var MAX=Math.max(60,L[0].ur), sira=0, onceki=null;
-$('satirlar').innerHTML=L.map(function(o,i){
-  if(o.ur!==onceki){sira=i+1;onceki=o.ur}
-  var gecti=o.ur>=ESIK, b1=sira===1&&gecti;
-  return '<div class="tr'+(b1?' b1':'')+'"><span class="no n">'+(o.ur||o.kap||o.surec||o.yetki?sira:'–')+'</span><img class="av" src="/assets/ekip/cep/'+o.k+'.webp" alt="">'+
-   '<div class="ad"><b>'+kisa(o.ad)+'</b><span>'+(o.s1+o.s2+o.kib)+' sunum · '+o.gos+' gösterim'+'</span></div>'+
-   '<div class="hucre n'+(o.kap||o.surec?'':' sifir')+'">'+(o.kap?o.kap+'<small>kapanış'+(o.surec?' · '+o.surec+' süreç':'')+'</small>':o.surec?o.surec+'<small>süreç</small>':'–')+'</div>'+
-   '<div class="hucre n'+(o.yetki?'':' sifir')+'">'+(o.yetki?o.yetki+'<small>yetki</small>':'–')+'</div>'+
-   '<div class="uretim"><div class="cubuk"><i class="'+(gecti?'gecti':'')+'" style="width:'+(o.ur/MAX*100)+'%"></i><u style="left:'+(ESIK/MAX*100)+'%"></u></div><b class="n">'+o.ur+'<small>puan</small></b></div>'+
-   '<div class="sart">'+KOTA.map(function(q){return '<span class="'+(o[q[0]]>=q[1]?'ok':'')+'">'+q[2]+'</span>'}).join('')+'</div></div>';
-}).join('');
-function kart(id,et,liste,ne,ikinci,bosYazi){
-  if(!liste.length||!liste[0]){$(id).innerHTML='<div class="yuzler"><span class="bosh"></span></div><div><div class="et">'+et+'</div><div class="kim">Henüz birinci yok</div><div class="ne">'+bosYazi+'</div></div>';return}
-  $(id).innerHTML='<div class="yuzler">'+liste.map(function(o){return '<img src="/assets/ekip/cep/'+o.k+'.webp" alt="">'}).join('')+'</div>'+
-  '<div><div class="et">'+et+'</div><div class="kim">'+(liste.length>1?liste.map(function(o){return ilk(o.ad)}):liste.map(function(o){return kisa(o.ad)})).join(' ve ')+'</div><div class="ne">'+ne+'</div>'+(ikinci?'<div class="ikinci">'+ikinci+'</div>':'')+'</div>';
+(function(){
+/* Canlı Cep verisi (Umut 22.12 "ona devam edelim"): Danışman Takip ?action=cepTv (PIN'siz, yalnız TV alanları:
+   kayıt türü, danışman, zaman; kapanışta tür ve pay; not/müşteri/mülk/tutar yok). Hesap Cep'in kendi motoruyla
+   (cep/motor.js ozet/sonuc), Cep'teki Performans sıralamasıyla birebir. Dakikada bir yenilenir; son veri cihazda saklanır. */
+try{rakamGozcu.disconnect()}catch(e){}
+document.addEventListener('DOMContentLoaded',function(){try{rakamGozcu.disconnect()}catch(e){}});
+var API='https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec?action=cepTv&k=dogus-performans';
+var BOS=/[?&]bos=1/.test(location.search), SAK='tv_cep_v1';
+var TURM={sunum1:'sunum1',sunum2:'sunum2',kibris_sunum:'kibris',gosterim_imza:'gosterim',gosterim_coop:'gosterim',gosterim:'gosterim',emlak_nobet:'nobet',kapora:'kapora',kapora_ortak:'kapora_ortak',yetki:'yetki',kapora_iste:'kapora_iste',kira_masasi:'kira_masasi',musteri_not:'musteri',musteri_kayit:'musteri',story:'story',story_ortak:'story',sosyal_medya:'icerik',sosyal_medya_ortak:'icerik',fzbo:'fsbo',etki:'etki',yorum:'yorum',egitim:'egitim'};
+var NE={sunum1:'1. sunum yaptı',sunum2:'2. sunum yaptı',kibris:'Kıbrıs sunumu yaptı',gosterim:'İmzalı yer gösterdi',kapora:'Kapora aldı',kapora_ortak:'Ortak kapora aldı',yetki:'Yetki aldı',kapora_iste:'Kapora İste kaydı açtı',kira_masasi:'Kira Masası dosyası açtı',musteri:'Müşteri takibi yaptı',story:'Story paylaştı',icerik:'İçerik paylaştı',fsbo:'FSBO araması yaptı',yorum:'Google yorumu aldı',egitim:'Eğitim tamamladı'};
+var BUYUK={kapanis:1,yetki:1,kapora:1,kapora_ortak:1};
+var el=function(i){return document.getElementById(i)};
+var ilk=function(a){return String(a||'').split(' ')[0]};
+var kisa=function(a){var x=String(a||'').split(' ');return x.length>2?x[0]+' '+x[x.length-1]:a};
+var foto=function(k){return FOTOLU.has(k)?'<img src="/assets/ekip/cep/'+k+'.webp?v=2" alt="">':'<span class="bosh"></span>'};
+var KISALT={musteri:'M',story:'S',icerik:'İ',fsbo:'F',gun:'G'};
+var SON='', BSON='';
+/* Sağ alan B "İlk 3" (Umut 22.12 "3 olsun"): her kategoride birinci büyük, altında 2. ve 3. sıra */
+function kart(id,et,bir,ne,alt,bosYazi){
+  var h='<h3>'+et+'</h3>';
+  if(!bir.length)h+='<div class="bir"><span class="bosh"></span><div><b>Henüz birinci yok</b><span>'+bosYazi+'</span></div></div>';
+  else h+='<div class="bir"><div style="display:flex">'+bir.map(foto).join('')+'</div><div><b>'+esc(bir.map(function(k){return bir.length>1?ilk(KISI[k]):kisa(KISI[k])}).join(' ve '))+'</b><span>'+ne+'</span></div></div>';
+  var no=Math.max(bir.length,1)+1;
+  for(var i=0;i<2;i++){var x=alt[i];h+=x?'<div class="alt3"><em>'+(no+i)+'</em>'+foto(x.k)+esc(kisa(KISI[x.k]))+'<b>'+x.d+'</b></div>':'<div class="alt3 yok"><em>'+(no+i)+'</em>henüz yok</div>'}
+  el(id).innerHTML=h;
 }
-var I=D.filter(function(o){return o.kap||o.surec}).sort(function(a,b){return b.kap-a.kap||b.surec-a.surec});
-var P=D.filter(function(o){return o.yetki}).sort(function(a,b){return b.yetki-a.yetki});
-var U=L.filter(function(o){return o.ur===L[0].ur&&o.ur>=ESIK});
-var ik=function(x,f){return x?f(x):''};
-kart('kIslem','İşlem',I.slice(0,1),I[0]?'<b>'+I[0].kap+' kapanış</b>'+(I[0].surec?' · '+I[0].surec+' süreç':''):'',ik(I[1],function(x){return '2. '+kisa(x.ad)+' · '+(x.kap?x.kap+' kapanış':x.surec+' süreç')}),'İlk kapanış kimden gelecek?');
-kart('kPortfoy','Portföy',P.slice(0,1),P[0]?'<b>'+P[0].yetki+' yetki</b>':'',ik(P[1],function(x){return '2. '+kisa(x.ad)+' · '+x.yetki+' yetki'}),'İlk yetki kimden gelecek?');
-kart('kUretim','Üretim',U,U[0]?'<b>'+U[0].ur+' puan</b>'+(U.length>1?' · eşit birinci':''):'',U[0]?ik(L[U.length]&&L[U.length].ur?L[U.length]:null,function(x){return 'Sonraki: '+kisa(x.ad)+' · '+x.ur+' puan'}):'','40 puana ilk kim ulaşacak?');
-
-/* Kayan şerit: 14–20 Aralık'ın son 22 hareketi (gerçek kayıt), Cep puanıyla */
-var BANT=[{"k": "evsen", "ne": "İçerik paylaştı", "p": 0, "z": "Paz 22:58", "b": false}, {"k": "gizem", "ne": "1. sunum yaptı", "p": 10, "z": "Paz 22:42", "b": false}, {"k": "irem", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Paz 18:28", "b": false}, {"k": "irem", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Paz 18:28", "b": false}, {"k": "evsen", "ne": "Google yorumu aldı", "p": 0, "z": "Paz 17:22", "b": true}, {"k": "irem", "ne": "2. sunum yaptı", "p": 10, "z": "Paz 16:57", "b": false}, {"k": "irem", "ne": "2. sunum yaptı", "p": 10, "z": "Paz 16:57", "b": false}, {"k": "gizem", "ne": "İçerik paylaştı", "p": 0, "z": "Cmt 22:35", "b": false}, {"k": "evsen", "ne": "Kapora aldı", "p": 20, "z": "Cmt 17:39", "b": true}, {"k": "ozlem_varol", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 17:29", "b": false}, {"k": "ozlem_varol", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 17:28", "b": false}, {"k": "irem", "ne": "İçerik paylaştı", "p": 0, "z": "Cmt 16:46", "b": false}, {"k": "ismet", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 14:57", "b": false}, {"k": "ismet", "ne": "1. sunum yaptı", "p": 10, "z": "Cmt 14:57", "b": false}, {"k": "ismet", "ne": "Kıbrıs sunumu yaptı", "p": 8, "z": "Cmt 14:55", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "ozlem_varol", "ne": "İmzalı yer gösterdi", "p": 5, "z": "Cmt 14:01", "b": false}, {"k": "orhan", "ne": "Ortak kapora aldı", "p": 10, "z": "Cmt 12:48", "b": true}, {"k": "aysun", "ne": "Ortak kapora aldı", "p": 10, "z": "Cmt 12:48", "b": true}, {"k": "evsen", "ne": "Kapora linki hazırladı", "p": 0, "z": "Cmt 12:28", "b": false}];
-if(/[?&]bos=1/.test(location.search))BANT=[];
+function islemYaz(o){return o.kapanis?sayi(o.kapanis)+' değer'+(o.surec?' · '+o.surec+' Kapora/Kira':''):o.surec+' Kapora/Kira'}
+function ciz(v){
+  KISI=v.danismanlar||{};IDS=Object.keys(KISI);if(v.kural)kuralUygula(v.kural);
+  S={kayitlar:BOS?[]:(v.kayitlar||[]).filter(function(x){return TURM[x.t]||x.t==='kapanis'}).map(function(x){var y={};for(var q in x)y[q]=x[q];y.o=x.t;y.t=TURM[x.t]||x.t;return y}),iade:v.iade||{},fsboAranabilir:v.fsboAranabilir||{}};
+  var wk=v.hafta||BU(), s=sonuc(wk), O=s.O.slice();
+  var bas=new Date(wk+'T00:00:00Z'),bit=new Date(bas.getTime()+6*864e5);
+  el('hafta').textContent=haftaYaz(wk)+' '+bit.getUTCFullYear();
+  O.sort(function(a,b){return b.uretim-a.uretim||b.kapanis-a.kapanis||b.surec-a.surec||b.yetki-a.yetki||String(KISI[a.k]).localeCompare(String(KISI[b.k]),'tr')});
+  var MAX=Math.max(60,O.length?O[0].uretim:0), sira=0, onceki=null;
+  var h=O.map(function(o,i){
+    if(o.uretim!==onceki){sira=i+1;onceki=o.uretim}
+    var gecti=o.uretim>=ESIK, b1=s.unvan.Uretim.indexOf(o.k)>=0, hareket=o.uretim||o.kapanis||o.surec||o.yetki;
+    return '<div class="tr'+(b1?' b1':'')+'"><span class="no n">'+(hareket?sira:'–')+'</span>'+foto(o.k).replace('<img ','<img class="av" ').replace('class="bosh"','class="av"')+
+     '<div class="ad"><b>'+esc(kisa(KISI[o.k]))+'</b><span>'+o.sunum+' sunum · '+o.n('gosterim')+' gösterim</span></div>'+
+     '<div class="hucre n'+(o.kapanis||o.surec?'':' sifir')+'">'+(o.kapanis?sayi(o.kapanis)+'<small>değer'+(o.surec?' +'+o.surec:'')+'</small>':o.surec?o.surec+'<small>Kapora/Kira</small>':'–')+'</div>'+
+     '<div class="hucre n'+(o.yetki?'':' sifir')+'">'+(o.yetki?o.yetki+'<small>yetki</small>':'–')+'</div>'+
+     '<div class="uretim"><div class="cubuk"><i class="'+(gecti?'gecti':'')+'" style="width:'+(o.uretim/MAX*100)+'%"></i><u style="left:'+(ESIK/MAX*100)+'%"></u></div><b class="n">'+o.uretim+'<small>puan</small></b></div>'+
+     '<div class="sart">'+o.kota.map(function(q){return '<span class="'+(q.ok?'ok':'')+'">'+KISALT[q.id]+'</span>'}).join('')+'</div></div>';
+  }).join('');
+  var oz=function(k){return s.O.filter(function(o){return o.k===k})[0]};
+  var LI=s.L.Islem,LP=s.L.Portfoy,LU=s.L.Uretim,uI=s.unvan.Islem,uP=s.unvan.Portfoy,uU=s.unvan.Uretim;
+  var sonra=function(L,u,d){return L.filter(function(o){return u.indexOf(o.k)<0}).slice(0,2).map(function(o){return {k:o.k,d:d(o)}})};
+  var aI=sonra(LI,uI,islemYaz),aP=sonra(LP,uP,function(o){return o.yetki+' yetki'}),aU=sonra(LU,uU,function(o){return o.uretim+' puan'});
+  h+='|'+JSON.stringify([uI,uP,uU,aI,aP,aU]);
+  if(h!==SON){SON=h;el('satirlar').innerHTML=h.split('|')[0];
+    kart('kIslem','İşlem',uI,uI.length?islemYaz(oz(uI[0]))+(uI.length>1?' · eşit birinci':''):'',aI,'İlk kapanış kimden gelecek?');
+    kart('kPortfoy','Portföy',uP,uP.length?oz(uP[0]).yetki+' yetki':'',aP,'İlk yetki kimden gelecek?');
+    kart('kUretim','Üretim',uU,uU.length?oz(uU[0]).uretim+' puan'+(uU.length>1?' · eşit birinci':''):'',aU,'40 puana ilk kim ulaşacak?');
+  }
+  /* Kayan şerit: haftanın son 30 geçerli hareketi (Cep'in saydığı kayıtlar), yeniden eskiye */
+  var R=[];s.O.forEach(function(o){o.r.forEach(function(x){if(NE[x.t]||x.t==='kapanis')R.push(x)})});
+  R.sort(function(a,b){return b.ts.localeCompare(a.ts)});R=R.slice(0,30);
+  var parca=!R.length?MESAJ.map(function(m){return '<span class="ti mesaj"><img src="/assets/remax-balon.png" alt=""><b>'+m+'</b></span>'}).join(''):R.map(function(x){
+    var p=PUAN[x.t]&&!((x.t==='kapora'||x.t==='kapora_ortak')&&S.iade[x.id])?PUAN[x.t]:0;
+    var ne=x.t==='kapanis'?(x.tur==='Satılık'?'Satılık kapanış yaptı':'Kiralık kapanış yaptı'):NE[x.t];
+    return '<span class="ti'+(BUYUK[x.t]?' buyuk':'')+'">'+foto(x.k)+'<b>'+esc(ilk(KISI[x.k]))+'</b><em>'+ne+'</em>'+(p?'<span class="pu">+'+p+'</span>':'')+'<time>'+saatYaz(x.ts)+'</time></span>'}).join('');
+  if(parca!==BSON){BSON=parca;el('bantIc').innerHTML=parca+parca;el('bantIc').style.setProperty('--sure',Math.max(30,(R.length||MESAJ.length)*9)+'s')}
+}
 /* Haftada hiç hareket yoksa şeritte sakin mesajlar döner */
 var MESAJ=['Yeni hafta başladı','Haftanın ilk sunumu kimden gelecek?','Haftanın ilk yetkisi kimden gelecek?','Haftanın ilk kaporası kimden gelecek?','Bol kazançlı bir hafta dileriz'];
-var parca=!BANT.length?MESAJ.map(function(m,i){return '<span class="ti mesaj"><img src="/assets/remax-balon.png" alt=""><b>'+m+'</b></span>'}).join(''):BANT.map(function(x){return '<span class="ti'+(x.b?' buyuk':'')+'"><img src="/assets/ekip/cep/'+x.k+'.webp" alt=""><b>'+ilk((D.filter(function(o){return o.k===x.k})[0]||{ad:x.k}).ad)+'</b><em>'+x.ne+'</em>'+(x.p?'<span class="pu">+'+x.p+'</span>':'')+'<time>'+x.z+'</time></span>'}).join('');
-$('bantIc').innerHTML=parca+parca;
-/* Kayma (Umut 21.12: danisman-skorbord.html'deki kayan yazı gibi aksın): aynı yöntem birebir. Saf CSS animasyonu
-   (bantKay, linear, translate3d 0 → -50%), iki kopya kesintisiz döngü, kenarlarda maske; JS kaydırmaz, ölçmez.
-   Süre skorborddaki gibi hareket sayısından: TV'de her öğe skorborddakinin ~2 katı geniş olduğu için öğe başı 9 sn
-   (skorbord 4,5 sn) → ekranda aynı hız. */
-$('bantIc').style.setProperty('--sure',Math.max(30,(BANT.length||MESAJ.length)*9)+'s');
+function yukle(){
+  fetch(API+'&t='+Date.now()).then(function(r){return r.json()}).then(function(v){
+    if(!v||!v.success)throw 0;ciz(v);try{localStorage.setItem(SAK,JSON.stringify(v))}catch(e){}
+  }).catch(function(){});
+}
+try{var es=JSON.parse(localStorage.getItem(SAK)||'null');if(es&&es.success)ciz(es)}catch(e){}
+if(!SON)el('satirlar').innerHTML='<div class="yukleniyor">Veriler yükleniyor…</div>';
+yukle();setInterval(yukle,60000);
+})();
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
 /* Canlı saat (İstanbul) */
-function saatYaz(){var d=new Date(Date.now()+3*3600e3),G=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],A=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];$('saat').innerHTML=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2)+'<em>:'+('0'+d.getUTCSeconds()).slice(-2)+'</em>';$('tarih').textContent=G[d.getUTCDay()]+', '+d.getUTCDate()+' '+A[d.getUTCMonth()]}
-saatYaz();setInterval(saatYaz,1000);
+function saatCiz(){var d=new Date(Date.now()+3*3600e3),G=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],A=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];$('saat').innerHTML=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2)+'<em>:'+('0'+d.getUTCSeconds()).slice(-2)+'</em>';$('tarih').textContent=G[d.getUTCDay()]+', '+d.getUTCDate()+' '+A[d.getUTCMonth()]}
+saatCiz();setInterval(saatCiz,1000);
 /* Piyasa şeridi (Umut 21.12 "merkez bankası, güvenilir ve doğru"): dolar, euro, sterlin TCMB resmi döviz satış kuru
    (assets/tv-kur.json, her iş günü 15:30 yayınından sonra GitHub Actions); değişim bir önceki TCMB gününe göre.
    Gram altını TCMB yayımlamaz: Altınkaynak satış fiyatı (yedek truncgil), yanında kaynağı yazar.
@@ -240,6 +278,7 @@ function piyasaCiz(){
   });
 }
 piyasaCiz();setInterval(piyasaCiz,60000);
+})();
 </script>
 </body>
 </html>
