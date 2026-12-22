@@ -64,6 +64,8 @@
   var muzikVar = false;
   try { muzikVar = ben === 'skorbord' && localStorage.getItem('tvMuzik') === '1'; } catch (e) {}
   var oynatici = null, muzikKuruldu = false;
+  // 22.12: kutlama efekti sırasında müzik kısılır (ofis-tv.html sesCal), sonra geri açılır
+  window.tvMuzikSes = function (s) { try { if (oynatici && oynatici.setVolume) oynatici.setVolume(s); } catch (e) {} };
   var muzikSira = null, muzikAdim = 0, muzikSonVid = '';
   function muzikSonraki(o) { try {
     if (!muzikSira || !muzikSira.length) { o.nextVideo(); return; }
