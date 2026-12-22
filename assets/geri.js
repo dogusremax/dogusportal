@@ -14,7 +14,8 @@
     var ref = '';
     try { ref = document.referrer ? new URL(document.referrer) : ''; } catch (e) {}
     var ayniSite = ref && ref.origin === location.origin;
-    var portaldan = ayniSite && (ref.pathname === '/' || /\/index\.html$/.test(ref.pathname));
+    var portaldan = ayniSite && window.top === window.self && (   /* Cep de artık / adresinde: çerçevedeki sayfa Cep'ten açılmıştır */
+      ref.pathname === '/' || /\/index\.html$/.test(ref.pathname));
     var acilis = {};
     try { acilis = JSON.parse(sessionStorage.getItem('dpAcilis') || '{}'); } catch (e) {}
     var yerineAcildi = acilis.yol === yol && acilis.mod === 'replace';

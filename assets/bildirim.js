@@ -25,7 +25,7 @@
   }
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   // Doğuş Cep (Umut 20.12 "cep e bildirim aboneliği yapalım"): Cep ana ekranda ayrı uygulama; aboneliği kendisi alır
-  var CEP = /^\/cep(\/|$)/.test(location.pathname), UYG = CEP ? 'Doğuş Cep' : 'portal';
+  var CEP = !!window.CEP_UYG || /^\/cep(\/|$)/.test(location.pathname), UYG = CEP ? 'Doğuş Cep' : 'portal';
   function anaEkranda() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
   function destekli() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function cihaz() {

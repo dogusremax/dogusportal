@@ -10,6 +10,8 @@ const PIN_DEGISIM = Date.parse('2027-01-01T05:00:00Z');
 // Çıkış adresi (Umut 15.12 'çıkamıyorum'): dogusportal.com/cep/?cikis=1 oturumu kapatır
 try { if (/[?&]cikis=1/.test(location.search)) { ['cep_oturum_v1', 'cep_veri_v1', 'cep_etap_v1', 'cep_kisi_v1', 'cep_portfoy_v1', 'cep_takvim_v1', 'cep_musteri_v1', 'cep_kira_v1', 'cep_mtak_yon_v1', 'cep_mtak_ben_v1', 'cep_not_v1', 'cep_finans_v1', 'cep_moral_v1', 'cep_koc_v1', 'cep_astro_v1'].forEach(k => localStorage.removeItem(k)); history.replaceState(null, '', location.pathname); } } catch (e) {}
 try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2 || (Date.now() >= PIN_DEGISIM && !(O.t >= PIN_DEGISIM)))) O = null; } catch (e) {}
+// Adres çubuğu dogusportal.com görünür (Umut 22.12); kök sayfa aynı koşulda yine Cep'i açar (index.html başı)
+try { sessionStorage.removeItem('portal_tercih'); if (window.top === window.self && (O || Date.now() >= PIN_DEGISIM)) history.replaceState(history.state, '', '/'); } catch (e) {}
 const api = async (action, veri) => {
   const r = await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token: O && O.token, ...veri }) });
   return r.json();
@@ -317,6 +319,7 @@ const IKON = {
   dkoc: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M17.5 6.5L21 3M18 3h3v3"/>',
   icoc: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3"/><path d="M8 9.5l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L5 11.8l2-.3z"/>',
   smu: '<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.8" r="2.6"/><circle cx="18" cy="18.2" r="2.6"/><path d="M8.3 10.8l7.4-3.7M8.3 13.2l7.4 3.7"/>',
+  portal: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   tasarla: '<path d="M12 3a9 9 0 0 0 0 18c1.3 0 2-.8 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
   astro: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17 3l.7 1.8L19.5 5.5l-1.8.7L17 8l-.7-1.8-1.8-.7 1.8-.7z"/>',
   moral: '<path d="M4 5h16v11H9l-5 4z"/><path d="M12 13.2s-3-1.8-3-3.6A1.6 1.6 0 0 1 12 8.8a1.6 1.6 0 0 1 3 .8c0 1.8-3 3.6-3 3.6z"/>',
