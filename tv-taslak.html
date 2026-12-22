@@ -155,14 +155,76 @@ footer .bas{font-weight:800;font-size:1.6vh;letter-spacing:.16em;color:var(--dim
 </main>
 <div class="piyasa yok" id="piyasa"><div class="piyasa-et">KUR · ALTIN<small id="piyasaKay"></small></div><div class="piyasa-yol"><div class="piyasa-ic" id="piyasaIc"></div></div></div>
 <div class="bant"><div class="bant-et"><i></i>CANLI</div><div class="bant-yol"><div class="bant-ic" id="bantIc"></div></div></div>
-<script src="/cep/motor.js?v=49"></script>
 <script>
 (function(){
 /* Canlı Cep verisi (Umut 22.12 "ona devam edelim"): Danışman Takip ?action=cepTv (PIN'siz, yalnız TV alanları:
    kayıt türü, danışman, zaman; kapanışta tür ve pay; not/müşteri/mülk/tutar yok). Hesap Cep'in kendi motoruyla
    (cep/motor.js ozet/sonuc), Cep'teki Performans sıralamasıyla birebir. Dakikada bir yenilenir; son veri cihazda saklanır. */
-try{rakamGozcu.disconnect()}catch(e){}
-document.addEventListener('DOMContentLoaded',function(){try{rakamGozcu.disconnect()}catch(e){}});
+/* Cep motoru (cep/motor.js gecerli/ozet/sonuc) ES5 kopyası (22.12): ofis TV'nin (Samsung) tarayıcısı eski, motor.js'deki
+   yeni sözdizimini (?. ??) okuyamıyor ve ekran boş kalıyordu. Kurallar motor.js ile birebir; motor.js değişirse burası da. */
+var S={kayitlar:[],iade:{},fsboAranabilir:{}}, KISI={}, IDS=[], ESIK=40;
+var PUAN={sunum1:10,sunum2:10,kibris:8,gosterim:5,kapora:20,kapora_ortak:10,egitim:4};
+var KOTA={musteri:5,story:5,icerik:3,fsbo:10,gun:5}, ISLEM_AG={satilik:2,kiralik:1};
+var FOTOLU={aysegul_alpay:1,aysun:1,evsen:1,gamze:1,gizem:1,irem:1,ismet:1,orhan:1,ozlem_varol:1,umut:1,makbule:1};
+function kopya(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in (b||{}))o[k]=b[k];return o}
+function kuralUygula(k){if(!k||!k.uretim)return;PUAN=kopya(k.uretim);if(k.esik!=null)ESIK=k.esik;if(k.kota)KOTA=kopya(KOTA,k.kota);if(k.islem)ISLEM_AG=kopya(ISLEM_AG,k.islem)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function yerel(ts){return new Date(new Date(ts).getTime()+3*3600e3)}
+function gunKey(ts){return yerel(ts).toISOString().slice(0,10)}
+function haftaKey(ts){var d=yerel(ts),g=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-g);return d.toISOString().slice(0,10)}
+function ekle(key,n){var d=new Date(key+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+var AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+function tarihYaz(key){var d=new Date(key+'T00:00:00Z');return d.getUTCDate()+' '+AYLAR[d.getUTCMonth()]}
+function haftaYaz(wk){return tarihYaz(wk).split(' ')[0]+'–'+tarihYaz(ekle(wk,6))}
+function saatYaz(ts){var d=yerel(ts);return ['Pzt','Sal','Çrş','Prş','Cum','Cmt','Paz'][(d.getUTCDay()+6)%7]+' '+d.toISOString().slice(11,16)}
+function sayi(n){return n%1===0?String(n):n.toFixed(1).replace('.',',')}
+function BU(){return haftaKey(new Date().toISOString())}
+var SM_GUNLUK={story:2,icerik:1}, SM_BAS='2027-01-01';
+function gecerli(k,wk){
+  var r=S.kayitlar.filter(function(x){return x.k===k&&haftaKey(x.ts)===wk&&x.durum!=='red'&&x.durum!=='bekliyor'}).sort(function(a,b){return a.ts<b.ts?-1:a.ts>b.ts?1:0});
+  var son={},gunluk={},out=[];
+  r.forEach(function(x){
+    var t=new Date(x.ts).getTime(),g;
+    if(x.o!=='gosterim_imza'&&son[x.t]!=null&&t-son[x.t]<5000)return;
+    son[x.t]=t;
+    if(x.t==='kapora_iste'||x.t==='kira_masasi'){g=x.t+gunKey(x.ts);gunluk[g]=(gunluk[g]||0)+1;if(gunluk[g]>2)return}
+    if(SM_GUNLUK[x.t]&&gunKey(x.ts)>=SM_BAS){g=x.t+gunKey(x.ts);gunluk[g]=(gunluk[g]||0)+1;if(gunluk[g]>SM_GUNLUK[x.t])return}
+    out.push(x);
+  });
+  return out;
+}
+function fsboHedef(k){var n=(S.fsboAranabilir||{})[k];return Math.min(KOTA.fsbo,n==null?KOTA.fsbo:n)}
+function ozet(k,wk){
+  var r=gecerli(k,wk),c={};r.forEach(function(x){c[x.t]=(c[x.t]||0)+1});
+  var n=function(t){return c[t]||0};
+  var uretim=0;r.forEach(function(x){if(PUAN[x.t]&&!((x.t==='kapora'||x.t==='kapora_ortak')&&S.iade[x.id]))uretim+=PUAN[x.t]});
+  var kapanis=r.filter(function(x){return x.t==='kapanis'}).reduce(function(s,x){return s+(x.tur==='Satılık'?ISLEM_AG.satilik:ISLEM_AG.kiralik)*(x.pay||1)},0);
+  var surec=n('kapora_iste')+n('kira_masasi');
+  var yetkiler=r.filter(function(x){return x.t==='yetki'});
+  var fs={},fsN=0;r.forEach(function(x){if(x.t==='fsbo'){var i=x.ilan||x.id;if(!fs[i]){fs[i]=1;fsN++}}});
+  var gs={},gN=0;r.forEach(function(x){if(x.t!=='etki'&&x.t!=='yorum'&&x.t!=='nobet'){var g=gunKey(x.ts);if(!gs[g]){gs[g]=1;gN++}}});
+  var kota=[{id:'musteri',v:n('musteri'),h:KOTA.musteri},{id:'story',v:n('story'),h:KOTA.story},{id:'icerik',v:n('icerik'),h:KOTA.icerik},{id:'fsbo',v:fsN,h:fsboHedef(k)},{id:'gun',v:gN,h:KOTA.gun}];
+  kota.forEach(function(q){q.ok=q.v>=q.h});
+  var ortakOk=kota.every(function(q){return q.ok});
+  var sunum=n('sunum1')+n('sunum2')+n('kibris');
+  var kat={Islem:kapanis>0||surec>0,Portfoy:yetkiler.length>=1,Uretim:sunum>=1&&n('gosterim')>=1};
+  return {k:k,r:r,c:c,n:n,uretim:uretim,kapanis:kapanis,surec:surec,yetki:yetkiler.length,ilkYetki:yetkiler[0]?yetkiler[0].ts:'9',kota:kota,ortakOk:ortakOk,kat:kat,sunum:sunum};
+}
+function sonuc(wk){
+  var O=IDS.map(function(k){return ozet(k,wk)});
+  var L={
+    Islem:O.filter(function(o){return o.kapanis>0||o.surec>0}).sort(function(a,b){return b.kapanis-a.kapanis||b.surec-a.surec}),
+    Portfoy:O.filter(function(o){return o.yetki>0}).sort(function(a,b){return b.yetki-a.yetki||(a.ilkYetki<b.ilkYetki?-1:a.ilkYetki>b.ilkYetki?1:0)}),
+    Uretim:O.filter(function(o){return o.uretim>0}).sort(function(a,b){return b.uretim-a.uretim})
+  };
+  var I0=L.Islem[0],I1=L.Islem[1],U0=L.Uretim[0];
+  var unvan={
+    Islem:I0&&!(I1&&I1.kapanis===I0.kapanis&&I1.surec===I0.surec)?[I0.k]:L.Islem.filter(function(o){return I0&&o.kapanis===I0.kapanis&&o.surec===I0.surec}).map(function(o){return o.k}),
+    Portfoy:L.Portfoy[0]?[L.Portfoy[0].k]:[],
+    Uretim:U0&&U0.uretim>=ESIK?L.Uretim.filter(function(o){return o.uretim===U0.uretim}).map(function(o){return o.k}):[]
+  };
+  return {O:O,L:L,unvan:unvan};
+}
 var API='https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec?action=cepTv&k=dogus-performans';
 var BOS=/[?&]bos=1/.test(location.search), SAK='tv_cep_v1';
 var TURM={sunum1:'sunum1',sunum2:'sunum2',kibris_sunum:'kibris',gosterim_imza:'gosterim',gosterim_coop:'gosterim',gosterim:'gosterim',emlak_nobet:'nobet',kapora:'kapora',kapora_ortak:'kapora_ortak',yetki:'yetki',kapora_iste:'kapora_iste',kira_masasi:'kira_masasi',musteri_not:'musteri',musteri_kayit:'musteri',story:'story',story_ortak:'story',sosyal_medya:'icerik',sosyal_medya_ortak:'icerik',fzbo:'fsbo',etki:'etki',yorum:'yorum',egitim:'egitim'};
@@ -171,7 +233,7 @@ var BUYUK={kapanis:1,yetki:1,kapora:1,kapora_ortak:1};
 var el=function(i){return document.getElementById(i)};
 var ilk=function(a){return String(a||'').split(' ')[0]};
 var kisa=function(a){var x=String(a||'').split(' ');return x.length>2?x[0]+' '+x[x.length-1]:a};
-var foto=function(k){return FOTOLU.has(k)?'<img src="/assets/ekip/cep/'+k+'.webp?v=2" alt="">':'<span class="bosh"></span>'};
+var foto=function(k){return FOTOLU[k]?'<img src="/assets/ekip/cep/'+k+'.webp?v=2" alt="">':'<span class="bosh"></span>'};
 var KISALT={musteri:'M',story:'S',icerik:'İ',fsbo:'F',gun:'G'};
 var SON='', BSON='';
 /* Sağ alan B "İlk 3" (Umut 22.12 "3 olsun"): her kategoride birinci büyük, altında 2. ve 3. sıra */
