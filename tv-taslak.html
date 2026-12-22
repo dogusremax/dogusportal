@@ -324,15 +324,20 @@ function kutlaSiradaki(){
   KUTLANIYOR=true;
   var ic=el('kutlamaIc');ic.className='kutlama-ic k-'+KUTLA[x.t];
   ic.innerHTML=foto(x.k)+'<div><small>YENİ HAREKET</small><strong>'+esc(kisa(KISI[x.k]))+'</strong><p>'+ne+'</p>'+(p?'<span class="yuk">▲ +'+p+' puan</span>':x.t==='yetki'?'<span class="yuk" style="color:#8fb0ff">▲ Portföy</span>':x.t==='kapanis'?'<span class="yuk" style="color:#ff6b7a">▲ İşlem</span>':'')+'</div>';
-  el('kutlama').className='kutlama acik';
-  if(BUYUK[x.t]){ic.className+=' buyuk';sarsil(KUTLA[x.t]==='yet'?'#3b6fe0':'#DC1C2E')}
-  setTimeout(function(){el('kutlama').className='kutlama';setTimeout(function(){KUTLANIYOR=false;kutlaSiradaki()},800)},BUYUK[x.t]?9000:6000);
+  /* Umut 22.12: büyük harekette önce ekran sarsılır, biraz sonra kart parıltıyla açılır */
+  var ac=function(){el('kutlama').className='kutlama acik';if(BUYUK[x.t])patlat(KUTLA[x.t]==='yet'?'#3b6fe0':'#DC1C2E');
+    setTimeout(function(){el('kutlama').className='kutlama';setTimeout(function(){KUTLANIYOR=false;kutlaSiradaki()},800)},BUYUK[x.t]?9000:6000)};
+  sesCal(!!BUYUK[x.t]);
+  if(BUYUK[x.t]){ic.className+=' buyuk';titret();setTimeout(ac,1700)}else ac();
 }
 
 var RENK=['#DC1C2E','#ffffff','#3b6fe0','#ffc24d','#ff6b7a','#8fb0ff'];
-function sarsil(r){
+function titret(){
   var b=document.body;b.className=b.className.replace(/\s*titre/g,'');void b.offsetWidth;b.className+=' titre';
   setTimeout(function(){b.className=b.className.replace(/\s*titre/g,'')},1900);
+}
+function patlat(r){
+  var b=document.body;
   var h=document.createElement('div');h.className='halka';h.style.setProperty('--r',r);b.appendChild(h);
   setTimeout(function(){if(h.parentNode)h.parentNode.removeChild(h)},1500);
   var dalga=function(){for(var i=0;i<70;i++){var k=document.createElement('i'),a=Math.random()*Math.PI*2,d=25+Math.random()*45;
@@ -344,8 +349,35 @@ function sarsil(r){
 }
 /* Önizleme: ?demo=1 ile 14 sn'de bir sırayla yetki, kapanış, kapora kartı (gerçek kayıt değil, yalnız görüntü denemesi) */
 var DEMO=/[?&]demo=1/.test(location.search), DEMO_I=0;
-function demo(){if(!IDS.length)return;var T=['yetki','kapanis','kapora'],t=T[DEMO_I%3],k=IDS[(DEMO_I*4+1)%IDS.length];DEMO_I++;
+function demo(){if(!IDS.length)return;var T=['yetki','kapanis','kapora','sunum1'],t=T[DEMO_I%4],k=IDS[(DEMO_I*4+1)%IDS.length];DEMO_I++;
   KUYRUK.push({id:'demo'+DEMO_I,k:k,t:t,ts:new Date().toISOString(),tur:'Satılık'});kutlaSiradaki()}
+/* Ses (Umut 22.12 "titreme heyecan sesi, kart sesi"): dosya yok, tarayıcı sesi kendisi üretir (WebAudio).
+   TV tarayıcısı sesi ancak bir tuşa basılınca açar: tam ekran için kumandada OK'e basılınca ses de açılır.
+   Efekt sırasında müzik kısılır (tv-sec.js window.tvMuzikSes varsa), sonra eski seviyesine döner. */
+var SES=null;
+function sesAc(){try{if(!SES){var C=window.AudioContext||window.webkitAudioContext;if(C)SES=new C()}if(SES&&SES.state==='suspended')SES.resume()}catch(e){}}
+['keydown','click','touchend','pointerdown'].forEach(function(t){document.addEventListener(t,sesAc,true)});
+setTimeout(sesAc,500);
+function gurultu(c){var n=c.sampleRate,b=c.createBuffer(1,n,n),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+function ton(c,cik,t,f,sure,tip,vol,f2){var o=c.createOscillator(),g=c.createGain();o.type=tip||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+sure);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+sure);o.connect(g);g.connect(cik);o.start(t);o.stop(t+sure+0.05)}
+function vurus(c,cik,nb,t,sure,vol,fq,tip){var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nb;f.type=tip||'bandpass';f.frequency.value=fq||1800;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+sure);s.connect(f);f.connect(g);g.connect(cik);s.start(t,Math.random()*0.5);s.stop(t+sure+0.05)}
+/* Büyük hareket: 1,7 sn davul gerilimi (sıklaşan trampet + yükselen alçak gürleme), sonunda vuruş + zil arpeji + parıltı */
+function sesBuyuk(c,t0,cik){var nb=gurultu(c),t=t0,ara=0.075;
+  while(t<t0+1.62){var k=(t-t0)/1.62;vurus(c,cik,nb,t,0.06,0.12+0.35*k,2200,'bandpass');t+=ara;ara=Math.max(0.028,ara*0.94)}
+  var o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(48,t0);o.frequency.linearRampToValueAtTime(70,t0+1.7);
+  var lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.35,t0+1.6);g.gain.exponentialRampToValueAtTime(0.0001,t0+1.9);
+  o.connect(lp);lp.connect(g);g.connect(cik);o.start(t0);o.stop(t0+2);
+  var h=t0+1.7;ton(c,cik,h,150,0.5,'sine',0.9,40);vurus(c,cik,nb,h,1.4,0.45,6000,'highpass');
+  [523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){ton(c,cik,h+0.08+i*0.07,f,0.9,'triangle',0.22);ton(c,cik,h+0.08+i*0.07,f*2,0.5,'sine',0.06)});
+  for(var i=0;i<26;i++)ton(c,cik,h+0.3+Math.random()*1.6,2400+Math.random()*2600,0.12,'sine',0.05+Math.random()*0.05)}
+/* Normal hareket (sunum, gösterim, eğitim): kısa çift zil */
+function sesKucuk(c,t0,cik){ton(c,cik,t0,880,0.5,'triangle',0.25);ton(c,cik,t0+0.12,1318.5,0.7,'triangle',0.22);ton(c,cik,t0+0.12,2637,0.4,'sine',0.05)}
+function sesCal(buyuk){if(!SES||SES.state!=='running')return;try{
+  var m=SES.createGain();m.gain.value=0.6;m.connect(SES.destination);var t=SES.currentTime+0.05;(buyuk?sesBuyuk:sesKucuk)(SES,t,m);
+  if(window.tvMuzikSes){window.tvMuzikSes(25);setTimeout(function(){window.tvMuzikSes(100)},buyuk?4500:2000)}
+}catch(e){}}
 /* Haftada hiç hareket yoksa şeritte sakin mesajlar döner */
 var MESAJ=['Yeni hafta başladı','Haftanın ilk sunumu kimden gelecek?','Haftanın ilk yetkisi kimden gelecek?','Haftanın ilk kaporası kimden gelecek?','Bol kazançlı bir hafta dileriz'];
 function yukle(){
