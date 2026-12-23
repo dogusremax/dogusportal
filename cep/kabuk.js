@@ -8,7 +8,7 @@ window.cepOturum = () => O;   // kisiler.js okur
 // 1 Ocak 2027 08:00 (TR) PIN yenileme: bu andan önce açılmış oturumlar eski PIN'i taşır, yeniden giriş istenir
 const PIN_DEGISIM = Date.parse('2027-01-01T05:00:00Z');
 // Çıkış adresi (Umut 15.12 'çıkamıyorum'): dogusportal.com/cep/?cikis=1 oturumu kapatır
-try { if (/[?&]cikis=1/.test(location.search)) { ['cep_oturum_v1', 'cep_veri_v1', 'cep_etap_v1', 'cep_kisi_v1', 'cep_portfoy_v1', 'cep_takvim_v1', 'cep_musteri_v1', 'cep_kira_v1', 'cep_mtak_yon_v1', 'cep_mtak_ben_v1', 'cep_not_v1', 'cep_finans_v1', 'cep_moral_v1', 'cep_koc_v1', 'cep_astro_v1'].forEach(k => localStorage.removeItem(k)); history.replaceState(null, '', location.pathname); } } catch (e) {}
+try { if (/[?&]cikis=1/.test(location.search)) { ['cep_oturum_v1', 'cep_veri_v1', 'cep_etap_v1', 'cep_kisi_v1', 'cep_portfoy_v1', 'cep_takvim_v1', 'cep_musteri_v1', 'cep_kira_v1', 'cep_mtak_yon_v1', 'cep_mtak_ben_v1', 'cep_not_v1', 'cep_finans_v1', 'cep_moral_v1', 'cep_koc_v1', 'cep_astro_v1', 'cep_kasa_v1', 'cep_ofis_v1', 'ot_depo'].forEach(k => localStorage.removeItem(k)); history.replaceState(null, '', location.pathname); } } catch (e) {}
 try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2 || (Date.now() >= PIN_DEGISIM && !(O.t >= PIN_DEGISIM)))) O = null; } catch (e) {}
 // Adres çubuğu dogusportal.com görünür (Umut 22.12); kök sayfa aynı koşulda yine Cep'i açar (index.html başı)
 try { sessionStorage.removeItem('portal_tercih'); if (window.top === window.self && (O || Date.now() >= PIN_DEGISIM)) history.replaceState(history.state, '', '/'); } catch (e) {}
@@ -55,10 +55,14 @@ async function veriAl() {
   try {
     const v = await api('cepVeri', {});
     if (!v.success) { if (v.error === 'oturum') { cikis(); return; } throw new Error(v.error || 'veri'); }
-    veriUygula(v); veriSakla(v);
+    onayT = Date.now(); veriUygula(v); veriSakla(v);
   } catch (e) { if (!IDS.length) hata = 'Veri alınamadı. İnternet bağlantını kontrol edip yenile.'; }
   yukleniyor = false; ciz();
 }
+/* Çıkış (kişi kendisi basınca): ilk ekranların verisi PIN'le şifreli kasaya konur (kasa.js), gerisi silinir. temizle: kasa da kalmaz. */
+let onayT = O ? O.t || 0 : 0;   // oturumun sunucuda en son doğrulandığı an
+function cikisYap(temizle) { if (temizle) KASA.sil(); else KASA.kapat(O, onayT); cikis(); }
+window.cepCikisYap = cikisYap;
 function cikis() { O = null; YD.tr = null; YD.t = 0; ydKapat(); S.goz = null; try { sessionStorage.removeItem('cep_ekran_v1'); sessionStorage.removeItem('cep_ekran_uyg_v1'); } catch (e) {} KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_mtak_yon_v1'); localStorage.removeItem('cep_mtak_ben_v1'); localStorage.removeItem('cep_not_v1'); localStorage.removeItem('cep_moral_v1'); localStorage.removeItem('cep_koc_v1'); localStorage.removeItem('cep_astro_v1'); localStorage.removeItem('cep_finans_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; TO.g = null; TO.tam = false; TO.t = 0; try { localStorage.removeItem('cep_ofis_v1'); if (/"kim":"cep:/.test(localStorage.getItem('ot_depo') || '')) localStorage.removeItem('ot_depo'); } catch (e) {} } hazirT = 0; if (typeof MK !== 'undefined') { MK.m = null; MK.destek = false; MK.eg = null; } if (typeof DK !== 'undefined') { DK.m = null; DK.not = null; DK.hedef = ''; } if (typeof AS !== 'undefined') { AS.m = null; AS.h = null; AS.dogum = null; } ciz(); }
 
 function vGiris() {
@@ -598,7 +602,7 @@ document.addEventListener('click', async e => {
   else if (d.ysek) S.ysekme = d.ysek;
   else if (d.sturu) { $('#sTur').value = d.sturu; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b)); const em = document.querySelector('.kykaydet em'); if (em) em.textContent = d.sturu === 'kibris_sunum' ? '+8 puan' : '+10 puan'; return; }
   else if (d.tur) S.tur = d.tur;
-  else if (b.id === 'cikisBtn') { cikis(); return; }
+  else if (b.id === 'cikisBtn') { cikisYap(); return; }
   else if (b.id === 'yenile') { veriAl(); return; }
   else if (d.fstakip) {
     if (S.goz) { b.textContent = 'Önizleme: kayıt yapılmaz'; b.disabled = true; return; }
@@ -628,6 +632,20 @@ document.addEventListener('click', async e => {
   } else return;
   ciz(); if (d.git) window.scrollTo(0, 0);
 });
+/* Sunucu PIN'i onayladı. acik: ekran kasadan zaten açıldı; veri sessizce tazelenir, kişi başka ekrandaysa ya da yazıyorsa ekran yeniden çizilmez. */
+async function girisTamam(r, pin, acik) {
+  O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() }; onayT = O.t;
+  try { localStorage.setItem('cep_pin_uz', String(pin.length)); localStorage.setItem(OT, JSON.stringify(O)); if (!O.isAdmin) localStorage.setItem('cep_son', JSON.stringify({ id: O.id, ad: O.name })); localStorage.setItem('cep_hz_kim', O.id); } catch (x) {}
+  if (!acik) { S.sekme = 'bugun'; tkOnbellek(); }
+  const v = r.veri && r.veri.success ? r.veri : null;
+  if (v) { veriUygula(v); veriSakla(v); if (!acik || (S.sekme === 'bugun' && !$('#cerceve').classList.contains('acik'))) ciz(); }   // önce ekran, sonra diğer istekler
+  kisiOnbellek(); kisiYukle(true); if (!acik) pfOnbellek(); pfYukle(true, true); if (acik || !v || !v.takvim) tkYukle(true); takvimHazirla();
+  setTimeout(() => { if (O) KASA.kur(O.pin); }, 4000);
+  if (v) { if (v.hazir) setTimeout(veriSessiz, 3000); return; }
+  if (acik) { veriSessiz(); return; }
+  if (onbellekYukle()) ciz();
+  await veriAl();
+}
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
   if (S.goz && f.id !== 'girisForm') { const m = f.querySelector('.mesaj'); if (m) { m.textContent = 'Önizleme: danışman gözüyle bakarken kayıt yapılmaz.'; m.className = 'mesaj hata'; } return; }
@@ -639,19 +657,23 @@ document.addEventListener('submit', async e => {
       if (pin.length < 4) { yaz('#gMesaj', 'PIN en az 4 hane'); return; }
       f.classList.add('bekle'); yaz('#gMesaj', 'Giriş yapılıyor…', 1);
       // veri: 1 → sunucu giriş cevabıyla birlikte Bugün verisini de yollar (ikinci istek beklenmez)
-      const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin, veri: 1, cihaz: cepCihaz() }) })).json();
+      const sor = fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin, veri: 1, cihaz: cepCihaz() }) }).then(r => r.json());
+      sor.catch(() => {});
+      // Hızlı giriş: kasa bu PIN'le açılırsa ekran hemen gelir; aynı PIN'i sunucu arkadan onaylar
+      let geldi = false; sor.then(() => { geldi = true; }, () => {});
+      const ks = KASA.varMi() ? await KASA.ac(pin, Date.now() >= PIN_DEGISIM ? PIN_DEGISIM : 0) : null;
+      if (ks && !geldi) {
+        ks.yaz(); O = ks.o; onayT = ks.onay; const acik = O;
+        try { localStorage.setItem(OT, JSON.stringify(O)); localStorage.setItem('cep_pin_uz', String(pin.length)); } catch (x) {}
+        S.sekme = 'bugun'; tkOnbellek(); pfOnbellek(); onbellekYukle(); ciz();
+        let r; try { r = await sor; } catch (x) { return; }   // internet yok: eldeki veriyle açık kalır, sunucu istekleri zaten oturumu denetler
+        if (O !== acik) { if (!r.success || r.id !== acik.id) KASA.sil(); return; }   // bu arada çıkış yapılmış
+        if (!r.success || r.id !== acik.id) { KASA.sil(); cikis(); try { localStorage.removeItem('cep_pin_uz'); } catch (x) {} yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
+        girisTamam(r, pin, true); return;
+      }
+      const r = await sor;
       if (!r.success) { try { localStorage.removeItem('cep_pin_uz'); } catch (x) {} f.classList.remove('bekle'); $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
-      try { localStorage.setItem('cep_pin_uz', String(pin.length)); } catch (x) {}
-      O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() };
-      try { localStorage.setItem(OT, JSON.stringify(O)); if (!O.isAdmin) localStorage.setItem('cep_son', JSON.stringify({ id: O.id, ad: O.name })); } catch (x) {}
-      try { localStorage.setItem('cep_hz_kim', O.id); } catch (x) {}
-      S.sekme = 'bugun'; tkOnbellek();
-      const v = r.veri && r.veri.success ? r.veri : null;
-      if (v) { veriUygula(v); veriSakla(v); ciz(); }   // önce ekran, sonra diğer istekler
-      kisiOnbellek(); kisiYukle(true); pfOnbellek(); pfYukle(true, true); if (!v || !v.takvim) tkYukle(true); takvimHazirla();
-      if (v) { if (v.hazir) setTimeout(veriSessiz, 3000); return; }
-      if (onbellekYukle()) ciz();
-      await veriAl(); return;
+      KASA.sil(); await girisTamam(r, pin, false); return;
     }
     if (f.id === 'yetkiForm') {
       const dosya = $('#yDosya').files[0]; if (!dosya) return;
@@ -665,7 +687,7 @@ document.addEventListener('submit', async e => {
 });
 if (O) { onbellekYukle(); kisiOnbellek(); pfOnbellek(); tkOnbellek(); }
 const acikUyg = ekranGeriYukle();
-ciz(); if (O) { veriAl(); takvimHazirla(); }
+ciz(); if (O) { veriAl(); takvimHazirla(); setTimeout(() => { if (O) KASA.kur(O.pin); }, 5000); }
 if (acikUyg) uygAc(acikUyg);
 /* sürüm kontrolü: yeni sürüm yayınlandıysa (dosya ?v= numaraları değiştiyse) kendini yeniler; uygulama açıkken ya da PIN yazılırken beklemez, sonra dener */
 const SURUM_RE = /\/cep\/[a-z]+\.(?:js|css)\?v=\d+/g;
@@ -692,8 +714,9 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('click', e => {
   const h = document.getElementById('hesapMenu');
   if (h && (e.target.closest('[data-hmkapat]') || e.target === h)) { h.remove(); return; }
-  if (h && e.target.closest('#hesapCikis')) { h.remove(); cikis(); window.scrollTo(0, 0); return; }
-  if (e.target.closest('[data-hcikis]')) { if (h) h.remove(); cikis(); window.scrollTo(0, 0); return; }
+  if (h && e.target.closest('#hesapCikis')) { h.remove(); cepCikisYap(); window.scrollTo(0, 0); return; }
+  if (h && e.target.closest('#hesapTemizle')) { h.remove(); cepCikisYap(true); window.scrollTo(0, 0); return; }
+  if (e.target.closest('[data-hcikis]')) { if (h) h.remove(); cepCikisYap(); window.scrollTo(0, 0); return; }
   const O = window.cepOturum && window.cepOturum();   // bu dinleyici kabuk bloğunun dışında: O yoktu, her tıklamada hata veriyordu
   if (!O || h || !e.target.closest('header.ust .kim .av, .navkim')) return;
   const ad = (S.goz && KISI[S.goz]) || O.name || '';
@@ -702,6 +725,8 @@ document.addEventListener('click', e => {
   m.innerHTML = `<div class="kart" role="dialog" aria-label="Hesap" style="width:100%;max-width:420px;margin:0 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:10px">
     <div style="display:flex;align-items:center;gap:12px">${FOTO(O.id, O.name)}<div><b>${esc(O.name || '')}</b><br><small class="not">${O.isAdmin ? 'Yönetici' : 'Danışman'}${S.goz ? ' · ' + esc(ad) + ' gözüyle' : ''}</small></div></div>
     <button class="ana" id="hesapCikis" type="button" style="background:#C81E2A">Çıkış yap</button>
+    <button class="ana ikincil" id="hesapTemizle" type="button">Çıkış yap ve bu cihazdan verileri sil</button>
+    <small class="not">Normal çıkışta ilk ekranların verisi bu cihazda PIN'le şifreli kalır, giriş hızlı olur. Cihaz ortak kullanılıyorsa ikinci seçenek önerilir.</small>
     <button class="ana ikincil" type="button" data-hmkapat="1">Vazgeç</button></div>`;
   document.body.appendChild(m);
 });
