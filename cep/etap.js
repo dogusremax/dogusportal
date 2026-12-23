@@ -17,7 +17,7 @@ const ET_XLSX = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.
 const epYetkili = () => !!CO();   // Umut 21.12: herkese açık, kayıtlar kişiye özel
 /* kayıt dizisi: [id, etap, blok, daire, ad, tel, tel2, durum, not, guncelleme, guncelleyen] */
 const epO = r => ({ id: r[0], etap: r[1], blok: r[2], daire: r[3], ad: r[4], tel: r[5], tel2: r[6], durum: r[7], not: r[8], gun: r[9], kim: r[10] });
-const epTel0 = t => { t = String(t || ''); return /^\d{10}$/.test(t) ? `0${t.slice(0, 3)} ${t.slice(3, 6)} ${t.slice(6, 8)} ${t.slice(8)}` : t; };
+const epTel0 = t => TELF(t);
 const epKucuk = s => String(s || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
 const epNo = e => { const m = /^(\d+)/.exec(e || ''); return m ? +m[1] : 9999; };
 const epSirala = (a, b) => epNo(a) - epNo(b) || String(a).localeCompare(String(b), 'tr');
@@ -107,8 +107,8 @@ function epForm() {
       ${etaplar.length ? `<div class="kycip etcip">${etaplar.slice(0, 30).map(e => `<button type="button" data-etpfe="${esc(e)}" aria-checked="${f.etap === e}">${esc(e)}</button>`).join('')}</div>` : ''}
       <div class="etkisi"><label>Blok<input id="etfBlok" value="${esc(f.blok || '')}" placeholder="B2" autocapitalize="characters"></label><label>Daire<input id="etfDaire" value="${esc(f.daire || '')}" placeholder="14" inputmode="text"></label></div>
       <label>Ad soyad<input id="etfAd" value="${esc(f.ad || '')}" placeholder="Ahmet Yılmaz" autocapitalize="words"></label>
-      <label class="ettel">Telefon<span class="ettelsat"><input id="etfTel" type="tel" inputmode="tel" value="${esc(f.tel ? epTel0(f.tel) : '')}" placeholder="05xx xxx xx xx">${rehber ? '<button type="button" class="etrehber" data-etprehber="1">Rehberden</button>' : ''}</span></label>
-      ${f.tel2 || f.tel2Ac ? `<label class="ettel">2. telefon<input id="etfTel2" type="tel" inputmode="tel" value="${esc(f.tel2 ? epTel0(f.tel2) : '')}" placeholder="05xx xxx xx xx"></label>` : '<button type="button" class="link etlink" data-etptel2="1">+ 2. telefon ekle</button>'}
+      <label class="ettel">Telefon<span class="ettelsat"><input id="etfTel" type="tel" inputmode="tel" value="${esc(f.tel ? epTel0(f.tel) : '')}" placeholder="0 ( 5xx ) xxx xx xx">${rehber ? '<button type="button" class="etrehber" data-etprehber="1">Rehberden</button>' : ''}</span></label>
+      ${f.tel2 || f.tel2Ac ? `<label class="ettel">2. telefon<input id="etfTel2" type="tel" inputmode="tel" value="${esc(f.tel2 ? epTel0(f.tel2) : '')}" placeholder="0 ( 5xx ) xxx xx xx"></label>` : '<button type="button" class="link etlink" data-etptel2="1">+ 2. telefon ekle</button>'}
       <div><small class="kyalt">Durum</small><div class="kycip etcip">${ET_DURUM.map(([d, c]) => `<button type="button" data-etpfd="${esc(d)}" aria-checked="${f.durum === d}" style="--c:${c}">${esc(d)}</button>`).join('')}</div></div>
       <label>Not<textarea id="etfNot" rows="2" placeholder="ör. 3+1, satmayı düşünüyor, Ocak'ta tekrar ara">${esc(f.not || '')}</textarea></label>
       <p id="etfMesaj" class="mesaj${f.hata ? ' hata' : ''}">${esc(f.hata || '')}</p>
@@ -126,7 +126,7 @@ async function epKaydet(yeniden) {
   if (EP.gonder) return;
   epFormOku(); const f = EP.form;
   const telOk = t => { const d = String(t || '').replace(/\D/g, '').replace(/^90(?=\d{10}$)/, '').replace(/^0/, ''); return !t || d.length === 10 || /^\+/.test(String(t).trim()); };
-  f.hata = !f.etap ? 'Etap yazın ya da seçin.' : (!f.ad && !f.tel) ? 'Ad soyad ya da telefon gerekli.' : !telOk(f.tel) ? 'Telefon 10 haneli olmalı (05xx xxx xx xx).' : !telOk(f.tel2) ? '2. telefon 10 haneli olmalı.' : '';
+  f.hata = !f.etap ? 'Etap yazın ya da seçin.' : (!f.ad && !f.tel) ? 'Ad soyad ya da telefon gerekli.' : !telOk(f.tel) ? 'Telefon 10 haneli olmalı (0 ( 5xx ) xxx xx xx).' : !telOk(f.tel2) ? '2. telefon 10 haneli olmalı.' : '';
   if (f.hata) { ciz(); return; }
   EP.gonder = true; ciz();
   try {

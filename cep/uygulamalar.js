@@ -34,7 +34,8 @@ window.CEP_UYG = [
     ['smu', 'Sosyal Medya Uzmanım', 'Hesap kurulumu, profil, çekim, yapay zekâ', '#smu'],
     ['tasarla', 'RE/MAX ile Tasarla', 'Adınıza hazır sosyal medya ve baskı tasarımları', 'https://remaxletasarla.com/', 'yeni'],
     ['moral', 'Psikoloğum', 'Zor bir günde konuşmak için, gizli', '#moral'],
-    ['astro', 'Astroloğum', 'Burç ve yıldızlar, eğlence amaçlı', '#astro']
+    ['astro', 'Astroloğum', 'Burç ve yıldızlar, eğlence amaçlı', '#astro'],
+    ['portal', 'Eski portal', 'Önceki ana sayfa ve tüm araçları', '/?portal', 'yeni']
   ]},
   { grup: 'Skor', l: [
     ['dtskor', 'Danışman Takip Skorbordu', 'Hafta, ay, çeyrek', '/danisman-skorbord.html'],

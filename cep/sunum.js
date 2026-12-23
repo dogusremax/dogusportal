@@ -36,7 +36,7 @@ function snForm(k) {
     adimlar = kyAdim(1, 'Sunum türü', turAdim) + kyAdim(2, 'Hangi 1. sunumun devamı', sec) + kyAdim(3, 'Sunumun yeri ve zamanı', yerAdim);
   } else {
     const kisi = `<div class="etkisi"><label><span>Ad</span><input id="snAd" required data-min="2" autocomplete="off" autocapitalize="words" placeholder="Ahmet"></label><label><span>Soyad</span><input id="snSoyad" required data-min="2" autocomplete="off" autocapitalize="words" placeholder="Yılmaz"></label></div>
-      <label class="ettel"><span>Cep telefonu</span><input id="snTel" type="tel" inputmode="tel" required autocomplete="off" placeholder="05xx xxx xx xx"></label>`;
+      <label class="ettel"><span>Cep telefonu</span><input id="snTel" type="tel" inputmode="tel" required autocomplete="off" placeholder="0 ( 5xx ) xxx xx xx"></label>`;
     const P = (typeof PF !== 'undefined' && PF.liste ? PF.liste.filter(p => !(typeof pfKapali === 'function' && pfKapali(p))) : []).slice(0, 6);
     const mulk = `<input id="snAdres" data-ses required data-min="8" autocomplete="off" placeholder="Örn: Fikirtepe 3. Etap A3 Blok D:12 ya da ilan linki">
       ${P.length ? `<small class="kyalt">Portföylerimden seç</small><div class="kycip snpf">${P.map((p, i) => `<button type="button" data-snpf="${i}">${esc(typeof pfKisaAdres === 'function' ? pfKisaAdres(p.adres) : p.adres)}</button>`).join('')}</div>` : ''}
@@ -91,7 +91,7 @@ document.addEventListener('submit', async e => {
   } else {
     Object.assign(v, { ad: $('#snAd').value.trim(), soyad: $('#snSoyad').value.trim(), tel: $('#snTel').value, adres: $('#snAdres').value.trim(), islem: SN.islem });
     if (v.ad.length < 2 || v.soyad.length < 2) return yaz('Sunum yapılan kişinin adı ve soyadı gerekli.');
-    if (String(v.tel).replace(/\D/g, '').replace(/^90(?=\d{10}$)/, '').replace(/^0/, '').length !== 10) return yaz('Cep telefonu 10 haneli olmalı (05xx xxx xx xx).');
+    if (String(v.tel).replace(/\D/g, '').replace(/^90(?=\d{10}$)/, '').replace(/^0/, '').length !== 10) return yaz('Cep telefonu 10 haneli olmalı (0 ( 5xx ) xxx xx xx).');
     { const h = typeof kfTelHata === 'function' ? kfTelHata(v.tel, v.ad + ' ' + v.soyad) : ''; if (h) return yaz('Telefon: ' + h + '.'); }   // ortak kimlik filtresi
     if (v.adres.length < 8) return yaz('Sunum yapılan mülkün adresini ya da ilan linkini yazın.');
     if (!v.islem) return yaz('Satılık mı, kiralık mı seçin.');

@@ -2,7 +2,7 @@
    data-ben="yon" → /tv yönlendirir; "skorbord" / "nobet" → sayfa 3 dk'da bir sorar, seçim değişince geçer. */
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbzWtvlQxgUzeFeVWc2EeKqEqaySI7ynUluRkQHqgF6WfHbUKpyD93KMwOKxisocHPm6/exec?ne=tvSayfa';
-  var YOL = { skorbord: '/danisman-skorbord-tv.html', nobet: '/tv-nobet.html' };
+  var YOL = { skorbord: '/ofis-tv.html', nobet: '/tv-nobet.html' };
   var ben = (document.currentScript && document.currentScript.getAttribute('data-ben')) || '';
   // 19.12.2026 müzik: ses sistemine bağlı TV (65") ekranlar uygulamasından /tv?muzik=1 ile açılır; bu TV hatırlanır
   try {
@@ -52,7 +52,7 @@
   window.addEventListener('resize', function () { setTimeout(nabiz, 1500); });
   document.addEventListener('fullscreenchange', function () { setTimeout(nabiz, 500); });
   document.addEventListener('webkitfullscreenchange', function () { setTimeout(nabiz, 500); });
-  function kontrol() { sor().then(function (s) { if (s && s !== ben) git(s); muzikBaslat(); }); }
+  function kontrol() { sor().then(function (s) { if (s && (s !== ben || location.pathname !== YOL[s])) git(s); muzikBaslat(); }); }   // 22.12: eski skorbord sayfası açık kaldıysa yenisine geçer
   setTimeout(kontrol, 3000);
   // 19.12: liste bilgisi 6 sn'de gelmediyse müzik yedek listeyle başlar (sunucuyu beklemez)
   setTimeout(function () { if (!sonMuzik) sonMuzik = MUZIK_YEDEK; muzikBaslat(); }, 6000);
@@ -64,6 +64,8 @@
   var muzikVar = false;
   try { muzikVar = ben === 'skorbord' && localStorage.getItem('tvMuzik') === '1'; } catch (e) {}
   var oynatici = null, muzikKuruldu = false;
+  // 22.12: kutlama efekti sırasında müzik kısılır (ofis-tv.html sesCal), sonra geri açılır
+  window.tvMuzikSes = function (s) { try { if (oynatici && oynatici.setVolume) oynatici.setVolume(s); } catch (e) {} };
   var muzikSira = null, muzikAdim = 0, muzikSonVid = '';
   function muzikSonraki(o) { try {
     if (!muzikSira || !muzikSira.length) { o.nextVideo(); return; }

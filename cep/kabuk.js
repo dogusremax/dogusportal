@@ -10,6 +10,8 @@ const PIN_DEGISIM = Date.parse('2027-01-01T05:00:00Z');
 // Çıkış adresi (Umut 15.12 'çıkamıyorum'): dogusportal.com/cep/?cikis=1 oturumu kapatır
 try { if (/[?&]cikis=1/.test(location.search)) { ['cep_oturum_v1', 'cep_veri_v1', 'cep_etap_v1', 'cep_kisi_v1', 'cep_portfoy_v1', 'cep_takvim_v1', 'cep_musteri_v1', 'cep_kira_v1', 'cep_mtak_yon_v1', 'cep_mtak_ben_v1', 'cep_not_v1', 'cep_finans_v1', 'cep_moral_v1', 'cep_koc_v1', 'cep_astro_v1'].forEach(k => localStorage.removeItem(k)); history.replaceState(null, '', location.pathname); } } catch (e) {}
 try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2 || (Date.now() >= PIN_DEGISIM && !(O.t >= PIN_DEGISIM)))) O = null; } catch (e) {}
+// Adres çubuğu dogusportal.com görünür (Umut 22.12); kök sayfa aynı koşulda yine Cep'i açar (index.html başı)
+try { sessionStorage.removeItem('portal_tercih'); if (window.top === window.self && (O || Date.now() >= PIN_DEGISIM)) history.replaceState(history.state, '', '/'); } catch (e) {}
 const api = async (action, veri) => {
   const r = await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token: O && O.token, ...veri }) });
   return r.json();
@@ -18,6 +20,7 @@ const api = async (action, veri) => {
 const fsBaska = b => !b ? '' : b.s === 'Randevu' ? `<span class="turuncu">Ofisten biri görüşüyor · randevu ${esc(tarihYaz(b.t))}</span>` : `<span class="mavi">Ekipten biri aradı · ${esc(b.s)} · ${esc(tarihYaz(b.t))}</span>`;
 const fsSimdi = () => { const d = new Date(Date.now() + 3 * 36e5); return d.toISOString().slice(0, 10) + ' ' + d.toISOString().slice(11, 16); };
 const TUR = { sunum1: 'sunum1', sunum2: 'sunum2', kibris_sunum: 'kibris', gosterim_imza: 'gosterim', gosterim_coop: 'gosterim', gosterim: 'gosterim', emlak_nobet: 'nobet', kapora: 'kapora', kapora_ortak: 'kapora_ortak', yetki: 'yetki', kapora_iste: 'kapora_iste', kira_masasi: 'kira_masasi', musteri_not: 'musteri', musteri_kayit: 'musteri', story: 'story', story_ortak: 'story', sosyal_medya: 'icerik', sosyal_medya_ortak: 'icerik', fzbo: 'fsbo', etki: 'etki', yorum: 'yorum', egitim: 'egitim' };
+window.cepTur = TUR;   // danismanlarim.js: geçmiş haftaların kayıtları aynı eşlemeyle okunur
 let yukleniyor = false, hata = '';
 /* Son veri telefonda saklanır: Cep açılınca ekran anında gelir, güncel veri arkadan yüklenir. */
 const VK = 'cep_veri_v1';
@@ -41,7 +44,7 @@ async function veriAl() {
   } catch (e) { if (!IDS.length) hata = 'Veri alınamadı. İnternet bağlantını kontrol edip yenile.'; }
   yukleniyor = false; ciz();
 }
-function cikis() { O = null; S.goz = null; try { sessionStorage.removeItem('cep_ekran_v1'); sessionStorage.removeItem('cep_ekran_uyg_v1'); } catch (e) {} KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_mtak_yon_v1'); localStorage.removeItem('cep_mtak_ben_v1'); localStorage.removeItem('cep_not_v1'); localStorage.removeItem('cep_moral_v1'); localStorage.removeItem('cep_koc_v1'); localStorage.removeItem('cep_astro_v1'); localStorage.removeItem('cep_finans_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; } if (typeof MK !== 'undefined') { MK.m = null; MK.destek = false; MK.eg = null; } if (typeof DK !== 'undefined') { DK.m = null; DK.not = null; DK.hedef = ''; } if (typeof AS !== 'undefined') { AS.m = null; AS.h = null; AS.dogum = null; } ciz(); }
+function cikis() { O = null; YD.tr = null; YD.t = 0; ydKapat(); S.goz = null; try { sessionStorage.removeItem('cep_ekran_v1'); sessionStorage.removeItem('cep_ekran_uyg_v1'); } catch (e) {} KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_mtak_yon_v1'); localStorage.removeItem('cep_mtak_ben_v1'); localStorage.removeItem('cep_not_v1'); localStorage.removeItem('cep_moral_v1'); localStorage.removeItem('cep_koc_v1'); localStorage.removeItem('cep_astro_v1'); localStorage.removeItem('cep_finans_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; } if (typeof MK !== 'undefined') { MK.m = null; MK.destek = false; MK.eg = null; } if (typeof DK !== 'undefined') { DK.m = null; DK.not = null; DK.hedef = ''; } if (typeof AS !== 'undefined') { AS.m = null; AS.h = null; AS.dogum = null; } ciz(); }
 
 function vGiris() {
   const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
@@ -76,6 +79,7 @@ function cepCihaz() {
 }
 /* Gir düğmesi yok (Umut 15.12): bu cihazda daha önce girilen PIN uzunluğuna (ya da 6 haneye) ulaşınca hemen,
    4-5 hanede yazmayı bırakınca 1,2 sn sonra kendiliğinden gönderilir. Ara uzunluklar sunucuya gitmez (hatalı deneme sayılmaz). */
+/* Umut 22.12 "kendi şifremle giremiyorum": cihaz son 4 haneli girişi hatırlayınca 6 haneli PIN 4. hanede gidiyordu; hatalı denemede hatırlanan uzunluk silinir. */
 const PIN_UZ = () => { const n = +localStorage.getItem('cep_pin_uz'); return n >= 4 && n <= 6 ? n : 0; };
 let pinZaman = 0;
 function pinOtoGir() {
@@ -168,7 +172,7 @@ function vKaydet(k) {
       <div class="fsfiyat"><b>${esc(TLF(f.fiyat))}</b>${f.tarih ? `<span>${esc(tarihYaz(f.tarih))} tarihinde eklendi${fsYas(f.tarih)}</span>` : ''}</div>
       ${f.kontrol ? `<small class="fsmeta fsyayin">✓ Yayında · ${esc(fsKontrol(f.kontrol))} kontrol edildi</small>` : ''}
       ${f.dusus || f.baskasi ? `<div class="fsrozet">${f.dusus ? `<span class="kirmizi">Fiyat düştü · <s>${esc(TLF(f.eskiFiyat))}</s></span>` : ''}${fsBaska(f.baskasi)}</div>` : ''}
-      <div class="fseylem">${f.tel ? `<a class="fsara" href="tel:${esc(telL(f.tel))}">Ara · ${esc(f.tel)}</a>${f.link ? `<a class="fsac" href="${esc(f.link)}" target="_blank" rel="noopener">İlanı aç</a>` : ''}` : f.link ? `<a class="fsara" href="${esc(f.link)}" target="_blank" rel="noopener">İlana git, mesaj at</a><span class="fstelyok">İlanda telefon yok</span>` : '<span class="fstelyok">Telefon henüz okunmadı</span>'}</div>
+      <div class="fseylem">${f.tel ? `<a class="fsara" href="tel:${esc(telL(f.tel))}">Ara · ${esc(TELF(f.tel))}</a>${f.link ? `<a class="fsac" href="${esc(f.link)}" target="_blank" rel="noopener">İlanı aç</a>` : ''}` : f.link ? `<a class="fsara" href="${esc(f.link)}" target="_blank" rel="noopener">İlana git, mesaj at</a><span class="fstelyok">İlanda telefon yok</span>` : '<span class="fstelyok">Telefon henüz okunmadı</span>'}</div>
       ${ar ? '<div class="fsarandi">✓ Bu hafta arandı, kotaya sayıldı</div>' : `<div class="fssonuc"><span>${f.tel ? 'Arama sonucu' : 'Mesaj sonucu'}</span><div class="fsbtn">${(f.tel ? SON : SON_MSJ).map(([s, c]) => `<button class="${c}" data-fsbo="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div></div>`}
     </article>`; }).join('') : '<p class="not">Bu hafta aranacak ilan yok; FSBO kotası tamam sayılır.</p>'}
     </section>
@@ -182,7 +186,7 @@ function vKaydet(k) {
       ${meta ? `<small class="fsmeta">${esc(meta)}</small>` : ''}
       <div class="fsfiyat"><b>${esc(TLF(f.fiyat))}</b>${st ? `<span>Son arama ${esc(tarihYaz(st.slice(0, 10)))}${st.length > 10 ? ' ' + esc(st.slice(11, 16)) : ''}</span>` : ''}</div>
       ${(f.gecmis || []).length > 1 || kapali || f.baskasi ? `<div class="fsrozet">${kapali ? `<span class="kirmizi">${esc(f.durum)}</span>` : ''}${(f.gecmis || []).length > 1 ? `<span class="gri">Geçmiş: ${f.gecmis.map(g => esc(g.s) + ' ' + esc(tarihYaz(String(g.t).slice(0, 10)))).join(' → ')}</span>` : ''}${fsBaska(f.baskasi)}</div>` : ''}
-      <div class="fseylem">${f.tel ? `<a class="fsara" href="tel:${esc(telL(f.tel))}">Ara · ${esc(f.tel)}</a>` : ''}${f.link ? `<a class="fsac" href="${esc(f.link)}" target="_blank" rel="noopener">İlanı aç</a>` : ''}</div>
+      <div class="fseylem">${f.tel ? `<a class="fsara" href="tel:${esc(telL(f.tel))}">Ara · ${esc(TELF(f.tel))}</a>` : ''}${f.link ? `<a class="fsac" href="${esc(f.link)}" target="_blank" rel="noopener">İlanı aç</a>` : ''}</div>
       ${(f.son || {}).n ? `<p class="fsnot"><b>Son not:</b> ${esc(f.son.n)}</p>` : ''}
       <div class="fssonuc"><span>Takip notu ekle <em>+1 müşteri takip</em></span><textarea class="fsnotgir" id="fsnot-${esc(f.id)}" rows="2" maxlength="200" placeholder="Ne konuştunuz? Örn: Ocak'ta tekrar arayalım dedi, fiyatta esnek"></textarea><div class="fsbtn">${(f.tel ? SON : SON_MSJ).map(([s, c]) => `<button class="${c}${s === sn ? ' secili' : ''}" data-fstakip="${esc(f.id)}" data-sonuc="${s}">${s}</button>`).join('')}</div><small class="fsuyari" id="fsuy-${esc(f.id)}" role="status"></small></div>
     </article>`; }).join('')}</div>` : '<p class="not">Henüz aradığınız ilan yok. Listeden bir ilanı arayıp sonucunu işaretlediğinizde burada takibe geçer.</p>'}
@@ -218,14 +222,11 @@ function vYonetim() {
   const kayit = o => o.r.filter(x => x.t !== 'etki' && x.t !== 'yorum').length;
   const kalanGun = Math.max(0, 6 - ((yerel(simdi()).getUTCDay() + 6) % 7));
   const met = [
-    ['Kotayı tutan', s.O.filter(o => o.ortakOk).length + '/' + IDS.length, gs.O.filter(o => o.ortakOk).length + '/' + IDS.length],
-    ['İşlem', sayi(top(s.O, o => o.kapanis)), sayi(top(gs.O, o => o.kapanis)), top(s.O, o => o.surec) ? top(s.O, o => o.surec) + ' süreçte' : ''],
-    ['Yetki', top(s.O, o => o.yetki), top(gs.O, o => o.yetki)],
-    ['Sunum', top(s.O, o => o.sunum), top(gs.O, o => o.sunum)],
-    ['Kayıt', top(s.O, kayit), top(gs.O, kayit)]
+    ['İşlem', sayi(top(s.O, o => o.kapanis)), sayi(top(gs.O, o => o.kapanis)), top(s.O, o => o.surec) ? top(s.O, o => o.surec) + ' süreçte' : '', 'kapanis'],
+    ['Yetki', top(s.O, o => o.yetki), top(gs.O, o => o.yetki), '', 'yetki'],
+    ['Sunum', top(s.O, o => o.sunum), top(gs.O, o => o.sunum), '', 'sunum'],
+    ['Kayıt', top(s.O, kayit), top(gs.O, kayit), '', 'kayit']
   ];
-  const KID = ['musteri', 'story', 'icerik', 'fsbo', 'gun'];
-  const ofisKota = KID.map(id => { const L = s.O.map(o => o.kota.find(q => q.id === id)); return { ad: L[0] ? L[0].kisa : id, tut: L.filter(q => q && q.ok).length }; });
   /* dikkat isteyenler: yalnız gerçekten bakılması gereken şeyler */
   const uy = [];
   const bos = s.O.filter(o => !kayit(o));
@@ -244,11 +245,11 @@ function vYonetim() {
   return `<header class="ust"><div class="kim">${FOTO(O.id, O.name, "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası · canlı</div><h1>Yönetim</h1></div></div></header>
   <div class="ypsol">
   <section class="kart ypozet"><div class="sb"><h2>Bu hafta ofis</h2><small>${kalanGun ? `Haftanın bitimine ${kalanGun} gün` : 'Haftanın son günü'}</small></div>
-    <div class="ypmet">${met.map(([ad, v, g, ek]) => `<div><span>${ad}</span><b class="num">${v}</b><small>${ek ? esc(ek) + ' · ' : ''}geçen hafta ${g}</small></div>`).join('')}</div>
-    <div class="ypkota"><span class="ypkb">Ortak kota, kategori bazında</span>${ofisKota.map(k => `<div><small>${esc(k.ad)}</small><i><em style="width:${Math.round(k.tut / Math.max(1, IDS.length) * 100)}%"></em></i><b>${k.tut}/${IDS.length}</b></div>`).join('')}</div>
+    ${ydOfisHalka(s, gs)}
+    <div class="ypmet">${met.map(([ad, v, g, ek, m]) => `<div><span>${ad}</span><b class="num">${v}</b><small>${ek ? esc(ek) + ' · ' : ''}geçen hafta ${g}</small>${ydOfisSerisi(s, m)}</div>`).join('')}</div>
   </section>
-  <section class="kart ypdan"><div class="sb"><h2>Danışmanlar · bu hafta</h2><small>Kotası en dolu olan üstte</small></div><div class="scroll"><table class="t ypt"><thead><tr><th scope="col">Danışman</th><th scope="col">Kota</th><th scope="col">Müşteri</th><th scope="col">Story</th><th scope="col">İçerik</th><th scope="col">FSBO</th><th scope="col">Gün</th><th scope="col">Üretim</th><th scope="col">Yetki</th><th scope="col">İşlem</th></tr></thead><tbody>
-  ${sira.map(o => { const n = o.kota.filter(q => q.ok).length; return `<tr><th scope="row"><span class="ypad">${FOTO(o.k)}${esc(KISA(o.k))}</span></th><td class="ypk ${n === o.kota.length ? 'tam' : n === 0 ? 'yok' : ''}">${n}/${o.kota.length}</td>${o.kota.map(hucre).join('')}<td>${o.uretim}</td><td>${o.yetki}</td><td>${sayi(o.kapanis)}${o.surec ? ' +' + o.surec : ''}</td></tr>`; }).join('')}</tbody></table></div></section>
+  ${ydKart(s, `<div class="scroll"><table class="t ypt"><thead><tr><th scope="col">Danışman</th><th scope="col">Kota</th><th scope="col">Müşteri</th><th scope="col">Story</th><th scope="col">İçerik</th><th scope="col">FSBO</th><th scope="col">Gün</th><th scope="col">Üretim</th><th scope="col">Yetki</th><th scope="col">İşlem</th></tr></thead><tbody>
+  ${sira.map(o => { const n = o.kota.filter(q => q.ok).length; return `<tr><th scope="row"><span class="ypad">${FOTO(o.k)}${esc(KISA(o.k))}</span></th><td class="ypk ${n === o.kota.length ? 'tam' : n === 0 ? 'yok' : ''}">${n}/${o.kota.length}</td>${o.kota.map(hucre).join('')}<td>${o.uretim}</td><td>${o.yetki}</td><td>${sayi(o.kapanis)}${o.surec ? ' +' + o.surec : ''}</td></tr>`; }).join('')}</tbody></table></div>`)}
   ${typeof yonetimTakipKart === 'function' ? yonetimTakipKart() : ''}
   ${typeof yonetimFsboKendiKart === 'function' ? yonetimFsboKendiKart() : ''}
   </div>
@@ -318,6 +319,7 @@ const IKON = {
   dkoc: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M17.5 6.5L21 3M18 3h3v3"/>',
   icoc: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3"/><path d="M8 9.5l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L5 11.8l2-.3z"/>',
   smu: '<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.8" r="2.6"/><circle cx="18" cy="18.2" r="2.6"/><path d="M8.3 10.8l7.4-3.7M8.3 13.2l7.4 3.7"/>',
+  portal: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   tasarla: '<path d="M12 3a9 9 0 0 0 0 18c1.3 0 2-.8 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
   astro: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17 3l.7 1.8L19.5 5.5l-1.8.7L17 8l-.7-1.8-1.8-.7 1.8-.7z"/>',
   moral: '<path d="M4 5h16v11H9l-5 4z"/><path d="M12 13.2s-3-1.8-3-3.6A1.6 1.6 0 0 1 12 8.8a1.6 1.6 0 0 1 3 .8c0 1.8-3 3.6-3 3.6z"/>',
@@ -436,6 +438,7 @@ function ciz() {
   kok.querySelectorAll('header.ust').forEach(h => { if (!h.querySelector('.ustlogo')) h.insertAdjacentHTML('beforeend', '<button type="button" class="ustlogo" data-git="bugun" data-anasayfa="1" aria-label="Ana sayfaya dön" title="Ana sayfa"></button>'); h.classList.add('logolu'); });
   const sf = $('#soyleFab'); if (sf) sf.hidden = !!(O.isAdmin || S.goz || (S.sekme === 'takvimim' && typeof TK !== 'undefined' && TK.form) || S.sekme === 'notal' || S.sekme === 'skart' || S.sekme === 'etap' || S.sekme === 'oda' || S.sekme === 'moral' || S.sekme === 'dkoc' || S.sekme === 'icoc' || S.sekme === 'smu' || S.sekme === 'astro');
   halkaAnim();
+  ydAnim(kok);   // Yönetim › Danışmanlarım dolma efekti (danismanlarim.js)
   if (IDS.length) onYukle();
   const kim = (O.isAdmin && S.goz) || O.id;
   const yeni = S.talepler.filter(t => t.k === kim && !t.not).length;
@@ -617,7 +620,7 @@ document.addEventListener('submit', async e => {
       f.classList.add('bekle'); yaz('#gMesaj', 'Giriş yapılıyor…', 1);
       // veri: 1 → sunucu giriş cevabıyla birlikte Bugün verisini de yollar (ikinci istek beklenmez)
       const r = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepGiris', pin, veri: 1, cihaz: cepCihaz() }) })).json();
-      if (!r.success) { f.classList.remove('bekle'); $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
+      if (!r.success) { try { localStorage.removeItem('cep_pin_uz'); } catch (x) {} f.classList.remove('bekle'); $('#gPin').value = ''; noktaCiz(); yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
       try { localStorage.setItem('cep_pin_uz', String(pin.length)); } catch (x) {}
       O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() };
       try { localStorage.setItem(OT, JSON.stringify(O)); if (!O.isAdmin) localStorage.setItem('cep_son', JSON.stringify({ id: O.id, ad: O.name })); } catch (x) {}

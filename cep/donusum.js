@@ -12,7 +12,7 @@ const DN_DANISMAN = ['aysegul_alpay', 'aysun', 'evsen', 'gamze', 'gizem', 'irem'
 const DN_AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const dnYetkili = () => !!(CO() && CO().isAdmin && DN_YON_ID.includes(CO().id));
 const dnYuzde = (a, b) => b ? '%' + (Math.round(a * 1000 / b) / 10).toLocaleString('tr-TR') : '–';
-const dnTL = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toLocaleString('tr-TR') + ' mn TL' : n >= 1e3 ? Math.round(n / 1e3).toLocaleString('tr-TR') + ' bin TL' : (n || 0).toLocaleString('tr-TR') + ' TL';
+const dnTL = n => Math.round(n || 0).toLocaleString('tr-TR') + ' TL';   // tam rakam (Umut 17.12, 22.12)
 const dnGun = s => { const p = String(s || '').slice(0, 10).split('-'); return p.length === 3 ? `${+p[2]} ${DN_AY[+p[1] - 1]}` : ''; };
 const dnFark = (a, b) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 864e5));
 function dnDonemde(x) {

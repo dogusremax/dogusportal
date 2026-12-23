@@ -25,7 +25,7 @@ FONT_DIR = os.path.expanduser("~/.local/share/fonts")
 KISILER = [
     ("ozlem_varol", "Özlem", "Varol", "0533 624 85 98", "ozlem", "varol.ozlem", "Gayrimenkul Danışmanı"),
     ("gamze", "Gamze", "Yetkin", "0538 354 41 65", "gamze", "gamze.remaxdogus", "Gayrimenkul Danışmanı"),
-    ("irem", "İrem Aleyna", "Tetik", "0546 281 91 77", "irem", "irem.remaxdogus", "Gayrimenkul Danışmanı"),
+    ("irem", "İrem Aleyna", "Tetik", "0530 445 44 61", "irem", "irem.remaxdogus", "Gayrimenkul Danışmanı"),
     ("aysegul_alpay", "Ayşegül", "Alpay", "0532 456 79 56", "aysegul", "aysegulalpay", "Gayrimenkul Danışmanı"),
     ("aysun", "Aysun", "Yılmaz", "0532 363 35 54", "aysun", "aysunorhanofficial", "Gayrimenkul Danışmanı"),
     ("orhan", "Orhan", "Özazman", "0533 436 19 95", "orhan", "aysunorhanofficial", "Gayrimenkul Danışmanı"),

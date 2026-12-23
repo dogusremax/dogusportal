@@ -11,7 +11,7 @@ const KB_YON_ID = ['umut', 'makbule'];
 const kbYetkili = () => !!(CO() && CO().isAdmin && KB_YON_ID.includes(CO().id));
 const kbVeri = () => (S.kibris || { projeler: KB_PROJE, yerler: KB_YER, kayitlar: [] });
 const kbSimdi = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4); return d.toISOString().slice(0, 16); };
-const kbTelYaz = t => { const d = String(t || '').replace(/\D/g, '').replace(/^90(?=\d{10}$)/, '').replace(/^0/, ''); return d.length === 10 ? `0${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 8)} ${d.slice(8)}` : t; };
+const kbTelYaz = t => TELF(t);
 const kbZamanYaz = iso => { if (!iso) return ''; const d = new Date(iso); return `${d.getDate()} ${AYLAR[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function kbHafta(k) { return S.kayitlar.filter(x => x.k === k && x.o === 'kibris_sunum' && haftaKey(x.ts) === BU()).length; }
 
@@ -20,7 +20,7 @@ function kbForm(k) {
   const V = kbVeri();
   setTimeout(kyDurum, 0);
   const adim1 = `<div class="etkisi"><label><span>Ad</span><input id="kbAd" required data-min="2" autocomplete="off" autocapitalize="words" placeholder="Ahmet"></label><label><span>Soyad</span><input id="kbSoyad" required data-min="2" autocomplete="off" autocapitalize="words" placeholder="Yılmaz"></label></div>
-    <label class="ettel"><span>Cep telefonu</span><input id="kbTel" type="tel" inputmode="tel" required autocomplete="off" placeholder="05xx xxx xx xx"></label>`;
+    <label class="ettel"><span>Cep telefonu</span><input id="kbTel" type="tel" inputmode="tel" required autocomplete="off" placeholder="0 ( 5xx ) xxx xx xx"></label>`;
   const adim2 = `<small class="kyalt">Birden fazla proje seçilebilir.</small><input id="kbProjeler" class="kbgizli" required data-min="1" tabindex="-1" aria-hidden="true" value="${esc([...KB.sec].join('|'))}">
     <div class="kycip kbcip" role="group" aria-label="Anlatılan proje">${V.projeler.map(p => `<button type="button" role="checkbox" aria-checked="${KB.sec.has(p)}" data-kbp="${esc(p)}">${esc(p)}</button>`).join('')}</div>`;
   const adim3 = `<input id="kbYer" class="kbgizli" required data-min="1" tabindex="-1" aria-hidden="true" value="${esc(KB.yer)}">
@@ -62,7 +62,7 @@ document.addEventListener('submit', async e => {
   if (KB.gonder) return;
   const v = { ad: $('#kbAd').value.trim(), soyad: $('#kbSoyad').value.trim(), tel: $('#kbTel').value, projeler: [...KB.sec], yer: KB.yer, zaman: $('#kbZaman').value };
   if (v.ad.length < 2 || v.soyad.length < 2) return yaz('Müşterinin adı ve soyadı gerekli.');
-  if (String(v.tel).replace(/\D/g, '').replace(/^90(?=\d{10}$)/, '').replace(/^0/, '').length !== 10) return yaz('Cep telefonu 10 haneli olmalı (05xx xxx xx xx).');
+  if (String(v.tel).replace(/\D/g, '').replace(/^90(?=\d{10}$)/, '').replace(/^0/, '').length !== 10) return yaz('Cep telefonu 10 haneli olmalı (0 ( 5xx ) xxx xx xx).');
   { const h = typeof kfTelHata === 'function' ? kfTelHata(v.tel, v.ad + ' ' + v.soyad) : ''; if (h) return yaz('Telefon: ' + h + '.'); }   // ortak kimlik filtresi (16.12)
   if (!v.projeler.length) return yaz('Anlatılan projeyi seçin.');
   if (!v.yer) return yaz('Sunumun nerede yapıldığını seçin.');
