@@ -444,6 +444,7 @@ function ciz() {
   if (window.HZ && HZ.surukle) { HZ.bekleyen = true; return; }   // kısayol sürüklenirken ekran yeniden çizilmez, bırakınca çizilir
   const kok = $('#uyg');
   document.body.classList.toggle('girisde', !O);
+  if (!O && $('#girisForm')) return;   // PIN yazılırken arkada biten eski istek ekranı yeniden çizip rakamları silmesin (23.12)
   if (!O) { kok.innerHTML = vGiris(); $('#nav').innerHTML = ''; noktaCiz(); return; }
   if (yukleniyor && !IDS.length) { kok.innerHTML = `<header class="ust"><div><div class="alt">Yükleniyor…</div><h1>Merhaba${O.name ? ', ' + esc(O.name.split(' ')[0]) : ''}</h1></div></header><section class="kart iskelet"><i></i><i></i><i class="h"></i></section><section class="kart iskelet"><i></i><i></i><i></i></section>`; }
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
