@@ -20,7 +20,25 @@ function okundu(d) {
   return fetch(WA, { method: 'POST', body: p }).then(r => r.json()).then(j => { if (j && j.ok) return rozet(j.okunmamis); }).catch(() => {});
 }
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+// Yayından önce açılmış, yenilenmemiş eski ana sayfayı (Umut 23.12) bir kez yeniden yükler; index.html onu Doğuş Cep'e geçirir.
+// Cep de adres çubuğunda "/" gösterir: Cep sayfaları (cep/kabuk.js) "cep mi" sorusuna cevap verir, onlara ve ?portal sekmesine dokunulmaz.
+function cepMi(c) {
+  return new Promise(coz => {
+    const k = new MessageChannel(), z = setTimeout(() => coz(false), 1500);
+    k.port1.onmessage = () => { clearTimeout(z); coz(true); };
+    c.postMessage({ tur: 'cepMi' }, [k.port2]);
+  });
+}
+async function eskiSayfayiGecir() {
+  const liste = await self.clients.matchAll({ type: 'window' });
+  await Promise.all(liste.map(async c => {
+    const u = new URL(c.url);
+    if (c.frameType === 'nested' || !/^\/(index\.html)?$/.test(u.pathname) || /[?&]portal\b/.test(u.search)) return;
+    if (await cepMi(c)) return;
+    c.navigate('/?yeni=' + Date.now()).catch(() => {});   // BEKLENMEZ: gezinme etkinleşmenin bitmesini bekler, beklenirse ikisi birbirini kilitler
+  }).map(p => p.catch(() => {})));
+}
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim().then(eskiSayfayiGecir)));
 
 self.addEventListener('push', event => {
   let d = {};
