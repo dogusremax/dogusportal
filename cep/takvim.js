@@ -22,7 +22,9 @@ function tkKyYaz(v, r) {
   }
   kyDene('tk', 'cepTakvimYaz', v, (v.islem === 'sil' ? 'Takvimden sil: ' : 'Takvim: ') + r.baslik).catch(() => {});
 }
-function tkOnbellek() { try { const c = JSON.parse(localStorage.getItem(TV)); if (c && CO() && c.id === CO().id && Date.now() - c.t < 3 * 864e5) { TK.liste = c.v; TK.t = c.t; } } catch (e) {} }
+function tkOnbellek() { try { const c = JSON.parse(localStorage.getItem(TV)); if (c && CO() && c.id === CO().id && Date.now() - c.t < 14 * 864e5) { TK.liste = c.v; TK.t = c.t; } } catch (e) {} }
+/* Giriş/açılış cevabındaki randevular (cepVeri takvim): Takvimim ayrı isteği beklemez. Eldeki liste varsa ona dokunulmaz. */
+function tkVeriden(L) { if (!Array.isArray(L) || TK.liste || !CO() || CO().isAdmin) return; TK.liste = L; TK.t = Date.now(); TK.hata = ''; tkSakla(); }
 function tkSakla() { try { localStorage.setItem(TV, JSON.stringify({ id: CO().id, t: TK.t, v: TK.liste })); } catch (e) {} }
 async function tkYukle(zorla) {
   if (!CO() || CO().isAdmin || TK.yukleniyor) return;
@@ -191,6 +193,17 @@ async function toYukle() {
     if (j && j.ok) { TO.g = toKur(j.olaylar, j.ekip); TO.t = Date.now(); TO.tam = true; try { localStorage.setItem(TOV, JSON.stringify({ id: CO().id, t: TO.t, g: TO.g })); } catch (x) {} ciz2(); }
   } catch (e) {}
   TO.yuk = false;
+}
+/* Ofis Takvimi (takvim.html) aynı sitede: verisi açılıştan sonra arkada indirilip sayfanın kendi deposuna konur, sayfa anında dolu açılır. */
+async function toSayfaHazirla() {
+  const o = CO(); if (!o || !o.token) return;
+  const kim = 'cep:' + o.id;
+  try { const d = JSON.parse(localStorage.getItem('ot_depo') || 'null'); if (d && d.kim === kim && Date.now() - (d.t || 0) < 30 * 60000) return; } catch (e) {}
+  try {
+    const bas = tkEk(bugunYmd(), -110), bit = tkEk(bugunYmd(), 140);
+    const j = await (await fetch(TK_OFIS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'takvim', islem: 'liste', cep: o.token, bas, bit }) })).json();
+    if (j && j.ok && j.ad && CO() && CO().id === o.id) localStorage.setItem('ot_depo', JSON.stringify({ kim, olaylar: j.olaylar, kapsam: [bas, bit], broker: !!j.broker, ad: j.ad, t: Date.now() }));
+  } catch (e) {}
 }
 const toGun = y => (TO.g && TO.g[y]) || null;
 /* nöbetçi etiketi (ay kutusu ve hafta başlığı): ilk ad; kendi nöbeti kırmızı "Nöbet" (bilgisayarda "Nöbet günüm") */

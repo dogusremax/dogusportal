@@ -290,6 +290,9 @@ const anahtar = a => String(a||'').toLocaleLowerCase('tr').split(/\s+/)[0];
 let S = { gorunum: ls('ot_gorunum')||'ay', ay: (()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1);})(),
           secili: bugun(), olaylar: [], kapsam: null, broker: false,
           oturum: ls('posta_oturum'), kim: ls('posta_kim'), ad: '' };
+/* Doğuş Cep içinde (Umut 23.12 "takvim geç açılıyor"): ikinci şifre sorulmaz, Cep oturumu kullanılır */
+let CEP = null; try { if (window.top!==window.self && window.top.cepOturum) CEP = window.top.cepOturum(); } catch(e){}
+if (CEP && CEP.token){ S.oturum='cep'; S.kim='cep:'+CEP.id; S.ad=CEP.name||''; } else CEP=null;
 // ?ay=YYYY-MM: nöbet maili linki o ayın görünümünü açar
 (()=>{ const q=new URLSearchParams(location.search).get('ay'); if(q && /^\d{4}-\d{2}$/.test(q)){ S.ay=new Date(+q.slice(0,4),+q.slice(5,7)-1,1); S.gorunum='ay'; } })();
 
@@ -302,7 +305,7 @@ function benFoto(){
   $('benHarf').style.display=''; $('benHarf').textContent=b?b.charAt(0):'?';
   $('benYazi').textContent = b ? 'Merhaba '+ilkAd(b)+(S.broker?' · Broker':'') : '';
 }
-let SECILEN = S.kim || ls('posta_son_kim') || 'umut';
+let SECILEN = (CEP ? CEP.id : S.kim) || ls('posta_son_kim') || 'umut';
 function kimlerCiz(acik){
   const sirali=(window.IMZA_KISILER||[]).slice().sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
   const k=kisi(SECILEN)||sirali[0]; SECILEN=k.id;
@@ -330,15 +333,16 @@ async function girisYap(){
 }
 $('girBtn').onclick=girisYap;
 $('pin').addEventListener('keydown',e=>{ if(e.key==='Enter') girisYap(); });
-$('cikisBtn').onclick=$('avatar').onclick=()=>{ if(confirm(`${benAd()} olarak girdin. Çıkış yapılsın mı?\n(Doğuş Posta'dan da çıkılır.)`)) cikis(); };
+if (CEP) $('cikisBtn').hidden=true;   // çıkış Cep'in kendi menüsünden
+$('cikisBtn').onclick=$('avatar').onclick=()=>{ if(!CEP && confirm(`${benAd()} olarak girdin. Çıkış yapılsın mı?\n(Doğuş Posta'dan da çıkılır.)`)) cikis(); };
 function cikis(m){
   ['posta_oturum','posta_kim','posta_hesap','ot_onbellek','ot_depo'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
-  S.oturum=''; S.kim=''; S.ad=''; S.broker=false; S.kapsam=null; S.olaylar=[]; girisGoster(m);
+  CEP=null; S.oturum=''; S.kim=''; S.ad=''; S.broker=false; S.kapsam=null; S.olaylar=[]; girisGoster(m);
 }
 
 /* ---- veri ---- */
 async function api(body){
-  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'takvim',oturum:S.oturum},body))});
+  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'takvim'},CEP?{cep:CEP.token}:{oturum:S.oturum},body))});
   const j = await r.json();
   if (!j.ok && j.error==='OTURUM_YOK' && body.islem!=='giris') cikis('Oturumun kapanmış, tekrar gir.');
   if (!j.ok) throw new Error(j.error||j.message||'Hata');
@@ -355,7 +359,7 @@ function gorunurAralik(){
 // gösterilen ayın öncesi/sonrası arkada çekilir (Umut 18 Eki: "çok bekletiyor", "aylar arası akıcı değil")
 const OB='ot_depo'; let YUKLE_NO=0, YUK=0; const BEKLEYEN={};
 function depoYukle(){ try{ const d=JSON.parse(ls(OB)||'null'); if(d && d.kim===(S.kim||'') && d.kapsam){ S.olaylar=d.olaylar||[]; S.kapsam=d.kapsam; S.broker=!!d.broker; if(d.ad) S.ad=d.ad; } }catch(e){} }
-function depoYaz(){ try{ ls(OB, JSON.stringify({kim:S.kim||'',olaylar:S.olaylar,kapsam:S.kapsam,broker:S.broker,ad:S.ad||''})); }catch(e){} }
+function depoYaz(){ try{ ls(OB, JSON.stringify({kim:S.kim||'',olaylar:S.olaylar,kapsam:S.kapsam,broker:S.broker,ad:S.ad||'',t:Date.now()})); }catch(e){} }
 const kapsar=(b,e)=>!!S.kapsam && S.kapsam[0]<=b && S.kapsam[1]>=e;
 function ihtiyac(){ const [b,e]=gorunurAralik(), g=bugun(), s=gunEkle(g,14); return [b<g?b:g, e>s?e:s]; }
 function genis(){ const [b,e]=ihtiyac(); return [gunEkle(b,-63), gunEkle(e,63)]; }

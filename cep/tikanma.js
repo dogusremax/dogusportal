@@ -23,7 +23,8 @@ const TK_ADIM = [
   { id: 'disiplin', ad: 'Takip disiplini', kisa: 'Takip', gir: 'acik', cik: 'notlu', girAd: 'açık kayıt', girDan: 'açık kayıttan', cikAd: 'son 30 günde notlu', min: 5,
     alt: 'Açık müşteri → son 30 günde not', oneri: 'Takip disiplini çözülmeli: her gün Müşteri Takip notu, her müşteriye sonraki adım ve hatırlatma.' }
 ];
-async function tkYukle(zorla) {
+/* Adı tkYukle idi: takvim.js’teki aynı adlı işlevi eziyordu, 20.12’den beri Takvimim yüklenmiyordu (23.12). */
+async function tknYukle(zorla) {
   if (!tkYetkili() || S.goz || TKN.yuk) return;
   if (!zorla && TKN.v && Date.now() - TKN.t < 120000) return;
   TKN.yuk = true; if (zorla) ciz();
@@ -94,7 +95,7 @@ function tkPlan(T) {
 }
 function vTikanma() {
   if (!tkYetkili() || S.goz) return `<header class="ust"><div><h1>Nerede tıkanıyor</h1></div></header><section class="kart"><p class="not">Bu ekran yalnız Umut Bey ve Makbule Hanım'a açık.</p></section>`;
-  if (!TKN.v && !TKN.yuk && !TKN.hata) setTimeout(tkYukle, 0);
+  if (!TKN.v && !TKN.yuk && !TKN.hata) setTimeout(tknYukle, 0);
   const V = TKN.v;
   const donemAd = { '30': 'Son 30 gün', '90': 'Son 90 gün', yil: 'Yıl başından beri' }[TKN.donem];
   let kutu = '';
@@ -151,6 +152,6 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-tkdonem],[data-tkkisi],[data-tkyenile]'); if (!t || S.sekme !== 'tkn') return;
   if (t.dataset.tkdonem) TKN.donem = t.dataset.tkdonem;
   else if (t.dataset.tkkisi) { TKN.kisi = t.dataset.tkkisi; if (window.innerWidth < 1100) setTimeout(() => { const d = document.querySelector('.tndetay'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }
-  else if (t.dataset.tkyenile) { tkYukle(true); return; }
+  else if (t.dataset.tkyenile) { tknYukle(true); return; }
   ciz();
 });

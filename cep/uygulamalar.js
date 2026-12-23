@@ -12,7 +12,7 @@ window.CEP_UYG = [
     ['musteri', 'Müşteri Takip', 'Müşteri ve talep yönetimi', 'https://script.google.com/macros/s/AKfycbxO_8XnwUg88hl54DVwovsWRQmPF7_4kLuNNCsUXCrgDAEjZigdC_26ITobSAaAU2lG/exec'],
     ['etap', 'Etap Mülk Sahipleri', 'Etap seç, ara, WhatsApp', '#etap'],
     ['notal', 'Not Al', 'Kareli defter, klavyeyle ya da sesle', '#notal'],
-    ['takvim', 'Ofis Takvimi', 'Nöbet, toplantı, oda', '/takvim.html?v=3'],
+    ['takvim', 'Ofis Takvimi', 'Nöbet, toplantı, oda', '/takvim.html?v=4'],
     ['oda', 'Oda Rezervasyonu', 'Toplantı ve nöbet odası', '#oda'],
     ['bildirim', 'Bildirimler', 'Hatırlatmalar', '/bildirimlerim.html'],
     ['posta', 'Doğuş Posta', 'Kurumsal e-posta', '/posta.html']

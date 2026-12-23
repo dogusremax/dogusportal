@@ -18,16 +18,16 @@ async function pfApi(action, veri) {
   return r.json();
 }
 function pfOnbellek() {
-  try { const c = JSON.parse(localStorage.getItem(PV)); if (c && CO() && c.id === CO().id && Date.now() - c.t < 3 * 864e5) { PF.liste = c.v; PF.diger = c.d || []; PF.ofis = c.o || []; PF.vitrin = c.w || []; PF.t = c.t; } } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem(PV)); if (c && CO() && c.id === CO().id && Date.now() - c.t < 14 * 864e5) { PF.liste = c.v; PF.diger = c.d || []; PF.ofis = c.o || []; PF.vitrin = c.w || []; PF.t = c.t; } } catch (e) {}
 }
 function pfSakla() { try { localStorage.setItem(PV, JSON.stringify({ id: CO().id, t: PF.t, v: PF.liste, d: PF.diger, o: PF.ofis, w: PF.vitrin })); } catch (e) {} }
-async function pfYukle(zorla) {
+async function pfYukle(zorla, hazir) {
   if (!CO() || CO().isAdmin || PF.yukleniyor) return;
   if (!zorla && PF.liste && Date.now() - PF.t < 60000) return;
   if (!zorla && PF.hataT && Date.now() - PF.hataT < 30000) return;   // sunucu/internet hatasında 30 sn bekle: ekran yeniden çiz-yükle döngüsüne girmesin
   PF.yukleniyor = true; PF.hataT = 0;
   try {
-    const r = await pfApi('cepPortfoy');
+    const r = await pfApi('cepPortfoy', hazir ? { hazir: 1 } : null);
     if (r && r.success) { PF.liste = r.portfoyler || []; PF.diger = r.digerGosterim || []; PF.ofis = r.ofis || []; PF.vitrin = r.vitrin || []; PF.t = Date.now(); PF.hata = ''; pfSakla(); }
     else PF.hata = (r && r.error) || 'Portföyler alınamadı.';
   } catch (e) { PF.hata = 'Portföyler alınamadı. İnternet bağlantını kontrol et.'; }
