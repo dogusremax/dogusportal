@@ -26,10 +26,25 @@ let yukleniyor = false, hata = '';
 const VK = 'cep_veri_v1';
 function veriUygula(v) {
   KISI = v.danismanlar; IDS = Object.keys(KISI);
+  if (v.takvim) tkVeriden(v.takvim);
   if (v.kural) kuralUygula(v.kural);   // tek puan kaynağı (CepPuanKural.js)
   S.kayitlar = v.kayitlar.filter(x => TUR[x.t] || x.t === 'kapanis').map(x => ({ ...x, o: x.t, t: TUR[x.t] || x.t }));   // o: tablodaki asıl tür
   S.iade = v.iade || {}; S.fsboAranabilir = v.fsboAranabilir || {}; S.fsboListe = v.fsboListe || []; S.fsboDusen = v.fsboDusen || []; S.fsboTakip = v.fsboTakip || []; S.talepler = v.talepler || []; S.kibris = v.kibris || null; S.sunum = v.sunum || null; S.fsboKendi = v.fsboKendi || [];
 }
+/* PIN ekranı açıkken sunucuya haber verilir: bu cihazda son giren kişinin verisi PIN yazılırken hazırlanır (Umut 23.12). Veri dönmez, PIN gitmez. */
+let hazirT = 0;
+function girisHazirla() {
+  if (O || Date.now() - hazirT < 170000) return; hazirT = Date.now();
+  let kim = ''; try { kim = localStorage.getItem('cep_hz_kim') || (JSON.parse(localStorage.getItem('cep_son')) || {}).id || ''; } catch (e) {}
+  fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'cepHazirla', kim }) }).catch(() => {});
+}
+/* Hazır veriyle girildiyse güncel veri arkadan sessizce alınır; form doldurulurken ekran yeniden çizilmez. */
+async function veriSessiz() {
+  const id = O && O.id; if (!id) return;
+  try { const v = await api('cepVeri', {}); if (!v.success || !O || O.id !== id) return; veriUygula(v); veriSakla(v); if (S.sekme === 'bugun' && !$('#cerceve').classList.contains('acik')) ciz(); } catch (e) {}
+}
+/* Takvim ekranları açılmadan önce verileri arkada iner. */
+function takvimHazirla() { setTimeout(() => { if (O) { if (!O.isAdmin) toYukle(); toSayfaHazirla(); } }, 1500); }
 function veriSakla(v) { try { localStorage.setItem(VK, JSON.stringify({ id: O.id, t: Date.now(), v })); } catch (e) {} }
 function onbellekYukle() {
   try { const c = JSON.parse(localStorage.getItem(VK)); if (c && O && c.id === O.id && Date.now() - c.t < 7 * 864e5) { veriUygula(c.v); return true; } } catch (e) {}
@@ -44,9 +59,10 @@ async function veriAl() {
   } catch (e) { if (!IDS.length) hata = 'Veri alınamadı. İnternet bağlantını kontrol edip yenile.'; }
   yukleniyor = false; ciz();
 }
-function cikis() { O = null; YD.tr = null; YD.t = 0; ydKapat(); S.goz = null; try { sessionStorage.removeItem('cep_ekran_v1'); sessionStorage.removeItem('cep_ekran_uyg_v1'); } catch (e) {} KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_mtak_yon_v1'); localStorage.removeItem('cep_mtak_ben_v1'); localStorage.removeItem('cep_not_v1'); localStorage.removeItem('cep_moral_v1'); localStorage.removeItem('cep_koc_v1'); localStorage.removeItem('cep_astro_v1'); localStorage.removeItem('cep_finans_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; } if (typeof MK !== 'undefined') { MK.m = null; MK.destek = false; MK.eg = null; } if (typeof DK !== 'undefined') { DK.m = null; DK.not = null; DK.hedef = ''; } if (typeof AS !== 'undefined') { AS.m = null; AS.h = null; AS.dogum = null; } ciz(); }
+function cikis() { O = null; YD.tr = null; YD.t = 0; ydKapat(); S.goz = null; try { sessionStorage.removeItem('cep_ekran_v1'); sessionStorage.removeItem('cep_ekran_uyg_v1'); } catch (e) {} KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_mtak_yon_v1'); localStorage.removeItem('cep_mtak_ben_v1'); localStorage.removeItem('cep_not_v1'); localStorage.removeItem('cep_moral_v1'); localStorage.removeItem('cep_koc_v1'); localStorage.removeItem('cep_astro_v1'); localStorage.removeItem('cep_finans_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; TO.g = null; TO.tam = false; TO.t = 0; try { localStorage.removeItem('cep_ofis_v1'); if (/"kim":"cep:/.test(localStorage.getItem('ot_depo') || '')) localStorage.removeItem('ot_depo'); } catch (e) {} } hazirT = 0; if (typeof MK !== 'undefined') { MK.m = null; MK.destek = false; MK.eg = null; } if (typeof DK !== 'undefined') { DK.m = null; DK.not = null; DK.hedef = ''; } if (typeof AS !== 'undefined') { AS.m = null; AS.h = null; AS.dogum = null; } ciz(); }
 
 function vGiris() {
+  setTimeout(girisHazirla, 0);
   const tus = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-tus="${n}">${n}</button>`).join('');
   let son = null; try { son = JSON.parse(localStorage.getItem('cep_son')); } catch (e) {}
   const ust = son && son.id ? `<div class="ghale kisi" aria-hidden="true">${FOTO(son.id, son.ad)}</div>` : `<div class="ghale" aria-hidden="true"><img src="/assets/remax-balon-isaret.png" alt="" width="212" height="240"></div>`;
@@ -66,7 +82,7 @@ function tusBas(t) {
   if (t === 'sil') i.value = i.value.slice(0, -1);
   else if (i.value.length < 6) i.value += t;
   const m = $('#gMesaj'); if (m) { m.textContent = ''; m.className = 'mesaj'; }
-  noktaCiz(); pinOtoGir();
+  noktaCiz(); pinOtoGir(); girisHazirla();
 }
 /* PIN kilidi cihaza göre (20.12): her cihaza bir kez rastgele kimlik verilir; sunucu hatalı PIN'leri bu kimlikle sayar,
    bir cihazda çok hata olunca yalnız o cihaz 15 dk bekler, ofisin geri kalanı girebilir. Kişisel bilgi taşımaz. */
@@ -627,9 +643,12 @@ document.addEventListener('submit', async e => {
       try { localStorage.setItem('cep_pin_uz', String(pin.length)); } catch (x) {}
       O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() };
       try { localStorage.setItem(OT, JSON.stringify(O)); if (!O.isAdmin) localStorage.setItem('cep_son', JSON.stringify({ id: O.id, ad: O.name })); } catch (x) {}
-      S.sekme = 'bugun';
-      kisiOnbellek(); kisiYukle(true); pfOnbellek(); pfYukle(true); tkOnbellek(); tkYukle(true);
-      if (r.veri && r.veri.success) { veriUygula(r.veri); veriSakla(r.veri); ciz(); return; }
+      try { localStorage.setItem('cep_hz_kim', O.id); } catch (x) {}
+      S.sekme = 'bugun'; tkOnbellek();
+      const v = r.veri && r.veri.success ? r.veri : null;
+      if (v) { veriUygula(v); veriSakla(v); ciz(); }   // önce ekran, sonra diğer istekler
+      kisiOnbellek(); kisiYukle(true); pfOnbellek(); pfYukle(true, true); if (!v || !v.takvim) tkYukle(true); takvimHazirla();
+      if (v) { if (v.hazir) setTimeout(veriSessiz, 3000); return; }
       if (onbellekYukle()) ciz();
       await veriAl(); return;
     }
@@ -645,7 +664,7 @@ document.addEventListener('submit', async e => {
 });
 if (O) { onbellekYukle(); kisiOnbellek(); pfOnbellek(); tkOnbellek(); }
 const acikUyg = ekranGeriYukle();
-ciz(); if (O) veriAl();
+ciz(); if (O) { veriAl(); takvimHazirla(); }
 if (acikUyg) uygAc(acikUyg);
 /* sürüm kontrolü: yeni sürüm yayınlandıysa (dosya ?v= numaraları değiştiyse) kendini yeniler; uygulama açıkken ya da PIN yazılırken beklemez, sonra dener */
 const SURUM_RE = /\/cep\/[a-z]+\.(?:js|css)\?v=\d+/g;
