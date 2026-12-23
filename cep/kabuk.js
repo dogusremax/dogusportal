@@ -262,7 +262,7 @@ function vYonetim() {
   ${typeof yonetimDuyuruKart === 'function' ? yonetimDuyuruKart() : ''}
   </div>`;
 }
-const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin)).map(g => ({ ...g, l: g.l.filter(u => !['finans', 'kibrisyon', 'sunumyon', 'egitimyon', 'donusum', 'rgetiri', 'tikanma', 'ciro', 'puankural', 'musteriver'].includes(u[0]) || (O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) .filter(u => u[0] !== 'etap' || (typeof epYetkili === 'function' && epYetkili() && !S.goz)) }));
+const tumUyg = () => CEP_UYG.filter(g => !g.yon || (O && O.isAdmin)).map(g => ({ ...g, l: g.l.filter(u => !['finans', 'kibrisyon', 'sunumyon', 'egitimyon', 'donusum', 'rgetiri', 'tikanma', 'kalite', 'ciro', 'puankural', 'musteriver'].includes(u[0]) || (O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) .filter(u => u[0] !== 'etap' || (typeof epYetkili === 'function' && epYetkili() && !S.goz)) }));
 const IKON = {
   skart: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M8 15.5a4 4 0 0 1 8 0"/><path d="M15 19l2-2"/>',
   odeme: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
@@ -289,6 +289,7 @@ const IKON = {
   donusum: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
   rgetiri: '<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',
   tikanma: '<path d="M4 12h5l2-5 3 10 2-5h4"/>',
+  kalite: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
   puankural: '<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
   gelisim: '<path d="M3 17l6-6 4 4 8-8M14 7h7v7"/>',
   ciro: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -370,7 +371,7 @@ const GECMIS = [];
 /* Umut 20.12 "sayfa yenilenince aynı sayfada kalsın, ana sayfaya dönüyor": açık ekran ve içinde açık uygulama bu sekmenin
    sessionStorage'ında tutulur. Yenileme (ve sürüm yenilemesi) aynı ekrana döner; Cep kapatılıp yeniden açılınca Bugün'den başlar. */
 const EKRAN_V = 'cep_ekran_v1', UYG_V = 'cep_ekran_uyg_v1';
-const YON_EKRAN = { fin: 1, kbyon: 1, snyon: 1, egyon: 1, atdon: 1, rgetir: 1, tkn: 1, cnk: 1, pkr: 1, mver: 1 };   // yalnız Umut ve Makbule
+const YON_EKRAN = { fin: 1, kbyon: 1, snyon: 1, egyon: 1, atdon: 1, rgetir: 1, tkn: 1, kal: 1, cnk: 1, pkr: 1, mver: 1 };   // yalnız Umut ve Makbule
 function ekranGeriYukle() {
   let e = null, u = null;
   try { e = JSON.parse(sessionStorage.getItem(EKRAN_V)); u = JSON.parse(sessionStorage.getItem(UYG_V)); } catch (x) {}
@@ -428,8 +429,8 @@ function ciz() {
   if (!O) { kok.innerHTML = vGiris(); $('#nav').innerHTML = ''; noktaCiz(); return; }
   if (yukleniyor && !IDS.length) { kok.innerHTML = `<header class="ust"><div><div class="alt">Yükleniyor…</div><h1>Merhaba${O.name ? ', ' + esc(O.name.split(' ')[0]) : ''}</h1></div></header><section class="kart iskelet"><i></i><i></i><i class="h"></i></section><section class="kart iskelet"><i></i><i></i><i></i></section>`; }
   else if (hata && !IDS.length) { kok.innerHTML = `<section class="kart" style="margin-top:40px"><p class="hata">${esc(hata)}</p><button class="ana" id="yenile">Yenile</button></section>`; }
-  else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, atdon: vDonusum, rgetir: vReklamGetiri, tkn: vTikanma, cnk: vCiro, pkr: vPuanKural, gpl: vGelisim, mver: vMusteriVer, notal: vNotAl, moral: vMoral, dkoc: vKocum, icoc: vKocum, smu: vKocum, astro: vAstro, evrak: vEvrak, egitim: vEgitim, egyon: vEgitimYon, oda: vOda, etap: vEtap, skart: vSkart, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
-  else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, atdon: vDonusum, rgetir: vReklamGetiri, tkn: vTikanma, cnk: vCiro, pkr: vPuanKural, gpl: vGelisim, mver: vMusteriVer, notal: vNotAl, moral: vMoral, dkoc: vKocum, icoc: vKocum, smu: vKocum, astro: vAstro, evrak: vEvrak, egitim: vEgitim, egyon: vEgitimYon, oda: vOda, etap: vEtap, skart: vSkart, uyg: vUyg }[S.sekme] || vBugun)(O.id);
+  else if (O.isAdmin && S.goz) kok.innerHTML = `<div class="gozbant">👁 ${esc(KISI[S.goz] || S.goz)} gözüyle · önizleme <button type="button" id="gozKapat">Yönetime dön</button></div>` + ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, atdon: vDonusum, kal: vKalite, rgetir: vReklamGetiri, tkn: vTikanma, cnk: vCiro, pkr: vPuanKural, gpl: vGelisim, mver: vMusteriVer, notal: vNotAl, moral: vMoral, dkoc: vKocum, icoc: vKocum, smu: vKocum, astro: vAstro, evrak: vEvrak, egitim: vEgitim, egyon: vEgitimYon, oda: vOda, etap: vEtap, skart: vSkart, uyg: vUyg }[S.sekme] || vBugun)(S.goz);
+  else kok.innerHTML = (O.isAdmin && (S.sekme === 'bugun' || S.sekme === 'yaris')) ? vYonetim() : ({ bugun: vBugun, yaris: vYaris, kaydet: vKaydet, talep: vTalep, kisi: vKisiler, portfoy: vPortfoy, takvimim: vTakvimim, mesaj: vMesaj, hesap: vHesap, bolge: vBolge, itiraz: vItiraz, hafta: vHafta, islem: vIslem, mkap: vMusterilerim, mtak: vMusteriTakip, fin: vFinans, kbyon: vKibrisYon, snyon: vSunumYon, atdon: vDonusum, kal: vKalite, rgetir: vReklamGetiri, tkn: vTikanma, cnk: vCiro, pkr: vPuanKural, gpl: vGelisim, mver: vMusteriVer, notal: vNotAl, moral: vMoral, dkoc: vKocum, icoc: vKocum, smu: vKocum, astro: vAstro, evrak: vEvrak, egitim: vEgitim, egyon: vEgitimYon, oda: vOda, etap: vEtap, skart: vSkart, uyg: vUyg }[S.sekme] || vBugun)(O.id);
   bldBant(kok);
   geriSus(kok);
   if (typeof araSus === 'function') araSus(kok);   // Umut 15.12: Bugün'de sol üstte genel arama (ara.js)
@@ -485,12 +486,13 @@ function uygAc(id, eski) {
   if (id === 'musteri' && !eski && typeof vMusteriTakip === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); if (typeof MT !== 'undefined') MT.acik = null; S.sekme = 'mtak'; ciz(); window.scrollTo(0, 0); return; }
   if (id === 'egitim' && O && O.isAdmin && !S.goz) id = 'egitimyon';   // yöneticide Eğitimlerim kartı atama ekranını açar
   if (id === 'egitim') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'egitim'; ciz(); window.scrollTo(0, 0); return; }   // Eğitimlerim Cep'in kendi ekranı (Umut 17.12)
-  if ((id === 'finans' || id === 'kibrisyon' || id === 'sunumyon' || id === 'egitimyon' || id === 'donusum' || id === 'tikanma' || id === 'ciro' || id === 'puankural' || id === 'musteriver') && !(O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) return;
+  if ((id === 'finans' || id === 'kibrisyon' || id === 'sunumyon' || id === 'egitimyon' || id === 'donusum' || id === 'tikanma' || id === 'kalite' || id === 'ciro' || id === 'puankural' || id === 'musteriver') && !(O && O.isAdmin && ['umut', 'makbule'].includes(O.id))) return;
   if (id === 'egitimyon' && typeof vEgitimYon === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'egyon'; ciz(); window.scrollTo(0, 0); return; }   // Umut 17.12: eğitim atama yalnız Umut ve Makbule   // Umut 15.12: Finans ve Kıbrıs müşteri listesi yalnız Umut ve Makbule
   if (id === 'musteriver' && typeof vMusteriVer === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'mver'; ciz(); window.scrollTo(0, 0); return; }   // Umut 16.12: Cep'ten danışmana müşteri verme
   if (id === 'rgetiri' && typeof vReklamGetiri === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'rgetir'; ciz(); window.scrollTo(0, 0); return; }   // Umut 20.12: sosyal medya yatırımı getirisi yalnız Umut ve Makbule
   if (id === 'donusum' && typeof vDonusum === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'atdon'; ciz(); window.scrollTo(0, 0); return; }   // Umut 16.12: atanan müşteri dönüşümü yalnız Umut ve Makbule
   if (id === 'tikanma' && typeof vTikanma === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'tkn'; ciz(); window.scrollTo(0, 0); return; }   // Umut 20.12: nerede tıkanıyor, yalnız Umut ve Makbule
+  if (id === 'kalite' && typeof vKalite === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'kal'; ciz(); window.scrollTo(0, 0); return; }   // Umut 22.12: kalite göstergeleri (ilk dönüş, takip, sosyal etkileşim, FSBO), yalnız Umut ve Makbule
   if (id === 'gelisim' && typeof vGelisim === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'gpl'; ciz(); window.scrollTo(0, 0); return; }   // Umut 20.12: danışmanın kendi gelişim planı
   if (id === 'puankural' && typeof vPuanKural === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'pkr'; ciz(); window.scrollTo(0, 0); return; }   // Umut 20.12: tek puan kaynağı, yalnız Umut ve Makbule
   if (id === 'ciro' && typeof vCiro === 'function') { if ($('#cerceve').classList.contains('acik')) uygKapat(); S.sekme = 'cnk'; ciz(); window.scrollTo(0, 0); return; }   // Umut 20.12: danışman başı ciro ve ofis net katkısı, yalnız Umut ve Makbule
