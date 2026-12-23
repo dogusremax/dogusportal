@@ -8,19 +8,23 @@
 (function(){try{var u=navigator.userAgent||"";
 if(/Tizen|SMART-TV|SmartTV|Web0S|HbbTV/i.test(u)&&!/[?&]portal\b/.test(location.search)){location.replace("/tv-nobet.html");}}catch(e){}})();
 /* dogusportal.com doğrudan Doğuş Cep'i açar (Umut 12.12 ve 22.12.2026 "dogusportal.com olsun, direkt").
-   Bugünden: Cep girişi yapılmış cihazda. 1 Ocak 2027 08:00 (TR) itibarıyla: herkeste.
-   Eski portal: adres sonuna ?portal (yalnız o sekmede hatırlanır). Adres çubuğunu Cep (kabuk.js) dogusportal.com yapar. */
-(function(){try{
+   Cep 22.12'de tüm danışmanlara açıldı; 23.12'den beri giriş yapılmış olsun olmasın herkes Cep'e geçer (girişsiz cihaz PIN ekranını görür).
+   Eski portal: adres sonuna ?portal (yalnız o sekmede hatırlanır). Adres çubuğunu Cep (kabuk.js) dogusportal.com yapar.
+   Geri tuşuyla ya da uygulamaya dönünce eski sayfa bellekten gelirse aynı kural yeniden çalışır.
+   Yayından önce açılmış, hiç yenilenmemiş sayfaları sw.js geçirir. */
+(function(){
+function gec(){try{
 if(/Tizen|SMART-TV|SmartTV|Web0S|HbbTV/i.test(navigator.userAgent||""))return;
 localStorage.removeItem("portal_tercih");
 if(/[?&]portal\b/.test(location.search)){sessionStorage.setItem("portal_tercih","1");return;}
 if(sessionStorage.getItem("portal_tercih")==="1")return;
-var n=Date.now(),acik=n>=Date.parse("2027-01-01T05:00:00Z");
-if(!acik){var o=JSON.parse(localStorage.getItem("cep_oturum_v1")||"null");acik=!!(o&&o.v===2&&o.exp>n);}
-if(!acik)return;
 if(window.top!==window.self){try{sessionStorage.removeItem("cep_ekran_uyg_v1");window.top.location.replace("/cep/");return;}catch(e){}}   /* Cep içindeki bir sayfadan ana sayfaya dönülürse Cep iç içe açılmasın */
 location.replace("/cep/");
-}catch(e){}})();
+}catch(e){}}
+gec();
+window.addEventListener("pageshow",function(e){if(e.persisted)gec();});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")gec();});
+})();
 </script>
 <meta charset="utf-8">
 <!-- Google tag (gtag.js) -->
