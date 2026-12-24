@@ -151,6 +151,17 @@ body.titre header,body.titre main,body.titre .piyasa,body.titre .bant{animation:
 .halka{position:fixed;left:50%;top:50%;width:40vh;height:40vh;margin:-20vh 0 0 -20vh;border-radius:50%;border:1.2vh solid var(--r,#ffc24d);box-shadow:0 0 8vh var(--r,#ffc24d);z-index:54;pointer-events:none;animation:halka 1.4s ease-out forwards}
 .kutlama-ic.buyuk{border-width:.8vh;box-shadow:0 0 14vh var(--r)}
 .kutlama-ic.buyuk strong{font-size:9vh}
+/* Boş/öncü kart önerileri (Umut 24.12 "1. yok, boş gözüküyor"): ?sag=a öncü + sade boş kart, ?sag=b ayrıca boş kategori ince şerit */
+.blok .onde{display:inline-block;margin-left:.8vw;padding:.3vh .8vw;border-radius:2vh;background:rgba(255,255,255,.12);color:#fff;font-size:1.3vh;letter-spacing:.12em}
+.esikcubuk{height:1vh;border-radius:1vh;background:rgba(255,255,255,.12);overflow:hidden;margin-top:.9vh;width:16vw}
+.esikcubuk i{display:block;height:100%;background:linear-gradient(90deg,#3b6fe0,#8fb0ff);border-radius:1vh}
+.bossade{display:flex;align-items:center;flex:1}
+.bossade img{width:9vh;height:9vh;object-fit:contain;margin-right:1.4vw;opacity:.9}
+.bossade b{display:block;font-weight:900;font-size:2.7vh}.bossade span{font-weight:700;font-size:2vh;color:#dfe6ff}
+.blok.ince{grid-template-rows:auto;padding:1.4vh 1.4vw 1.4vh 1.8vw}
+.blok.ince .incesatir{display:flex;align-items:center;font-weight:700;font-size:2.1vh;color:#dfe6ff}
+.blok.ince .incesatir img{width:4.2vh;height:4.2vh;object-fit:contain;margin-right:1vw}
+.blok.ince h3{display:none}
 </style>
 </head>
 <body>
@@ -260,13 +271,19 @@ var foto=function(k){return FOTOLU[k]?'<img src="/assets/ekip/cep/'+k+'.webp?v=2
 var KISALT={musteri:'M',story:'S',icerik:'İ',fsbo:'F',gun:'G'};
 var SON='', BSON='';
 /* Sağ alan B "İlk 3" (Umut 22.12 "3 olsun"): her kategoride birinci büyük, altında 2. ve 3. sıra */
-function kart(id,et,bir,ne,alt,bosYazi){
-  var h='<h3>'+et+'</h3>';
+var SAG=(/[?&]sag=([ab])/.exec(location.search)||[])[1]||'';
+function kart(id,et,bir,ne,alt,bosYazi,ek){
+  ek=ek||{};var e=el(id);e.className='blok';
+  if(SAG&&!bir.length){
+    if(SAG==='b'){e.className='blok ince';e.innerHTML='<h3>'+et+'</h3><div class="incesatir"><img src="/assets/remax-balon.png" alt=""><b style="color:var(--ac2);letter-spacing:.14em;margin-right:1vw">'+et.toLocaleUpperCase('tr')+'</b>'+bosYazi+'</div>';return}
+    e.innerHTML='<h3>'+et+'</h3><div class="bossade"><img src="/assets/remax-balon.png" alt=""><div><b>'+bosYazi+'</b><span>Bu hafta henüz kayıt yok</span></div></div>';return;
+  }
+  var h='<h3>'+et+(ek.onde?'<span class="onde">ÖNDE GİDEN</span>':'')+'</h3>';
   if(!bir.length)h+='<div class="bir"><span class="bosh"></span><div><b>Henüz birinci yok</b><span>'+bosYazi+'</span></div></div>';
-  else h+='<div class="bir"><div style="display:flex">'+bir.map(foto).join('')+'</div><div><b>'+esc(bir.map(function(k){return bir.length>1?ilk(KISI[k]):kisa(KISI[k])}).join(' ve '))+'</b><span>'+ne+'</span></div></div>';
+  else h+='<div class="bir"><div style="display:flex">'+bir.map(foto).join('')+'</div><div><b>'+esc(bir.map(function(k){return bir.length>1?ilk(KISI[k]):kisa(KISI[k])}).join(' ve '))+'</b><span>'+ne+'</span>'+(ek.oran!=null?'<div class="esikcubuk"><i style="width:'+Math.min(100,ek.oran*100)+'%"></i></div>':'')+'</div></div>';
   var no=Math.max(bir.length,1)+1;
-  for(var i=0;i<2;i++){var x=alt[i];h+=x?'<div class="alt3"><em>'+(no+i)+'</em>'+foto(x.k)+esc(kisa(KISI[x.k]))+'<b>'+x.d+'</b></div>':'<div class="alt3 yok"><em>'+(no+i)+'</em>henüz yok</div>'}
-  el(id).innerHTML=h;
+  for(var i=0;i<2;i++){var x=alt[i];h+=x?'<div class="alt3"><em>'+(no+i)+'</em>'+foto(x.k)+esc(kisa(KISI[x.k]))+'<b>'+x.d+'</b></div>':(SAG?'':'<div class="alt3 yok"><em>'+(no+i)+'</em>henüz yok</div>')}
+  e.innerHTML=h;
 }
 function islemYaz(o){return o.kapanis?sayi(o.kapanis)+' değer'+(o.surec?' · '+o.surec+' Kapora/Kira':''):o.surec+' Kapora/Kira'}
 function ciz(v){
@@ -295,7 +312,10 @@ function ciz(v){
   if(h!==SON){SON=h;el('satirlar').innerHTML=h.split('|')[0];
     kart('kIslem','İşlem',uI,uI.length?islemYaz(oz(uI[0]))+(uI.length>1?' · eşit birinci':''):'',aI,'İlk kapanış kimden gelecek?');
     kart('kPortfoy','Portföy',uP,uP.length?oz(uP[0]).yetki+' yetki':'',aP,'İlk yetki kimden gelecek?');
-    kart('kUretim','Üretim',uU,uU.length?oz(uU[0]).uretim+' puan'+(uU.length>1?' · eşit birinci':''):'',aU,'40 puana ilk kim ulaşacak?');
+    if(SAG&&!uU.length&&LU.length){var lid=LU.filter(function(o){return o.uretim===LU[0].uretim}).map(function(o){return o.k}),lp=LU[0].uretim;
+      kart('kUretim','Üretim',lid,lp+' puan · 40 puana '+(ESIK-lp)+' kaldı',sonra(LU,lid,function(o){return o.uretim+' puan'}),'',{onde:1,oran:lp/ESIK});}
+    else kart('kUretim','Üretim',uU,uU.length?oz(uU[0]).uretim+' puan'+(uU.length>1?' · eşit birinci':''):'',aU,'40 puana ilk kim ulaşacak?');
+    if(SAG==='b'){var sat=['kIslem','kPortfoy','kUretim'].map(function(i){return el(i).className.indexOf('ince')>=0?'auto':'minmax(0,1fr)'});document.querySelector('aside').style.gridTemplateRows='auto '+sat.join(' ')}
   }
   /* Kayan şerit: haftanın son 30 geçerli hareketi (Cep'in saydığı kayıtlar), yeniden eskiye */
   var R=[];s.O.forEach(function(o){o.r.forEach(function(x){if(NE[x.t]||x.t==='kapanis')R.push(x)})});
