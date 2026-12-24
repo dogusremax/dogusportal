@@ -429,7 +429,7 @@ function yeniEkrani(){
   $('vazgec').onclick = listeEkrani;
   $('ac').onclick = function(){
     var deger = function(id){ var e = $(id); return e ? e.value.trim() : ''; };
-    var v = { danisman: benim, adres: deger('adres'),
+    var v = { pin: pin, danisman: benim, adres: deger('adres'),
               kiraciAd: deger('ad_kiraci'), sahipAd: deger('ad_sahip'),
               kiraciSayi: sayilar.kiraci, sahipSayi: sayilar.sahip,
               kefilVar: $('kefilVar').checked, kontrat: kontratOku() };
@@ -795,7 +795,7 @@ function dosyaGoster(no, d){
     Array.prototype.forEach.call(document.querySelectorAll('[data-yenile]'), function(b){
       b.onclick = function(){
         b.disabled = true; b.textContent = 'Üretiliyor…';
-        apiPost('linkYenile', { dosyaNo: no, rol: b.dataset.yenile }).then(function(c){
+        apiPost('linkYenile', { pin: pin, dosyaNo: no, rol: b.dataset.yenile }).then(function(c){
           c.ok ? dosyaEkrani(no) : toast(c.hata||'Üretilemedi');
         });
       };
