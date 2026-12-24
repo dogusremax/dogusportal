@@ -43,7 +43,7 @@ function vEvrak() {
   return `${ust}<header class="ust"><div><div class="alt">${b ? `${evIkon(b.ad)} ${b.adet} evrak` : 'Drive\'a girmeden tüm işlem evrakların'}</div><h1>${b ? esc(b.ad) : 'Evrak Arşivim'}</h1></div></header>
   <section class="kart evkart">${sec}${govde}</section>`;
 }
-async function evAc(id) {
+async function evAc(id, drive) {
   const w = window.open('', '_blank'); EV.acilan = id; ciz();
   try {
     const r = await pfApi('cepEvrakAc', { id });
@@ -51,9 +51,14 @@ async function evAc(id) {
     const bin = atob(r.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     const url = URL.createObjectURL(new Blob([u8], { type: r.tip }));
     if (w) w.location.href = url; else location.href = url;
-  } catch (e) { if (w) w.close(); EV.hata = 'Evrak açılamadı: ' + e.message; }
+  } catch (e) { if (drive) { if (w) w.location.href = drive; else location.href = drive; } else { if (w) w.close(); EV.hata = 'Evrak açılamadı: ' + e.message; } }
   EV.acilan = ''; ciz();
 }
+/* Portföydeki sözleşme bağlantıları: evrak Drive paylaşımı yerine oturumla açılır, açılamazsa Drive bağlantısına döner (24.12) */
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-evlink]'), m = a && /\/d\/([\w-]{20,})/.exec(a.href); if (!m) return;
+  e.preventDefault(); evAc(m[1], a.href);
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-evac],[data-evyenile],[data-evbol]'); if (!b) return;
   if (b.dataset.evbol !== undefined) { EV.bol = b.dataset.evbol; EV.ara = ''; ciz(); window.scrollTo(0, 0); if (EV.bol) setTimeout(() => { const i = $('#evAra'); if (i && matchMedia('(min-width:1100px)').matches) i.focus(); }, 0); return; }
