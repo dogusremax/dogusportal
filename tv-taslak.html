@@ -168,6 +168,17 @@ body.titre header,body.titre main,body.titre .piyasa,body.titre .bant{animation:
 .kartsart span.ok{background:rgba(51,209,122,.18);color:#33d17a;border-color:rgba(51,209,122,.5)}
 .kartsart em{font-style:normal;font-weight:700;font-size:1.6vh;margin-left:.5vw;color:#ffb547}
 .kartsart em.hak{color:#33d17a}
+/* Umut 24.12 "üretimde ilk 3'ü bu şekilde": her satırda foto, ad, puan ve haftalık şart çubuğu */
+.uc3{display:flex;flex-direction:column;justify-content:space-around;flex:1}
+.uc3 .sat{display:flex;align-items:center}
+.uc3 .sat em{font-style:normal;font-weight:900;font-size:2.6vh;width:2.2vw;color:#fff}
+.uc3 .sat img,.uc3 .sat .bosh{width:6.4vh;height:6.4vh;border-radius:50%;object-fit:cover;border:.3vh solid #fff;margin-right:1vw}
+.uc3 .sat .ad3{flex:1;min-width:0}
+.uc3 .sat .ad3 b{display:block;font-weight:800;font-size:2.3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uc3 .sat .ad3 .esikcubuk{width:100%;margin-top:.7vh}
+.uc3 .sat strong{font-weight:900;font-size:2.8vh;margin-left:1.2vw;white-space:nowrap}
+.uc3 .sat strong small{font-size:1.5vh;font-weight:700;color:var(--dim);margin-left:.3vw}
+.blok.u3{grid-template-rows:auto 1fr}
 </style>
 </head>
 <body>
@@ -283,6 +294,17 @@ function sartYaz(bir){
   return '<div class="esikcubuk"><i style="width:'+(tam/n*100)+'%;background:'+(tam===n?'linear-gradient(90deg,#1f9d5c,#33d17a)':'linear-gradient(90deg,#d98a1c,#ffb547)')+'"></i></div>';
 }
 var SON_O=null;
+function sartCubuk(k){var o=SON_O&&SON_O[k];if(!o)return '';var tam=o.kota.filter(function(q){return q.ok}).length,n=o.kota.length;
+  return '<div class="esikcubuk"><i style="width:'+(tam/n*100)+'%;background:'+(tam===n?'linear-gradient(90deg,#1f9d5c,#33d17a)':'linear-gradient(90deg,#d98a1c,#ffb547)')+'"></i></div>'}
+function uretim3(LU){
+  var e=el('kUretim');
+  if(!LU.length){kart('kUretim','Üretim',[],'',[],'40 puana ilk kim ulaşacak?');return}
+  e.className='blok u3';var gecti=LU[0].uretim>=ESIK,sira=0,onc=null;
+  e.innerHTML='<h3>Üretim'+(gecti?'':'<span class="onde">ÖNDE GİDEN</span>')+'</h3><div class="uc3">'+LU.slice(0,3).map(function(o,i){
+    if(o.uretim!==onc){sira=i+1;onc=o.uretim}
+    return '<div class="sat"><em>'+sira+'</em>'+foto(o.k)+'<div class="ad3"><b>'+esc(kisa(KISI[o.k]))+'</b>'+sartCubuk(o.k)+'</div><strong>'+o.uretim+'<small>puan</small></strong></div>'}).join('')+'</div>';
+}
+
 var SAG=(/[?&]sag=([ab])/.exec(location.search)||[])[1]||'';
 function kart(id,et,bir,ne,alt,bosYazi,ek){
   ek=ek||{};var e=el(id);e.className='blok';
@@ -325,8 +347,7 @@ function ciz(v){
   if(h!==SON){SON=h;el('satirlar').innerHTML=h.split('|')[0];
     kart('kIslem','İşlem',uI,uI.length?islemYaz(oz(uI[0]))+(uI.length>1?' · eşit birinci':''):'',aI,'İlk kapanış kimden gelecek?');
     kart('kPortfoy','Portföy',uP,uP.length?oz(uP[0]).yetki+' yetki':'',aP,'İlk yetki kimden gelecek?');
-    if(SAG&&!uU.length&&LU.length){var lid=LU.filter(function(o){return o.uretim===LU[0].uretim}).map(function(o){return o.k}),lp=LU[0].uretim;
-      kart('kUretim','Üretim',lid,lp+' puan · 40 puana '+(ESIK-lp)+' kaldı',sonra(LU,lid,function(o){return o.uretim+' puan'}),'',{onde:1,oran:lp/ESIK});}
+    if(SAG)uretim3(LU);
     else kart('kUretim','Üretim',uU,uU.length?oz(uU[0]).uretim+' puan'+(uU.length>1?' · eşit birinci':''):'',aU,'40 puana ilk kim ulaşacak?');
     if(SAG==='b'){var sat=['kIslem','kPortfoy','kUretim'].map(function(i){return el(i).className.indexOf('ince')>=0?'auto':'minmax(0,1fr)'});document.querySelector('aside').style.gridTemplateRows='auto '+sat.join(' ')}
   }
