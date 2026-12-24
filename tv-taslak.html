@@ -183,7 +183,11 @@ body.titre header,body.titre main,body.titre .piyasa,body.titre .bant{animation:
 .parca5 i{flex:1;height:.6vh;border-radius:.4vh;background:rgba(255,255,255,.14);margin-right:.3vw}
 .parca5 i:last-child{margin-right:0}
 .parca5 i.ok{background:#33d17a}
-.bir .parca5{width:16vw}
+.sartsat{display:flex;align-items:center;margin-top:.6vh}
+.sartsat .esikcubuk{flex:1;margin:0}
+.sartsat span{margin-left:.7vw;font-size:1.05vw;font-weight:700;color:#ffb547;white-space:nowrap}
+.sartsat span.tm{color:#33d17a}
+.bir .sartsat{width:18vw}
 </style>
 </head>
 <body>
@@ -299,14 +303,16 @@ function sartYaz(bir){
 var SON_O=null;
 function sartCubuk(k){var o=SON_O&&SON_O[k];if(!o)return '';var tam=o.kota.filter(function(q){return q.ok}).length,n=o.kota.length;
   return '<div class="esikcubuk"><i style="width:'+(tam/n*100)+'%;background:'+(tam===n?'linear-gradient(90deg,#1f9d5c,#33d17a)':'linear-gradient(90deg,#d98a1c,#ffb547)')+'"></i></div>'}
-function sartParca(k){var o=SON_O&&SON_O[k];if(!o)return '';return '<div class="parca5">'+o.kota.map(function(q){return '<i class="'+(q.ok?'ok':'')+'"></i>'}).join('')+'</div>'}
+function sartParca(k){var o=SON_O&&SON_O[k];if(!o)return '';var t=0;o.kota.forEach(function(q){t+=q.h>0?Math.min(1,q.v/q.h):1});
+  var y=Math.round(t/o.kota.length*100),tam=y>=100;
+  return '<div class="sartsat"><div class="esikcubuk"><i style="width:'+y+'%;background:'+(tam?'linear-gradient(90deg,#1f9d5c,#33d17a)':'linear-gradient(90deg,#d98a1c,#ffb547)')+'"></i></div><span class="'+(tam?'tm':'')+'">'+(tam?'tamam':'%'+(100-y)+' kaldı')+'</span></div>'}
 function uretim3(LU){
   var e=el('kUretim');
   if(!LU.length){kart('kUretim','Üretim',[],'',[],'40 puana ilk kim ulaşacak?');return}
   e.className='blok u3';var gecti=LU[0].uretim>=ESIK,sira=0,onc=null;
   e.innerHTML='<h3>Üretim'+(gecti?'':'<span class="onde">ÖNDE GİDEN</span>')+'</h3><div class="uc3">'+LU.slice(0,3).map(function(o,i){
     if(o.uretim!==onc){sira=i+1;onc=o.uretim}
-    return '<div class="sat"><em>'+sira+'</em>'+foto(o.k)+'<div class="ad3"><b>'+esc(kisa(KISI[o.k]))+'</b><div class="esikcubuk"><i style="width:'+Math.min(100,o.uretim/ESIK*100)+'%"></i></div>'+sartParca(o.k)+'</div><strong>'+o.uretim+'<small>puan</small></strong></div>'}).join('')+'</div>';
+    return '<div class="sat"><em>'+sira+'</em>'+foto(o.k)+'<div class="ad3"><b>'+esc(kisa(KISI[o.k]))+'</b>'+sartParca(o.k)+'</div><strong>'+o.uretim+'<small>puan</small></strong></div>'}).join('')+'</div>';
 }
 
 var SAG=(/[?&]sag=([ab])/.exec(location.search)||[])[1]||'';
