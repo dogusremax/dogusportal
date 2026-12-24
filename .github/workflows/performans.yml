@@ -17,6 +17,7 @@ jobs:
         with: { node-version: 20 }
       - run: npm i playwright@1.47.0 && npx playwright install --with-deps chromium
       - run: node scripts/export.js "${{ github.event.inputs.ay }}"
+        env: { PORTAL_ANAHTAR: "${{ secrets.PORTAL_ANAHTAR }}" }
       - run: |
           git config user.name "dogus-bot"
           git config user.email "bot@dogusportal.com"

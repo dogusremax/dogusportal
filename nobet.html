@@ -293,7 +293,7 @@ async function login(){
     const tq=new URLSearchParams(location.search).get("taslak");
     if(tq && /^\d{4}-\d{2}$/.test(tq)){ cur=new Date(+tq.slice(0,4),+tq.slice(5,7)-1,1); await renderMonth(); await loadTaslak(tq); }
     else renderMonth();
-  }catch(e){ $("pinMsg").textContent=e.message==="Hatalı PIN"?"PIN yanlış.":"Bağlantı hatası: "+e.message; }
+  }catch(e){ $("pinMsg").textContent=String(e.message).indexOf("Hatalı PIN")===0?(e.message==="Hatalı PIN"?"PIN yanlış.":e.message):"Bağlantı hatası: "+e.message; }
 }
 function resetApp(){sessionStorage.clear();localStorage.clear();plan=[];location.reload();}
 if(!(window.brokerPinAl&&brokerPinAl()) && sessionStorage.getItem("nobet_pin")){ $("pin").value=sessionStorage.getItem("nobet_pin"); login(); }

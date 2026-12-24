@@ -27,6 +27,7 @@ select{font:600 13px 'Plus Jakarta Sans',sans-serif;border:0;border-radius:10px;
 <div class="top"><img src="assets/dogus-logo.png"><a href="performans.html">‹ Geri</a><h1 id="h">Genel Sıralama</h1><select id="ay"></select></div>
 <div class="status" id="status">Yükleniyor…</div>
 <div class="wrap"><div class="sum" id="sum"></div><div id="list"></div></div>
+<script src="assets/tam-veri.js"></script>
 <script>
 if(sessionStorage.getItem('perfAuth')!=='ok'){window.location.href='https://dogusportal.com';throw new Error('auth');}
 const APPS_SCRIPT_URL="https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec";
@@ -39,7 +40,7 @@ for(let i=0;i<=12;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);co
 const q=new URLSearchParams(location.search).get('ay');sel.value=q||sel.options[1].value;sel.onchange=load;
 async function load(){
   const st=document.getElementById('status');st.textContent='Yükleniyor…';document.getElementById('list').innerHTML='';document.getElementById('sum').innerHTML='';
-  try{const r=await fetch(`${APPS_SCRIPT_URL}?action=aylik&ay=${sel.value}&k=${KEY}`);const d=await r.json();if(d.error)throw new Error(d.error);
+  try{const r=await fetch(`${APPS_SCRIPT_URL}?action=aylik&ay=${sel.value}&k=${KEY}${tamVeriQ()}`);const d=await r.json();if(d.error)throw new Error(d.error);
     document.getElementById('h').textContent=d.ayAdi+' Ayı Genel Sıralaması';
     const t=d.toplam||{};document.getElementById('sum').innerHTML=`<div><b>${t.puan||0}</b>ekip puanı</div><div><b>${Number(t.kapanis||0).toLocaleString('tr-TR',{maximumFractionDigits:2})}</b>işlem</div><div><b>${d.toplam.yetki||0}</b>yetki</div><div><b>${t.gosterim||0}</b>gösterim</div><div><b>${t.sosyal_medya||0}</b>sosyal medya</div><div><b>${t.aktifDanisman||0}/${d.siralama.length}</b>aktif danışman</div>`;
     document.getElementById('list').innerHTML=d.siralama.map((x,i)=>`<div class="row ${i<3?'top3':''}" onclick="this.classList.toggle('open')"><div class="n">${i+1}</div><div class="av"><img src="assets/ekip/${x.id}.png" onerror="this.remove()"></div><div class="main"><div class="name">${x.name}</div><div class="meta"><span>${x.aktifGun} aktif gün</span><span>${(x.counts||{}).gosterim||0} gösterim</span><span>${(x.counts||{}).yetki||0} yetki</span></div></div><div class="pts">${x.puan}<small> p</small></div>

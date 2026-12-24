@@ -32,6 +32,7 @@ select{font:600 13px 'Plus Jakarta Sans',sans-serif;border:0;border-radius:10px;
 <div class="bar"><div class="tabs" id="tabs"></div><div class="gl"><a id="g-post" href="#">📸 Gönderi</a><a id="g-onizle" href="#" style="background:#334155">🔍 Gönderi Önizleme</a><a id="g-story" href="#">📱 Story</a><a id="g-sonizle" href="#" style="background:#334155">🔍 Story Önizleme</a></div></div>
 <div class="status" id="status">Yükleniyor…</div>
 <div class="wrap" id="wrap"></div>
+<script src="assets/tam-veri.js"></script>
 <script>
 if(sessionStorage.getItem('perfAuth')!=='ok'){window.location.href='https://dogusportal.com';throw new Error('auth');}
 const APPS_SCRIPT_URL="https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec";
@@ -74,7 +75,7 @@ function kart(c,s){
 /* Son görülen çeyrek verisi tarayıcıda saklanır: sayfa önce onu anında gösterir, sonra tazesini çeker */
 const sakla=(k,d)=>{try{localStorage.setItem('ceyrek_'+k,JSON.stringify(d));}catch(e){}};
 const sakli=k=>{try{return JSON.parse(localStorage.getItem('ceyrek_'+k)||'null');}catch(e){return null;}};
-const cek=async k=>{const r=await fetch(`${APPS_SCRIPT_URL}?action=ceyrek&q=${k}&k=${KEY}`);let d;try{d=await r.json();}catch(e){throw new Error('çeyrek verisi alınamadı');}if(d.error)throw new Error(d.error);sakla(k,d);return d;};
+const cek=async k=>{const r=await fetch(`${APPS_SCRIPT_URL}?action=ceyrek&q=${k}&k=${KEY}${tamVeriQ()}`);let d;try{d=await r.json();}catch(e){throw new Error('çeyrek verisi alınamadı');}if(d.error)throw new Error(d.error);if(d.gizli)throw new Error('Ciro bilgisi için yönetici girişi gerekli');sakla(k,d);return d;};
 async function goster(d,yr,taze){
   const st=document.getElementById('status'),wrap=document.getElementById('wrap');
   const ay1=M[(Q-1)*3],ay3=M[(Q-1)*3+2];
