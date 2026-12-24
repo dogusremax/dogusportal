@@ -338,7 +338,7 @@ async function istek(action, ek){
 $('#pin').addEventListener('keydown', e => { if(e.key === 'Enter') girisYap(); });
 
 async function girisYap(){
-  const p = $('#pin').value.trim();
+  const p = $('#pin').value.trim() || cepAnahtari();
   if(!p) return bildir('PIN girin');
   PIN = p;
   const btn = $('#girBtn');
@@ -347,7 +347,7 @@ async function girisYap(){
   try{
     const j = await istek('login');
     KULLANICI = j.kullanici;
-    localStorage.setItem('kiraPin', PIN);
+    if(PIN.indexOf('cep:') !== 0) localStorage.setItem('kiraPin', PIN);
     localStorage.setItem('kiraKullanici', JSON.stringify(KULLANICI));
     uygulamayiAc();
     if(j.kayitlar){ KAYITLAR = j.kayitlar; onbellegeYaz(); yaklasanCiz(); listeCiz(); }
@@ -686,18 +686,28 @@ async function kaydet(){
 }
 
 /* ---------- açılış ---------- */
+/* 24.12.2026: danışman bu telefondaki Doğuş Cep oturumuyla girer, ayrı PIN sorulmaz (eski danışman PIN'leri kapandı) */
+function cepAnahtari(){
+  try{
+    const o = JSON.parse(localStorage.getItem('cep_oturum_v1') || 'null');
+    return (o && o.token && !(o.exp && o.exp < Date.now())) ? 'cep:' + o.token : '';
+  }catch(e){ return ''; }
+}
 (function(){
-  const kayitli = (window.brokerPinAl && brokerPinAl()) || localStorage.getItem('kiraPin');
+  const cep = cepAnahtari();
+  const kayitli = (window.brokerPinAl && brokerPinAl()) || cep || localStorage.getItem('kiraPin');
   if(!kayitli){ $('#pin').focus(); return; }
   PIN = kayitli;
-  $('#pin').value = kayitli;
+  if(!cep || kayitli !== cep) $('#pin').value = kayitli;
 
   // Önbellekte veri varsa ekranı hemen aç, tazelemeyi arkada yap
   let acildi = false;
   try{
     const ob = JSON.parse(localStorage.getItem('kiraVeri') || 'null');
     const ku = JSON.parse(localStorage.getItem('kiraKullanici') || 'null');
-    if(ob && ku && Array.isArray(ob.k)){
+    let baskasi = false;   // telefonda başka danışmanın önbelleği kaldıysa gösterilmez
+    if(kayitli === cep && ku && ku.rol !== 'broker') baskasi = ku.ad !== (JSON.parse(localStorage.getItem('cep_oturum_v1')) || {}).name;
+    if(ob && ku && !baskasi && Array.isArray(ob.k)){
       KULLANICI = ku; KAYITLAR = ob.k;
       uygulamayiAc(); yaklasanCiz(); listeCiz();
       acildi = true;
