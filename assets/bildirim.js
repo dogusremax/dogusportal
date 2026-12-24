@@ -57,11 +57,13 @@
       });
     });
   }
-  function aboneOl(kisi) {
+  // Yeni cihaz kendi girişiyle abone olur: varsa Cep oturumu, yoksa panelde Cep PIN'i sorulur
+  function cepOturumu() { try { var o = JSON.parse(ls('cep_oturum_v1') || 'null'); return (o && o.token) || ''; } catch (e) { return ''; } }
+  function aboneOl(kisi, pin) {
     return token().then(function (t) {
       if (!t) throw new Error('Bildirim adresi alınamadı');
-      return post('pushAbone', { danisman: kisi, token: t, cihaz: cihaz() }).then(function (j) {
-        if (!j.ok) throw new Error(j.error || 'Kayıt olmadı');
+      return post('pushAbone', { danisman: kisi, token: t, cihaz: cihaz(), cep: cepOturumu(), pin: pin || '', eski: ls('bld_token') }).then(function (j) {
+        if (!j.ok) { var h = new Error(j.error || 'Kayıt olmadı'); h.giris = j.kod === 'GIRIS'; throw h; }
         ls('bld_token', t); ls('bld_kisi', kisi); ls('bld_tarih', String(Date.now()));
       });
     });
@@ -73,7 +75,7 @@
     '#bldKutu{background:#fff;border-radius:20px;padding:24px 22px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:Inter,-apple-system,sans-serif;animation:rise .3s ease}' +
     '#bldKutu h3{font-family:Archivo,sans-serif;font-size:19px;margin:0 0 8px}' +
     '#bldKutu p{font-size:14px;color:#68738a;line-height:1.5;margin:0 0 14px}' +
-    '#bldKutu select{width:100%;padding:12px;border:1.5px solid #e3e7ee;border-radius:12px;font:inherit;font-size:15px;margin-bottom:6px;background:#fff}' +
+    '#bldKutu select,#bldKutu input{width:100%;padding:12px;border:1.5px solid #e3e7ee;border-radius:12px;font:inherit;font-size:15px;margin-bottom:6px;background:#fff}' +
     '#bldKutu button{width:100%;padding:13px;margin-top:8px;border-radius:12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:0}' +
     '#bldKutu .ana{background:linear-gradient(135deg,#003DA5,#004e92);color:#fff}' +
     '#bldKutu .ikinci{background:#f0f3f8;color:#131a26}' +
@@ -83,6 +85,7 @@
   var ort = document.createElement('div'); ort.id = 'bldOrt';
   ort.innerHTML = '<div id="bldKutu"><h3>🔔 Telefon bildirimleri</h3><p id="bldAcik"></p>' +
     '<select id="bldKisi"><option value="">Adını seç…</option>' + KISILER.map(function (k) { return '<option>' + k + '</option>'; }).join('') + '</select>' +
+    '<input id="bldPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Doğuş Cep PIN\'i">' +
     '<button class="ana" id="bldAc">Bildirimleri aç</button>' +
     '<button class="ikinci" id="bldTest">Deneme bildirimi gönder</button>' +
     '<button class="ikinci" id="bldKapa">Bu telefonda bildirimleri kapat</button>' +
@@ -94,7 +97,7 @@
 
   function ciz() {
     var acik = $('bldAcik'), kisi = $('bldKisi');
-    goster(kisi, false); goster($('bldAc'), false); goster($('bldTest'), false); goster($('bldKapa'), false);
+    goster(kisi, false); goster($('bldPin'), false); goster($('bldAc'), false); goster($('bldTest'), false); goster($('bldKapa'), false);
     if (ios && !anaEkranda()) {
       acik.innerHTML = 'iPhone\'da bildirim için ' + UYG + ' ana ekrana eklenmeli: Safari\'de alttaki <b>Paylaş</b> tuşu &gt; <b>Ana Ekrana Ekle</b>. Sonra ana ekrandaki simgesinden açıp bu tuşa tekrar bas.';
     } else if (!destekli()) {
@@ -127,8 +130,11 @@
     Notification.requestPermission().then(function (izin) {
       if (izin !== 'granted') { yaz(izin === 'denied' ? 'İzin reddedildi.' : 'İzin penceresi kapandı, tekrar dene ve "İzin Ver" de.'); ciz(); return; }
       yaz('Kaydediliyor…');
-      return aboneOl(kisi).then(function () { ciz(); yaz('Bildirimler açıldı ✓ Deneme bildirimiyle kontrol edebilirsin.'); });
-    }).catch(function (e) { yaz('Hata: ' + (e.message || e)); }).then(function () { b.disabled = false; });
+      return aboneOl(kisi, $('bldPin').value.trim()).then(function () { $('bldPin').value = ''; ciz(); yaz('Bildirimler açıldı ✓ Deneme bildirimiyle kontrol edebilirsin.'); });
+    }).catch(function (e) {
+      if (e.giris) { goster($('bldPin'), true); $('bldPin').focus(); yaz(e.message); return; }
+      yaz('Hata: ' + (e.message || e));
+    }).then(function () { b.disabled = false; });
   };
   $('bldTest').onclick = function () {
     yaz('Gönderiliyor…');
