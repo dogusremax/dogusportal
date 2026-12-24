@@ -25,7 +25,7 @@ function varsayilan(donem) {
   const [tur, sorgu] = donem === 'ay' ? ['gonderi', `set=birinci&ay=${key}`] : ['story', `set=puan&donem=hafta&ay=${key}`];
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1080 / 420 });
-  await page.addInitScript(() => sessionStorage.setItem('perfAuth', 'ok'));
+  await page.addInitScript(pk => { sessionStorage.setItem('perfAuth', 'ok'); window.__PK = pk; }, process.env.PORTAL_ANAHTAR || '');   // __PK: ciro verisi için (assets/tam-veri.js)
   await page.goto(`${BASE}performans-gorsel.html?${sorgu}&cb=${Date.now()}`, { waitUntil: 'networkidle' });
   const durum = () => page.textContent('#status').catch(() => '?');
   // Kayıt yoksa sayfa data-ready vermez, "kayıt bulunamadı" yazar → paylaşacak bir şey yok

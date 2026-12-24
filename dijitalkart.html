@@ -327,7 +327,7 @@ async function login(){
     if(j.card){ fill(j.card); if(j.exists===false){ $("shareCard").classList.add("hide"); setMsg("Bilgilerin hazır geldi; kontrol et, fotoğrafını değiştirmek istersen değiştir, Kaydet de.","ok"); } }
     if(j.stats) renderStats(j.stats, j.card);
     if(j.broker) brokerList();
-  }catch(e){ $("loginMsg").className="status err"; $("loginMsg").textContent=e.message==="Hatalı PIN"?"PIN yanlış.":"Bağlantı hatası: "+e.message; }
+  }catch(e){ $("loginMsg").className="status err"; $("loginMsg").textContent=String(e.message).indexOf("Hatalı PIN")===0?(e.message==="Hatalı PIN"?"PIN yanlış.":e.message):"Bağlantı hatası: "+e.message; }
 }
 function renderThemes(){
   $("themes").innerHTML=Object.entries(THEMES).map(([k,t])=>`<button class="${k===theme?"on":""}" style="background:radial-gradient(circle at 50% 0%,${t.glow},#0a1022 75%)" onclick="theme='${k}';renderThemes()" title="${k}"></button>`).join("");

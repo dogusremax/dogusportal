@@ -101,6 +101,7 @@ body{font-family:'Plus Jakarta Sans',-apple-system,sans-serif;background:#0a0b10
 <div id="report"><div class="no-data">Danışman seçin</div></div>
 </div>
 <script src="assets/broker.js"></script>
+<script src="assets/tam-veri.js"></script>
 <script>
 const API="https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec";
 const KAPANIS_API="https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec";
@@ -239,7 +240,7 @@ async function loadData(){
     var cur=buAyKey();
     var toFetch=months.filter(function(m){return !AYLIK_CACHE[m] || m===cur;});
     var promises=[];
-    if(toFetch.length) promises.push(Promise.all(toFetch.map(function(m){return fetch(API+"?action=aylik&ay="+m+"&k="+KEY).then(guvenliJson).then(function(d){if(d&&d.siralama){AYLIK_CACHE[m]=d;AYLIK_T[m]=Date.now();}return d;}).catch(function(){return null;});})));
+    if(toFetch.length) promises.push(Promise.all(toFetch.map(function(m){return fetch(API+"?action=aylik&ay="+m+"&k="+KEY+tamVeriQ()).then(guvenliJson).then(function(d){if(d&&d.siralama){AYLIK_CACHE[m]=d;AYLIK_T[m]=Date.now();}return d;}).catch(function(){return null;});})));
     else promises.push(Promise.resolve([]));
     if(!KAPANIS_CACHE) promises.push(fetch(KAPANIS_API+"?action=getRecords&pin="+encodeURIComponent(brokerPinAl()),{redirect:"follow"}).then(guvenliJson).catch(function(){return null;}));
     else promises.push(Promise.resolve(KAPANIS_CACHE));

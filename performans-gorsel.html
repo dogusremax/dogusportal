@@ -42,6 +42,7 @@
   @media(max-width:480px){.grid{padding:12px;gap:10px}.card{width:100%;height:470px;overflow:hidden;justify-content:flex-start}.card .slide{transform:scale(.8);transform-origin:top center;margin-bottom:-112px}}
 body.don [data-kupa] > img{opacity:0}
 </style>
+<script src="assets/tam-veri.js"></script>
 <script>document.addEventListener('DOMContentLoaded',()=>{{const q=new URLSearchParams(location.search);if(q.get('donem')==='hafta'||q.get('fmt')==='story'){const st=document.createElement('style');st.textContent='.slide{height:747px!important;min-height:747px;max-height:747px}';document.head.appendChild(st);}}});</script>
 <style id="ios-zoom">/* iPhone, 16px altı yazılı kutuya dokununca sayfayı büyütür; telefonda engelle */@media (max-width:900px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}</style>
 </head>
@@ -359,9 +360,10 @@ async function load(){
   const ay=document.getElementById('ay').value, st=document.getElementById('status'), grid=document.getElementById('grid');
   st.textContent='Danışman Takip\'ten veri çekiliyor…'; grid.innerHTML=''; document.getElementById('zipbtn').disabled=true; document.body.removeAttribute('data-ready');
   try{
-    const res=await fetch(DONEM==='hafta'?`${APPS_SCRIPT_URL}?action=haftalik&hafta=${ay}&k=${KEY}`:CEYREK?`${APPS_SCRIPT_URL}?action=ceyrek&q=${ay}&k=${KEY}`:`${APPS_SCRIPT_URL}?action=aylik&ay=${ay}&k=${KEY}`); DATA=await res.json();
+    const res=await fetch(DONEM==='hafta'?`${APPS_SCRIPT_URL}?action=haftalik&hafta=${ay}&k=${KEY}${tamVeriQ()}`:CEYREK?`${APPS_SCRIPT_URL}?action=ceyrek&q=${ay}&k=${KEY}${tamVeriQ()}`:`${APPS_SCRIPT_URL}?action=aylik&ay=${ay}&k=${KEY}${tamVeriQ()}`); DATA=await res.json();
     if(CEYREK&&!DATA.error){const q=DATA.q;DATA.ay=DATA.ceyrek;DATA.ayAdi='Q'+q+' '+DATA.yil;DATA.donemAdi=MONTHS[(q-1)*3]+' – '+MONTHS[(q-1)*3+2];}
     if(DATA.error)throw new Error(DATA.error);
+    if(DATA.gizli&&SET==='birinci')throw new Error('Ciro bilgisi için yönetici girişi gerekli. Portaldan broker olarak yeniden girebilirsiniz.');
     if(!DATA.hasData){st.textContent=`${CEYREK?DATA.ayAdi:DATA.ayAdi+' '+DATA.yil} için kayıt bulunamadı.`;return;}
     if(DONEM!=='hafta') await yorumSay(DATA, ay);
     buildPanel();

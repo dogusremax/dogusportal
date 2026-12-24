@@ -373,6 +373,7 @@ body.editing [data-k] { outline: 2px dashed rgba(232,194,110,.6); outline-offset
 <div id="status">Veriler yükleniyor…</div>
 <div id="hint"></div>
 
+<script src="assets/tam-veri.js"></script>
 <script>
 (function(){var g=document.getElementById.bind(document);document.getElementById=function(i){return g(i)||document.createElement("div");};})();
 /* =====================================================================
@@ -486,10 +487,11 @@ function loadData(sessiz) {
     if (cached && cached.data && !DATA) { DATA = cached.data; renderData(); setStatus('Kayıtlı veri gösteriliyor · güncelleniyor…'); }
     else if (!DATA) setStatus('Veriler uygulamadan yükleniyor…');
   }
-  fetch(API_URL + '?action=toplanti&k=dogus-performans&ay=' + MONTH + (sessiz ? '&taze=1' : '')).then(function(r) { return r.json(); }).then(function(d) {
+  fetch(API_URL + '?action=toplanti&k=dogus-performans&ay=' + MONTH + (sessiz ? '&taze=1' : '') + tamVeriQ()).then(function(r) { return r.json(); }).then(function(d) {
     if (!d || !d.consultants) throw new Error((d && d.error) || 'Beklenmeyen cevap');
     DATA = slim(d); renderData();
     try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: new Date().toISOString(), data: DATA })); } catch (err) {}
+    if (d.gizli) { setStatus('🔒 Adres ve tutarlar gizli: Doğuş Cep\'e bu tarayıcıda yönetici olarak girince görünür', true); return; }
     if (!sessiz) setStatus('✓ Veriler güncel · ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
   }).catch(function(e) {
     if (!DATA && !sessiz) { setStatus('⚠ Uygulama verisi alınamadı (' + esc(e.message) + ')<button onclick="loadData()">Tekrar dene</button>', true); renderData(); }

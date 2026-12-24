@@ -29,6 +29,7 @@ jobs:
       - run: npm i playwright@1.47.0 && npx playwright install --with-deps chromium
       - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
       - run: node scripts/ceyrek.js "${{ github.event.inputs.q }}"
+        env: { PORTAL_ANAHTAR: "${{ secrets.PORTAL_ANAHTAR }}" }
       - name: Görselleri yayına al
         run: |
           git config user.name "dogus-bot"
