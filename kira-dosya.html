@@ -133,7 +133,7 @@ button{font-family:inherit;cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-var API = 'https://script.google.com/macros/s/AKfycbyMU_jau9MsWaYq-nT56GRZRtQrTxjaPlh5qgMifmMbX09jt3U8kVj7lhANx8zieDMqNA/exec';
+var API = 'https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec?servis=kira';   // 28.12: Kapanış/Matbu ile aynı sunucu (KiraMasasi.js)
 var FORM_ADRES = 'https://dogusportal.com/kira-form.html?k=';
 
 var DANISMANLAR = ['Ayşegül Alpay','Aysun Yılmaz','Evşen Özazman','Gamze Yetkin','Gizem Gök',
@@ -229,7 +229,7 @@ function listeEkrani(){
   try { onbellek = JSON.parse(localStorage.getItem(LISTE_ANAHTAR()) || 'null'); } catch(e){}
   if (onbellek) listeCiz(onbellek, true);
   else $('icerik').innerHTML = '<div class="bos">Dosyalar yükleniyor…</div>';
-  api('?action=liste&pin=' + encodeURIComponent(pin) + '&danisman=' + encodeURIComponent(benim)).then(function(d){
+  api('&action=liste&pin=' + encodeURIComponent(pin) + '&danisman=' + encodeURIComponent(benim)).then(function(d){
     if(!d.ok){ try{ localStorage.removeItem(LISTE_ANAHTAR()); }catch(e){} girisEkrani(d.hata || 'Şifre hatalı.'); return; }
     try { localStorage.setItem(LISTE_ANAHTAR(), JSON.stringify(d)); } catch(e){}
     if (!$('yeni') && onbellek) return;           /* kullanıcı başka ekrana geçti */
@@ -568,7 +568,7 @@ function alanlariYukle(){
 function alanlariGetir(){
   var yedek = function(){ ALANLAR = {}; Object.keys(BELGE_YEDEK).forEach(function(r){
     ALANLAR[r] = BELGE_YEDEK[r].map(function(a){ return {k:a.k, e:a.e, belge:true, ko:a.ko}; }); }); return ALANLAR; };
-  return api('?action=alanlar').then(function(j){
+  return api('&action=alanlar').then(function(j){
     if(j && j.alanlar && j.alanlar.kiraci){ ALANLAR = j.alanlar; return ALANLAR; }
     return yedek();
   }).catch(yedek);
@@ -621,7 +621,7 @@ function dosyaEkrani(no){
 }
 function dosyaCiz(no){
   Promise.all([
-    api('?action=dosya&no=' + encodeURIComponent(no) + '&pin=' + encodeURIComponent(pin)),
+    api('&action=dosya&no=' + encodeURIComponent(no) + '&pin=' + encodeURIComponent(pin)),
     alanlariYukle()
   ]).then(function(r){
     try { dosyaGoster(no, r[0]); }
