@@ -337,7 +337,7 @@ function mevcutEkrani(yenile){
     $('mtekrar').onclick = function(){ mevcutEkrani(true); };
   });
 }
-/* Belge portalın içinde açılır (Drive önizleme çerçevesi); geri tuşu ve Kapat kapatır. */
+/* PDF ve fotoğrafı belge-ac.js PIN'le açar. Word, Excel gibi dosyalar Drive önizleme çerçevesinde açılır; geri tuşu ve Kapat kapatır. */
 function belgeGoster(url, ad){
   var m = /\/file\/d\/([\w-]+)/.exec(url); if(!m) return false;
   $('gad').textContent = ad; $('gdrive').href = url; $('gyuk').style.display='block';
@@ -387,7 +387,7 @@ function kisileriCiz(){
     x.dosyalar.forEach(function(d){
       var b = d.kaynak === 'form' ? 'Online form' + (d.bolum ? ' / ' + d.bolum : '') : d.bolum;
       if(b !== bolum){ bolum = b; if(b) h += '<div class="bolum">'+esc(b)+'</div>'; }
-      h += '<a class="dosya" href="'+esc(d.url)+'" target="_blank" rel="noopener" data-goster>'+dosyaTuru(d)+
+      h += '<a class="dosya" href="'+esc(d.url)+'" target="_blank" rel="noopener"'+(/pdf|^image\//.test(d.tur) ? '' : ' data-drive data-goster')+'>'+dosyaTuru(d)+
         '<span class="ad">'+isaretle(d.ad, q)+'</span><span class="ne">'+esc(tarih(d.tarih))+'</span></a>';
     });
     if(!x.dosyalar.length) h += '<div class="bos" style="padding:14px">Klasörde belge yok.</div>';
@@ -524,5 +524,7 @@ function islem(b, action, k){
 if(S.pin){ $('icerik').innerHTML='<div class="bos">Yükleniyor…</div>'; yukle(); } else girisEkrani();
 </script>
 <script src="/assets/geri.js?v=1" defer></script>
+<script>window.BELGE_PIN = function(){ return S.pin; };</script>
+<script src="https://dogusremax.github.io/kapanis/belge-ac.js?v=3" defer></script>
 </body>
 </html>
