@@ -52,7 +52,7 @@ button{font-family:inherit;cursor:pointer}
 .ana{border:none;border-radius:14px;padding:14px 18px;font-weight:700;font-size:15px;color:#fff;
   background:linear-gradient(135deg,var(--kirmizi2),var(--kirmizi));box-shadow:0 8px 20px rgba(220,28,46,.28)}
 .ana.tam{width:100%}
-.ana:disabled{opacity:.6;box-shadow:none}
+.ana:disabled,.kck:disabled{opacity:.6;box-shadow:none}
 .kck{border:1.5px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:12px;
   padding:9px 13px;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .kck:hover{border-color:var(--soluk)}
@@ -122,13 +122,6 @@ button{font-family:inherit;cursor:pointer}
   box-shadow:0 10px 30px rgba(5,10,48,.3);max-width:calc(100vw - 32px)}
 .toast.gor{opacity:1;transform:translateX(-50%)}
 [hidden]{display:none!important}
-#gosterici{position:fixed;inset:0;z-index:50;background:var(--lacivert);display:none;flex-direction:column}
-#gosterici.gor{display:flex}
-#gosterici .gust{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;color:#fff}
-#gosterici .gad{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#gosterici .kck{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;text-decoration:none}
-#gosterici iframe{flex:1;width:100%;border:0;background:#fff}
-#gosterici .yuk{position:absolute;left:0;right:0;top:45%;text-align:center;color:#fff;font-size:13px;opacity:.8;pointer-events:none}
 </style>
 <script src="assets/broker.js"></script>
 <style id="ios-zoom">/* iPhone, 16px altı yazılı kutuya dokununca sayfayı büyütür; telefonda engelle */@media (max-width:900px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}</style>
@@ -163,9 +156,6 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div id="gosterici"><div class="gust"><span class="gad" id="gad"></span>
-  <a class="kck" id="gdrive" target="_blank" rel="noopener">Drive ↗</a><button class="kck" id="gkapat">✕ Kapat</button></div>
-  <div class="yuk" id="gyuk">Belge açılıyor…</div><iframe id="gcerceve" allow="autoplay" title="Belge"></iframe></div>
 
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyMU_jau9MsWaYq-nT56GRZRtQrTxjaPlh5qgMifmMbX09jt3U8kVj7lhANx8zieDMqNA/exec';
@@ -224,7 +214,6 @@ function bitisBilgi(d){
   return { s:'iyi', t:'Geçerli · '+tarih(son) };
 }
 function uyarili(d){ var b = bitisBilgi(d); return b && b.s !== 'iyi'; }
-function indirLink(d){ return 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(d.id); }
 
 /* ---------- giriş ---------- */
 function girisEkrani(mesaj){
@@ -333,7 +322,6 @@ function listeCiz(){
     l.forEach(function(d){
       var el = $('e_'+d.id);
       el.querySelector('input').onchange = function(){ if (this.checked) S.sec[d.id]=1; else delete S.sec[d.id]; listeCiz(); };
-      el.querySelector('[data-a=ac]').onclick = function(e){ if (belgeGoster(d)) e.preventDefault(); };
       el.querySelector('[data-a=gonder]').onclick = function(){ S.sec = {}; S.sec[d.id]=1; listeCiz(); gonderPenceresi(); };
       el.querySelector('[data-a=duzenle]').onclick = function(){ duzenlePenceresi(d); };
       el.querySelector('[data-a=sil]').onclick = function(){ silPenceresi(d); };
@@ -353,30 +341,12 @@ function satirHtml(d){
       d.etiketler.map(function(t){ return '<span class="etk">'+esc(t)+'</span>'; }).join('') + '</div>' +
       (d.not ? '<div class="not">'+esc(d.not)+'</div>' : '') +
       '<div class="bilgi">'+boyut(d.boyut)+' · '+tarih(d.yukleme)+(d.yukleyen?' · '+esc(d.yukleyen):'')+'</div></div>' +
-    '<div class="islem"><a class="kck" href="'+esc(d.link)+'" target="_blank" rel="noopener" data-a="ac">Aç</a>' +
-      '<a class="kck" href="'+esc(indirLink(d))+'" target="_blank" rel="noopener">İndir</a>' +
+    '<div class="islem"><a class="kck" href="'+esc(d.link)+'" target="_blank" rel="noopener">Aç</a>' +
+      '<a class="kck" href="'+esc(d.link)+'" target="_blank" rel="noopener" data-indir>İndir</a>' +
       '<button class="kck" data-a="gonder">Gönder</button><button class="kck" data-a="duzenle">Düzenle</button>' +
       '<button class="kck sil" data-a="sil">Sil</button></div></div>';
 }
 $('secTemizle').onclick = function(){ S.sec = {}; listeCiz(); };
-
-/* Belge portalın içinde tam ekran açılır (Drive önizleme çerçevesi); geri tuşu ve Kapat kapatır. */
-function belgeGoster(d){
-  if (!d.id) return false;
-  $('gad').textContent = d.ad; $('gdrive').href = d.link; $('gyuk').style.display = 'block';
-  $('gcerceve').onload = function(){ $('gyuk').style.display = 'none'; };
-  $('gcerceve').src = 'https://drive.google.com/file/d/' + encodeURIComponent(d.id) + '/preview';
-  $('gosterici').classList.add('gor'); document.body.style.overflow = 'hidden';
-  history.pushState({ belge:1 }, '', location.href);
-  return true;
-}
-function belgeKapat(){
-  if (!$('gosterici').classList.contains('gor')) return;
-  $('gosterici').classList.remove('gor'); $('gcerceve').src = 'about:blank'; document.body.style.overflow = '';
-}
-$('gkapat').onclick = function(){ if (history.state && history.state.belge) history.back(); else belgeKapat(); };
-window.addEventListener('popstate', belgeKapat);
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('gosterici').classList.contains('gor')) $('gkapat').click(); });
 
 /* ---------- pencere ---------- */
 function pencere(html){
@@ -543,7 +513,7 @@ function secililer(){ return S.evraklar.filter(function(d){ return S.sec[d.id]; 
 function mesajMetni(l){
   var s = ['Merhaba,','','Talep ettiğiniz şirket evraklarımızı aşağıdaki bağlantılardan görüntüleyip indirebilirsiniz:',''];
   l.forEach(function(d,i){ s.push((i+1)+'. '+d.ad); s.push('   '+d.link); });
-  s.push('','Saygılarımızla,','UMT GROUP · RE/MAX Doğuş','0216 315 15 15');
+  s.push('','Bağlantılar 7 gün geçerlidir.','','Saygılarımızla,','UMT GROUP · RE/MAX Doğuş','0216 315 15 15');
   return s.join('\n');
 }
 function gonderPenceresi(){
@@ -553,11 +523,24 @@ function gonderPenceresi(){
     '<div><span class="etiket">WhatsApp numarası (isteğe bağlı)</span><input type="tel" id="gtel" placeholder="05xx xxx xx xx"></div></div>' +
     '<span class="etiket">Konu</span><input id="gkonu" value="'+esc('UMT GROUP · Şirket evrakları'+(l.length===1?' · '+l[0].ad:''))+'">' +
     '<span class="etiket">Mesaj</span><textarea id="gmetin">'+esc(mesajMetni(l))+'</textarea>' +
-    '<div class="gontus"><button class="ana" id="gmail">E-posta ile gönder</button><button class="kck wa" id="gwa">WhatsApp ile gönder</button><button class="kck" id="gkop">Mesajı kopyala</button></div>' +
-    '<p class="mini">Bağlantılar herkese açık “görüntüleme” bağlantısıdır; alan kişi giriş yapmadan açıp indirebilir.</p>' +
+    '<div class="gontus"><button class="ana" id="gmail" disabled>E-posta ile gönder</button><button class="kck wa" id="gwa" disabled>WhatsApp ile gönder</button><button class="kck" id="gkop" disabled>Mesajı kopyala</button></div>' +
+    '<p class="mini" id="gdurum" role="status">Geçici bağlantılar hazırlanıyor…</p>' +
     '<div class="alt-tus"><button class="kck" id="gkap">Kapat</button></div>');
   var q = function(id){ return p.querySelector('#'+id); };
   q('gkap').onclick = function(){ p.remove(); };
+  /* Evraklar Drive'da kapalı durur; yalnız gönderilecekler 7 gün bağlantıyla açılır, sonra sunucu kapatır */
+  function baglantiAc(){
+    q('gdurum').textContent = 'Geçici bağlantılar hazırlanıyor…';
+    apiPost('sirketPaylas', { idler:l.map(function(d){ return d.id; }) }, 60, KOPRU).then(function(r){
+      if (!r.ok) throw new Error(r.hata);
+      ['gmail','gwa','gkop'].forEach(function(id){ q(id).disabled = false; });
+      q('gdurum').textContent = 'Bağlantılar '+tarih(r.bitis)+' tarihine kadar açılır, sonra kendiliğinden kapanır. Bu süre içinde alan kişi giriş yapmadan görüntüleyip indirebilir.';
+    }).catch(function(e){
+      q('gdurum').textContent = (e.message||'Bağlantı hazırlanamadı')+' ';
+      var t = document.createElement('button'); t.className = 'kck'; t.textContent = 'Tekrar dene'; t.onclick = baglantiAc; q('gdurum').appendChild(t);
+    });
+  }
+  baglantiAc();
   q('gmail').onclick = function(){
     location.href = 'mailto:' + q('gkime').value.trim() + '?subject=' + encodeURIComponent(q('gkonu').value) + '&body=' + encodeURIComponent(q('gmetin').value);
   };
@@ -580,5 +563,7 @@ if (S.pin) {
 } else girisEkrani();
 </script>
 <script src="/assets/geri.js?v=1" defer></script>
+<script>window.BELGE_PIN = function(){ return S.pin; };</script>
+<script src="https://dogusremax.github.io/kapanis/belge-ac.js?v=3" defer></script>
 </body>
 </html>
