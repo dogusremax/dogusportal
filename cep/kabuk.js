@@ -22,6 +22,7 @@ function sayfaGirisSil() {
   pinKalintiSil(localStorage); try { ['dogusBroker', 'dtSkorGiris', 'sk_kim', 'ilan_kim'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 }
 let istenenUyg = ''; try { istenenUyg = new URLSearchParams(location.search).get('uyg') || ''; } catch (e) {}   // aşağıda, açılışta kullanılır
+let istenenYol = ''; try { const y = new URLSearchParams(location.search).get('yol') || ''; if (istenenUyg && /^\/[a-z0-9-]+\.html(?:[?#]|$)/.test(y)) istenenYol = y; } catch (e) {}   // eski adresten gelindiyse o sayfa (assets/cepte-ac.js)
 // Adres çubuğu dogusportal.com görünür (Umut 22.12); kök sayfa aynı koşulda yine Cep'i açar (index.html başı)
 try { sessionStorage.removeItem('portal_tercih'); if (window.top === window.self && (O || Date.now() >= PIN_DEGISIM)) history.replaceState(history.state, '', '/'); } catch (e) {}
 const api = async (action, veri) => {
@@ -547,14 +548,14 @@ function uygAc(id, eski) {
   if (u[4] === 'yeni') { window.open(u[3], '_blank', 'noopener'); return; }   // kendi sitesi olan dış kartlar yeni sekmede açılır
   const ayni = u[3].startsWith('/');
   let src = u[3];
-  if (ayni) src = ayniSrc(src);
+  if (ayni) { if (istenenYol) src = istenenYol; istenenYol = ''; src = ayniSrc(src); }
   else if (src.startsWith('https://script.google.com/') && O && O.token) src += '#cep=' + encodeURIComponent(O.token) + (CEP_TEMA ? '&tema=1' : '');   // Müşteri Takip: Cep oturumuyla girer
   $('#cBaslik').textContent = u[1] + (S.goz ? ' · senin hesabınla' : '');
   const f = $('#cIf'); f.dataset.ayni = ayni ? '1' : ''; f.dataset.uyg = id; f.src = src;
   $('#cerceve').classList.add('acik', 'yukle'); history.pushState({ uyg: id }, '');
   try { if (O) sessionStorage.setItem(UYG_V, JSON.stringify({ id: O.id, u: id })); } catch (x) {}
 }
-function uygKapat() { try { sessionStorage.removeItem(UYG_V); } catch (x) {} $('#cerceve').classList.remove('acik', 'yukle', 'bekle'); $('#cIf').src = 'about:blank'; }
+function uygKapat() { try { sessionStorage.removeItem(UYG_V); } catch (x) {} $('#cerceve').classList.remove('acik', 'yukle', 'bekle'); $('#cIf').src = 'about:blank'; if (typeof surumKontrol === 'function') setTimeout(surumKontrol, 400); }
 window.addEventListener('popstate', () => { if ($('#cerceve').classList.contains('acik')) uygKapat(); });
 $('#cGeri').addEventListener('click', uygKapat);
 /* Kapanış, Matbu ve Yer Gösterme Cep'in kendi sayfalarıdır (Umut 25.12 "tek uygulama"): oturumu ve temayı kendileri okur (uyg-oturum.js), PIN yazılmaz */
@@ -575,7 +576,7 @@ $('#cIf').addEventListener('load', () => {
   if (CEP_TEMA) {   // ortak tema: her uygulama Cep'le tek bütün (Umut 15.12); belgelere/çıktılara dokunmaz
     d.documentElement.classList.add('cep-tema'); d.documentElement.dataset.cepSayfa = f.contentWindow.location.pathname.replace(/^\/|\.html$/g, ''); d.documentElement.dataset.cepUyg = f.dataset.uyg === 'posta' ? 'posta-koyu' : f.dataset.uyg;   // Umut 15.12 "mail kısmı koyu olsun": Posta Cep'in koyu lacivert dilinde
     if (TEMA_YALIN.includes(f.dataset.uyg)) d.documentElement.classList.add('cep-yalin');
-    [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'], ['/cep/tema.css?v=8']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
+    [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'], ['/cep/tema.css?v=9']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
   }
   let deneme = 0;
   const otoGiris = () => {
