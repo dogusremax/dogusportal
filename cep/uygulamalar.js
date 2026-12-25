@@ -3,10 +3,10 @@ window.CEP_UYG = [
   { grup: 'İşlem', l: [
     ['odeme', 'Kapora İste', 'IBAN ve açıklamalı ödeme linki', '/odeme.html'],
     ['kira', 'Kira Masası', 'Form linki, evrak ve kontrat', '/kira-dosya.html'],
-    ['kapanis', 'Kapanış Formu', 'Satış ve kiralama kapanışı', 'https://dogusremax.github.io/kapanis/'],
+    ['kapanis', 'Kapanış Formu', 'Satış ve kiralama kapanışı', '/cep/kapanis/?v=1'],
     ['hesap', 'Hesaplama Araçları', 'Kira artışı, harç, kredi', '/hesaplama.html'],
-    ['matbu', 'Matbu Evrak Arşivim', 'Sözleşme, form, yer gösterme', 'https://dogusremax.github.io/matbuevraklar/'],
-    ['yergoster', 'Yer Gösterme', 'Müşteriye imzalat, gösterim puanı', 'https://dogusremax.github.io/matbuevraklar/yer-gosterme.html']
+    ['matbu', 'Matbu Evrak Arşivim', 'Sözleşme, form, yer gösterme', '/cep/matbu/?v=1'],
+    ['yergoster', 'Yer Gösterme', 'Müşteriye imzalat, gösterim puanı', '/cep/matbu/yer-gosterme.html?v=1']
   ]},
   { grup: 'Müşteri ve takvim', l: [
     ['musteri', 'Müşteri Takip', 'Müşteri ve talep yönetimi', 'https://script.google.com/macros/s/AKfycbxO_8XnwUg88hl54DVwovsWRQmPF7_4kLuNNCsUXCrgDAEjZigdC_26ITobSAaAU2lG/exec'],

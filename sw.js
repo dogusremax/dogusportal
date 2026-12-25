@@ -1,5 +1,5 @@
-// Doğuş Portal servis çalışanı — YALNIZ telefon bildirimleri için.
-// Sayfa önbelleği yok (fetch dinlenmiyor), site her zaman ağdan gelir.
+// Doğuş Portal servis çalışanı: telefon bildirimleri + Doğuş Cep'in hızlı açılışı (Umut 25.12.2026).
+// Sayfalar ağdan gelir; yalnız adresinde sürüm numarası (?v=) olan /cep/ ve /assets/ dosyaları telefondan açılır (aşağıda "HIZLI AÇILIŞ").
 // Gelen veri (Firebase üzerinden, dogus-whatsapp-service / Bildirim.js): {data:{baslik, metin, link, etiket, bid?, kim?}}
 // hid, sayi: Bildirimlerim kutusundaki kayıt ve okunmamış sayısı (ana ekran simgesinde rozet).
 // Elle gönderilen bildirimde (bid, kim dolu) telefona ulaştığı ve dokunulduğu Bildirim.js'e bildirilir (action=bildirimIz).
@@ -20,6 +20,38 @@ function okundu(d) {
   return fetch(WA, { method: 'POST', body: p }).then(r => r.json()).then(j => { if (j && j.ok) return rozet(j.okunmamis); }).catch(() => {});
 }
 self.addEventListener('install', () => self.skipWaiting());
+
+/* HIZLI AÇILIŞ: sürüm numaralı Cep dosyaları (kod, stil, Kapanış / Matbu / Yer Gösterme sayfaları) telefonda saklanır ve oradan hemen açılır.
+   Yeni sürüm numarası yeni dosya demektir, eskisi silinir. Numara değişmeden yapılan düzeltme de kaçmaz: 10 dakikadan eski kopya
+   kullanılırken arkada tazelenir. Müşteri verisi, sunucu cevapları ve sürümsüz sayfalar burada saklanmaz. */
+const DEPO = 'cep-dosya-1', TAZE = 600000;
+function saklanir(req) {
+  if (req.method !== 'GET' || req.headers.has('range')) return false;
+  const u = new URL(req.url);
+  return u.origin === self.location.origin && /^\/(cep|assets)\//.test(u.pathname) && u.searchParams.has('v');
+}
+async function indirSakla(url, eski) {
+  const r = await fetch(url, eski ? { cache: 'no-cache' } : {});
+  if (r.ok && !r.redirected && r.type === 'basic') {
+    const govde = await r.clone().blob(), bas = new Headers(r.headers); bas.set('x-saklandi', String(Date.now())); bas.delete('content-encoding'); bas.delete('content-length');
+    try {
+      const d = await caches.open(DEPO), yol = new URL(url).pathname;
+      await d.put(url, new Response(govde, { status: 200, headers: bas }));
+      for (const k of await d.keys()) if (k.url !== url && new URL(k.url).pathname === yol) await d.delete(k);
+    } catch (e) {}   // yer yoksa saklanmaz, dosya yine ağdan gelir
+  }
+  return r;
+}
+self.addEventListener('fetch', event => {
+  if (!saklanir(event.request)) return;
+  const url = event.request.url.split('#')[0];
+  event.respondWith((async () => {
+    let k = null; try { k = await (await caches.open(DEPO)).match(url); } catch (e) {}
+    if (!k) { const is = indirSakla(url); event.waitUntil(is.catch(() => {})); return is; }
+    if (Date.now() - Number(k.headers.get('x-saklandi') || 0) > TAZE) event.waitUntil(indirSakla(url, true).catch(() => {}));
+    return k;
+  })());
+});
 // Yayından önce açılmış, yenilenmemiş eski ana sayfayı (Umut 23.12) bir kez yeniden yükler; index.html onu Doğuş Cep'e geçirir.
 // Cep de adres çubuğunda "/" gösterir: Cep sayfaları (cep/kabuk.js) "cep mi" sorusuna cevap verir, onlara ve ?portal sekmesine dokunulmaz.
 function cepMi(c) {

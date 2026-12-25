@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Bekleyen formlar</title><meta name="robots" content="noindex"></head>
+<body>
+<script>
+/* 19.12.2026 (Umut): Doğuş Cep her açıldığında / internet gelince bu sayfayı görünmez çerçevede açar.
+   Yer Gösterme sayfasının telefonda beklettiği formları (localStorage "yg_bekleyen", aynı adres = aynı depo)
+   danışman Yer Gösterme'yi yeniden açmadan sunucuya yollar. Sunucu aynı formu (kid) ikinci kez kaydetmez.
+   Sonucu Cep'e bildirir: {ygBekleyen:{giden, kalan, hata}}. Ekranda hiçbir şey göstermez. */
+const ENDPOINT='https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec';
+const BK_ANAHTAR="yg_bekleyen";
+const ANNE=["https://dogusportal.com","https://www.dogusportal.com"];
+function oku(){try{return JSON.parse(localStorage.getItem(BK_ANAHTAR)||"[]");}catch(_){return [];}}
+function yaz(l){try{localStorage.setItem(BK_ANAHTAR,JSON.stringify(l));}catch(_){}}
+function bildir(o){try{const r=document.referrer?new URL(document.referrer).origin:"";
+  if(window.parent!==window&&ANNE.includes(r))window.parent.postMessage({ygBekleyen:o},r);}catch(_){}}
+function pinOku(){try{const o=JSON.parse(localStorage.getItem("cep_oturum_v1")||"null");return o&&o.token&&o.exp>Date.now()?"cep:"+o.token:"";}catch(_){return "";}}
+async function yolla(govde){
+  const gonder=new URLSearchParams(govde);gonder.set("pin",pinOku());   // kayıt Cep oturumuyla gider
+  const ac=new AbortController(),zt=setTimeout(()=>ac.abort(),120000);
+  try{const r=await fetch(ENDPOINT,{method:"POST",body:gonder,redirect:"follow",signal:ac.signal});
+    const tx=await r.text();try{return JSON.parse(tx);}catch(_){return {ok:false,gecici:1};}}
+  finally{clearTimeout(zt);}
+}
+(async()=>{
+  const l=oku();if(!l.length){bildir({giden:0,kalan:0});return;}
+  if(!navigator.onLine){bildir({giden:0,kalan:l.length});return;}
+  let giden=0,red=[];
+  for(const k of l){
+    if(k.zaman&&Date.now()-k.zaman<180000)continue;   // Yer Gösterme sayfası ilk denemeyi hâlâ yapıyor olabilir
+    let d;try{d=await yolla(k.body);}catch(_){break;}  // ağ yok: sonra
+    const g=oku();
+    if(d.ok){yaz(g.filter(x=>x.kid!==k.kid));giden++;}
+    else if(d.red){yaz(g.filter(x=>x.kid!==k.kid));red.push(k.ad+": "+d.error);}
+    else if(d.error){g.forEach(x=>{if(x.kid===k.kid)x.hata=String(d.error).slice(0,120);});yaz(g);}
+  }
+  bildir({giden,kalan:oku().length,red});
+})();
+</script>
+</body></html>

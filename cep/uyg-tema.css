@@ -1,0 +1,60 @@
+/* Doğuş Cep · Kapanış Formu, Matbu ve Yer Gösterme'nin Cep görünümü (Umut 25.12.2026 "tek tasarım").
+   tema.css'in üstüne gelir. İkinci üst bar, ikinci logo, ad ve Çıkış yok: başlık ve Geri yalnız Cep çubuğunda.
+   Sayfa düğmeleri tek açık şeritte. Belge/çıktı alanlarına (.sheet) ve yazdırmaya dokunmaz. */
+@media screen{
+html.cep-ic{--cep-r:20px}
+html.cep-ic body{background:var(--cep-zemin)!important}
+html.cep-ic button[onclick="logout()"],html.cep-ic button[onclick="CEP_UO.kapat()"]{display:none!important}
+
+/* ---- ortak şerit ---- */
+html.cep-ic :is(.app-header,.appbar,.toolbar){background:rgba(238,242,249,.94)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:0!important;box-shadow:none!important;color:var(--cep-yazi)!important;margin:0!important;padding:12px 16px!important;gap:8px!important;border-radius:0!important}
+html.cep-ic :is(.header-logo,.header-user,.appbar>img,.appbar .chip){display:none!important}
+html.cep-ic :is(.app-header .btn,.app-header .export-btn,.appbar .btn,.toolbar .tb){background:#fff!important;color:var(--cep-yazi)!important;border:1px solid var(--cep-cizgi)!important;border-radius:14px!important;min-height:44px;padding:0 16px!important;font-size:14px!important;font-weight:700!important;box-shadow:0 1px 2px rgba(15,23,42,.04)!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+html.cep-ic .bildirim-btn{display:none!important}
+
+/* ---- Kapanış Formu ---- */
+html.cep-ic .screen{padding:0!important}
+html.cep-ic #s-form{background:var(--cep-zemin)!important}
+html.cep-ic #s-form::before{display:none!important}
+html.cep-ic #s-form .header-left{display:none!important}
+html.cep-ic #s-form .app-header>div{flex:1}
+html.cep-ic #s-form #my-toggle-btn{flex:1}
+html.cep-ic #s-form :is(.form-content,.form-actions){padding-left:16px!important;padding-right:16px!important}
+html.cep-ic .form-card{background:#fff!important;border:1px solid var(--cep-cizgi)!important;border-radius:var(--cep-r)!important;box-shadow:var(--golge)!important}
+html.cep-ic .form-card::before{display:none!important}
+html.cep-ic .form-section-title{color:var(--cep-yazi)!important;font-size:17px!important;font-weight:800!important;letter-spacing:-.02em!important;text-transform:none!important}
+html.cep-ic .form-section-title::before{background:var(--cep-kirmizi)!important;height:18px!important}
+html.cep-ic #s-form :is(label,.field-label){color:var(--cep-soluk)}
+html.cep-ic #s-dash{background:var(--cep-zemin)!important;--bk-navy:#0A2A6B;--bk-blue:var(--cep-mavi)}
+html.cep-ic #s-dash .app-header{border-bottom:0!important}
+html.cep-ic #s-dash :is(.header-title){color:var(--cep-yazi)!important;font-size:18px!important;font-weight:800!important;letter-spacing:-.02em}
+html.cep-ic #s-dash .header-sub{display:none!important}
+html.cep-ic #s-dash .dash-body{max-width:1280px;padding-top:4px!important}
+html.cep-ic #s-dash .nav-tabs{background:#E2E8F3!important;border-radius:16px!important;box-shadow:none!important}
+html.cep-ic #s-dash .nav-tab{color:var(--cep-soluk)!important;font-size:13.5px!important;font-weight:700!important;border-radius:12px!important;padding:11px 10px!important}
+html.cep-ic #s-dash .nav-tab.active{background:#fff!important;color:var(--cep-mavi)!important}
+html.cep-ic #s-dash .metric{border-radius:var(--cep-r)!important;border-color:var(--cep-cizgi)!important;box-shadow:var(--golge)!important}
+html.cep-ic #s-dash .metric.accent{background:var(--cep-grad)!important}
+html.cep-ic #s-dash .metric.accent::before{display:none!important}
+
+/* ---- Matbu ---- */
+html.cep-ic .appbar>div:not(.right){display:none!important}
+html.cep-ic .appbar .right{margin:0!important;flex:1 1 100%!important;justify-content:flex-start!important}
+html.cep-ic .appbar .btn[onclick="openKayitlar()"]{flex:0 1 auto}
+html.cep-ic #catalog .card{border-radius:var(--cep-r)!important;border-color:var(--cep-cizgi)!important;box-shadow:var(--golge)!important}
+html.cep-ic #catalog .card h3{color:var(--cep-yazi)!important;font-size:15.5px;font-weight:800}
+html.cep-ic #catalog .card p{color:var(--cep-soluk);font-size:13px}
+html.cep-ic #catalog h2.sec{color:var(--cep-yazi)!important;font-size:18px;font-weight:800}
+html.cep-ic #catalog .card:not(.draft) .tag{display:none}
+html.cep-ic .formpane{border-radius:var(--cep-r)!important;border-color:var(--cep-cizgi)!important}
+html.cep-ic :is(.toolrow,.formpane) .btn-p{background:var(--cep-grad)!important;color:#fff!important}
+
+/* ---- Yer Gösterme ---- */
+html.cep-ic .toolbar .who{display:none!important}
+html.cep-ic .toolbar .tb-g{background:var(--cep-grad)!important;color:#fff!important;border:0!important;order:-1}
+html.cep-ic .add-btn{border-radius:14px!important;border:2px dashed var(--cep-mavi)!important;background:#E6EDFD!important;color:var(--cep-mavi)!important;font-weight:700!important}
+}
+@media screen and (max-width:700px){
+html.cep-ic .toolbar .tb{flex:1 1 auto}
+html.cep-ic .toolbar .tb-g{flex:1 1 100%!important}
+}
