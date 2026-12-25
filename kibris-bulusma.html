@@ -599,7 +599,7 @@ body:not(.kilitli) #kapi{display:none}
  ciz();
 })();
 </script>
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <script src="assets/puan-jeton.js"></script>
 <script>
 /* Geri sayım + Davetli paneli. Sunucu: dogus-whatsapp-service, action:'lansman' (scripts/lansman-appscript.js).
@@ -670,12 +670,12 @@ body:not(.kilitli) #kapi{display:none}
  function hataYaz(m){$('pnHata').textContent=m;$('kapiHata').textContent=m;}
  function giris(pin){
   pin=String(pin||'').trim();
-  if(!P.demo&&!/^\d{4,6}$/.test(pin)){hataYaz('PIN 4-6 haneli olmalı.');return;}
+  if(!P.demo&&!pinUygun(pin)){hataYaz('PIN 4-6 haneli olmalı.');return;}
   P.pin=pin; $('pnGir').disabled=$('kapiGir').disabled=true; hataYaz('Kontrol ediliyor…');
   istek({islem:'giris'}).then(function(r){
    $('pnGir').disabled=$('kapiGir').disabled=false;
-   if(!r.ok){hataYaz(r.error||'Giriş yapılamadı.');$('pnPin').value=$('kapiPin').value='';ls('kb_pin',null);return;}
-   hataYaz(''); if(!P.demo) ls('kb_pin',pin);
+   if(!r.ok){hataYaz(r.error||'Giriş yapılamadı.');$('pnPin').value=$('kapiPin').value='';girisUnut('kb_pin');return;}
+   hataYaz(''); if(!P.demo) girisSakla('kb_pin',pin);
    document.body.classList.remove('kilitli'); var hh=location.hash.slice(1); if(hh==='panel'||hh==='linkim') setTimeout(function(){$(hh).scrollIntoView();},50);
    P.v=r; $('pnGiris').hidden=true; $('pnAna').hidden=false;
    kimSec(r.ad); filtreKur(); ciz(); kayitAc();
@@ -986,7 +986,7 @@ body:not(.kilitli) #kapi{display:none}
  $('pnGir').onclick=function(){giris($('pnPin').value);};
  $('pnPin').addEventListener('keydown',function(e){if(e.key==='Enter')giris(this.value);});
  $('pnPin').addEventListener('input',function(){if(this.value.length===6)giris(this.value);});
- $('pnCikis').onclick=function(){ls('kb_pin',null);P.pin='';P.v=null;$('pnAna').hidden=true;$('pnGiris').hidden=false;$('pnPin').value=$('kapiPin').value='';document.body.classList.add('kilitli');window.scrollTo(0,0);};
+ $('pnCikis').onclick=function(){girisUnut('kb_pin');P.pin='';P.v=null;$('pnAna').hidden=true;$('pnGiris').hidden=false;$('pnPin').value=$('kapiPin').value='';document.body.classList.add('kilitli');window.scrollTo(0,0);};
  $('kapiGir').onclick=function(){giris($('kapiPin').value);};
  $('kapiPin').addEventListener('keydown',function(e){if(e.key==='Enter')giris(this.value);});
  $('kapiPin').addEventListener('input',function(){if(this.value.length===6)giris(this.value);});
@@ -1036,7 +1036,7 @@ body:not(.kilitli) #kapi{display:none}
  /* açılış: bu telefonda kayıtlı PIN, Koç oturumu ya da portaldaki broker girişi */
  if(P.demo) giris('demo');
  else {
-  var p=ls('kb_pin')||(function(){try{return sessionStorage.getItem('koc_pin');}catch(e){return '';}})()||(window.brokerPinAl&&brokerPinAl())||'';
+  var p=girisAnahtari('kb_pin')||(function(){try{return sessionStorage.getItem('koc_pin');}catch(e){return '';}})()||(window.brokerPinAl&&brokerPinAl())||'';
   if(p){$('pnPin').value=p;giris(p);}
   else setTimeout(function(){try{$('kapiPin').focus();}catch(e){}},200);
  }

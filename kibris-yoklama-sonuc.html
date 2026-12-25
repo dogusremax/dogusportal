@@ -57,6 +57,7 @@ td.z{color:#9AA0B8;font-weight:500}
 .top span b{color:var(--gold);font-size:17px;margin-right:3px}
 [hidden]{display:none!important}
 </style>
+<script src="/assets/broker.js?v=2"></script>
 <script src="/assets/tr-bicim.js?v=1" defer></script>
 </head>
 <body>
@@ -137,12 +138,12 @@ td.z{color:#9AA0B8;font-weight:500}
  }
  var veri=null;
  function giris(p){
-  p=String(p||'').trim(); if(!DEMO&&!/^\d{4,6}$/.test(p)){$('hata').textContent='PIN 4-6 haneli olmalı.';return;}
+  p=String(p||'').trim(); if(!DEMO&&!pinUygun(p)){$('hata').textContent='PIN 4-6 haneli olmalı.';return;}
   pin=p; $('gir').disabled=true; $('hata').textContent='Kontrol ediliyor…';
   istek().then(function(r){
    $('gir').disabled=false;
-   if(!r.ok){$('hata').textContent=r.error||'Giriş yapılamadı.';$('pin').value='';ls('kb_pin',null);return;}
-   if(!DEMO)ls('kb_pin',pin); veri=r; $('kapi').hidden=true; $('ana').hidden=false; ciz(); guncelle(true);
+   if(!r.ok){$('hata').textContent=r.error||'Giriş yapılamadı.';$('pin').value='';girisUnut('kb_pin');return;}
+   if(!DEMO)girisSakla('kb_pin',pin); veri=r; $('kapi').hidden=true; $('ana').hidden=false; ciz(); guncelle(true);
   });
  }
  /* Canlı: danışman kaydettikçe sayılar kendiliğinden yenilenir (20 sn'de bir, sayfa açıkken). */
@@ -157,7 +158,7 @@ td.z{color:#9AA0B8;font-weight:500}
  $('gir').onclick=function(){giris($('pin').value);};
  $('pin').addEventListener('keydown',function(e){if(e.key==='Enter')giris(this.value);});
  $('pin').addEventListener('input',function(){if(this.value.length===6)giris(this.value);});
- if(DEMO)giris('0000'); else {var k=ls('kb_pin'); if(k)giris(k);}
+ if(DEMO)giris('0000'); else {var k=girisAnahtari('kb_pin'); if(k)giris(k);}
 })();
 </script>
 <script src="/assets/geri.js?v=1" defer></script>

@@ -127,6 +127,7 @@ main{max-width:820px;margin:0 auto;padding:26px 18px 48px}
 .bos{background:#fff;border:1px solid var(--c);border-radius:14px;padding:18px;font-size:15px;line-height:1.5}
 footer{text-align:center;font-size:11px;letter-spacing:.2em;color:#9A9EA7;padding:0 0 28px;text-transform:uppercase}
 </style>
+<script src="/assets/broker.js?v=2"></script>
 </head>
 <body>
 <header class="ust">
@@ -380,22 +381,23 @@ footer{text-align:center;font-size:11px;letter-spacing:.2em;color:#9A9EA7;paddin
   }
   function dene(pin){
     pin = String(pin || "").trim();
-    if (!/^\d{4,6}$/.test(pin)) { $("hata").textContent = "PIN 4-6 haneli olmalı."; return; }
+    if (!pinUygun(pin)) { $("hata").textContent = "PIN 4-6 haneli olmalı."; return; }
     $("hata").textContent = "Kontrol ediliyor…"; $("gir").disabled = true;
     fetch(API, { method: "POST", redirect: "follow", body: JSON.stringify({ action: "ilanOlustur", pin: pin, sadeceGiris: true }) })
       .then(function(r){ return r.json(); })
       .then(function(r){
         $("gir").disabled = false;
-        if (r && r.success && r.id) { yaz("sk_pin", pin); yaz("sk_kim", r.id); $("hata").textContent = ""; ac(r.id); }
-        else { $("hata").textContent = (r && r.error) || "Hatalı PIN"; $("pin").value = ""; yaz("sk_pin", null); yaz("sk_kim", null); }
+        if (r && r.success && r.id) { girisSakla("sk_pin", pin); yaz("sk_kim", r.id); $("hata").textContent = ""; ac(r.id); }
+        else { $("hata").textContent = (r && r.error) || "Hatalı PIN"; $("pin").value = ""; girisUnut("sk_pin"); yaz("sk_kim", null); }
       })
       .catch(function(){ $("gir").disabled = false; $("hata").textContent = "Bağlantı hatası, tekrar dene."; });
   }
   $("gir").onclick = function(){ dene($("pin").value); };
   $("pin").addEventListener("keydown", function(e){ if (e.key === "Enter") dene(this.value); });
-  $("cikis").onclick = function(){ yaz("sk_pin", null); yaz("sk_kim", null); location.href = location.pathname; };
+  $("cikis").onclick = function(){ girisUnut("sk_pin"); yaz("sk_kim", null); location.href = location.pathname; };
   var kim = oku("sk_kim");
-  if (kim && oku("sk_pin")) ac(kim);
+  if (kim && girisAnahtari("sk_pin")) ac(kim);
+  else if (girisAnahtari("sk_pin")) dene(girisAnahtari("sk_pin"));
   else setTimeout(function(){ $("pin").focus(); }, 200);
 })();
 </script>

@@ -51,6 +51,7 @@ select option{color:#111}
 .gizli{display:none}
 @media (max-width:420px){.izgara{grid-template-columns:1fr}h1{font-size:26px}.foto{width:88px;height:88px}}
 </style>
+<script src="/assets/broker.js?v=2"></script>
 <script src="/assets/tl-giris.js?v=1" defer></script>
 </head>
 <body>
@@ -159,7 +160,7 @@ select option{color:#111}
     var h = $('hata'); h.textContent = '';
     var pin = $('pin').value.trim();
     if (!$('soz1').value.trim()) { h.textContent = 'En az bir söz yazmalısın.'; $('soz1').focus(); return; }
-    if (!/^\d{4,6}$/.test(pin)) { h.textContent = 'PIN 4-6 haneli olmalı.'; $('pin').focus(); return; }
+    if (!pinUygun(pin)) { h.textContent = 'PIN 4-6 haneli olmalı.'; $('pin').focus(); return; }
     var btn = this; btn.disabled = true; btn.textContent = 'Gönderiliyor...';
     var veri = { action: 'hedef2027Yaz', k: k, pin: pin, net: $('net').value, satilik: $('satilik').value, kiralik: $('kiralik').value, yetki: $('yetki').value,
       soz1: $('soz1').value, soz2: $('soz2').value, soz3: $('soz3').value, alan: $('alan').value, destek: $('destek').value, puan: puan, yorum: $('yorum').value };

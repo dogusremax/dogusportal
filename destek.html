@@ -121,6 +121,7 @@ select:focus,textarea:focus{border-color:var(--blue)}
 .onizleme{background:#fff4d6;color:#7a5600;font-size:12.5px;padding:9px 16px;text-align:center;border-bottom:1px solid #f0dca0}
 </style>
 <style id="ios-zoom">/* iPhone, 16px altı yazılı kutuya dokununca sayfayı büyütür; telefonda engelle */@media (max-width:900px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}</style>
+<script src="/assets/broker.js?v=2"></script>
 </head>
 <body>
 <style>.sk-nav{display:flex;gap:6px;max-width:560px;margin:10px auto 0;padding:4px;background:#eef1f6;border-radius:12px;position:relative;z-index:5;font-family:Inter,-apple-system,Arial,sans-serif}.sk-nav a{flex:1;text-align:center;padding:9px 6px;border-radius:9px;font-size:14px;font-weight:700;color:#5b6475;text-decoration:none}.sk-nav a.on{background:#fff;color:#003DA5;box-shadow:0 1px 4px rgba(19,26,38,.12)}@media(max-width:600px){.sk-nav{margin:10px 16px 0}}</style><nav class="sk-nav"><a href="danisman-rehberi.html">📖 Rehber</a><a href="destek.html" class="on">🛠️ Destek'e yaz</a></nav>
@@ -227,19 +228,19 @@ function istek(v){
 /* ---------- Giriş ---------- */
 function girisYap(pin){
   pin = pin || $('pinGir').value.trim();
-  if(pin.length<4){ $('girisHata').textContent='4 haneli PIN gir'; return; }
+  if(!pinUygun(pin)){ $('girisHata').textContent='4 haneli PIN gir'; return; }
   $('girisBtn').disabled=true; $('girisHata').textContent='';
   istek({islem:'giris',pin:pin}).then(function(r){
     $('girisBtn').disabled=false;
-    if(!r.ok){ $('girisHata').textContent=r.hata||'Giriş yapılamadı'; sakla('destek_pin',null); $('girisEkrani').classList.remove('gizli'); $('uygulama').classList.add('gizli'); return; }
-    D.pin=pin; D.kisi=r.kisi; D.broker=!!r.broker; if(!ORNEK) sakla('destek_pin',pin);
+    if(!r.ok){ $('girisHata').textContent=r.hata||'Giriş yapılamadı'; girisUnut('destek_pin'); $('girisEkrani').classList.remove('gizli'); $('uygulama').classList.add('gizli'); return; }
+    D.pin=pin; D.kisi=r.kisi; D.broker=!!r.broker; if(!ORNEK) girisSakla('destek_pin',pin);
     if(D.broker) D.sekme='hepsi';
     $('girisEkrani').classList.add('gizli'); $('uygulama').classList.remove('gizli');
     $('kimAd').textContent=D.kisi;
     sekmelerCiz(); goster();
   });
 }
-function cikis(){ sakla('destek_pin',null); D.pin=''; D.liste=null; $('pinGir').value=''; $('uygulama').classList.add('gizli'); $('girisEkrani').classList.remove('gizli'); }
+function cikis(){ girisUnut('destek_pin'); D.pin=''; D.liste=null; $('pinGir').value=''; $('uygulama').classList.add('gizli'); $('girisEkrani').classList.remove('gizli'); }
 var pinBekle=null;
 $('pinGir').addEventListener('keyup',function(e){ clearTimeout(pinBekle); var v=this.value; if(e.key==='Enter'||v.length===6) return girisYap(); if(v.length===4) pinBekle=setTimeout(function(){ if($('pinGir').value.length===4) girisYap(); },900); });
 
@@ -359,7 +360,7 @@ function durumKaydet(id){
 
 /* ---------- Başlangıç ---------- */
 if(ORNEK){ ornekBaslat(); $('onizlemeBant').classList.remove('gizli'); var op=(location.search.match(/[?&]pin=(\d+)/)||[])[1]; if(op) girisYap(op); }
-else { var kayitli=oku('destek_pin'); if(kayitli) girisYap(kayitli); }
+else { var kayitli=girisAnahtari('destek_pin'); if(kayitli) girisYap(kayitli); }
 </script>
 <script src="/assets/geri.js?v=1" defer></script>
 </body>

@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Doğuş Arena · Yarışma ve anketler</title>
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <script>if (!new URLSearchParams(location.search).get('api')) brokerKapi();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap">
@@ -260,8 +260,8 @@ details summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
   var SEKIL = ['▲', '◆', '●', '■'];
   var liste = [], ic = null, kirli = false;
 
-  function pin() { var p = window.brokerPinAl ? brokerPinAl() : ''; if (!p) { p = prompt('Broker PIN') || ''; try { localStorage.setItem('dogusBrokerPin', p); } catch (e) {} } return p; }
-  function api(b) { b.yz = 'ic'; b.pin = pin(); return YZ.post(b).then(function (j) { if (!j.ok && j.hata === 'yetki') { try { localStorage.removeItem('dogusBrokerPin'); } catch (e) {} throw new Error('Broker PIN kabul edilmedi. Sayfayı yenileyip tekrar girin.'); } return j; }); }
+  function pin() { var p = window.brokerPinAl ? brokerPinAl() : ''; if (!p) { p = prompt('Broker PIN') || ''; girisSakla('dogusBrokerPin', p); } return p; }
+  function api(b) { b.yz = 'ic'; b.pin = pin(); return YZ.post(b).then(function (j) { if (!j.ok && j.hata === 'yetki') { brokerCikis(); throw new Error('Broker PIN kabul edilmedi. Sayfayı yenileyip tekrar girin.'); } return j; }); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._z); t._z = setTimeout(function () { t.classList.remove('on'); }, 2200); }
   function tarih(ms) { if (!ms) return ''; var d = new Date(ms); return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); }

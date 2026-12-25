@@ -124,7 +124,7 @@ button:disabled{opacity:.45}
 <div class="sayfa" id="sayfa"></div>
 <div class="toast" id="toast"></div>
 
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <script>
 const WA = "https://script.google.com/macros/s/AKfycbwqxxXftJ_b1TrF_GFYfus6dtBe6lp4gDWTZVl9QuXAjYxjHfSvl2Ni_X3mJKm6zAss_w/exec";
 let PIN = '', VERI = null, SEKME = 'aktif', SSS = null;
@@ -150,12 +150,12 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '
 async function api(islem, ek) {
   const r = await fetch(WA + '?cb=' + Date.now(), { method: 'POST', redirect: 'follow', body: JSON.stringify(Object.assign({ action: 'fsbo', pin: PIN, islem }, ek || {})) });
   const j = await r.json();
-  if (j.hata === 'yetkisiz') { try { localStorage.removeItem('fsbo_pin'); } catch (e) {} PIN = ''; basla(); throw new Error('PIN geçersiz'); }
+  if (j.hata === 'yetkisiz') { try { girisUnut('fsbo_pin'); } catch (e) {} PIN = ''; basla(); throw new Error('PIN geçersiz'); }
   return j;
 }
 
 function basla() {
-  PIN = (window.brokerPinAl && brokerPinAl()) || (localStorage.getItem('fsbo_pin') || '');
+  PIN = (window.brokerPinAl && brokerPinAl()) || girisAnahtari('fsbo_pin');
   if (!PIN) { document.getElementById('giris').style.display = 'block'; document.getElementById('uyg').style.display = 'none'; return; }
   document.getElementById('giris').style.display = 'none'; document.getElementById('uyg').style.display = 'block';
   yukle();
@@ -163,7 +163,7 @@ function basla() {
 async function girisYap() {
   const p = document.getElementById('pinK').value.trim();
   if (window.brokerDogrula && !(await brokerDogrula(p))) { toast('PIN yanlış'); return; }
-  try { localStorage.setItem('fsbo_pin', p); } catch (e) {}
+  try { girisSakla('fsbo_pin', p); } catch (e) {}
   basla();
 }
 

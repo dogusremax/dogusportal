@@ -7,7 +7,7 @@
 <title>Umut Tokkuş · Portföyüm</title>
 <meta name="robots" content="noindex">
 <meta http-equiv="Cache-Control" content="no-cache">
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <link rel="icon" href="app-ikon-192.png">
 <link rel="apple-touch-icon" href="app-ikon-180.png">
 <style>
@@ -262,7 +262,7 @@ const img=(u,b)=>u?'https://'+(b?u.replace('/thmb_','/x5_'):u):'';
 
 let PIN='',KIM=null,L=null,CUR=null,D=null,flt='Aktif',tab='akis',alt='deger',cdT,DEG=null;
 /* Şifre sorulmaz: portalda broker girişi yapılmış cihazda kayıtlı broker PIN'i kullanılır (Umut 5 Ara: "şifreyi kaldır, broker tarafında duruyor") */
-try{PIN=(window.brokerPinAl&&brokerPinAl())||localStorage.getItem('pd_pin')||''}catch(e){}
+try{PIN=brokerPinAl()||girisAnahtari('pd_pin')}catch(e){}
 
 async function api(islem,ek){
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pd',islem,pin:PIN,...(ek||{})})});
@@ -273,14 +273,14 @@ async function api(islem,ek){
 $('lform').onsubmit=async e=>{e.preventDefault();PIN=$('pin').value.trim();await giris()};
 async function giris(){
   $('lerr').textContent='';$('lbtn').disabled=true;$('lbtn').textContent='Giriş yapılıyor…';
-  try{L=await api('liste');KIM=L.kim;try{localStorage.setItem('pd_pin',PIN)}catch(e){}L.dosyalar=benim(L.dosyalar);if(window.brokerDogrula)brokerDogrula(PIN);L.randevular=(L.randevular||[]).filter(r=>L.dosyalar.some(d=>d.id===r.dosya));
+  try{L=await api('liste');KIM=L.kim;try{girisSakla('pd_pin',PIN)}catch(e){}L.dosyalar=benim(L.dosyalar);if(window.brokerDogrula)brokerDogrula(PIN);L.randevular=(L.randevular||[]).filter(r=>L.dosyalar.some(d=>d.id===r.dosya));
     $('login').classList.add('hide');$('who').classList.remove('hide');$('nav').classList.remove('hide');document.body.classList.add('in');
     yol();talepYukle().then(()=>{if(!$('home').classList.contains('hide'))anaSayfa()});
     dgYukle().then(()=>{if(!$('home').classList.contains('hide'))anaSayfa()});setInterval(()=>dgYukle().then(()=>{const h=location.hash.slice(1);if(h==='degerleme'&&!$('sh').classList.contains('show'))dgSayfa();else if(!h&&!$('home').classList.contains('hide'))anaSayfa()}),60000);
-  }catch(err){$('lerr').textContent=/PIN|broker/.test(err.message)?err.message:'Bağlanılamadı: '+err.message;try{localStorage.removeItem('pd_pin')}catch(e){}}
+  }catch(err){$('lerr').textContent=/PIN|broker/.test(err.message)?err.message:'Bağlanılamadı: '+err.message;try{girisUnut('pd_pin')}catch(e){}}
   $('lbtn').disabled=false;$('lbtn').textContent='Giriş';
 }
-if($('cik'))$('cik').onclick=()=>{try{localStorage.removeItem('pd_pin')}catch(e){}location.hash='';location.reload()};
+if($('cik'))$('cik').onclick=()=>{try{girisUnut('pd_pin')}catch(e){}location.hash='';location.reload()};
 
 /* ---- liste ---- */
 const ykal=d=>d.yetkiBit?gunFark(bugun(),d.yetkiBit):null;

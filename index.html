@@ -482,7 +482,7 @@ footer .sep { margin: 0 7px; opacity: 0.4; }
   <br><button class="broker-link" id="brokerLink" onclick="brokerToggle()">Broker</button>
 </footer>
 
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <script src="assets/bildirim.js"></script>
 <!-- PIN Modalı — Aylık Performans -->
 <div id="pinModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center;font-family:'Inter',-apple-system,sans-serif">
@@ -507,11 +507,11 @@ function perfPinCheck(){var p=document.getElementById('pinInput').value;brokerDo
 document.addEventListener('DOMContentLoaded',function(){var pi=document.getElementById('pinInput');if(pi){pi.addEventListener('keyup',function(e){if(e.key==='Enter')perfPinCheck();if(this.value.length===6)perfPinCheck();});}document.addEventListener('keydown',function(e){if(e.key==='Escape')perfPinClose();});var m=document.getElementById('pinModal');if(m)m.addEventListener('click',function(e){if(e.target===m)perfPinClose();});});
 // Broker modu: gizli kartları göster, bu cihazda hatırla
 /* Broker modunda Apps Script uygulamalarına PIN'i adresin # kısmında götür (sunucuya gitmez); uygulama şifre sormaz */
-function brokerLinki(a){var u=a.href.split('#')[0],p=window.brokerPinAl?brokerPinAl():'';a.href=(document.body.classList.contains('broker')&&p)?u+'#bk='+p:u;}
+function brokerLinki(a){var u=a.href.split('#')[0],p=window.brokerPinAl?brokerPinAl():'';a.href=(document.body.classList.contains('broker')&&p)?u+(p.indexOf('cep:')===0?'#cep='+encodeURIComponent(p.slice(4)):'#bk='+p):u;}
 function brokerAc(){try{localStorage.setItem('dogusBroker','ok');}catch(e){}sessionStorage.setItem('perfAuth','ok');document.body.classList.add('broker');var l=document.getElementById('brokerLink');if(l)l.textContent='Broker modundan çık';}
 function brokerToggle(){if(document.body.classList.contains('broker')){try{localStorage.removeItem('dogusBroker');}catch(e){}if(window.brokerCikis)brokerCikis();sessionStorage.removeItem('perfAuth');document.body.classList.remove('broker');document.getElementById('brokerLink').textContent='Broker';}else perfPinOpen(null,'Broker girişi');}
-/* Broker modu yalnız PIN bu cihazda kayıtlıysa kendiliğinden açılır (yoksa bir kez Broker girişi istenir, sonra uygulamalar sormaz) */
-try{if(localStorage.getItem('dogusBroker')==='ok'){if(window.brokerPinAl&&brokerPinAl())brokerAc();else localStorage.removeItem('dogusBroker');}}catch(e){}
+/* Yönetici Doğuş Cep'e girmişse broker modu kendiliğinden açılır; PIN bu cihazda saklanmaz */
+try{if(window.brokerPinAl&&brokerPinAl())brokerAc();else localStorage.removeItem('dogusBroker');}catch(e){}
 // Google Yorumları kartı: canlı puan
 fetch('data/google-yorumlar.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d||!d.toplam)return;var el=document.getElementById('gYorumDesc');if(el)el.textContent='★ '+d.puan.toLocaleString('tr-TR',{minimumFractionDigits:1})+' · '+d.toplam+' yorum';}).catch(function(){});
 </script>

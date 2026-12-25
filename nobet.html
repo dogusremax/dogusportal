@@ -102,7 +102,7 @@ textarea{width:100%;height:110px;border-radius:10px;border:1px solid var(--line)
 .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:r .7s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes r{to{transform:rotate(360deg)}}
 </style>
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <style id="ios-zoom">/* iPhone, 16px altı yazılı kutuya dokununca sayfayı büyütür; telefonda engelle */@media (max-width:900px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}</style>
 </head>
 <body>
@@ -258,7 +258,7 @@ const OFFICE = "Ofis";
 
 const AY = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUN = ["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
-let pin="", cur=new Date(), plan=[], lastDuty=null, prevCounts={};
+let pin="", bilet="", cur=new Date(), plan=[], lastDuty=null, prevCounts={};
 cur = new Date(cur.getFullYear(), cur.getMonth()+1, 1);   // varsayılan: gelecek ay
 
 const $ = id=>document.getElementById(id);
@@ -271,7 +271,7 @@ const byName = n=>TEAM.find(t=>t.name===n);
 function setStatus(msg,cls){ const s=$("status"); s.className=cls||""; s.innerHTML=(cls==="busy"?'<span class="spin"></span>':"")+msg; }
 
 async function api(body){
-  body.pin=pin;
+  body.pin=bilet||pin;   // bilet yalnız nöbet sunucusunda geçer, diğer sunucular Cep oturumunu kendileri tanır
   const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
   const j=await r.json();
   if(!j.ok) throw new Error(j.error||"Hata");
@@ -283,11 +283,18 @@ $("pin").addEventListener("input",e=>{ if(e.target.value.length>=PIN_LEN) login(
 $("pin").addEventListener("keydown",e=>{ if(e.key==="Enter") login(); });
 /* Portalda broker girişi yapıldıysa şifre sorma */
 if(window.brokerPinAl&&brokerPinAl()){ $("pin").value=brokerPinAl(); setTimeout(login,0); }
+/* Doğuş Cep oturumu: nöbet sunucusu oturumu kendi soramaz, kapanis-matbu yöneticiye 12 saatlik imzalı bilet verir */
+async function nobetBileti(anahtar){
+  const j=await (await fetch("https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec",{method:"POST",redirect:"follow",body:new URLSearchParams({action:"brokerKim",bilet:"nobet",pin:anahtar})})).json();
+  if(!j.ok||!j.bilet) throw new Error(j.error==="pin"?"Hatalı PIN":"Giriş doğrulanamadı, tekrar deneyin");
+  return j.bilet;
+}
 async function login(){
   pin=$("pin").value.trim(); $("pinMsg").textContent="";
   try{
+    bilet=pin.indexOf("cep:")===0?await nobetBileti(pin):"";
     const t=await api({action:"team_get"}); TEAM=t.team; TEAM.sort((a,b)=>{if(a.name==="Ofis")return 1;if(b.name==="Ofis")return -1;return a.name.localeCompare(b.name,"tr");}); try{await api({action:"team_set",team:TEAM});}catch(e){ console.warn('Sessiz hata:', e); }
-    sessionStorage.setItem("nobet_pin",pin);
+    if(!bilet) sessionStorage.setItem("nobet_pin",pin);
     $("pinCard").classList.add("hide"); $("app").classList.remove("hide");
     renderPeople();
     const tq=new URLSearchParams(location.search).get("taslak");
