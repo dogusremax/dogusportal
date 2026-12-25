@@ -177,6 +177,16 @@ function telWa(v){
 }
 
 /* ---------- giriş ---------- */
+/* Doğuş Cep içinde açılınca (25.12.2026, "tek şifre") Cep oturumu kullanılır, şifre sorulmaz; kaydedilmez de */
+function cepUst(){ try { return window.parent !== window && window.parent.location.origin === location.origin && window.parent.cepOturum ? window.parent : null; } catch(e){ return null; } }
+function cepGirisi(){
+  var u = cepUst(), o = u && u.cepOturum();
+  if (!o || !o.token || DANISMANLAR.indexOf(o.name) < 0) return false;
+  pin = 'cep:' + o.token; benim = o.name;
+  var no = new URLSearchParams(location.search).get('no');
+  if (no) { girisSonrasiAcildi = true; dosyaEkrani(no); } else listeEkrani();
+  return true;
+}
 function markaYaz(){ var m = $('marka'); if (m) m.textContent = 'RE/MAX Doğuş' + (pin && benim ? ' · ' + benim : ''); }
 var girisSonrasiAcildi = false;
 function girisEkrani(mesaj){
@@ -211,7 +221,7 @@ function listeEkrani(){
   if(history.state && history.state.kd){ history.back(); return; }
   KD_GIRISLI = true;
   markaYaz();
-  $('cikis').style.display='block';
+  $('cikis').style.display=cepUst()?'none':'block';
   $('onizleKart').style.display='';
   alanlariYukle();   /* belge listesini arkada hazırla */
   var onbellek = null;
@@ -618,7 +628,7 @@ function dosyaCiz(no){
   }).catch(function(e){ hataGoster('Dosya açılamadı: ' + e.message, function(){ dosyaEkrani(no); }); });
 }
 var SON_DOSYA = null;
-var MATBU_ADRES = 'https://dogusremax.github.io/matbuevraklar/';
+var MATBU_ADRES = '/cep/matbu/';
 /* Form verilerini Matbu Evraklar'daki Kira Sözleşmesi alan adlarına çevirir */
 /* Formdaki medeni durum ve eş bilgileri → sözleşmedeki Medeni / EsIsim / EsTc */
 function esBilgisi(v){
@@ -684,6 +694,8 @@ function sozlesmeyeAktar(d){
   }
   var veri = { dosyaNo: d.dosya.no, kv: Math.max(kv,1), kc: Math.max(kc,1), alanlar: A, ekler: ekler };
   var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(veri)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  var cep = cepUst();   /* Cep içindeyken sözleşme de Cep içinde, aynı oturumla açılır */
+  if (cep && cep.cepUygAc) { try { sessionStorage.setItem('kira_aktar', JSON.stringify(veri)); cep.cepUygAc('matbu'); return; } catch(e){} }
   window.open(MATBU_ADRES + '#kira=' + b64, '_blank');
 }
 function dosyaGoster(no, d){
@@ -809,10 +821,10 @@ $('cikis').onclick = function(){
 };
 
 /* açılış */
-girisEkrani();
+if(!cepGirisi()) girisEkrani();
 </script>
 <script src="/assets/geri.js?v=1" defer></script>
 <script>window.BELGE_PIN = function(){ return pin; };</script>
-<script src="https://dogusremax.github.io/kapanis/belge-ac.js?v=3" defer></script>
+<script src="/assets/belge-ac.js?v=3" defer></script>
 </body>
 </html>

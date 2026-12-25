@@ -78,22 +78,29 @@ setInterval(() => { if (kyBenim().length) kyGonder(); }, 45000);
 /* 19.12.2026 (Umut, Özlem'in telefonda kalan formu): Yer Gösterme formları ayrı sitede (github.io) telefonda bekler.
    Cep açılınca / internet gelince / uygulamaya dönülünce o sitenin bekleyen.html'ini görünmez çerçevede açar;
    bekleyen form danışman Yer Gösterme'yi yeniden açmadan gider. En sık 2 dakikada bir. */
-const YG_BK_URL = 'https://dogusremax.github.io/matbuevraklar/bekleyen.html';
+/* 25.12.2026: Yer Gösterme Cep'in kendi adresine geçti; yeni formlar burada bekler, eski adreste kalanlar da gitmeye devam eder. */
+const YG_BK = [{ id: 'ygBkIf', a: 'https://dogusremax.github.io', y: '/matbuevraklar/bekleyen.html' }, { id: 'ygBkIf2', a: location.origin, y: '/cep/matbu/bekleyen.html' }];
+const ygKalan = {};
 function ygBekleyenKontrol() {
   if (!CO() || CO().isAdmin || !navigator.onLine || document.hidden) return;
   if (KY.ygSon && Date.now() - KY.ygSon < 120000) return;
   KY.ygSon = Date.now();
-  let f = document.getElementById('ygBkIf'); if (f) f.remove();
-  f = document.createElement('iframe'); f.id = 'ygBkIf'; f.title = 'Bekleyen formlar'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  YG_BK.forEach(ygBekleyenAc);
+}
+function ygBekleyenAc(b) {
+  let f = document.getElementById(b.id); if (f) f.remove();
+  f = document.createElement('iframe'); f.id = b.id; f.title = 'Bekleyen formlar'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
   f.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;top:0;border:0;opacity:0';
-  f.src = YG_BK_URL + '?t=' + Date.now();
+  f.addEventListener('load', () => { try { if (CO() && CO().token) f.contentWindow.postMessage({ cepOturum: 'cep:' + CO().token }, b.a); } catch (x) {} });   // eski adresteki formlar da güncel oturumla gider
+  f.src = b.a + b.y + '?t=' + Date.now();
   document.body.appendChild(f);
   setTimeout(() => { if (f.isConnected) f.remove(); }, 300000);
 }
 window.addEventListener('message', e => {
-  if (e.origin !== 'https://dogusremax.github.io' || !e.data || !e.data.ygBekleyen) return;
-  const o = e.data.ygBekleyen, f = document.getElementById('ygBkIf'); if (f) f.remove();
-  const onceki = KY.ygKalan || 0; KY.ygKalan = Number(o.kalan) || 0;
+  const b = e.data && e.data.ygBekleyen && YG_BK.find(x => x.a === e.origin); if (!b) return;
+  const o = e.data.ygBekleyen, f = document.getElementById(b.id); if (f) f.remove();
+  ygKalan[b.id] = Number(o.kalan) || 0;
+  const onceki = KY.ygKalan || 0; KY.ygKalan = Object.values(ygKalan).reduce((t, n) => t + n, 0);
   if (o.giden) kyToast(o.giden === 1 ? 'Bekleyen yer gösterme formu gönderildi ✓' : `Bekleyen ${o.giden} yer gösterme formu gönderildi ✓`);
   if (o.red && o.red.length) alert('Yer gösterme formu kaydedilmedi:\n\n' + o.red.join('\n\n'));
   if ((onceki !== KY.ygKalan || o.giden) && S.sekme === 'bugun') ciz();
