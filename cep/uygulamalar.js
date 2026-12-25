@@ -77,3 +77,11 @@ window.CEP_UYG = [
     ['foto', 'Fotoğraf Düzenle', 'Emlak fotoğrafları', '/foto-duzenle.html']
   ]}
 ];
+/* 1 Ocak 2027: aktivite girişi Cep'te; "Danışman Takip 2026" danışmanlardan kalkar, Yönetim'de 2026 arşivi olarak kalır (Umut 26.12 "ok") */
+window.CEP_DT_ARSIV = Date.now() >= Date.parse('2026-12-31T21:00:00Z');
+if (window.CEP_DT_ARSIV) {
+  const grup = ad => window.CEP_UYG.find(g => g.grup === ad).l, skor = grup('Skor');
+  const [dt] = skor.splice(skor.findIndex(u => u[0] === 'dt'), 1);
+  dt[2] = '2026 arşivi: hafta, ay, klasman';
+  grup('Yönetim').push(dt);
+}
