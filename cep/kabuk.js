@@ -320,6 +320,12 @@ const IKON = {
   takvim: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   bildirim: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
   posta: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  dt: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  hbedel: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/>',
+  satislist: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  nstory: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  pgorsel: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  kartis: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/>',
   revy: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   ilanlink: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   karusel: '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 7v10M21 7v10"/>',
@@ -498,7 +504,7 @@ function ciz() {
 const CEP_TEMA = true;
 // koyu ya da özel renkli tasarımlar temadan muaf, kendi görünümünde kalır (Umut 12.12: "postayı eskiye al")
 // içinde tasarım/çıktı önizlemesi olan sayfalar: renk ve düğmeler Cep'e uyar, önizlemedeki yazı tipi ve logolara dokunulmaz
-const TEMA_YALIN = ['karusel', 'kart', 'sizden', 'foto', 'video', 'gazete'];
+const TEMA_YALIN = ['karusel', 'kart', 'sizden', 'foto', 'video', 'gazete', 'nstory', 'pgorsel', 'kartis'];
 const PIN_ALANLARI = ['#pin', '#pinIn', '#pinK', '#pinInput', '#pinGir', '#kapiPin', '#pnPin'];
 function uygBul(id) { for (const g of CEP_UYG) for (const u of g.l) if (u[0] === id) return u; }
 function ayniSrc(src) { const [yol, hash] = src.split('#'); return yol + (yol.includes('?') ? '&' : '?') + 'cep=1' + (hash ? '#' + hash : ''); }
@@ -576,7 +582,7 @@ $('#cIf').addEventListener('load', () => {
   if (CEP_TEMA) {   // ortak tema: her uygulama Cep'le tek bütün (Umut 15.12); belgelere/çıktılara dokunmaz
     d.documentElement.classList.add('cep-tema'); d.documentElement.dataset.cepSayfa = f.contentWindow.location.pathname.replace(/^\/|\.html$/g, ''); d.documentElement.dataset.cepUyg = f.dataset.uyg === 'posta' ? 'posta-koyu' : f.dataset.uyg;   // Umut 15.12 "mail kısmı koyu olsun": Posta Cep'in koyu lacivert dilinde
     if (TEMA_YALIN.includes(f.dataset.uyg)) d.documentElement.classList.add('cep-yalin');
-    [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'], ['/cep/tema.css?v=9']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
+    [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'], ['/cep/tema.css?v=10']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
   }
   let deneme = 0;
   const otoGiris = () => {

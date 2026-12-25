@@ -64,8 +64,7 @@ function vFinans() {
     : FN.seg === 'fatura' ? fnFatura() : FN.seg === 'aylik' ? fnAylik() : FN.seg === 'gelir' ? fnGelir() : FN.seg === 'gider' ? fnGider() : FN.seg === 'reklam' ? fnReklam() : FN.seg === 'borc' ? fnBorc() : FN.seg === 'kur' ? fnKur() : fnOzet();
   return `${fnHero()}
   <nav class="mtseg fnseg" role="tablist">${FN_SEG.map(([id, ad]) => `<button role="tab" data-fnseg="${id}" aria-selected="${FN.seg === id}"><span>${ad}</span></button>`).join('')}</nav>
-  ${ic}
-  <div class="mtklasik"><button class="link" data-fneski="1">Klasik görünümü aç</button><small>Eski Finans Paneli sayfası, aynı veri (Google hesabıyla)</small></div>`;
+  ${ic}`;
 }
 function fnHero() {
   const d = FN.d && FN.d.dashboard;
@@ -266,12 +265,11 @@ function fnKur() {
 /* ---------- olaylar ---------- */
 document.addEventListener('click', e => {
   if (S.sekme !== 'fin') return;
-  const b = e.target.closest('[data-fnseg],[data-fnyenile],[data-fneski],[data-fnbf],[data-fnodeme],[data-fnborcyeni],[data-fndaha],[data-fntemiz],[data-fncsv],[data-fnayac],[data-fnayfat],[data-fnryil],[data-fnray]');
+  const b = e.target.closest('[data-fnseg],[data-fnyenile],[data-fnbf],[data-fnodeme],[data-fnborcyeni],[data-fndaha],[data-fntemiz],[data-fncsv],[data-fnayac],[data-fnayfat],[data-fnryil],[data-fnray]');
   if (!b) return;
   const d = b.dataset;
   if (d.fnseg) { FN.seg = d.fnseg; ciz(); const sb = document.querySelector('.fnseg [aria-selected=true]'); if (sb) sb.parentElement.scrollLeft = sb.offsetLeft - (sb.parentElement.clientWidth - sb.offsetWidth) / 2; return; }
   if (d.fnyenile) { fnYukle(true); return; }
-  if (d.fneski) { uygAc('finans', true); return; }
   if (d.fnbf) { FN.bf = d.fnbf; FN.odeme = null; ciz(); return; }
   if (d.fnodeme != null) { FN.odeme = d.fnodeme || null; ciz(); if (FN.odeme) setTimeout(() => { const i = document.querySelector(`[data-fnodemeform="${CSS.escape(FN.odeme)}"] input`); if (i) i.focus(); }, 30); return; }
   if (d.fnborcyeni != null) { FN.borcForm = d.fnborcyeni !== '0'; ciz(); return; }

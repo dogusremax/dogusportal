@@ -5,6 +5,8 @@ window.CEP_UYG = [
     ['kira', 'Kira Masası', 'Form linki, evrak ve kontrat', '/kira-dosya.html'],
     ['kapanis', 'Kapanış Formu', 'Satış ve kiralama kapanışı', '/cep/kapanis/?v=1'],
     ['hesap', 'Hesaplama Araçları', 'Kira artışı, harç, kredi', '/hesaplama.html'],
+    ['hbedel', 'Hizmet Bedeli Paylaşımı', 'Şirketi olmayan danışmanın payı, KDV', '/hizmet-bedeli.html'],
+    ['satislist', 'Satış Hazırlık Listesi', 'Tapuya gitmeden önce gerekenler', '/tapu-satis-listesi.html'],
     ['matbu', 'Matbu Evrak Arşivim', 'Sözleşme, form, yer gösterme', '/cep/matbu/?v=1'],
     ['yergoster', 'Yer Gösterme', 'Müşteriye imzalat, gösterim puanı', '/cep/matbu/yer-gosterme.html?v=1']
   ]},
@@ -21,9 +23,12 @@ window.CEP_UYG = [
     ['karusel', 'İlan Karuseli', 'Instagram ve Facebook', '/karusel.html'],
     ['kart', 'Kartım ve Sitem', 'Dijital kart, QR, web sitem', '/dijitalkart.html'],
     ['skart', 'Sahibinden Kartım', 'İlan açıklaması kartı, kiralık/satılık linki', '#skart'],
+    ['ilanlink', 'İlan Linki', 'Başka sitedeki ilanı kendi adınızla gönderin', '/ilan-olustur.html'],
+    ['revy', 'Revy', 'FSBO ve bölge ilan listeleri', '/revy.html'],
     ['yorum', 'Google Yorumları', 'Canlı liste', '/yorumlar.html']
   ]},
   { grup: 'Kıbrıs', l: [
+    ['kibris', 'Kıbrıs Katalog', 'KKTC projeleri, ödeme planı, masraf', 'https://script.google.com/macros/s/AKfycbwnyN9V87vndjSd2KIohl2XO6h_gn72W8fGSvjHoaCjDETSbrAmOJQH3Dgx0OLrc8dO/exec'],
     ['kibrisburda', 'Kıbrıs Burda', 'kibrisburda.com', 'https://kibrisburda.com/', 'yeni']
   ]},
   { grup: 'Koç ve destek', l: [
@@ -35,9 +40,10 @@ window.CEP_UYG = [
     ['tasarla', 'RE/MAX ile Tasarla', 'Adınıza hazır sosyal medya ve baskı tasarımları', 'https://remaxletasarla.com/', 'yeni'],
     ['moral', 'Psikoloğum', 'Zor bir günde konuşmak için, gizli', '#moral'],
     ['astro', 'Astroloğum', 'Burç ve yıldızlar, eğlence amaçlı', '#astro'],
-    ['portal', 'Eski portal', 'Önceki ana sayfa ve tüm araçları', '/?portal', 'yeni']
+    ['rehber', 'Rehber ve Destek', 'Uygulamaları öğrenin, sorununuzu yazın', '/danisman-rehberi.html']
   ]},
   { grup: 'Skor', l: [
+    ['dt', 'Danışman Takip 2026', '31 Aralık\'a kadar aktivite girişi', 'https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec'],
     ['dtskor', 'Danışman Takip Skorbordu', 'Hafta, ay, çeyrek', '/danisman-skorbord.html'],
     ['skor', 'Canlı Skorbord 2026', 'Ciro, kapanış, ortak işlem', '/canli-skorbord.html']
   ]},
@@ -65,6 +71,9 @@ window.CEP_UYG = [
     ['sizden', 'Sizlerden Gelenler', 'Müşteri yorum postu', '/sizlerden-gelenler.html'],
     ['gazete', 'Fikirtepe Gazetesi', 'Gazete tasarımı', '/gazete.html'],
     ['video', 'Video Düzenle', 'Videoya yazı ekle', '/video-duzenle.html'],
+    ['nstory', 'Nöbetçi Story', 'Günün nöbetçisi görseli', '/nobet-story.html'],
+    ['pgorsel', 'Aylık Performans', 'Instagram görselleri', '/performans.html'],
+    ['kartis', 'Kira Artış Oranı', 'TÜFE post ve story', '/kira-artis.html'],
     ['foto', 'Fotoğraf Düzenle', 'Emlak fotoğrafları', '/foto-duzenle.html']
   ]}
 ];
