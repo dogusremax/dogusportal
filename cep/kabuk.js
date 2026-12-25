@@ -14,6 +14,7 @@ try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || 
 const PIN_KALINTI = ['dogusBrokerPin', 'dogusBrokerOnay', 'dogusBrokerAd', 'skorbordPin', 'kiraPin', 'fsbo_pin', 'oda_pin', 'kb_pin', 'portfoyPin', 'pd_pin', 'ua_pin', 'destek_pin', 'ilan_pin', 'sk_pin', 'hm_pin', 'posta_pin', 'gk_pin'];
 const pinKalintiSil = d => { try { PIN_KALINTI.forEach(k => d.removeItem(k)); } catch (e) {} };
 let eskiPin = ''; pinKalintiSil(localStorage);
+if (!O) try { const e = JSON.parse(localStorage.getItem(OT)); if (e && e.pin) localStorage.removeItem(OT); } catch (e) {} // süresi dolmuş oturumda kalan PIN
 if (O && O.pin) { eskiPin = O.pin; delete O.pin; try { localStorage.setItem(OT, JSON.stringify(O)); } catch (e) {} }
 /* Çıkışta bu sekmede açılmış sayfaların girişi de kapanır */
 function sayfaGirisSil() {
