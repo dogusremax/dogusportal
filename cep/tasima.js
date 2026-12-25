@@ -19,7 +19,15 @@ function tsYaz(v) {
     const G = tsOku('kapanis_expenses', []), var_ = new Set(G.map(x => String(x.id)));
     koy('kapanis_expenses', JSON.stringify(G.concat(v.gider.filter(x => x && !var_.has(String(x.id))))));
   }
+  const yg = (Array.isArray(v.yg) ? v.yg : []).filter(k => k && k.kid && k.body);
+  if (yg.length) { const L = tsOku('yg_bekleyen', []), var_ = new Set(L.map(k => k.kid)); koy('yg_bekleyen', JSON.stringify(L.concat(yg.filter(k => !var_.has(k.kid))))); }   // kuyruk.js gönderir
   return hepsi;
+}
+/* Eski adresi doğrudan (Cep dışında) kullanan kişinin yarım işleri: eski sayfa Cep'e yönlenirken # bölümünde verir (matbuevraklar/yonlendir.js, cep/index.html) */
+if (window.CEP_TASI) {
+  try { if (!tsYaz(JSON.parse(decodeURIComponent(escape(atob(window.CEP_TASI)))))) alert('Eski sayfadaki yarım işlerin bir kısmı bu telefona sığmadı. Eski sayfada duruyorlar, silinmediler.'); }
+  catch (e) { console.warn('CEP_TASI', e); }
+  delete window.CEP_TASI;
 }
 let tsBekle = null;
 window.cepTasi = () => {
