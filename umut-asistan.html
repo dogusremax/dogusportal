@@ -115,6 +115,7 @@
        font:700 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
   h3{font-size:13px;color:rgba(255,255,255,.5);font-weight:700;letter-spacing:.5px;margin-top:6px}
 </style>
+<script src="/assets/broker.js?v=2"></script>
 </head>
 <body>
 <header class="top"><img src="assets/dogus-logo.png" alt="Doğuş"><h1>Umut Tokkuş</h1><div class="alt">KİŞİSEL ASİSTAN</div><div class="tarih" id="bugunYazi"></div><button id="cikisBtn" class="gizli" style="display:none">Çıkış</button></header>
@@ -227,7 +228,7 @@ const TURLER = [['randevu','📅 Randevu'],['hatirlatma','⏰ Hatırlatma'],['go
 const MUDURLER = ['', 'Genel Müdür','Yönetici Asistanı','Satış','Finans','Recruitment','Pazarlama','Operasyon','Eğitim','Teknoloji','İş Geliştirme','Müşteri İlişkileri'];
 const ALANLAR = ['baslik','tarih','saat','kisi','sure_dk','telefon','yer','konu','mudur','son_tarih','hatirlat'];
 let PIN = '', ANAHTAR = '', OGE = null;
-try { PIN = localStorage.getItem('ua_pin') || ''; ANAHTAR = localStorage.getItem('ua_anahtar') || ''; } catch (e) {}
+try { PIN = girisAnahtari('ua_pin'); ANAHTAR = localStorage.getItem('ua_anahtar') || ''; } catch (e) {}
 (function () {   // özel bağlantı: dogusportal.com/umut-asistan.html#k=...  → cihazda saklanır, adres çubuğundan silinir
   const m = location.hash.match(/k=([0-9a-f]{16,64})/i);
   if (m) { ANAHTAR = m[1]; try { localStorage.setItem('ua_anahtar', ANAHTAR); } catch (e) {} history.replaceState(null, '', location.pathname); }
@@ -266,9 +267,9 @@ async function gir() {
     const [bas, bit] = aralik();
     const [j, g] = await Promise.all([servis({ islem: 'ajanda', bas, bit }), servis({ islem: 'son' })]);
     if (j.ok) { OLAYLAR = j.olaylar || []; ajandaCiz(bas, bit); gecmisCiz(g); }
-    if (!j.ok && /özel bağlantı|PIN/.test(j.error || '')) { yaz('girDurum', j.error || 'Açılamadı.', true); PIN = ''; try { localStorage.removeItem('ua_pin'); } catch (e) {} goster('giris'); }
+    if (!j.ok && /özel bağlantı|PIN/.test(j.error || '')) { yaz('girDurum', j.error || 'Açılamadı.', true); PIN = ''; try { girisUnut('ua_pin'); } catch (e) {} goster('giris'); }
     else {
-      try { if (PIN) localStorage.setItem('ua_pin', PIN); } catch (e) {}
+      try { if (PIN) girisSakla('ua_pin', PIN); } catch (e) {}
       if (!j.ok) $('ajanda').innerHTML = '<p class="bosA">' + esc(j.error) + '</p>';
     }
   } catch (e) { $('ajanda').innerHTML = '<p class="bosA">Ajanda açılamadı. Bugün sekmesine dokunup yenileyin.</p>'; }
@@ -277,7 +278,7 @@ async function gir() {
 $('girBtn').onclick = () => { PIN = $('pin').value.trim(); if (PIN) gir(); };
 $('pin').onkeydown = e => { if (e.key === 'Enter') $('girBtn').click(); };
 $('pinGoster').onclick = () => { $('pinKutu').classList.remove('gizli'); $('pinGoster').classList.add('gizli'); $('pin').focus(); };
-$('cikisBtn').onclick = () => { PIN = ''; ANAHTAR = ''; try { localStorage.removeItem('ua_pin'); localStorage.removeItem('ua_anahtar'); } catch (e) {} $('cikisBtn').classList.add('gizli'); $('pin').value = ''; goster('giris'); };
+$('cikisBtn').onclick = () => { PIN = ''; ANAHTAR = ''; try { girisUnut('ua_pin'); localStorage.removeItem('ua_anahtar'); } catch (e) {} $('cikisBtn').classList.add('gizli'); $('pin').value = ''; goster('giris'); };
 
 /* ── Basılı tut, konuş ── */
 let mic = null, kayitci = null, parcalar = [], basla = 0, sayac = null, mesgul = false;

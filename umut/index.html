@@ -161,6 +161,7 @@ footer .wm{color:#fff}
 :focus-visible{outline:3px solid #7fa7dc;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<script src="/assets/broker.js?v=2"></script>
 </head>
 <body>
 <div id="app"><div class="soon"><div><div class="wm" style="font-size:20px">UMUT TOKKUŞ</div><p style="color:var(--mut)">Yükleniyor…</p></div></div></div>
@@ -178,7 +179,7 @@ let S=null;
 
 async function yukle(){
   try{
-    if(ONZ){const pin=localStorage.getItem('pd_pin')||'';const j=await api({islem:'utTaslak',pin});if(!j.ok)throw new Error(j.hata);S=j.onizleme}
+    if(ONZ){const pin=girisAnahtari('pd_pin');const j=await api({islem:'utTaslak',pin});if(!j.ok)throw new Error(j.hata);S=j.onizleme}
     else{const j=await api({islem:'utSite'});S=j.site}
   }catch(e){S=null}
   if(!S||!S.genel){$('app').innerHTML=`<div class="soon"><div><div class="wm" style="font-size:22px">UMUT TOKKUŞ<small>RE/MAX DOĞUŞ BROKER / OWNER</small></div><p style="color:var(--mut);margin-top:18px">Sitemiz hazırlanıyor.<br><a href="tel:+902163151515">0216 315 15 15</a></p></div></div>`;return}

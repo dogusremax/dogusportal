@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#FAFAFD">
 <meta name="robots" content="noindex">
 <title>Doğuş Koç · RE/MAX Doğuş</title>
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -226,13 +226,13 @@ function istek(govde){
 /* ---------- Giriş ---------- */
 function girisYap(pinVerilen){
   var pin = pinVerilen || $('pin').value.trim();
-  if(!/^\d{4,6}$/.test(pin)){ $('girisHata').textContent='PIN 4-6 haneli olmalı.'; return; }
+  if(!pinUygun(pin)){ $('girisHata').textContent='PIN 4-6 haneli olmalı.'; return; }
   $('girBtn').disabled=true; $('girisHata').textContent='Kontrol ediliyor…';
   istek({action:'koc',islem:'giris',pin:pin}).then(function(r){
     $('girBtn').disabled=false;
-    if(!r.ok){ $('girisHata').textContent=r.error||'Giriş yapılamadı.'; $('pin').value=''; ss('koc_pin',null); return; }
+    if(!r.ok){ $('girisHata').textContent=r.error||'Giriş yapılamadı.'; $('pin').value=''; girisUnut('koc_pin'); return; }
     $('girisHata').textContent='';
-    S.pin=pin; ss('koc_pin',pin);
+    S.pin=pin; girisSakla('koc_pin',pin);
     if(r.danismanlar){ // broker
       S.broker=r.broker; S.ilkAd = r.broker==='makbule'?'Makbule':'Umut';
       var sel=$('danSec');
@@ -251,7 +251,7 @@ function girisYap(pinVerilen){
   }).catch(function(){ $('girBtn').disabled=false; $('girisHata').textContent='Bağlantı hatası, tekrar dene.'; });
 }
 $('pin').addEventListener('keydown',function(e){ if(e.key==='Enter') girisYap(); });
-function cikis(){ ss('koc_pin',null); ss('koc_dan',null); location.reload(); }
+function cikis(){ girisUnut('koc_pin'); ss('koc_dan',null); location.reload(); }
 
 function danismanSec(id){
   S.danisman=id; ss('koc_dan',id||null);
@@ -360,7 +360,7 @@ $('mesaj').addEventListener('keydown',function(e){ if(e.key==='Enter' && !e.shif
 
 /* Açılışta: oturum varsa ya da portalda broker girişi yapılmışsa PIN sorma */
 (function(){
-  var p = ss('koc_pin') || (window.brokerPinAl && brokerPinAl()) || '';
+  var p = girisAnahtari('koc_pin') || brokerPinAl();
   if(p){ $('pin').value=p; girisYap(p); }
   else setTimeout(function(){ $('pin').focus(); },200);
 })();

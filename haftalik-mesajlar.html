@@ -72,7 +72,7 @@
 </div>
 <div class="grid" id="grid"></div>
 
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <script>
 brokerKapi();
 
@@ -425,8 +425,8 @@ function butonlar() {
 }
 
 function pin() {
-  let p = (window.brokerPinAl && brokerPinAl()) || store.get('hm_pin', '');
-  if (!p) { p = (prompt('Gönderim PIN\'i (dogus-whatsapp-service Script Properties → ONAY_PIN; bu cihazda hatırlanır):') || '').trim(); if (p) store.set('hm_pin', p); }
+  let p = brokerPinAl() || sessionStorage.getItem('hm_pin') || '';
+  if (!p) { p = (prompt('Gönderim PIN\'i (dogus-whatsapp-service Script Properties → ONAY_PIN; bu sekmede hatırlanır):') || '').trim(); if (p) sessionStorage.setItem('hm_pin', p); }
   return p;
 }
 async function gonder(test) {
@@ -443,7 +443,7 @@ async function gonder(test) {
       action: 'haftalikMesaj', pin: p, test: !!test, mod: MOD, hafta: document.getElementById('hafta').value,
       mesajlar: liste.map(m => ({ id: m.d.id, ad: m.d.name, sablon: m.sablon, params: params(m) })) }) });
     const j = JSON.parse(await r.text());
-    if (!j.success) { if (/pin/i.test(j.error || '')) store.set('hm_pin', ''); throw new Error(j.error || 'Gönderilemedi'); }
+    if (!j.success) { if (/pin/i.test(j.error || '')) sessionStorage.removeItem('hm_pin'); throw new Error(j.error || 'Gönderilemedi'); }
     if (test) { alert('Test mesajı gönderildi ✓ Telefonunu kontrol et.'); butonlar(); return; }
     const x = sonuclar(), saat = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
     (j.sonuclar || []).forEach(s => { x[s.id] = s.ok ? { ok: true, saat } : { ok: false, hata: s.hata }; });

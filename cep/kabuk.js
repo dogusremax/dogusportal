@@ -10,6 +10,16 @@ const PIN_DEGISIM = Date.parse('2027-01-01T05:00:00Z');
 // Çıkış adresi (Umut 15.12 'çıkamıyorum'): dogusportal.com/cep/?cikis=1 oturumu kapatır
 try { if (/[?&]cikis=1/.test(location.search)) { ['cep_oturum_v1', 'cep_veri_v1', 'cep_etap_v1', 'cep_kisi_v1', 'cep_portfoy_v1', 'cep_takvim_v1', 'cep_musteri_v1', 'cep_kira_v1', 'cep_mtak_yon_v1', 'cep_mtak_ben_v1', 'cep_not_v1', 'cep_finans_v1', 'cep_moral_v1', 'cep_koc_v1', 'cep_astro_v1', 'cep_kasa_v1', 'cep_ofis_v1', 'ot_depo'].forEach(k => localStorage.removeItem(k)); history.replaceState(null, '', location.pathname); } } catch (e) {}
 try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2 || (Date.now() >= PIN_DEGISIM && !(O.t >= PIN_DEGISIM)))) O = null; } catch (e) {}
+/* 25.12.2026 (Umut "tek şifre ve güvenli"): PIN telefonda saklanmaz, yalnız oturum anahtarı durur. Eski oturumda ve sayfalarda kalmış PIN'ler burada silinir. */
+const PIN_KALINTI = ['dogusBrokerPin', 'dogusBrokerOnay', 'dogusBrokerAd', 'skorbordPin', 'kiraPin', 'fsbo_pin', 'oda_pin', 'kb_pin', 'portfoyPin', 'pd_pin', 'ua_pin', 'destek_pin', 'ilan_pin', 'sk_pin', 'hm_pin', 'posta_pin', 'gk_pin'];
+const pinKalintiSil = d => { try { PIN_KALINTI.forEach(k => d.removeItem(k)); } catch (e) {} };
+let eskiPin = ''; pinKalintiSil(localStorage);
+if (O && O.pin) { eskiPin = O.pin; delete O.pin; try { localStorage.setItem(OT, JSON.stringify(O)); } catch (e) {} }
+/* Çıkışta bu sekmede açılmış sayfaların girişi de kapanır */
+function sayfaGirisSil() {
+  try { Object.keys(sessionStorage).filter(k => PIN_KALINTI.includes(k) || /^red_|_pin$/.test(k) || ['perfAuth', 'pk_danisman', 'fg_ok', 'kibrisPin', 'kibrisAuth', 'kibrisKim'].includes(k)).forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
+  pinKalintiSil(localStorage); try { ['dogusBroker', 'dtSkorGiris', 'sk_kim', 'ilan_kim'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+}
 let istenenUyg = ''; try { istenenUyg = new URLSearchParams(location.search).get('uyg') || ''; } catch (e) {}   // aşağıda, açılışta kullanılır
 // Adres çubuğu dogusportal.com görünür (Umut 22.12); kök sayfa aynı koşulda yine Cep'i açar (index.html başı)
 try { sessionStorage.removeItem('portal_tercih'); if (window.top === window.self && (O || Date.now() >= PIN_DEGISIM)) history.replaceState(history.state, '', '/'); } catch (e) {}
@@ -70,9 +80,11 @@ function kapanisKopyaSil() {
     const b = JSON.parse(localStorage.getItem('kapanis_records_v2_pending') || '{}'), L = JSON.parse(localStorage.getItem('kapanis_records_v2') || '[]').filter(r => r && b[String(r.id)]);
     if (L.length) localStorage.setItem('kapanis_records_v2', JSON.stringify(L)); else localStorage.removeItem('kapanis_records_v2');
     localStorage.removeItem('kapanis_records_v2_ts');
+    // Sayfaların telefondaki müşteri, sözleşme ve evrak listeleri de çıkışta silinir
+    Object.keys(localStorage).filter(k => /^(kiraVeri|kiraKullanici|se_liste_v1|de_mevcut_v1|perf_cache_v2)$|^kd_liste_/.test(k)).forEach(k => localStorage.removeItem(k));
   } catch (e) {}
 }
-function cikis() { kapanisKopyaSil(); O = null; YD.tr = null; YD.t = 0; ydKapat(); S.goz = null; try { sessionStorage.removeItem('cep_ekran_v1'); sessionStorage.removeItem('cep_ekran_uyg_v1'); } catch (e) {} KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_mtak_yon_v1'); localStorage.removeItem('cep_mtak_ben_v1'); localStorage.removeItem('cep_not_v1'); localStorage.removeItem('cep_moral_v1'); localStorage.removeItem('cep_koc_v1'); localStorage.removeItem('cep_astro_v1'); localStorage.removeItem('cep_finans_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; TO.g = null; TO.tam = false; TO.t = 0; try { localStorage.removeItem('cep_ofis_v1'); if (/"kim":"cep:/.test(localStorage.getItem('ot_depo') || '')) localStorage.removeItem('ot_depo'); } catch (e) {} } hazirT = 0; if (typeof MK !== 'undefined') { MK.m = null; MK.destek = false; MK.eg = null; } if (typeof DK !== 'undefined') { DK.m = null; DK.not = null; DK.hedef = ''; } if (typeof AS !== 'undefined') { AS.m = null; AS.h = null; AS.dogum = null; } ciz(); }
+function cikis() { kapanisKopyaSil(); sayfaGirisSil(); O = null; YD.tr = null; YD.t = 0; ydKapat(); S.goz = null; try { sessionStorage.removeItem('cep_ekran_v1'); sessionStorage.removeItem('cep_ekran_uyg_v1'); } catch (e) {} KISI = {}; IDS = []; S.kayitlar = []; try { localStorage.removeItem(OT); localStorage.removeItem(VK); localStorage.removeItem('cep_kisi_v1'); localStorage.removeItem('cep_mtak_yon_v1'); localStorage.removeItem('cep_mtak_ben_v1'); localStorage.removeItem('cep_not_v1'); localStorage.removeItem('cep_moral_v1'); localStorage.removeItem('cep_koc_v1'); localStorage.removeItem('cep_astro_v1'); localStorage.removeItem('cep_finans_v1'); localStorage.removeItem('cep_portfoy_v1'); localStorage.removeItem('cep_takvim_v1'); } catch (e) {} if (typeof K !== 'undefined') { K.liste = null; K.acik = null; K.yeni = false; } if (typeof PF !== 'undefined') { PF.liste = null; PF.acik = null; PF.diger = []; } if (typeof TK !== 'undefined') { TK.liste = null; TK.form = false; TK.son = null; TO.g = null; TO.tam = false; TO.t = 0; try { localStorage.removeItem('cep_ofis_v1'); if (/"kim":"cep:/.test(localStorage.getItem('ot_depo') || '')) localStorage.removeItem('ot_depo'); } catch (e) {} } hazirT = 0; if (typeof MK !== 'undefined') { MK.m = null; MK.destek = false; MK.eg = null; } if (typeof DK !== 'undefined') { DK.m = null; DK.not = null; DK.hedef = ''; } if (typeof AS !== 'undefined') { AS.m = null; AS.h = null; AS.dogum = null; } ciz(); }
 
 function vGiris() {
   setTimeout(girisHazirla, 0);
@@ -541,7 +553,7 @@ function uygAc(id, eski) {
   $('#cerceve').classList.add('acik', 'yukle'); history.pushState({ uyg: id }, '');
   try { if (O) sessionStorage.setItem(UYG_V, JSON.stringify({ id: O.id, u: id })); } catch (x) {}
 }
-function uygKapat() { try { sessionStorage.removeItem(UYG_V); } catch (x) {} if (cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; } $('#cerceve').classList.remove('acik', 'yukle', 'bekle'); $('#cIf').src = 'about:blank'; }
+function uygKapat() { try { sessionStorage.removeItem(UYG_V); } catch (x) {} $('#cerceve').classList.remove('acik', 'yukle', 'bekle'); $('#cIf').src = 'about:blank'; }
 window.addEventListener('popstate', () => { if ($('#cerceve').classList.contains('acik')) uygKapat(); });
 $('#cGeri').addEventListener('click', uygKapat);
 /* Kapanış, Matbu ve Yer Gösterme Cep'in kendi sayfalarıdır (Umut 25.12 "tek uygulama"): oturumu ve temayı kendileri okur (uyg-oturum.js), PIN yazılmaz */
@@ -549,30 +561,20 @@ const KENDI = ['kapanis', 'matbu', 'yergoster'];
 window.cepUygAc = id => uygAc(id);
 window.cepUygKapat = () => uygKapat();
 window.cepOturumBitti = red => { uygKapat(); if (red) { if (typeof kyToast === 'function') kyToast('Oturumunuz bu ekranda doğrulanamadı. Çıkış yapıp yeniden girince düzelir.'); } else if (O) cikis(); };   // red: sunucu kabul etmedi; Cep oturumu kapatılmaz
-/* Diğer github.io sayfaları (Doğuş Kariyer): Cep PIN'i postMessage ile gider, sayfa sunucuda doğrulayıp girer */
-let cepGonderTimer = null;
-const cepBekleBitir = () => { $('#cerceve').classList.remove('bekle', 'yukle'); };
-window.addEventListener('message', e => { if (e.data && e.data.cepTamam) { if (cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; } cepBekleBitir(); } });
 $('#cIf').addEventListener('load', () => {
   const f = $('#cIf');
   $('#cerceve').classList.remove('yukle');
-  if (!f.dataset.ayni && f.src.startsWith('https://dogusremax.github.io/') && O && O.pin) {
-    if (cepGonderTimer) clearInterval(cepGonderTimer);
-    let n = 0;
-    $('#cerceve').classList.add('bekle', 'yukle');   // Umut 15.12: PIN ekranı hiç görünmesin; giriş onayı (cepTamam) gelene kadar sayfa gizli
-    const gonder = () => { try { f.contentWindow.postMessage({ cepGiris: { pin: O.pin, ad: O.name || '', admin: !!O.isAdmin }, cepTema: CEP_TEMA ? 1 : 0 }, 'https://dogusremax.github.io'); } catch (x) {} if (++n >= 12 && cepGonderTimer) { clearInterval(cepGonderTimer); cepGonderTimer = null; cepBekleBitir(); } };
-    gonder(); cepGonderTimer = setInterval(gonder, 700);
-    return;
-  }
   if (!f.dataset.ayni || KENDI.includes(f.dataset.uyg)) return;
   let d; try { d = f.contentDocument; } catch (e) { return; } if (!d || !d.body) return;
   const st = d.createElement('style');
-  st.textContent = '.sk-nav,.tm-nav,a.geri-portal,a[href="/"],a[href="https://dogusportal.com/"],a[href="index.html"]{display:none!important}';
+  st.textContent = 'a.geri-portal,a[href="/"],a[href="https://dogusportal.com/"],a[href="index.html"]{display:none!important}';
   d.head.appendChild(st);
+  const nv = d.querySelector('.sk-nav,.tm-nav');   // aynı işin sayfaları (Masa, Evrak, Kontrat, Takip…) Cep sekmesi olur (Umut 25.12 "arkada uygulama bırakma")
+  if (nv) { nv.classList.add('cep-sekme'); nv.querySelectorAll('a').forEach(a => { a.textContent = a.textContent.replace(/^[^\p{L}\d]+/u, ''); }); if (nv.querySelectorAll('a').length < 2) nv.remove(); }
   if (CEP_TEMA) {   // ortak tema: her uygulama Cep'le tek bütün (Umut 15.12); belgelere/çıktılara dokunmaz
-    d.documentElement.classList.add('cep-tema'); d.documentElement.dataset.cepUyg = f.dataset.uyg === 'posta' ? 'posta-koyu' : f.dataset.uyg;   // Umut 15.12 "mail kısmı koyu olsun": Posta Cep'in koyu lacivert dilinde
+    d.documentElement.classList.add('cep-tema'); d.documentElement.dataset.cepSayfa = f.contentWindow.location.pathname.replace(/^\/|\.html$/g, ''); d.documentElement.dataset.cepUyg = f.dataset.uyg === 'posta' ? 'posta-koyu' : f.dataset.uyg;   // Umut 15.12 "mail kısmı koyu olsun": Posta Cep'in koyu lacivert dilinde
     if (TEMA_YALIN.includes(f.dataset.uyg)) d.documentElement.classList.add('cep-yalin');
-    [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'], ['/cep/tema.css?v=7']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
+    [['https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'], ['/cep/tema.css?v=8']].forEach(([h]) => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; d.head.appendChild(l); });
   }
   let deneme = 0;
   const otoGiris = () => {
@@ -589,7 +591,7 @@ $('#cIf').addEventListener('load', () => {
     for (const s of PIN_ALANLARI) {
       const i = d.querySelector(s);
       if (i && i.offsetParent !== null && !i.value && !i.dataset.cep) {
-        i.dataset.cep = '1'; i.value = (['kart', 'kira'].includes(f.dataset.uyg) && O.token) ? 'cep:' + O.token : O.pin; i.dispatchEvent(new Event('input', { bubbles: true }));
+        i.dataset.cep = '1'; i.value = 'cep:' + O.token; i.dispatchEvent(new Event('input', { bubbles: true }));
         const fo = i.closest('form'), gb = d.getElementById('girBtn');
         if (gb) gb.click();
         else if (fo && fo.requestSubmit) fo.requestSubmit();
@@ -647,14 +649,14 @@ document.addEventListener('click', async e => {
 });
 /* Sunucu PIN'i onayladı. acik: ekran kasadan zaten açıldı; veri sessizce tazelenir, kişi başka ekrandaysa ya da yazıyorsa ekran yeniden çizilmez. */
 async function girisTamam(r, pin, acik) {
-  O = { pin, id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() }; onayT = O.t;
+  O = { id: r.id, name: r.name, isAdmin: !!r.isAdmin, token: r.token, exp: Date.now() + 30 * 864e5, v: 2, t: Date.now() }; onayT = O.t;
   try { localStorage.setItem('cep_pin_uz', String(pin.length)); localStorage.setItem(OT, JSON.stringify(O)); if (!O.isAdmin) localStorage.setItem('cep_son', JSON.stringify({ id: O.id, ad: O.name })); localStorage.setItem('cep_hz_kim', O.id); } catch (x) {}
   if (!acik) { S.sekme = 'bugun'; tkOnbellek(); }
   const v = r.veri && r.veri.success ? r.veri : null;
   if (v) { veriUygula(v); veriSakla(v); if (!acik || (S.sekme === 'bugun' && !$('#cerceve').classList.contains('acik'))) ciz(); }   // önce ekran, sonra diğer istekler
   if (istenenUyg) { const u = istenenUyg; istenenUyg = ''; uygAc(u); }
   kisiOnbellek(); kisiYukle(true); if (!acik) pfOnbellek(); pfYukle(true, true); if (acik || !v || !v.takvim) tkYukle(true); takvimHazirla();
-  setTimeout(() => { if (O) KASA.kur(O.pin); }, 4000);
+  setTimeout(() => { if (O) KASA.kur(pin); }, acik ? 0 : 1500);   // PIN saklanmaz: hızlı giriş anahtarına çevrilip unutulur
   if (v) { if (v.hazir) setTimeout(veriSessiz, 3000); return; }
   if (acik) { veriSessiz(); return; }
   if (onbellekYukle()) ciz();
@@ -677,10 +679,10 @@ document.addEventListener('submit', async e => {
       let geldi = false; sor.then(() => { geldi = true; }, () => {});
       const ks = KASA.varMi() ? await KASA.ac(pin, Date.now() >= PIN_DEGISIM ? PIN_DEGISIM : 0) : null;
       if (ks && !geldi) {
-        ks.yaz(); O = ks.o; onayT = ks.onay; const acik = O;
+        ks.yaz(); O = ks.o; delete O.pin; onayT = ks.onay; const acik = O;
         try { localStorage.setItem(OT, JSON.stringify(O)); localStorage.setItem('cep_pin_uz', String(pin.length)); } catch (x) {}
         S.sekme = 'bugun'; tkOnbellek(); pfOnbellek(); onbellekYukle(); ciz();
-        let r; try { r = await sor; } catch (x) { return; }   // internet yok: eldeki veriyle açık kalır, sunucu istekleri zaten oturumu denetler
+        let r; try { r = await sor; } catch (x) { if (O === acik) KASA.kur(pin); return; }   // internet yok: eldeki veriyle açık kalır, sunucu istekleri zaten oturumu denetler
         if (O !== acik) { if (!r.success || r.id !== acik.id) KASA.sil(); return; }   // bu arada çıkış yapılmış
         if (!r.success || r.id !== acik.id) { KASA.sil(); cikis(); try { localStorage.removeItem('cep_pin_uz'); } catch (x) {} yaz('#gMesaj', r.error || 'Hatalı PIN'); return; }
         girisTamam(r, pin, true); return;
@@ -704,7 +706,7 @@ let acikUyg = ekranGeriYukle();
 /* dogusportal.com/cep/?uyg=kapanis: uygulamayı doğrudan açar (eski adresler ve bildirimler buraya gelir); giriş yoksa PIN'den sonra açılır */
 if (!uygBul(istenenUyg)) istenenUyg = '';
 if (istenenUyg && O) { acikUyg = istenenUyg; istenenUyg = ''; }
-ciz(); if (O) { veriAl(); takvimHazirla(); setTimeout(() => { if (O) KASA.kur(O.pin); }, 5000); }
+ciz(); if (O) { veriAl(); takvimHazirla(); if (eskiPin) setTimeout(() => { if (O) KASA.kur(eskiPin); eskiPin = ''; }, 3000); }
 if (acikUyg) uygAc(acikUyg);
 /* sürüm kontrolü: yeni sürüm yayınlandıysa (dosya ?v= numaraları değiştiyse) kendini yeniler; uygulama açıkken ya da PIN yazılırken beklemez, sonra dener */
 const SURUM_RE = /\/cep\/[a-z]+\.(?:js|css)\?v=\d+/g;

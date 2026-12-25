@@ -7,7 +7,7 @@
 <title>Danışman Takip Skorbordu · RE/MAX Doğuş</title>
 <link rel="apple-touch-icon" href="assets/app-ikon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#f4f6fa;--card:#fff;--line:#e3e7ee;--red:#DC1C2E;--blue:#003DA5;--navy:#0b1636;--text:#131a26;--dim:#68738a;--ok:#0f9d58;--w:1240px}
@@ -702,7 +702,7 @@ function akisCiz(akt){
 setInterval(function(){ if (!document.hidden && AKIS_SON) { var g = GORULEN; akisCiz(); GORULEN = g; } }, 30 * 1000);   // "x dk önce" yazıları tazelensin
 
 /* ---- Giriş (Canlı Skorbord ile aynı PIN; bir kez girilir) ---- */
-function pinAl(){ try { return localStorage.getItem('skorbordPin') || (window.brokerPinAl && brokerPinAl()) || ''; } catch(e){ return ''; } }
+function pinAl(){ return girisAnahtari('skorbordPin') || brokerPinAl(); }
 function girisVar(){
   try { if (localStorage.getItem('dtSkorGiris') === 'ok' && pinAl()) return true; } catch(e){}
   var pin = pinAl();
@@ -720,7 +720,7 @@ function girisDogrula(pin){
     return getJSON(KAPANIS_API + '?action=skorbord&pin=' + encodeURIComponent(pin), 30);
   }).then(function(d){
     if (!d || d.ok === false) {
-      try { localStorage.removeItem('skorbordPin'); localStorage.removeItem('dtSkorGiris'); } catch(e){}
+      try { girisUnut('skorbordPin'); localStorage.removeItem('dtSkorGiris'); } catch(e){}
       pinSor(d && d.error === 'kilit' ? 'Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.' : 'PIN hatalı.');
       return;
     }
@@ -734,7 +734,7 @@ function pinSor(hata){
 $('pinForm').addEventListener('submit', function(ev){
   ev.preventDefault();
   var v = $('pinGir').value.trim(); if (!v) return;
-  try { localStorage.setItem('skorbordPin', v); } catch(e){}
+  try { girisSakla('skorbordPin', v); } catch(e){}
   try { localStorage.removeItem('dtSkorGiris'); } catch(e){}
   $('pinEkran').hidden = true; $('pinGir').value = '';
   yukle(true);

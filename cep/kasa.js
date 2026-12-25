@@ -2,7 +2,7 @@
    Çıkış yapılınca oturum ve ilk ekranların verisi (Bugün, takvimler, portföy) silinmek yerine cihazda ŞİFRELİ durur; doğru PIN'le hemen açılır.
    Müşteri listesi, notlar, finans ve koç sohbetleri kasaya GİRMEZ, çıkışta silinir.
    - İki kat AES-GCM: içte PIN'den türetilen anahtar (PBKDF2, 600 bin tur, rastgele tuz), dışta bu tarayıcıdan dışarı alınamayan cihaz anahtarı (IndexedDB).
-   - PIN hiçbir yere açık yazılmaz. 5 yanlış denemede, son sunucu onayından 7 gün sonra ve 1 Ocak PIN yenilemesinde kasa silinir.
+   - PIN hiçbir yere yazılmaz (25.12.2026): girişte bir kez anahtara çevrilir; anahtar dışarı alınamayan biçimde IndexedDB'de durur, çıkışta silinir. 5 yanlış denemede, son sunucu onayından 7 gün sonra ve 1 Ocak PIN yenilemesinde kasa silinir.
    - Kasa yalnız bekletmemek içindir: PIN her girişte sunucuya da sorulur, sunucu reddederse oturum kapanır ve kasa silinir (kabuk.js). */
 window.KASA = (() => {
   const AD = 'cep_kasa_v1', TUR = 600000, OMUR = 7 * 864e5, DENEME = 5;
@@ -10,9 +10,11 @@ window.KASA = (() => {
   const var_ = !!(window.crypto && crypto.subtle && window.indexedDB);
   const b64 = b => { const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
   const coz64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  let sira = Promise.resolve(), hazir = null, nesil = 0;   // hazir: { pin, tuz, anahtar } yalnız bellekte
+  let sira = Promise.resolve(), nesil = 0;
   const oku = () => { try { return JSON.parse(localStorage.getItem(AD)); } catch (e) { return null; } };
-  function sil() { nesil++; try { localStorage.removeItem(AD); } catch (e) {} }
+  const sirala = is => (sira = sira.then(is).catch(() => {}));
+  const anahtarSil = () => { if (var_) sirala(() => depo(s => s.delete('p'))); };
+  function sil() { nesil++; try { localStorage.removeItem(AD); } catch (e) {} anahtarSil(); }
   function depo(is) {
     return new Promise((ok, hata) => {
       const a = indexedDB.open('cep_kasa', 1);
@@ -31,22 +33,26 @@ window.KASA = (() => {
     return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: tuz, iterations: TUR }, h, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   }
   const rast = n => crypto.getRandomValues(new Uint8Array(n));
-  /* Oturum açıkken boşta anahtar türetilir ki çıkışta şifreleme anında bitsin. */
+  /* Girişten hemen sonra çağrılır: çıkışta kullanılacak anahtar hazırlanır, PIN unutulur. */
   function kur(pin) {
-    if (!var_ || !pin || (hazir && hazir.pin === pin)) return;
-    const tuz = rast(16), h = { pin, tuz }; h.anahtar = turet(pin, tuz); h.anahtar.catch(() => {}); hazir = h;
+    if (!var_ || !pin) return;
+    const tuz = rast(16), n = nesil;
+    sirala(async () => { const anahtar = await turet(pin, tuz); if (n === nesil) await depo(s => s.put({ tuz, anahtar }, 'p')); });
   }
   /* Çıkışta, veriler silinmeden ÖNCE çağrılır; onay = PIN/oturumun sunucuda en son doğrulandığı an. */
   function kapat(o, onay) {
-    sil(); if (!var_ || !o || !o.pin || !o.token || Date.now() - onay > OMUR) return;
+    nesil++; try { localStorage.removeItem(AD); } catch (e) {}
+    if (!var_ || !o || !o.token || Date.now() - onay > OMUR) { anahtarSil(); return; }
     const v = {}; ALAN.forEach(k => { try { const x = localStorage.getItem(k); if (x) v[k] = x; } catch (e) {} });
-    kur(o.pin); const h = hazir, n = nesil, metin = new TextEncoder().encode(JSON.stringify({ o, v })); hazir = null;
-    sira = (async () => {
+    const n = nesil, metin = new TextEncoder().encode(JSON.stringify({ o, v }));
+    sirala(async () => {
+      const h = await depo(s => s.get('p')); if (!h) return;
+      await depo(s => s.delete('p'));
       const iv = rast(12), iv2 = rast(12);
-      const ic = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await h.anahtar, metin);
+      const ic = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, h.anahtar, metin);
       const dis = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv2 }, await cihazAnahtari(true), ic);
       if (n === nesil) localStorage.setItem(AD, JSON.stringify({ t: onay, n: 0, tuz: b64(h.tuz), iv: b64(iv), iv2: b64(iv2), d: b64(dis) }));
-    })().catch(() => {});
+    });
   }
   /* PIN doğruysa veriyi geri yazar ve oturumu döndürür; kasa yoksa ya da PIN yanlışsa null. enEski: bundan önceki onaylar geçersiz (PIN yenilemesi). */
   async function ac(pin, enEski) {

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <script src="assets/karusel-tasarim.js"></script>
 <script>
   /* Broker kapısı: portal bu cihazda broker modundaysa doğrudan açılır, değilse sayfada PIN sorulur (yönlendirme yok) */
@@ -17,7 +17,7 @@
   window.DANISMAN_MODU = true;
   window.oturum = function(){ try{ return JSON.parse(sessionStorage.getItem('pk_danisman')||'null'); }catch(e){ return null; } };
   /* Broker: portal bu cihazda broker modundaysa doğrudan açılır (eski Portföy Karuseli bu sayfaya katıldı) */
-  window.yetkili = function(){ try{ if(sessionStorage.getItem('pk_cikis')) return false; return sessionStorage.getItem('perfAuth')==='ok' || localStorage.getItem('dogusBroker')==='ok'; }catch(e){ return false; } };
+  window.yetkili = function(){ try{ if(sessionStorage.getItem('pk_cikis')) return false; return sessionStorage.getItem('perfAuth')==='ok' || !!brokerPinAl(); }catch(e){ return false; } };
 </script>
 <style>
 :root{--navy:#0A1628;--navy2:#13233B;--red:#E11B2B;--cream:#F3EFE8;--ink:#0E1E36;--mute:#6B7385;--line:#E3DED5;--card:#fff}

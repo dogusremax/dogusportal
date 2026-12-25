@@ -7,7 +7,7 @@
 <title>Canlı Skorbord · RE/MAX Doğuş</title>
 <link rel="apple-touch-icon" href="assets/app-ikon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#f4f6fa;--card:#fff;--line:#e3e7ee;--red:#DC1C2E;--blue:#003DA5;--navy:#0b1636;--text:#131a26;--dim:#68738a;--ok:#0f9d58}
@@ -583,7 +583,7 @@ function yukle(){
   });
 }
 /*VERIAL*/
-function pinAl(){ try { return localStorage.getItem('skorbordPin') || (window.brokerPinAl && brokerPinAl()) || ''; } catch(e){ return ''; } }
+function pinAl(){ return girisAnahtari('skorbordPin') || brokerPinAl(); }
 function veriAl(){
   var pin = pinAl();
   if (!pin) { pinSor(''); return Promise.reject(new Error('pin')); }
@@ -592,7 +592,7 @@ function veriAl(){
     fetch('data/google-yorumlar.json?t=' + Date.now()).then(function(r){ return r.json(); })
   ]).then(function(x){
     if (x[0] && x[0].ok === false) {
-      try { localStorage.removeItem('skorbordPin'); } catch(e){}
+      try { girisUnut('skorbordPin'); } catch(e){}
       pinSor(x[0].error === 'kilit' ? 'Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.' : 'PIN hatalı.');
       throw new Error('pin');
     }
@@ -607,7 +607,7 @@ function pinSor(hata){
 $('pinForm').addEventListener('submit', function(ev){
   ev.preventDefault();
   var p = $('pinGir').value.trim(); if (!p) return;
-  try { localStorage.setItem('skorbordPin', p); } catch(e){}
+  try { girisSakla('skorbordPin', p); } catch(e){}
   $('pinEkran').hidden = true; $('pinGir').value = '';
   yukle();
 });

@@ -61,6 +61,7 @@ ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px}
 .gizli{display:none!important}
 </style>
 <style id="ios-zoom">/* iPhone, 16px altı yazılı kutuya dokununca sayfayı büyütür; telefonda engelle */@media (max-width:900px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}</style>
+<script src="/assets/broker.js?v=2"></script>
 <script src="/assets/tl-giris.js?v=1" defer></script>
 <script src="/assets/tr-bicim.js?v=1" defer></script>
 </head>
@@ -141,7 +142,7 @@ var $ = function (id) { return document.getElementById(id); };
 var goster = function (id, var_) { $(id).classList.toggle("gizli", !var_); };
 var oku = function (k, v) { try { return JSON.parse(localStorage.getItem(k) || "null") || v; } catch (e) { return v; } };
 var yaz = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-var PIN = oku("ilan_pin", "");
+var PIN = girisAnahtari("ilan_pin");
 var KIM = oku("ilan_kim", "");   // giriş yapan danışman: liste ve sayaçlar yalnız onun
 var GELEN = null;
 
@@ -168,13 +169,13 @@ function pinDene() {
   var p = $("pin").value.trim(); if (!p) return;
   $("pinHata").textContent = "Kontrol ediliyor…";
   sunucu({ action: "ilanOlustur", pin: p, sadeceGiris: true }).then(function (r) {
-    if (r.success) { PIN = p; KIM = r.id; yaz("ilan_pin", p); yaz("ilan_kim", r.id); $("pinHata").textContent = ""; girisTamam(); }
+    if (r.success) { PIN = p; KIM = r.id; girisSakla("ilan_pin", p); yaz("ilan_kim", r.id); $("pinHata").textContent = ""; girisTamam(); }
     else { $("pinHata").textContent = r.error || "Hatalı PIN"; $("pin").value = ""; }
   }).catch(function () { $("pinHata").textContent = "Bağlantı hatası, tekrar dene."; });
 }
 $("pinDg").onclick = pinDene;
 $("pin").addEventListener("keydown", function (e) { if (e.key === "Enter") pinDene(); });
-$("cikis").onclick = function () { try { localStorage.removeItem("ilan_pin"); localStorage.removeItem("ilan_kim"); } catch (e) {} location.reload(); };
+$("cikis").onclick = function () { try { girisUnut("ilan_pin"); localStorage.removeItem("ilan_kim"); } catch (e) {} location.reload(); };
 if (PIN && !KIM) sunucu({ action: "ilanOlustur", pin: PIN, sadeceGiris: true }).then(function (r) {
   if (r.success) { KIM = r.id; yaz("ilan_kim", r.id); girisTamam(); } else $("cikis").onclick();
 });
@@ -194,7 +195,7 @@ function olustur(govde) {
   govde.action = "ilanOlustur"; govde.pin = PIN;
   sunucu(govde).then(function (r) {
     if (!r.success) {
-      if (/PIN/.test(r.error || "")) { try { localStorage.removeItem("ilan_pin"); } catch (e) {} }
+      if (/PIN/.test(r.error || "")) { try { girisUnut("ilan_pin"); } catch (e) {} }
       throw new Error(r.error || "Oluşturulamadı");
     }
     return bekle(r.kod, r.hazir);

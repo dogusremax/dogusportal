@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;800;900&family=Crimson+Pro:wght@400;500;600;700&family=Montserrat:wght@800;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="assets/broker.js"></script>
+<script src="assets/broker.js?v=2"></script>
 <style>
 :root{--red:#9b151b;--red2:#7e0f14;--ink:#151515;--paper:#f1e8dc;--line:#2a2a2a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -591,13 +591,13 @@ function busy(on,m){$('#busy').style.display=on?'flex':'none';if(m)$('#busyT').t
 const API_URL='https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A06hKo3RjUclILLh9g8bDIno73dDti_PUFECC4F0utg/exec';
 const IZINLI=['gamze'];
 let entered='',checking=false;
-function drawDots(){$('#dots').innerHTML=Array.from({length:Math.max(4,entered.length)},(_,i)=>`<i class="${i<entered.length?'on':''}"></i>`).join('')}
+function drawDots(){$('#dots').innerHTML=Array.from({length:Math.max(4,Math.min(6,entered.length))},(_,i)=>`<i class="${i<entered.length?'on':''}"></i>`).join('')}
 function girisTamam(kim){try{sessionStorage.setItem('fg_ok',kim)}catch(e){}$('#login').style.display='none'}
 function girisHata(m){$('.lg-card').classList.remove('shake');void $('.lg-card').offsetWidth;$('.lg-card').classList.add('shake');$('#lgErr').textContent=m;entered='';drawDots()}
 async function girisDene(){
  if(checking||entered.length<4)return;checking=true;$('#lgErr').textContent='Kontrol ediliyor…';const pin=entered;
  try{
-  if(window.brokerDogrula&&await brokerDogrula(pin)){checking=false;return girisTamam('broker')}
+  if(await brokerDogrula(pin)){checking=false;return girisTamam('broker')}
   const r=await (await fetch(API_URL,{method:'POST',redirect:'follow',body:JSON.stringify({action:'danismanGiris',pin})})).json();
   checking=false;
   if(r&&r.success){if(IZINLI.includes(String(r.id||'').toLowerCase()))return girisTamam(r.id);return girisHata('Bu sayfa yalnızca Gamze Yetkin’e özel')}
@@ -612,8 +612,9 @@ function buildPad(){
   if(v==='⌫')entered=entered.slice(0,-1);else if(entered.length<6)entered+=v;
   drawDots();$('#lgErr').textContent='';};
  drawDots();
- /* Portalda broker girişi yapıldıysa şifre sorma */
- if(window.brokerPinAl&&brokerPinAl())brokerDogrula(brokerPinAl()).then(function(ok){if(ok)girisTamam('broker')});
+ /* Doğuş Cep'e girilmişse şifre sorma */
+ if(cepAnahtar()){entered=cepAnahtar();girisDene()}
+ else if(brokerPinAl())brokerDogrula(brokerPinAl()).then(function(ok){if(ok)girisTamam('broker')});
 }
 function checkLogin(){let ok=false;try{ok=!!sessionStorage.getItem('fg_ok')||sessionStorage.getItem('perfAuth')==='ok'}catch(e){}
  if(ok)$('#login').style.display='none';else buildPad()}
