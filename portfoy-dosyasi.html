@@ -811,7 +811,7 @@ function kapForm(tur){const d=D.dosya,kira=tur==='Kiralandı',f=(id,l,v,ek)=>`<l
   <label class="fld f"><span>Not</span><textarea id="kfNot" rows="2"></textarea></label></div>
   <div id="kfHata" class="err" style="margin-top:10px"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn k" id="kfKaydet" data-kftur="${esc(tur)}">Kapanışı kaydet</button><button class="btn" data-x>Vazgeç</button></div>`);
-  $('kfOrtak').onchange=e=>{if(e.target.value==='Var'){$('kfHata').innerHTML='Ortak işlemde pay bölüşümü ve ortağın kaydı Kapanış Formu’nun kendi kurallarıyla yapılır. <a href="https://dogusremax.github.io/kapanis/" target="_blank" rel="noopener">Kapanış Formu’nda girin</a>. Girdikten sonra bu dosyayı kapatın: <button class="btn sm" data-kpgirdim="${esc(tur)}" style="margin-top:6px">Kapanış Formu’na girdim · dosyayı kapat</button>';}else $('kfHata').textContent=''}}
+  $('kfOrtak').onchange=e=>{if(e.target.value==='Var'){$('kfHata').innerHTML='Ortak işlemde pay bölüşümü ve ortağın kaydı Kapanış Formu’nun kendi kurallarıyla yapılır. <a href="/cep/?uyg=kapanis" target="_blank" rel="noopener">Kapanış Formu’nda girin</a>. Girdikten sonra bu dosyayı kapatın: <button class="btn sm" data-kpgirdim="${esc(tur)}" style="margin-top:6px">Kapanış Formu’na girdim · dosyayı kapat</button>';}else $('kfHata').textContent=''}}
 async function kapYukle(file,belge,ad){const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(file)});
   const ps=new URLSearchParams({action:'uploadKapanisBelge',danisman:'Umut Tokkuş',belge,fileName:ad,mimeType:file.type||'application/octet-stream',fileData:b64,pin:PIN});
   const j=await fetch(KAP_URL,{method:'POST',body:ps,redirect:'follow'}).then(r=>r.json()).catch(()=>({}));return j.url||j.fileUrl||j.link||(j.id?'https://drive.google.com/file/d/'+j.id+'/view':null)}
@@ -840,7 +840,7 @@ async function kapKaydet(tur){const v=id=>($(id)?$(id).value.trim():''),kira=tur
 /* Umut 5 Ara: "aynı kurallar olsun ... ya da oraya bağla, tıklayınca orayı açsın" → Satıldı/Kiralandı ofisin Kapanış Formu'nu
    bu dosyanın bilgileriyle doldurulmuş açar; kayıt orada, aynı kurallarla yapılır. Kaydedilince dosya kendiliğinden kapanır. */
 function kapAc(tur){const d=D.dosya,v={dosya:d.Id,tur:tur==='Kiralandı'?'Kiralık':'Satılık',tutar:sayi(d.Fiyat),sahip:d.MalSahibi||'',sahipTel:d.MalSahibiTel||'',pin:PIN};
-  const u='https://dogusremax.github.io/kapanis/?pd=1#'+btoa(unescape(encodeURIComponent(JSON.stringify(v))));
+  const u='/cep/kapanis/?pd=1#'+btoa(unescape(encodeURIComponent(JSON.stringify(v))));
   const w=window.open(u,'_blank');
   sheet(`<h3>Kapanış Formu açıldı</h3><p class="note" style="margin-top:-6px">${esc(d.Id)} · ${esc(tur)}</p><div class="box"><p style="margin:0">Kapanışı açılan Kapanış Formu’nda her zamanki gibi tamamlayın. Bedel, mal sahibi ve dosya numarası dolu gelir. Kaydedince bu dosya kendiliğinden kapanır.</p></div>
   ${w?'':'<p class="note" style="color:var(--amb)">Tarayıcı yeni sekmeyi engelledi. <a href="'+esc(u)+'" target="_blank" rel="noopener">Kapanış Formu’nu aç</a></p>'}
@@ -849,7 +849,7 @@ async function kapBagla(kid,tur,tarih){const tr=/Kiral/.test(tur)?'Kiralandı':'
   await api('akisEkle',{id:CUR,tip:'teklif',baslik:'Portföy kapandı · '+tr,detay:'Kapanış Formu’na kaydedildi · no '+kid,kaynak:'Kapanış Formu'});
   await yap('kaydet',{alan:{Durum:'Kapandı',KapanisTuru:tr,KapanisTarih:tarih||bugun(),KapanisId:String(kid)}},'Kapanış bağlandı, dosya kapandı');kapPanel()}
 async function kapKontrol(){try{const r=await api('kapanisBul',{id:CUR});if(!r.kid)return toast('Kapanış Formu’nda bu dosyanın kaydı henüz yok');await kapBagla(r.kid,r.tur,r.tarih)}catch(e){toast(e.message)}}
-addEventListener('message',e=>{if(e.origin!=='https://dogusremax.github.io')return;const m=e.data||{};if(m.tip==='pdKapanis'&&D&&m.dosya===D.dosya.Id&&D.dosya.Durum!=='Kapandı')kapBagla(m.id,m.tur).catch(()=>{})});
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.tip==='pdKapanis'&&D&&m.dosya===D.dosya.Id&&D.dosya.Durum!=='Kapandı')kapBagla(m.id,m.tur).catch(()=>{})});
 function yAd(ad){return String(ad||'').replace(/\b(bey|hanım|hanim|sn\.?|sayın)\b/gi,'').replace(/\s+/g,' ').trim().split(' ')[0]||''}
 function yHitap(ad){const a=yAd(ad).toLocaleLowerCase('tr');return K_ADLAR.includes(a)?'Hanım':E_ADLAR.includes(a)?'Bey':''}
 function yMesaj(ad,taraf,kira){const ilk=yAd(ad),ek=yHitap(ad);
@@ -867,7 +867,7 @@ async function kapPanel(){const d=D.dosya;sheet('<h3>Kapanış işlemleri</h3><p
   <div class="sec" style="padding:0;margin-top:14px"><h4>RE/MAX’e gönder</h4><p class="note" style="margin:0">${k.rt?`<span class="pill g">Girildi · ${esc(k.rt)}</span> MyRE/MAX ciro raporuna işlendi.`:'<span class="pill a">Sırada</span> Her perşembeyi cumaya bağlayan gece MyRE/MAX ciro raporuna girilir; gönderim sizin onayınızla yapılır. Hemen istiyorsanız bana “RE/MAX’e gir” yazın.'}</p></div>
   <div class="sec" style="padding:0;margin-top:14px"><h4>Yorum iste</h4><p class="note" style="margin:0 0 8px">${esc(k.yorum||'Bekliyor')} · WhatsApp’ta hazır mesajla açılır, gönder’e siz basarsınız.</p><div style="display:flex;gap:8px;flex-wrap:wrap">${yb(k.alici,k.aliciTel,'alici',kira?'Kiracıdan iste':'Alıcıdan iste')}${yb(k.sahip,k.sahipTel,'sahip','Mal sahibinden iste')}</div></div>`
   :`<p class="note">Bu dosya Kapanış Formu kaydına bağlı değil${d.KapanisId?' (kayıt bulunamadı)':''}.</p>`}
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><a class="btn" href="https://dogusremax.github.io/kapanis/" target="_blank" rel="noopener" style="text-decoration:none">Kapanış Formu’nda aç</a><button class="btn" data-x>Kapat</button></div>`)}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><a class="btn" href="/cep/?uyg=kapanis" target="_blank" rel="noopener" style="text-decoration:none">Kapanış Formu’nda aç</a><button class="btn" data-x>Kapat</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-kapat]'))return kapatSec();
   if(t.closest('[data-kpanel]'))return kapPanel();
