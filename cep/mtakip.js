@@ -6,7 +6,7 @@
      yazışması, takip notu + hatırlatma, geçmiş), yeni müşteri (tam form), portföy eşleştir.
    - Broker: panel (sayılar, haftalık takip, sıcaklık, tip, nöbet dışı, tüm kayıtlar + durum/sil), Talep Skorbordu,
      Benim Müşterilerim (yalnız Umut).
-   Eski sayfa "Klasik görünüm" düğmesiyle hâlâ açılır. Veri aynı tablo, aynı puan kuralı (Müşteri Takip doPost). */
+   "Klasik görünüm" düğmesi 26.12.2026'da kaldırıldı (Umut "arkada uygulama bırakma"). Veri aynı tablo, aynı puan kuralı (Müşteri Takip doPost). */
 const MT = { seg: '', acik: null, filtre: 'tum', ara: '', nobetci: null, dyuk: false, hata: '', yon: null, yonT: 0, yonYuk: false, ben: null, benT: 0, benYuk: false,
   es: { durum: '', oda: '', emlak: '', sonuc: null, yuk: false, hata: '' }, ys: {}, sil: null, br: { ara: '', dan: '', tip: '', sicak: '', hepsi: false }, sk: { f: '', dan: '' }, form: null };
 const MTV_YON = 'cep_mtak_yon_v1', MTV_BEN = 'cep_mtak_ben_v1';
@@ -121,8 +121,7 @@ function vMusteriTakip() {
   return `${mtHero()}
   <nav class="mtseg" role="tablist">${segler.map(([id, ad, ik]) => `<button role="tab" data-mtseg="${id}" aria-selected="${MT.seg === id || (benimSekme && id === 'benim') || (admin && ['yeni', 'esles'].includes(MT.seg) && id === 'benim')}">${ik}<span>${ad}</span></button>`).join('')}</nav>
   ${admin && ['benim', 'yeni', 'esles'].includes(MT.seg) ? `<div class="mtalt">${[['benim', 'Liste'], ['yeni', 'Yeni müşteri'], ['esles', 'Eşleştir']].map(([id, ad]) => `<button data-mtseg="${id}" aria-pressed="${MT.seg === id}">${ad}</button>`).join('')}</div>` : ''}
-  ${ic}
-  <div class="mtklasik"><button class="link" data-mteski="1">Klasik görünümü aç</button><small>Eski Müşteri Takip sayfası, aynı veri</small></div>`;
+  ${ic}`;
 }
 function mtHero() {
   const admin = mtAdmin() && !mtBenim();
@@ -480,7 +479,6 @@ document.addEventListener('click', e => {
   else if (d.mtnot) { MT.acik = d.mtnot; MT.sil = null; S.sekme = 'mtak'; ciz(); setTimeout(() => { const f = $('#mtNotForm'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'start' }); const t = $('#mtDetay'); if (t) t.focus({ preventScroll: true }); } }, 60); }
   else if (d.mtkapat) { MT.acik = null; MT.sil = null; ciz(); window.scrollTo(0, 0); }
   else if (d.mtyenile) { b.classList.add('don'); mtYukle(true); }
-  else if (d.mteski) uygAc('musteri', true);
   else if (d.mtfiltre) { MT.filtre = MT.filtre === d.mtfiltre && d.mtfiltre !== 'tum' ? 'tum' : d.mtfiltre; if (MT.seg !== 'liste' && MT.seg !== 'benim') MT.seg = mtAdmin() ? 'benim' : 'liste'; ciz(); }
   else if (d.mtbrs !== undefined) { MT.br.sicak = d.mtbrs; MT.br.hepsi = false; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); $('#mtListeKap').innerHTML = mtBrListeIc(); }
   else if (d.mtbrdan !== undefined) { MT.br.dan = MT.br.dan === d.mtbrdan ? '' : d.mtbrdan; MT.br.hepsi = false; ciz(); const l = $('#mtListeKap'); if (l) l.closest('.kart').scrollIntoView({ behavior: 'smooth' }); }
