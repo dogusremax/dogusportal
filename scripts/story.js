@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path');
   }
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 900, height: 900 }, deviceScaleFactor: 1080 / 405 });
-  await page.addInitScript(() => sessionStorage.setItem('perfAuth', 'ok'));
+  await require('./kapi-gec')(page);
   // Nöbet takvimi (Apps Script) ara sıra hata/zaman aşımı veriyor; tek denemede pes etmeyip birkaç kez yeniden dene
   for (let deneme = 1; ; deneme++) {
     try {
