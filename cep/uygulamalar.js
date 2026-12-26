@@ -57,6 +57,7 @@ window.CEP_UYG = [
     ['ciro', 'Ciro ve net katkı', 'Danışman başı ciro, ofise kalan', '/cep/'],
     ['puankural', 'Puan kuralları', 'Tek tablo: puan, eşik, kota', '/cep/'],
     ['talepmasa', 'Talep Masası', '0216 WhatsApp, talep yönlendirme', '/gelen-kutusu.html'],
+    ['ilansure', 'İlan süresi', 'İlan numarasıyla: ne zamandır ilanda', '/cep/'],
     ['fsbo', 'FSBO', 'Sahibinden ilanlar, WhatsApp takibi', '/fsbo.html'],
     ['duyuru', 'Duyuru Gönder', 'Bildirim ya da 0216 WhatsApp', '/bildirim-gonder.html'],
     ['koc', 'Performans ve Koç', 'Performans raporu, yapay zekâ koçu', '/toplanti-rapor.html'],

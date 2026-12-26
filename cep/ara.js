@@ -135,6 +135,8 @@ function araBul(q) {
   if (!T.length) return [];
   const rak = araRakam(q).replace(/^0/, '');
   const G = {};
+  /* Umut 26.12: yönetici ilan numarası yazınca doğrudan "ne zamandır ilanda" (ilansure.js) */
+  if (CO() && CO().isAdmin && !S.goz && typeof isrYetkili === 'function' && isrYetkili() && /^[1-9]\d{8,9}$/.test(q.replace(/[\s#.]/g, ''))) G.uyg = [{ g: 'uyg', baslik: 'İlan ' + q.trim() + ' ne zamandır ilanda?', alt: 'İlan süresi', ek: '', git: 'isr:' + q.replace(/\D/g, ''), uyg: 'ilansure', p: 99 }];
   for (const x of araKaynak()) { const p = araPuan(x, T, rak); if (p) (G[x.g] = G[x.g] || []).push({ ...x, p }); }
   return Object.entries(G).map(([g, l]) => ({ g, l: l.sort((a, b) => b.p - a.p) })).sort((a, b) => b.l[0].p - a.l[0].p || 0);
 }
@@ -226,6 +228,7 @@ function araGit(x) {
   araSonEkle(ARA.q); araKapat();
   const [tur, ...r] = x.git.split(':'), v = r.join(':');
   if (tur === 'git') araTik({ git: v });
+  else if (tur === 'isr') { araTik({ ac: 'ilansure' }); isrSor(v); }
   else if (tur === 'ac') araTik({ ac: v });
   else if (tur === 'kaydet') { araTik({ git: 'kaydet' }); araTik({ tur: v }); }
   else if (tur === 'kisi') araTik({ kisi: v });
