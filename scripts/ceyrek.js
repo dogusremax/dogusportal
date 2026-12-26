@@ -48,7 +48,8 @@ function bitenCeyrek() {
   const media = { q, caption: '', gonderi: [], story: [] };
   for (const [tur, ek] of [['gonderi', ''], ['story', '&fmt=story']]) {
     const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1080 / 420 });
-    await page.addInitScript(pk => { sessionStorage.setItem('perfAuth', 'ok'); window.__PK = pk; }, process.env.PORTAL_ANAHTAR || '');   // __PK: ciro verisi için (assets/tam-veri.js)
+    await require('./kapi-gec')(page);
+    await page.addInitScript(pk => { window.__PK = pk; }, process.env.PORTAL_ANAHTAR || '');   // __PK: ciro verisi için (assets/tam-veri.js)
     await page.goto(`${BASE}performans-gorsel.html?set=birinci&donem=ceyrek&ay=${q}${ek}&cb=${Date.now()}`, { waitUntil: 'networkidle' });
     try { await page.waitForSelector('body[data-ready]', { timeout: 180000 }); }
     catch (e) { throw new Error(`${tur} sayfası hazır olmadı: ${await page.textContent('#status').catch(() => '?')}`); }

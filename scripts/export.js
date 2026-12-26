@@ -8,7 +8,8 @@ const fs = require('fs'), path = require('path');
   for (const set of ['puan', 'birinci']) {
     const out = path.join('performans', ay, set); fs.mkdirSync(out, { recursive: true });
     const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1080 / 420 });
-    await page.addInitScript(pk => { sessionStorage.setItem('perfAuth', 'ok'); window.__PK = pk; }, process.env.PORTAL_ANAHTAR || '');   // __PK: ciro verisi için (assets/tam-veri.js)
+    await require('./kapi-gec')(page);
+    await page.addInitScript(pk => { window.__PK = pk; }, process.env.PORTAL_ANAHTAR || '');   // __PK: ciro verisi için (assets/tam-veri.js)
     await page.goto(`https://dogusportal.com/performans-gorsel.html?set=${set}&ay=${ay}`, { waitUntil: 'networkidle' });
     await page.waitForSelector('body[data-ready]', { timeout: 90000 });
     await page.waitForTimeout(1500);
