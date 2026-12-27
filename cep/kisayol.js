@@ -29,11 +29,14 @@ const HZ_EKRAN = [
   ['e:itiraz', 'İtirazlara cevap', 'itiraz'], ['e:hafta', 'Haftalık özet', 'hafta'], ['e:yaris', 'Performans', 'yaris']
 ];
 const HZ_KAYDET = [['k:sunum', 'Sunum kaydet', 'sunum'], ['k:fsbo', 'FSBO araması', 'fsbo'], ['k:etki', 'Etki araması', 'etki']];
-/* Varsayılan: Umut'un saydıkları (Müşteri Takip, Posta, Yer Gösterme) + gerçek kullanıma göre (Aktiviteler, son 30 gün:
+/* Danışmanda listenin ilk dördü büyük düğme, kalanı küçük simge (Umut 27.12 "Büyük dörtlü"). Tek liste: önceden düzenini
+   kaydetmiş danışmanın sırası aynen kalır, kendi ilk dördü büyür. Varsayılan sıra kayıtlardaki kullanıma göre (22 Kasım-27 Aralık). */
+/* Eski varsayılan (15.12): Umut'un saydıkları (Müşteri Takip, Posta, Yer Gösterme) + gerçek kullanıma göre (Aktiviteler, son 30 gün:
    müşteri notu, etki, FSBO, sunum; Kapanış, Takvimim, Not Al) */
-const HZ_VARSAYILAN = ['musteri', 'yergoster', 'posta', 'k:fsbo', 'k:etki', 'e:takvimim', 'kapanis', 'notal'];
+const HZ_VARSAYILAN = ['musteri', 'k:fsbo', 'matbu', 'k:sunum', 'yergoster', 'k:etki', 'e:takvimim', 'kapanis'];
+const HZ_BUYUK = 4;
 const HZ_VARSAYILAN_YON = ['musteri', 'musteriver', 'posta', 'talepmasa', 'fsbo', 'finans', 'kapanis', 'duyuru', 'takvim'];
-const HZ_KISA_AD = { musteri: 'Müşteri Takip', posta: 'Posta', matbu: 'Matbu Evrak Arşivim', kapanis: 'Kapanış', yergoster: 'Yer Gösterme', takvim: 'Ofis Takvimi', dtskor: 'Skorbord', skor: 'Canlı Skorbord', talepmasa: 'Talep Masası', duyuru: 'Duyuru Gönder', koc: 'Koç', finans: 'Finans', odeme: 'Kapora İste', kira: 'Kira Masası', hesap: 'Hesaplama', kart: 'Kartım', yorum: 'Yorumlar', karusel: 'Karusel', kibrisburda: 'Kıbrıs Burda', kibrisyon: 'Kıbrıs sunumları', sunumyon: 'Sunum kayıtları', donusum: 'Atanan dönüşüm', rgetiri: 'Sosyal medya getirisi', tikanma: 'Nerede tıkanıyor', kalite: 'Kalite', ciro: 'Ciro ve katkı', puankural: 'Puan kuralları', ilansure: 'İlan süresi', gelisim: 'Gelişim planım', musteriver: 'Müşteri ver' };
+const HZ_KISA_AD = { musteri: 'Müşteri Takip', posta: 'Posta', matbu: 'Matbu Evrak', kapanis: 'Kapanış', yergoster: 'Yer Gösterme', takvim: 'Ofis Takvimi', dtskor: 'Skorbord', skor: 'Canlı Skorbord', talepmasa: 'Talep Masası', duyuru: 'Duyuru Gönder', koc: 'Koç', finans: 'Finans', odeme: 'Kapora İste', kira: 'Kira Masası', hesap: 'Hesaplama', kart: 'Kartım', yorum: 'Yorumlar', karusel: 'Karusel', kibrisburda: 'Kıbrıs Burda', kibrisyon: 'Kıbrıs sunumları', sunumyon: 'Sunum kayıtları', donusum: 'Atanan dönüşüm', rgetiri: 'Sosyal medya getirisi', tikanma: 'Nerede tıkanıyor', kalite: 'Kalite', ciro: 'Ciro ve katkı', puankural: 'Puan kuralları', ilansure: 'İlan süresi', gelisim: 'Gelişim planım', musteriver: 'Müşteri ver' };
 
 const hzK = () => window.cepKs;
 const hzO = () => (window.cepOturum ? window.cepOturum() : null);
@@ -49,7 +52,7 @@ function hzKatalog() {
     const y = HZ_KAYDET.map(([id, ad, t]) => (K[id] = { id, ad, svg: HZ_SVG[t], git: 'kaydet', tur: t, v: t === 'sunum' ? 'k' : '' }, id));
     gruplar.push({ ad: 'Cep ekranları', l: e }, { ad: 'Kaydet', l: y });
   }
-  k.tumUyg().forEach(g => gruplar.push({ ad: g.grup, l: g.l.map(u => (K[u[0]] = { id: u[0], ad: HZ_KISA_AD[u[0]] || u[1], uzun: u[1], svg: k.ikonIc(u[0]), ac: u[0], v: k.vurgu[u[0]] || '' }, u[0])) }));
+  k.tumUyg().forEach(g => gruplar.push({ ad: g.grup, l: g.l.map(u => (K[u[0]] = { id: u[0], ad: HZ_KISA_AD[u[0]] || u[1], uzun: u[1], alt: u[2] || '', svg: k.ikonIc(u[0]), ac: u[0], v: k.vurgu[u[0]] || '' }, u[0])) }));
   return { K, gruplar };
 }
 function hzOku() { try { return JSON.parse(localStorage.getItem(HZ_LS)) || null; } catch (e) { return null; } }
@@ -58,18 +61,33 @@ function hzListe() {
   const ham = (hzSahip() && d && d.id === kim && Array.isArray(d.l)) ? d.l : (hzYon() ? HZ_VARSAYILAN_YON : HZ_VARSAYILAN);
   return ham.filter((id, i) => K[id] && ham.indexOf(id) === i).slice(0, HZ_EN_COK);
 }
-function hzTile(x) {
+/* Büyük düğmenin alt satırı ve köşedeki sayısı: [yazı, sayı, kırmızı mı]. Haftalık hedefi olmayanda sayı yoktur. */
+const HZ_ALT = { 'e:portfoy': 'Yetkiler ve gösterimler', 'e:mkap': 'Kapanış müşterileri', 'e:evrak': 'Yetki, kontrat, dekont', 'e:islem': 'Kaporadan tapuya', 'e:mesaj': 'Kişiye özel WhatsApp', 'e:kisi': 'Müşteri kartları', 'e:bolge': 'm² fiyatı', 'e:itiraz': 'Hazır cevaplar', 'e:hafta': 'Bu hafta yapılanlar', 'e:yaris': 'Kota ve sıralama', matbu: 'Sözleşme ve formlar', yergoster: 'Müşteriye imzalat', kapanis: 'Satış ve kiralama', posta: 'Kurumsal e-posta', notal: 'Yazıyla ya da sesle' };
+function hzBilgi(x) {
+  const k = hzKim(), yaz = HZ_ALT[x.id] || x.alt || '';
+  if (typeof ozet !== 'function' || !KISI[k]) return [yaz, ''];
+  if (x.id === 'musteri') { const bg = bugunYmd(), n = hzSahip() && typeof K !== 'undefined' && K.liste ? K.liste.filter(m => { const t = (m.takipler || [])[0]; return m.durum !== 'Tamamlandı' && t && t.hatirlat && String(t.hatirlat).slice(0, 10) <= bg; }).length : 0;   // Müşteri Takip'in "Bugün aranacak" sayısıyla aynı kural
+    return n ? ['Bugün aranacak', n + ' kişi', 1] : ['Not ekle, takip et', '']; }
+  if (x.id === 'e:takvimim') { const n = hzSahip() && typeof TK !== 'undefined' && TK.liste ? TK.liste.filter(r => r.tarih === bugunYmd() && !r.bitti).length : 0; return n ? ['Bugünkü randevular', n + ''] : ['Randevular', '']; }
+  const o = ozet(k, BU());
+  if (x.id === 'k:fsbo') { const q = o.kota.find(q => q.id === 'fsbo'); return [q.ok ? 'Bu hafta tamam' : (q.h - q.v) + ' arama kaldı', q.v + '/' + q.h]; }
+  if (x.id === 'k:sunum') return [o.sunum ? 'Bu hafta ' + o.sunum + ' sunum' : 'Bu hafta henüz yok', PUAN.sunum1 ? '+' + PUAN.sunum1 : ''];
+  if (x.id === 'k:etki') return [o.n('etki') ? 'Bu hafta ' + o.n('etki') + ' arama' : 'Bu hafta henüz yok', ''];
+  return [yaz, ''];
+}
+function hzTile(x, dort) {
+  const [alt, say, kir] = dort ? hzBilgi(x) : [];
   const at = x.ac ? `data-ac="${x.ac}"` : `data-git="${x.git}"${x.tur ? ` data-hztur="${x.tur}"` : ''}`;
-  return `<button type="button" class="hztile" data-hz="${x.id}" ${at} title="${esc(x.uzun || x.ad)}"><span class="hzik ${x.v || ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${x.svg}</svg><i class="hzsil" data-hzsil="${x.id}" role="button" aria-label="${esc(x.ad)} kısayolunu çıkar"></i></span><b>${esc(x.ad)}</b></button>`;
+  return `<button type="button" class="hztile" data-hz="${x.id}" ${at} title="${esc(x.uzun || x.ad)}"><span class="hzik ${x.v || ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${x.svg}</svg><i class="hzsil" data-hzsil="${x.id}" role="button" aria-label="${esc(x.ad)} kısayolunu çıkar"></i></span><b>${esc(x.ad)}</b>${dort ? `<small>${esc(alt)}</small>${say ? `<em${kir ? ' class="kir"' : ''}>${esc(say)}</em>` : ''}` : ''}</button>`;
 }
 window.kisayolKart = function () {
   const O = hzO(); if (!O) return '';
   const { K } = hzKatalog(), L = hzListe();
   if (hzSahip()) hzSunucuOku();
-  const duzen = HZ.duzen && hzSahip();
-  return `<section class="kart hzkart${duzen ? ' duzen' : ''}" aria-label="Hızlı erişim">
-    <div class="hzbas"><h2>Hızlı erişim</h2>${hzSahip() ? `<span class="hzipucu">Sürükleyerek sıralanır</span><button type="button" class="hzduz" data-hzduz="1">${duzen ? 'Bitti' : 'Düzenle'}</button>` : ''}</div>
-    <div class="hzizg">${L.map(id => hzTile(K[id])).join('')}${hzSahip() ? `<button type="button" class="hztile hzekle" data-hzekle="1"${L.length >= HZ_EN_COK ? ' disabled' : ''}><span class="hzik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></span><b>Ekle</b></button>` : ''}</div>
+  const duzen = HZ.duzen && hzSahip(), dort = !hzYon();
+  return `<section class="kart hzkart${dort ? ' dort' : ''}${duzen ? ' duzen' : ''}" aria-label="${dort ? 'En çok kullanılanlar' : 'Hızlı erişim'}">
+    <div class="hzbas"><h2>${dort ? 'En çok kullanılanlar' : 'Hızlı erişim'}</h2>${hzSahip() ? `${dort ? '' : '<span class="hzipucu">Sürükleyerek sıralanır</span>'}<button type="button" class="hzduz" data-hzduz="1">${duzen ? 'Bitti' : 'Düzenle'}</button>` : ''}</div>
+    <div class="hzizg">${L.map(id => hzTile(K[id], dort)).join('')}${hzSahip() ? `<button type="button" class="hztile hzekle" data-hzekle="1"${L.length >= HZ_EN_COK ? ' disabled' : ''}><span class="hzik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></span><b>Ekle</b></button>` : ''}</div>${dort && hzSahip() ? '<p class="hzipucu">Sürükleyince yer değişir, ilk dördü büyük olur.</p>' : ''}
   </section>`;
 };
 /* yeniden çizim: yalnız kart değişir, ekranın geri kalanı yerinde kalır */
@@ -165,33 +183,43 @@ function hzSurukleBasla() {
   iz.classList.add('suruk'); P.b.classList.add('tutulan');
   if (P.tip === 'mouse') try { P.b.setPointerCapture(P.id); } catch (e) {}
 }
+/* Yer açma: tutulan düğme DOM'da hiç taşınmaz (iPhone parmağı bırakmasın), diğerleri onun önüne ya da arkasına geçer.
+   Böylece ilk dördün büyüklüğü sürüklerken canlı değişir; yerler sıraya göre sabittir, titreme olmaz. */
+function hzYerAc(n) {
+  const b = P.b, iz = b.parentNode, son = iz.querySelector('.hzekle'), D = P.dizi.filter(x => x !== b);
+  const once = new Map(D.map(x => [x, x.getBoundingClientRect()]));
+  D.forEach((x, i) => iz.insertBefore(x, i < n ? b : son));
+  D.forEach(x => { x.style.transition = 'none'; x.style.transform = ''; });
+  D.forEach(x => {
+    const o = once.get(x), y = x.getBoundingClientRect(), dx = o.left + o.width / 2 - y.left - y.width / 2, dy = o.top + o.height / 2 - y.top - y.height / 2;
+    if (dx || dy) x.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+  });
+  void iz.offsetWidth;
+  D.forEach(x => { x.style.transition = ''; x.style.transform = ''; });
+  P.hedef = n;
+}
 function hzCerceve() {
   P.raf = 0; if (!P.surukle) return;
-  P.b.style.transform = `translate3d(${P.dx}px,${P.dy}px,0) scale(1.08)`;
   const s0 = P.slot[P.bas], cx = s0.x + P.dx, cy = s0.y + P.dy;
   let en = P.hedef, enD = Infinity;
   P.slot.forEach((s, i) => { const d = (s.x - cx) ** 2 + (s.y - cy) ** 2; if (d < enD) { enD = d; en = i; } });
-  if (en === P.hedef) return;
-  P.hedef = en;
-  const sira = P.dizi.map((_, i) => i); sira.splice(P.bas, 1); sira.splice(P.hedef, 0, P.bas);
-  P.dizi.forEach((b, i) => { if (b === P.b) return; const n = sira.indexOf(i), a = P.slot[i], z = P.slot[n]; b.style.transform = n === i ? '' : `translate3d(${z.x - a.x}px,${z.y - a.y}px,0)`; });
-  if (navigator.vibrate) try { navigator.vibrate(6); } catch (e) {}
+  if (en !== P.hedef) { hzYerAc(en); if (navigator.vibrate) try { navigator.vibrate(6); } catch (e) {} }
+  const y = P.slot[P.hedef];
+  P.b.style.transform = `translate3d(${cx - y.x}px,${cy - y.y}px,0) scale(1.08)`;
 }
 function hzBirak(iptal) {
   if (P.raf) { cancelAnimationFrame(P.raf); P.raf = 0; }
-  const b = P.b, iz = b.parentNode, hedef = iptal ? P.bas : P.hedef, a = P.slot[P.bas], z = P.slot[hedef];
+  const b = P.b, iz = b.parentNode;
+  if (iptal && P.hedef !== P.bas) hzYerAc(P.bas);
+  const degisti = P.hedef !== P.bas;
   P.surukle = false;
   b.classList.remove('tutulan'); b.classList.add('iniyor');
-  b.style.transform = `translate3d(${z.x - a.x}px,${z.y - a.y}px,0)`;
-  if (iptal) P.dizi.forEach(x => { if (x !== b) x.style.transform = ''; });
+  b.style.transform = 'translate3d(0,0,0)';
   const bitir = () => {
     if (!b.classList.contains('iniyor')) return;
-    const sira = P.dizi.slice(); sira.splice(P.bas, 1); sira.splice(hedef, 0, b);
-    const ekle = iz.querySelector('.hzekle');
-    iz.classList.add('dondur');
-    sira.forEach(x => { x.style.transform = ''; iz.insertBefore(x, ekle); });
+    iz.classList.add('dondur'); b.style.transform = '';
     b.classList.remove('iniyor'); void iz.offsetWidth; iz.classList.remove('dondur', 'suruk');
-    if (hedef !== P.bas) hzKaydet(hzDomListe());
+    if (degisti) hzKaydet(hzDomListe());
     hzSerbest();
   };
   b.addEventListener('transitionend', function te(ev) { if (ev.target !== b) return; b.removeEventListener('transitionend', te); bitir(); }); setTimeout(bitir, 230);
