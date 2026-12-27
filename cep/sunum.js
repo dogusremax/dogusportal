@@ -3,7 +3,8 @@
    "imzalı sunum fikri olmaz. müşteriden imza almıyoruz.")
    Kaydet › Sunum: 1. sunum = tür, kişi (ad, soyad, cep tel), mülk (adres ya da ilan linki + Satılık/Kiralık, portföyden seçilebilir),
    yer ve zaman. 2. sunum = kendi kayıtlı 1. sunumlarından biri seçilir (kişi ve adres oradan gelir) + yer ve zaman. Puan 10, kayıtla.
-   Yönetici listesi (Uygulamalar › Yönetim › Sunum kayıtları, sekme 'snyon'): yalnız Umut ve Makbule.
+   Yönetici listesi (Uygulamalar › Yönetim › Sunum kayıtları, sekme 'snyon'): yalnız Umut ve Makbule. Umut 27.12: kişi, telefon, adres danışmana
+   özel; yöneticiye danışman, tür, zaman, yer ve kontrol sonucu gelir, etki aramaları da bu listede (sunucu CepKayitOzel.js).
    Sunucu: danisman-takip CepSunum.js (action cepSunumKayit; islem 'yonetici'). Veri DT tablosu "CepSunum" sayfası. */
 const SN = { tur: 'sunum1', bag: '', yer: '', islem: '', gonder: false, yon: null, yonT: 0, yonYuk: false, yonHata: '', donem: 'ay', kisi: '', yturu: '' };
 const SN_YER = ['Mülkte', 'Ofiste', 'Başka bir yer', 'Görüntülü görüşme'];
@@ -124,7 +125,7 @@ async function snYonYukle(zorla) {
   SN.yonYuk = false; if (S.sekme === 'snyon') ciz();
 }
 function vSunumYon() {
-  if (!snYetkili() || S.goz) return `<header class="ust"><div><h1>Sunum kayıtları</h1></div></header><section class="kart"><p class="not">Bu liste yalnız Umut Bey ve Makbule Hanım'a açık.</p></section>`;
+  if (!snYetkili() || S.goz) return `<header class="ust"><div><h1>Sunum ve etki kayıtları</h1></div></header><section class="kart"><p class="not">Bu liste yalnız Umut Bey ve Makbule Hanım'a açık.</p></section>`;
   if (!SN.yon && !SN.yonYuk && !SN.yonHata) setTimeout(snYonYukle, 0);
   const T = SN.yon || [], wk = BU(), ay = new Date().toISOString().slice(0, 7);
   const donemde = x => SN.donem === 'hafta' ? haftaKey(x.zaman) === wk : SN.donem === 'ay' ? String(x.zaman).slice(0, 7) === ay : true;
@@ -132,24 +133,23 @@ function vSunumYon() {
   const birler = D.filter(x => x.tur === 'sunum1'), donen = birler.filter(x => x.ikinci).length;
   const kisiSay = {}; D2.forEach(x => { kisiSay[x.d] = (kisiSay[x.d] || 0) + 1; });
   const kisiler = Object.keys(kisiSay).sort((a, b) => kisiSay[b] - kisiSay[a]);
-  const kutu = [[D.filter(x => x.tur === 'sunum1').length, '1. sunum'], [D.filter(x => x.tur === 'sunum2').length, '2. sunum'], [D.length, 'Toplam'], [birler.length ? '%' + Math.round(donen * 100 / birler.length) : '–', '2. sunuma dönen']];
+  const kutu = [[D.filter(x => x.tur === 'sunum1').length, '1. sunum'], [D.filter(x => x.tur === 'sunum2').length, '2. sunum'], [birler.length ? '%' + Math.round(donen * 100 / birler.length) : '–', '2. sunuma dönen'], [D.filter(x => x.tur === 'etki').length, 'Etki araması'], [D.length, 'Toplam kayıt'], [D.filter(x => x.kontrol).length, 'Kontrol gerekli']];
   const hero = `<section class="kart mthero bvip kbhero">
-    <div class="mthbas"><div><small>Sunum · RE/MAX Doğuş</small><h1>Sunum kayıtları</h1><p class="mtnob">Danışmanların kayıtlı 1. ve 2. sunumları: kime, hangi mülk, nerede</p></div>
+    <div class="mthbas"><div><small>Sunum ve etki · RE/MAX Doğuş</small><h1>Sunum ve etki kayıtları</h1><p class="mtnob">Danışmanların kayıtlı sunumları ve etki aramaları: kaç kayıt, bilgiler doğru mu</p></div>
     <button class="mtyen${SN.yonYuk ? ' don' : ''}" data-snyenile="1" aria-label="Yenile" title="Yenile"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>
     ${SN.yon ? `<div class="mthsay kbsay snsay">${kutu.map(([n, a]) => `<div><b>${n}</b><span>${a}</span></div>`).join('')}</div>` : '<div class="mthsay iskelet"><i></i><i></i></div>'}
     ${SN.yonHata ? `<p class="mthata">${esc(SN.yonHata)}</p>` : ''}</section>`;
   const seg = `<nav class="mtseg kbseg" role="tablist">${[['hafta', 'Bu hafta'], ['ay', 'Bu ay'], ['tum', 'Tümü']].map(([id, ad]) => `<button role="tab" data-sndonem="${id}" aria-selected="${SN.donem === id}"><span>${ad}</span></button>`).join('')}</nav>`;
-  const turf = `<div class="kycip kbkisi">${[['', 'Hepsi'], ['sunum1', '1. sunum'], ['sunum2', '2. sunum']].map(([v, a]) => `<button type="button" role="radio" aria-checked="${SN.yturu === v}" data-snyturu="${v}">${a}</button>`).join('')}</div>`;
+  const turf = `<div class="kycip kbkisi">${[['', 'Hepsi'], ['sunum1', '1. sunum'], ['sunum2', '2. sunum'], ['etki', 'Etki araması']].map(([v, a]) => `<button type="button" role="radio" aria-checked="${SN.yturu === v}" data-snyturu="${v}">${a}</button>`).join('')}</div>`;
   const filtre = kisiler.length > 1 ? `<div class="kycip kbkisi"><button type="button" role="radio" aria-checked="${!SN.kisi}" data-snkisi="">Tümü <em>${D2.length}</em></button>${kisiler.map(k => `<button type="button" role="radio" aria-checked="${SN.kisi === k}" data-snkisi="${esc(k)}">${esc(KISA(k))} <em>${kisiSay[k]}</em></button>`).join('')}</div>` : '';
-  const satir = x => { const tel = String(x.tel || '').replace(/\D/g, '');
-    return `<div class="kbysat snysat"><div class="kbykim">${FOTO(x.d)}<div class="f"><b>${esc(KISA(x.d))}</b><small>${esc(kbZamanYaz(x.zaman))}</small></div></div>
-    <div class="kbyyer"><span class="pill ${x.tur === 'sunum2' ? 'turuncu' : 'mavi'}">${x.tur === 'sunum2' ? '2. sunum' : '1. sunum'}</span>${x.tur === 'sunum1' ? (x.ikinci ? '<span class="pill yesil">2. yapıldı</span>' : '') : ''}</div>
-    <div class="kbymus"><b>${esc(x.ad + ' ' + x.soyad)}</b>${tel ? `<a href="tel:0${esc(tel)}" class="kbytel">${esc(kbTelYaz(tel))}</a>` : ''}</div>
-    <div class="snymulk">${snLink(x.adres) ? `<a href="${esc(x.adres)}" target="_blank" rel="noopener">${esc(snAdresYaz(x.adres))} ↗</a>` : `<b>${esc(x.adres)}</b>`}<small>${esc(x.islem || '')}</small></div>
-    <div class="kbyyer"><span class="pill">${esc(x.yer || '')}</span></div></div>`; };
+  const TUR_AD = { sunum1: ['1. sunum', 'mavi'], sunum2: ['2. sunum', 'turuncu'], etki: ['Etki araması', ''] };
+  const satir = x => `<div class="kbysat snysat"><div class="kbykim">${FOTO(x.d)}<div class="f"><b>${esc(KISA(x.d))}</b><small>${esc(kbZamanYaz(x.zaman))}</small></div></div>
+    <div class="kbyyer"><span class="pill ${TUR_AD[x.tur][1]}">${TUR_AD[x.tur][0]}</span>${x.ikinci ? '<span class="pill yesil">2. yapıldı</span>' : ''}${x.tekrar ? '<span class="pill">aynı hafta tekrar</span>' : ''}</div>
+    ${kbKontrol(x)}
+    <div class="kbyyer">${x.yer ? `<span class="pill">${esc(x.yer)}</span>` : ''}${x.islem ? `<span class="pill">${esc(x.islem)}</span>` : ''}</div></div>`;
   const liste = !SN.yon ? '<section class="kart"><div class="iskelet"><i></i><i></i><i class="h"></i></div></section>'
     : `<section class="kart kbyliste"><div class="sb"><h2>${SN.kisi ? esc(KISI[SN.kisi] || SN.kisi) : 'Kayıtlar'}</h2><b class="num">${L.length}</b></div>
-      <div class="kbybas snybas" aria-hidden="true"><span>Danışman · zaman</span><span>Tür</span><span>Sunum yapılan kişi</span><span>Mülk</span><span>Yer</span></div>
-      ${L.length ? L.map(satir).join('') : `<p class="not">${T.length ? 'Bu dönemde kayıt yok.' : 'Henüz kayıtlı sunum yok. Danışmanlar Kaydet › Sunum formundan girdikçe burada görünür.'}</p>`}</section>`;
+      <div class="kbybas snybas" aria-hidden="true"><span>Danışman · zaman</span><span>Tür</span><span>Bilgi kontrolü</span><span>Yer · işlem</span></div>
+      ${L.length ? L.map(satir).join('') : `<p class="not">${T.length ? 'Bu dönemde kayıt yok.' : 'Henüz kayıtlı sunum yok. Danışmanlar Kaydet › Sunum ya da Etki çevresi formundan girdikçe burada görünür.'}</p>`}${kbOzelNot}</section>`;
   return hero + seg + turf + filtre + liste;
 }
