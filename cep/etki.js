@@ -1,13 +1,10 @@
 /* Doğuş Cep · Etki çevresi araması, kayıtlı (Umut 15.12: "etki aramasını da artık resmiyete kavuşturalım. isim soy isim
    telefon numarası. hatırlatma yaz." · "manuel girilmeyecek artık").
-   Kaydet › Etki çevresi: ad + soyad + telefon zorunlu; yakınlık, sonuç, not ve hatırlatma isteğe bağlı.
+   Kaydet › Etki çevresi: ad + soyad + telefon zorunlu; not ve hatırlatma isteğe bağlı.
    Sunucu (Danışman Takip Etki.js, cepEtki) "CepEtki" sayfasına yazar; Aktiviteler'e 'etki' yalnız bu kayıtla düşer.
    Aynı numara aynı hafta bir kez sayılır. Hatırlatma Takvimim'e "Etki çevresi: Ad Soyad" olarak düşer; o gün Bugün › Günün planı'nda
    görünür, dokununca bu form o kişiyle dolu açılır, kaydedince hatırlatma "yapıldı" olur. */
 const ET = { liste: null, t: 0, yuk: false, on: null, gonder: false };
-const ET_YAKIN = ['Aile / akraba', 'Arkadaş', 'Komşu', 'İş çevresi', 'Eski müşteri', 'Diğer'];
-const ET_SONUC = ['Görüştük', 'Ulaşılamadı', 'Referans verdi', 'Alım-satım düşünüyor'];
-const ET_HAT = [['', 'Yok'], ['7', '1 hafta'], ['30', '1 ay'], ['90', '3 ay'], ['180', '6 ay'], ['tarih', 'Tarih seç']];
 const ET_ONEK = 'Etki çevresi: ';
 const etNet = v => { let d = String(v || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('90')) d = d.slice(2); if (d.length === 11 && d[0] === '0') d = d.slice(1); return /^[2-5]\d{9}$/.test(d) ? d : ''; };
 const etBicim = v => { let d = String(v || '').replace(/\D/g, ''); if (d.startsWith('90') && d.length > 10) d = d.slice(2); if (d && d[0] !== '0') d = '0' + d; d = d.slice(0, 11); return [d.slice(0, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)].filter(Boolean).join(' '); };
@@ -24,37 +21,27 @@ function etHafta(k) { return S.kayitlar.filter(x => x.k === k && x.t === 'etki' 
 function vEtkiForm(k) {
   if (!ET.liste && !S.goz) setTimeout(etYukle, 0);
   setTimeout(kyDurum, 0);
-  const on = ET.on || {}, bugun = etGunSonra(0);
-  const cip = (ad, L, sec) => `<input type="hidden" id="${ad}" value="${esc(sec || '')}"><div class="kycip" role="radiogroup" data-etcip="${ad}">${L.map(([v, a]) => `<button type="button" role="radio" aria-checked="${v === (sec || '')}" data-etsec="${esc(v)}">${a}</button>`).join('')}</div>`;
+  const on = ET.on || {}, bugun = etGunSonra(0), adi = [on.ad, on.soyad].filter(Boolean).join(' ');
   const rehber = 'contacts' in navigator && 'select' in (navigator.contacts || {});
-  const adim1 = `<div class="etkisi"><label><span>Ad</span><input id="etAd" required data-min="2" autocomplete="off" autocapitalize="words" placeholder="Ahmet" value="${esc(on.ad || '')}"></label><label><span>Soyad</span><input id="etSoyad" required data-min="2" autocomplete="off" autocapitalize="words" placeholder="Yılmaz" value="${esc(on.soyad || '')}"></label></div>
-    <label class="ettel"><span>Telefon</span><input id="etTel" type="tel" inputmode="tel" required autocomplete="off" placeholder="0 ( 5xx ) xxx xx xx" value="${esc(on.tel ? etBicim(on.tel) : '')}"></label>
-    ${rehber ? '<button type="button" class="kybtn etrehber" data-etrehber="1">📒 Rehberden seç</button>' : ''}`;
-  const adim2 = `<small class="kyalt">Kim, nasıl geçti?</small>${cip('etYakin', ET_YAKIN.map(x => [x, x]))}${cip('etSonuc', ET_SONUC.map(x => [x, x]))}`;
-  const adim3 = `<small class="kyalt">Seçilen gün Takvimim'e "${ET_ONEK}Ad Soyad" olarak düşer, o gün Bugün ekranında hatırlatılır.</small>${cip('etHatSec', ET_HAT, '')}
-    <input id="etHat" type="date" min="${bugun}" hidden><p class="ethatyaz" id="etHatYaz" hidden></p>
-    <textarea id="etNot" rows="2" maxlength="300" placeholder="Not: örn. kızı Fikirtepe'de ev arıyor, bahar gibi tekrar ara">${esc(on.not || '')}</textarea>`;
-  const ist = (n, h) => kyAdim(n, h[0], h[1]).replace(`data-ky="${n}"`, `data-ky="${n}" data-istege="1"`);
-  const form = `<form id="etkiForm" class="kart form kyform" novalidate>
-    <div class="kyust"><span class="kyik">📇</span><div><h2>Etki çevresi araması</h2><small>Ad, soyad ve telefonla kaydedilen arama sayılır.</small></div></div>
-    ${kyOzel()}
-    ${on.tkId ? `<div class="ethatbant"><span>⏰</span><div class="f"><b>Hatırlatma: ${esc((on.ad || '') + ' ' + (on.soyad || ''))}</b><small>${on.tel ? 'Arayıp sonucu kaydedin; hatırlatma yapıldı olarak işaretlenir.' : ''}</small></div>${on.tel ? `<a class="kyek" href="tel:0${esc(on.tel)}">📞 Ara</a>` : ''}</div>` : ''}
-    ${kyAdim(1, 'Aranan kişi', adim1)}
-    ${ist(2, ['Görüşme <em class="etist">isteğe bağlı</em>', adim2])}
-    ${ist(3, ['Hatırlatma <em class="etist">isteğe bağlı</em>', adim3])}
+  /* Umut 28.12: Sunum'daki kısa form (sunum.js); başlık, açıklama, yakınlık ve görüşme sonucu kalktı */
+  const form = `<form id="etkiForm" class="kart form kyform snsade" novalidate>
+    ${on.tkId ? `<div class="ethatbant"><span>⏰</span><div class="f"><b>Hatırlatma: ${esc(adi)}</b><small>${on.tel ? 'Arayıp sonucu kaydedin; hatırlatma yapıldı olarak işaretlenir.' : ''}</small></div>${on.tel ? `<a class="kyek" href="tel:0${esc(on.tel)}">📞 Ara</a>` : ''}</div>` : ''}
+    ${snKisiAlan('Aranan kişi', 'et', { ad: adi, tel: on.tel ? etBicim(on.tel) : '', ek: rehber ? '<button type="button" class="kybtn etrehber" data-etrehber="1">📒 Rehberden seç</button>' : '' })}
+    ${snNotAlan('et', on.not || '')}
     <button class="ana kykaydet" type="submit"><span>Kaydet</span><em>Etki +1</em></button>
-    <p id="etMesaj" class="mesaj" role="status"></p></form>`;
+    <p id="etMesaj" class="mesaj" role="status"></p>
+    <p class="snozel"><span aria-hidden="true">🔒</span> Kişi ve telefonu yalnız siz görebilirsiniz.</p></form>`;
   const L = (ET.liste || []).slice(0, 6), yak = (ET.liste || []).filter(x => x.hatirlat && x.hatirlat >= bugun).sort((a, b) => a.hatirlat.localeCompare(b.hatirlat)).slice(0, 4);
   const satir = x => `<div class="etsatir"><span class="etbas" aria-hidden="true">${esc((x.ad || '?').charAt(0))}</span><div class="f"><b>${esc(x.ad + ' ' + x.soyad)}</b><small>${esc(TELF(x.tel))}${x.sonuc ? ' · ' + esc(x.sonuc) : ''}</small></div><small class="etzaman">${esc(TRT(x.ts.slice(0, 10)).slice(0, 5))}${x.sayildi ? '' : '<br><i>sayılmadı</i>'}</small></div>`;
-  const yan = `<aside class="kart kyyan"><div class="sb"><h2>Bu hafta</h2><b class="num">${etHafta(k)}</b></div>
-    ${yak.length ? `<h2 class="etalt">Yaklaşan hatırlatmalar</h2>${yak.map(x => `<div class="etsatir"><span class="etbas hat" aria-hidden="true">⏰</span><div class="f"><b>${esc(x.ad + ' ' + x.soyad)}</b><small>${esc(x.not || x.tel)}</small></div><small class="etzaman">${esc(etTarihYaz(x.hatirlat))}</small></div>`).join('')}` : ''}
-    <h2 class="etalt">Son aramalar</h2>${ET.liste ? (L.length ? L.map(satir).join('') : '<p class="not">Henüz kayıt yok. İlk aramayı soldan kaydedin.</p>') : '<p class="not">Yükleniyor…</p>'}</aside>`;
+  const kapali = (id, ad, alt, ic) => `<details class="bgrup snson" data-bgrup="${id}"${BG_ACIK[id] ? ' open' : ''}><summary><span class="f"><b>${ad}</b><small>${esc(alt)}</small></span><i class="bgok" aria-hidden="true"></i></summary><div class="snsonl">${ic}</div></details>`;
+  const yan = (yak.length ? kapali('ethat', 'Yaklaşan hatırlatmalar', `İlki ${etTarihYaz(yak[0].hatirlat)}`, yak.map(x => `<div class="etsatir"><span class="etbas hat" aria-hidden="true">⏰</span><div class="f"><b>${esc(x.ad + ' ' + x.soyad)}</b><small>${esc(x.not || x.tel)}</small></div><small class="etzaman">${esc(etTarihYaz(x.hatirlat))}</small></div>`).join('')) : '')
+    + (L.length ? kapali('etson', 'Son aramalar', `Bu hafta ${etHafta(k)}`, L.map(satir).join('')) : '');
   return form + yan;
 }
 function etHatAyarla(v) {
   const h = $('#etHat'), y = $('#etHatYaz'); if (!h) return;
-  if (v === 'tarih') { h.hidden = false; h.value = h.value || etGunSonra(30); try { h.showPicker && h.showPicker(); } catch (e) {} }
-  else { h.hidden = true; h.value = v ? etGunSonra(+v) : ''; }
+  if (v === 'tarih') { h.hidden = false; h.value = h.value || etGunSonra(1); try { h.showPicker && h.showPicker(); } catch (e) {} }
+  else { h.hidden = true; h.value = ''; }
   y.hidden = !h.value; y.textContent = h.value ? '⏰ ' + etTarihYaz(h.value) + ' tarihinde hatırlatılacak' : '';
 }
 document.addEventListener('click', async e => {
@@ -69,7 +56,7 @@ document.addEventListener('click', async e => {
     try {
       const [c] = await navigator.contacts.select(['name', 'tel'], { multiple: false }); if (!c) return;
       const ad = String((c.name || [])[0] || '').trim().split(/\s+/), tel = (c.tel || []).map(etNet).find(Boolean) || '';
-      if (ad.length) { $('#etSoyad').value = ad.length > 1 ? ad.pop() : ''; $('#etAd').value = ad.join(' '); }
+      if (ad[0]) $('#etAdSoyad').value = ad.join(' ');
       if (tel) $('#etTel').value = etBicim(tel);
       kyDurum();
     } catch (x) {}
@@ -90,8 +77,8 @@ document.addEventListener('submit', async e => {
   const yaz = (t, iyi) => { const m = $('#etMesaj'); if (m) { m.textContent = t; m.className = 'mesaj ' + (iyi ? 'iyi' : 'hata'); } };
   if (S.goz) { yaz('Önizleme: danışman gözüyle bakarken kayıt yapılmaz.'); return; }
   if (ET.gonder) return;
-  const v = { ad: $('#etAd').value.trim(), soyad: $('#etSoyad').value.trim(), tel: etNet($('#etTel').value), yakinlik: $('#etYakin').value, sonuc: $('#etSonuc').value, not: $('#etNot').value.trim(), hatirlat: $('#etHat').value };
-  if (v.ad.length < 2 || v.soyad.length < 2) { yaz('Ad ve soyad gerekli.'); return; }
+  const v = { ...snAyir('et'), not: $('#etNot').value.trim(), hatirlat: $('#etHat').value }; v.tel = etNet(v.tel);
+  if (v.ad.length < 2 || v.soyad.length < 2) { yaz('Aranan kişinin adı ve soyadı birlikte gerekli.'); return; }
   if (!v.tel) { yaz('Telefon numarası 10 haneli olmalı (0 ( 5xx ) xxx xx xx).'); return; }
   { const h = typeof kfTelHata === 'function' ? kfTelHata(v.tel, v.ad + ' ' + v.soyad, { sabit: 1 }) : ''; if (h) { yaz('Telefon: ' + h + '.'); return; } }   // ortak kimlik filtresi (16.12)
   if (ET.on && ET.on.tkId) v.tkId = ET.on.tkId;
@@ -100,7 +87,7 @@ document.addEventListener('submit', async e => {
     const r = await tkApi('cepEtki', { islem: 'ekle', ...v });
     if (!r || !r.success) { yaz((r && r.error) || 'Kaydedilemedi.'); return; }
     if (r.aktivite) S.kayitlar.push({ id: r.aktivite, k: CO().id, t: 'etki', o: 'etki', ts: r.timestamp || new Date().toISOString(), mulk: v.ad + ' ' + v.soyad.charAt(0) + '.' });
-    (ET.liste = ET.liste || []).unshift({ id: r.id, ts: r.timestamp || new Date().toISOString(), ad: v.ad, soyad: v.soyad, tel: etBicim(v.tel), yakinlik: v.yakinlik, sonuc: v.sonuc, not: v.not, hatirlat: v.hatirlat, sayildi: !!r.aktivite });
+    (ET.liste = ET.liste || []).unshift({ id: r.id, ts: r.timestamp || new Date().toISOString(), ad: v.ad, soyad: v.soyad, tel: etBicim(v.tel), not: v.not, hatirlat: v.hatirlat, sayildi: !!r.aktivite });
     if (r.takvim || v.tkId) tkYukle(true);
     ET.on = null; ciz();
     yaz(r.tekrar ? 'Kaydedildi. Bu numara bu hafta zaten sayılmıştı, sayı artmadı.' : `✓ Kaydedildi, etki +1.${r.takvim ? ' Hatırlatma Takvimim\'e yazıldı.' : ''}`, 1);
