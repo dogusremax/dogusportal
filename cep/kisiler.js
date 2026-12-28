@@ -9,7 +9,7 @@ const K = { liste: null, yukleniyor: false, hata: '', seg: 'bugun', ara: '', aci
 const TALEP_SORUN = ['Yanlış numara', 'Sadece bilgi istedi, aranmak istemiyor', 'Ulaşılamadı (3 deneme)'];
 function talepSorunAlan(notlar) {
   if (!/^\[(Site talebi|WhatsApp|Ofis verdi) · /.test(String(notlar || ''))) return '';
-  return `<div class="tsorun"><small>Ofisten gelen talep sorunlu mu? Seçin, ofise bildirilsin:</small><div class="kcip kucuk">${TALEP_SORUN.map(c => `<button type="button" data-tsorun="${esc(c)}">${c}</button>`).join('')}</div></div>`;
+  return `<div class="tsorun"><small>Ofisten gelen talep sorunlu mu? Seçilirse ofise bildirilir:</small><div class="kcip kucuk">${TALEP_SORUN.map(c => `<button type="button" data-tsorun="${esc(c)}">${c}</button>`).join('')}</div></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-tsorun]'); if (!b) return;
