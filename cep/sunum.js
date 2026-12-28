@@ -29,7 +29,7 @@ const snKisiAlan = (ad, on, d = {}) => snAlan(ad, `<input id="${on}AdSoyad" data
       <input id="${on}Tel" type="tel" inputmode="tel" required autocomplete="off" placeholder="${on === 'et' ? 'Telefon' : 'Cep telefonu'}" aria-label="Telefon" value="${esc(d.tel || '')}">${d.ek || ''}`);
 const snNotAlan = (on, not = '') => snAlan('Not <em class="etist">isteğe bağlı</em>', `<textarea id="${on}Not" rows="2" maxlength="300" placeholder="Görüşmeden kısa not" aria-label="Not">${esc(not)}</textarea>`)
   + snAlan('Hatırlatma <em class="etist">isteğe bağlı</em>', `<input type="hidden" id="etHatSec" value=""><div class="kycip snhat" role="radiogroup" aria-label="Hatırlatma" data-etcip="etHatSec">${SN_HAT.map(([v, a]) => `<button type="button" role="radio" aria-checked="${!v}" data-etsec="${v}">${a}</button>`).join('')}</div>
-    <input id="etHat" type="date" min="${etGunSonra(1)}" hidden aria-label="Hatırlatma tarihi"><p class="ethatyaz" id="etHatYaz" hidden></p>`);
+    <div class="ethatsat" id="etHatSat" hidden><input id="etHat" type="date" min="${etGunSonra(0)}" aria-label="Hatırlatma tarihi"><input id="etSaat" type="time" value="09:00" aria-label="Hatırlatma saati"></div><p class="ethatyaz" id="etHatYaz" hidden></p>`);
 const snAyir = on => { const as = $(`#${on}AdSoyad`).value.trim().split(/\s+/), soyad = as.length > 1 ? as.pop() : ''; return { ad: as.join(' '), soyad, tel: $(`#${on}Tel`).value }; };
 /* yazılan ada uyan kendi kayıtlı müşterileri (en çok 3; Sunum'da önce mülk sahipleri) */
 function snOner(on) {
@@ -80,7 +80,8 @@ document.addEventListener('submit', async e => {
   const yaz = (t, iyi) => { const m = $('#snMesaj'); if (m) { m.textContent = t; m.className = 'mesaj ' + (iyi ? 'iyi' : 'hata'); } };
   if (S.goz) return yaz('Önizleme: danışman gözüyle bakarken kayıt yapılmaz.');
   if (SN.gonder) return;
-  const v = { tur: SN.tur, not: $('#snNot').value.trim(), hatirlat: $('#etHat').value };
+  const v = { tur: SN.tur, not: $('#snNot').value.trim(), ...etHatOku() };
+  if (etHatGecti(v)) return yaz(ET_GECTI);
   if (SN.tur === 'sunum2') {
     if (!SN.bag) return yaz('Hangi 1. sunumun devamı olduğunu seçin.');
     const b1 = (snVeri().kayitlar || []).find(x => x.id === SN.bag);

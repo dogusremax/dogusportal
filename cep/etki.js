@@ -38,11 +38,19 @@ function vEtkiForm(k) {
     + (L.length ? kapali('etson', 'Son aramalar', `Bu hafta ${etHafta(k)}`, L.map(satir).join('')) : '');
   return form + yan;
 }
+/* Hatırlatma tarihi ve saati (Umut 28.12): üç kısa formda ortak. Saat silinirse bildirim sabah 09:00'dan sonra gider */
+const ET_GECTI = 'Hatırlatma saati geçmiş. İleri bir saat ya da gün seçebilirsiniz.';
+const etHatOku = () => { const h = $('#etHat').value; return { hatirlat: h, hatSaat: h ? $('#etSaat').value : '' }; };
+const etHatGecti = v => !!v.hatirlat && new Date(`${v.hatirlat}T${v.hatSaat || '23:59'}:00+03:00`) < Date.now();
+function etHatYazCiz() {
+  const { hatirlat: h, hatSaat: s } = etHatOku(), y = $('#etHatYaz');
+  y.hidden = !h; y.textContent = h ? `⏰ ${etTarihYaz(h)}${s ? ', saat ' + s : ' sabahı'} hatırlatılacak` : '';
+}
 function etHatAyarla(v) {
-  const h = $('#etHat'), y = $('#etHatYaz'); if (!h) return;
-  if (v === 'tarih') { h.hidden = false; h.value = h.value || etGunSonra(1); try { h.showPicker && h.showPicker(); } catch (e) {} }
-  else { h.hidden = true; h.value = ''; }
-  y.hidden = !h.value; y.textContent = h.value ? '⏰ ' + etTarihYaz(h.value) + ' tarihinde hatırlatılacak' : '';
+  const h = $('#etHat'); if (!h) return;
+  $('#etHatSat').hidden = v !== 'tarih'; h.value = v === 'tarih' ? h.value || etGunSonra(1) : '';
+  if (v === 'tarih') try { h.showPicker && h.showPicker(); } catch (e) {}
+  etHatYazCiz();
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -71,13 +79,14 @@ document.addEventListener('click', async e => {
   if (d.tur && d.tur !== 'etki') ET.on = null;
 });
 document.addEventListener('input', e => { if (e.target.id === 'etTel') { const p = e.target.selectionStart === e.target.value.length; e.target.value = etBicim(e.target.value); if (p) e.target.setSelectionRange(e.target.value.length, e.target.value.length); } });
-document.addEventListener('change', e => { if (e.target.id === 'etHat') { const y = $('#etHatYaz'); y.hidden = !e.target.value; y.textContent = e.target.value ? '⏰ ' + etTarihYaz(e.target.value) + ' tarihinde hatırlatılacak' : ''; } });
+document.addEventListener('change', e => { if (e.target.id === 'etHat' || e.target.id === 'etSaat') etHatYazCiz(); });
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'etkiForm') return; e.preventDefault();
   const yaz = (t, iyi) => { const m = $('#etMesaj'); if (m) { m.textContent = t; m.className = 'mesaj ' + (iyi ? 'iyi' : 'hata'); } };
   if (S.goz) { yaz('Önizleme: danışman gözüyle bakarken kayıt yapılmaz.'); return; }
   if (ET.gonder) return;
-  const v = { ...snAyir('et'), not: $('#etNot').value.trim(), hatirlat: $('#etHat').value }; v.tel = etNet(v.tel);
+  const v = { ...snAyir('et'), not: $('#etNot').value.trim(), ...etHatOku() }; v.tel = etNet(v.tel);
+  if (etHatGecti(v)) { yaz(ET_GECTI); return; }
   if (v.ad.length < 2 || v.soyad.length < 2) { yaz('Aranan kişinin adı ve soyadı birlikte gerekli.'); return; }
   if (!v.tel) { yaz('Telefon numarası 10 haneli olmalı (0 ( 5xx ) xxx xx xx).'); return; }
   { const h = typeof kfTelHata === 'function' ? kfTelHata(v.tel, v.ad + ' ' + v.soyad, { sabit: 1 }) : ''; if (h) { yaz('Telefon: ' + h + '.'); return; } }   // ortak kimlik filtresi (16.12)

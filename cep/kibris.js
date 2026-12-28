@@ -51,7 +51,8 @@ document.addEventListener('submit', async e => {
   const yaz = (t, iyi) => { const m = $('#kbMesaj'); if (m) { m.textContent = t; m.className = 'mesaj ' + (iyi ? 'iyi' : 'hata'); } };
   if (S.goz) return yaz('Önizleme: danışman gözüyle bakarken kayıt yapılmaz.');
   if (KB.gonder) return;
-  const v = { ...snAyir('kb'), projeler: [...KB.sec], not: $('#kbNot').value.trim(), hatirlat: $('#etHat').value };
+  const v = { ...snAyir('kb'), projeler: [...KB.sec], not: $('#kbNot').value.trim(), ...etHatOku() };
+  if (etHatGecti(v)) return yaz(ET_GECTI);
   if (v.ad.length < 2 || v.soyad.length < 2) return yaz('Müşterinin adı ve soyadı birlikte gerekli.');
   if (String(v.tel).replace(/\D/g, '').replace(/^90(?=\d{10}$)/, '').replace(/^0/, '').length !== 10) return yaz('Cep telefonu 10 haneli olmalı (0 ( 5xx ) xxx xx xx).');
   { const h = typeof kfTelHata === 'function' ? kfTelHata(v.tel, v.ad + ' ' + v.soyad) : ''; if (h) return yaz('Telefon: ' + h + '.'); }   // ortak kimlik filtresi (16.12)
