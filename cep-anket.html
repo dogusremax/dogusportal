@@ -143,6 +143,13 @@ textarea{min-height:92px;resize:vertical}
     var h = el('div', 'hata'), d = el('button', 'ana ikinci', r.acik ? 'Anketi cevaba kapat' : 'Anketi cevaba aç');
     d.onclick = function () { d.disabled = true; api({ islem: 'ac', pin: pin, acik: !r.acik }).then(function (n) { if (n.ok) sonuc(n, pin); else { d.disabled = false; h.textContent = n.error; } }); };
     m.appendChild(h); m.appendChild(d);
+    if (!r.toplam) return;
+    var x = el('button', 'ana ikinci', 'Bütün cevapları sil'), emin = false; x.style.marginTop = '10px';
+    x.onclick = function () {
+      if (!emin) { emin = true; x.textContent = r.toplam + ' cevap kalıcı silinecek, onaylamak için tekrar dokunun'; return; }
+      x.disabled = true; api({ islem: 'sifirla', pin: pin }).then(function (n) { if (n.ok) sonuc(n, pin); else { x.disabled = false; h.textContent = n.error; } });
+    };
+    m.appendChild(x);
   }
 
   if (q.get('sonuc') === '1') return pinSor();
