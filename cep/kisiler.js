@@ -90,13 +90,16 @@ function bugunKisiKart() {
 }
 
 function vKisiler(k) {
-  if (S.goz) return `<header class="ust"><div><div class="alt">Müşteri bilgisi gizli</div><h1>Kişiler</h1></div></header><section class="kart"><p class="not">Danışman gözüyle bakarken kişiler gösterilmez.</p></section>${vTalepIc(k)}`;
+  if (S.goz) return `<header class="ust"><div><div class="alt">Müşteri bilgisi gizli</div><h1>Kişiler</h1></div></header><section class="kart"><p class="not">Danışman gözüyle bakarken kişiler gösterilmez.</p></section>${S.talepler.some(t => t.k === k) ? vTalepIc(k) : ''}`;
   if (K.yeni) return vKisiYeni();
   if (K.acik) { const m = (K.liste || []).find(x => x.id === K.acik); if (m) return vKisiDetay(m); K.acik = null; }
   if (!K.liste) kisiYukle();
   const g = K.liste ? kisiGruplar() : { tum: [], bugun: [], sessiz: [] };
   const talepSay = S.talepler.filter(t => t.k === k && !t.not).length;
-  const segler = [['bugun', 'Bugün', g.bugun.length], ['sessiz', 'Sessiz', g.sessiz.length], ['talep', 'Talepler', talepSay], ['tum', 'Tümü', g.tum.length]];
+  /* Umut 28.12 sadeleştirme: sunucu bu listeyi boş gönderiyor (ofisin verdiği müşteri Müşteri Takip'e düşer); boşken sekme çıkmaz */
+  const talepVar = S.talepler.some(t => t.k === k);
+  if (K.seg === 'talep' && !talepVar) K.seg = 'bugun';
+  const segler = [['bugun', 'Bugün', g.bugun.length], ['sessiz', 'Sessiz', g.sessiz.length], ...(talepVar ? [['talep', 'Talepler', talepSay]] : []), ['tum', 'Tümü', g.tum.length]];
   let L = K.seg === 'bugun' ? g.bugun : K.seg === 'sessiz' ? g.sessiz : g.tum;
   const q = K.ara.trim().toLocaleLowerCase('tr');
   if (q) L = (K.liste || []).filter(m => [m.ad, m.tel, m.notlar, m.bolge].join(' ').toLocaleLowerCase('tr').includes(q) || String(m.tel).replace(/\D/g, '').includes(q.replace(/\D/g, '') || '§'));

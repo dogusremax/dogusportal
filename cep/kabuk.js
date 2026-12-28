@@ -625,7 +625,7 @@ document.addEventListener('click', async e => {
   if (b.id === 'gozKapat') { S.goz = null; S.sekme = 'bugun'; ciz(); window.scrollTo(0, 0); return; }
   if (d.fsbo && S.goz) { b.textContent = 'Önizleme: kayıt yapılmaz'; b.disabled = true; return; }
   if (d.git && $('#cerceve').classList.contains('acik')) uygKapat();   // Umut 15.12: uygulama açıkken yan menü çalışsın
-  if (d.git) { S.sekme = d.git; if (d.ysek2) S.ysekme = d.ysek2; if (d.git === 'bugun' || d.git === 'yaris') veriAl(); if (d.git === 'kisi') { K.acik = null; K.yeni = false; kisiYukle(); } if (d.git === 'portfoy') { PF.acik = null; PF.acikOfis = null; pfYukle(); } if (d.git === 'takvimim') { TK.son = null; tkYukle(); } }
+  if (d.git) { S.sekme = d.git; if (d.ysek2) { S.ysekme = d.ysek2; BG_ACIK.ysira = true; } if (d.git === 'bugun' || d.git === 'yaris') veriAl(); if (d.git === 'kisi') { K.acik = null; K.yeni = false; kisiYukle(); } if (d.git === 'portfoy') { PF.acik = null; PF.acikOfis = null; pfYukle(); } if (d.git === 'takvimim') { TK.son = null; tkYukle(); } }
   else if (d.ysek) S.ysekme = d.ysek;
   else if (d.sturu) { $('#sTur').value = d.sturu; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b)); const em = document.querySelector('.kykaydet em'); if (em) em.textContent = d.sturu === 'kibris_sunum' ? '+8 puan' : '+10 puan'; return; }
   else if (d.tur) S.tur = d.tur;
