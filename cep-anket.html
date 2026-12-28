@@ -32,6 +32,8 @@ textarea{min-height:92px;resize:vertical}
 .hata{color:#b81424;font-weight:600;min-height:24px;margin:8px 2px}
 .cb{margin-top:12px;font-size:14px}.cb div:first-child{display:flex;justify-content:space-between;gap:12px}
 .cb i{display:block;height:8px;border-radius:4px;background:#e8ecf4;margin-top:5px;overflow:hidden}.cb i b{display:block;height:100%;background:#0f1c3f}
+.kapanis{background:#0f1c3f;border-color:#0f1c3f;color:#d5dcee}.kapanis h2{color:#fff;font-size:21px}.kapanis p{margin:12px 0 0;font-size:15px}.kapanis .vurgu{color:#fff;font-weight:700}
+.kapanis .imza{border-top:1px solid #34436c;padding-top:12px}.kapanis .imza b{display:block;color:#fff}
 .rp h3{font-size:15px;line-height:1.4;font-weight:600;margin:16px 0 0;color:#3c4a6b}.cb strong{white-space:nowrap}
 .yz{margin:12px 0 0;padding:10px 12px;background:#f3f5f9;border-radius:10px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body>
@@ -127,7 +129,14 @@ textarea{min-height:92px;resize:vertical}
         d.disabled = false; d.textContent = 'Cevaplarımı gönder'; hata.textContent = r.error || 'Gönderilemedi.';
       });
     };
-    m.appendChild(hata); m.appendChild(d);
+    var kp = el('section', 'k kapanis');
+    kp.appendChild(el('h2', '', 'Teşekkür ederiz!'));
+    ['Doğuş Cep\'i sizin için değil, sizinle birlikte geliştirmek istiyoruz.',
+      'Amacımız; her danışmanın kendi işinin CEO\'su gibi hareket edebildiği, işini planladığı, performansını ölçtüğü ve başarısını yönettiği bir sistem oluşturmak.',
+      'Verdiğiniz her cevap, Doğuş Cep\'in bir sonraki gelişimine katkı sağlayacak.'].forEach(function (x) { kp.appendChild(el('p', '', x)); });
+    kp.appendChild(el('p', 'vurgu', 'Unutmayın: Başarınız bizim başarımız.'));
+    var im = el('p', 'imza'); im.appendChild(el('b', '', 'RE/MAX Doğuş')); im.appendChild(el('span', '', 'Geleceğin gayrimenkul ofisi.')); kp.appendChild(im);
+    m.appendChild(kp); m.appendChild(hata); m.appendChild(d);
   }
   function sec(s, n) {
     var l = C[s.id], v = l.indexOf(n), yok = s.yok ? s.o.length - 1 : -1;
