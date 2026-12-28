@@ -47,7 +47,8 @@ const ARA_EKRAN = [
   ['hesap', 'Alıcı hesaplayıcı', 'Tapu harcı, masraf, kredi, bütçe', 'hesap harç tapu kredi masraf bütçe'],
   ['bolge', 'Bölge fiyatı', 'm² fiyatı, ev ne eder', 'fiyat metrekare m2 değer bölge sahibinden'],
   ['itiraz', 'İtirazlara cevap', 'Hizmet bedeli çok, kendim satarım…', 'itiraz cevap komisyon hizmet bedeli ikna'],
-  ['hafta', 'Haftalık özet', 'Bu hafta ne yaptın, önümüzdeki 7 gün', 'özet hafta rapor']
+  ['hafta', 'Haftalık özet', 'Bu hafta ne yaptın, önümüzdeki 7 gün', 'özet hafta rapor'],
+  ['kural', 'Kurallar', 'Havuz hakkı, puan, kota ve kayıt kuralları', 'kural puan kota havuz hak eşik nasıl hesaplanır']
 ];
 const ARA_KAYDET = [
   ['sunum', 'Sunum kaydet (1. / 2.)', '+10 puan · kişi ve adres', 'sunum 1. 2. birinci ikinci müşteri mal sahibi adres puan'],

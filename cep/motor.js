@@ -251,14 +251,7 @@ function vYaris(k) {
     </section>
   </div></div>`)}
   ${ygrup('ykayit', '🗓', 'Bu haftaki kayıtlarınız', kendi.r.length ? `${kendi.r.length} kayıt · ${kendi.uretim} puan` : 'Henüz kayıt yok', haftaSeridi(k))}
-  ${ygrup('ykural', '📘', 'Nasıl hesaplanır', 'Havuz hakkı, puan ve değer', `
-    <section class="kart yhavuz"><h2>Havuz hakkı nasıl kazanılır</h2>
-      <ol><li><b>Kategorinde birinci ol</b><span>Birincinin kotası eksikse hak sıradakine geçer. Eşit birincilerin hepsi hak alır.</span></li><li><b>Ortak kotayı tamamla</b><span>${KOTA.musteri} müşteri takip, ${KOTA.story} story, ${KOTA.icerik} içerik, FSBO, ${KOTA.gun} aktif gün.</span></li><li><b>Kategori şartı</b><span>İşlem: kapanış ya da Kapora İste / Kira Masası kaydı. Portföy: 1 yetki. Üretim: ${ESIK} puan, 1 sunum ve 1 imzalı gösterim. Sıra İşlem → Portföy → Üretim; bir kişi haftada bir hak alır.</span></li></ol>
-    </section>
-    <section class="kart ykur"><h2>Sıralamalar neyi sayar</h2>
-      <p class="not"><b>İşlem sıralaması:</b> kapanışlarınız puan değil "değer" toplar. Bir satılık kapanış ${ISLEM_AG.satilik} değer, bir kiralık kapanış ${ISLEM_AG.kiralik} değerdir. Hedef ya da zorunluluk yoktur; ne kadar çok kapanış, o kadar yüksek değer. Ortak işlemde yalnızca payınız kadarı yazılır. Kapora İste ve Kira Masası kayıtları değer getirmez, yalnızca eşitlikte sizi öne geçirir. Örnek: 1 satılık + 2 kiralık = ${ISLEM_AG.satilik + 2 * ISLEM_AG.kiralik} değer.</p>
-      <p class="not"><b>Üretim:</b> havuz hakkı için en az ${ESIK} puan gerekir.${s.unvan.Uretim.length ? '' : ' Şu an eşiği geçen yok.'}</p>
-      <p class="not"><b>Portföy:</b> yetki sayısı; eşitlikte ilk yetkiyi alan öndedir.</p></section>`)}`;
+  ${krBag('havuz')}`;
 }
 function unvanListe(s) {
   return ['Islem', 'Portfoy', 'Uretim'].map(kat => `<div class="satir"><div class="f"><b>${KATAD[kat]}</b><small>${s.unvan[kat].length ? esc(s.unvan[kat].map(KISA).join(' / ')) : kat === 'Uretim' ? 'eşiği geçen yok' : 'kayıt yok'}</small></div><span class="pill ${s.hak[kat].length ? 'yesil' : ''}">${s.hak[kat].length ? 'Hak: ' + esc(s.hak[kat].map(KISA).join(' / ')) : 'hak yok'}</span></div>`).join('');}
