@@ -44,12 +44,12 @@ textarea{min-height:92px;resize:vertical}
   var SORULAR = [
     { id: 'puan', b: 'Doğuş Cep\'e genel olarak kaç puan verirsiniz?', o: ['1', '2', '3', '4', '5'], tip: 'puan', zorunlu: 1, uc: ['Hiç memnun değilim', 'Çok memnunum'] },
     { id: 'siklik', b: 'Cep\'i ne sıklıkla açıyorsunuz?', o: ['Her gün', 'Haftada birkaç kez', 'Haftada bir ya da daha az', 'Henüz düzenli açmadım'], tip: 'tek', zorunlu: 1 },
-    { id: 'yarayan', b: 'En çok hangi bölümler işinize yarıyor?', o: BOLUM, ust: 3 },
-    { id: 'zor', b: 'Hangi bölümlerde zorlanıyorsunuz?', o: BOLUM.concat('Zorlandığım bölüm yok'), ust: 3, yok: 1 },
-    { id: 'neden', b: 'Zorlandıysanız nedeni nedir?', o: ['Yerini bulamıyorum', 'Nasıl yapıldığını bilmiyorum', 'Çok adım var', 'Yavaş açılıyor', 'Hata veriyor', 'Başka bir neden'], ust: 3 },
+    { id: 'yarayan', b: 'En çok hangi bölümler işinize yarıyor?', o: BOLUM, cok: 1 },
+    { id: 'zor', b: 'Hangi bölümlerde zorlanıyorsunuz?', o: BOLUM.concat('Zorlandığım bölüm yok'), cok: 1, yok: 1 },
+    { id: 'neden', b: 'Zorlandıysanız nedeni nedir?', o: ['Yerini bulamıyorum', 'Nasıl yapıldığını bilmiyorum', 'Çok adım var', 'Yavaş açılıyor', 'Hata veriyor', 'Başka bir neden'], cok: 1 },
     { id: 'kural', b: 'Kota ve puan kuralları sizin için ne kadar net?', o: ['Çok net', 'Genel olarak net', 'Kısmen net', 'Net değil'], tip: 'tek', zorunlu: 1 },
     { id: 'kolay', b: 'Cep günlük işinizi kolaylaştırıyor mu?', o: ['Evet, belirgin şekilde', 'Biraz', 'Fark etmiyor', 'Zorlaştırıyor'], tip: 'tek', zorunlu: 1 },
-    { id: 'takilan', b: 'Cep\'le ilgili aklınıza en çok takılan konular hangileri?', o: ['Her adımı kaydetmek', 'Kayda ayırdığım zaman', 'Verilerimi kimin gördüğü', 'Takip edilme hissi', 'Puanlamanın adil olması', 'Talep havuzunun dağıtımı', 'Fotoğraf ve belge yüklemek', 'Müşteri kayıtlarımın ileride ne olacağı', 'Hizmet bedeli hesabı', 'Yapay zekâ koçlarının gizliliği', 'Eski sistemden geçiş', 'Aklıma takılan bir konu yok'], ust: 3, yok: 1 },
+    { id: 'takilan', b: 'Cep\'le ilgili aklınıza en çok takılan konular hangileri?', o: ['Her adımı kaydetmek', 'Kayda ayırdığım zaman', 'Verilerimi kimin gördüğü', 'Takip edilme hissi', 'Puanlamanın adil olması', 'Talep havuzunun dağıtımı', 'Fotoğraf ve belge yüklemek', 'Müşteri kayıtlarımın ileride ne olacağı', 'Hizmet bedeli hesabı', 'Yapay zekâ koçlarının gizliliği', 'Eski sistemden geçiş', 'Aklıma takılan bir konu yok'], cok: 1, yok: 1 },
     { id: 'egitim', b: 'Hangi konuda kısa bir eğitim ya da anlatım isterdiniz?', yazi: 1 },
     { id: 'degisim', b: 'Cep\'te tek bir şeyi değiştirebilseydiniz bu ne olurdu?', yazi: 1 }
   ];
@@ -68,7 +68,7 @@ textarea{min-height:92px;resize:vertical}
     SORULAR.forEach(function (s, i) {
       var k = el('section', 'k'); k.id = 'k_' + s.id;
       var h = el('h2', '', (i + 1) + '. ' + s.b + (s.zorunlu ? ' *' : '')); h.id = 'h_' + s.id; k.appendChild(h);
-      if (s.ust) k.appendChild(el('div', 'ip', 'En çok ' + s.ust + ' seçim yapabilirsiniz.'));
+      if (s.cok) k.appendChild(el('div', 'ip', 'Birden fazla seçebilirsiniz.'));
       if (s.yazi) {
         k.appendChild(el('div', 'ip', 'İsteğe bağlı. İsimsiz kalması için ad yazmamanızı öneririz.'));
         var t = el('textarea'); t.maxLength = 600; t.setAttribute('aria-labelledby', h.id); t.oninput = function () { C[s.id] = t.value; }; k.appendChild(t);
@@ -104,11 +104,11 @@ textarea{min-height:92px;resize:vertical}
   }
   function sec(s, n) {
     var l = C[s.id], v = l.indexOf(n), yok = s.yok ? s.o.length - 1 : -1;
-    if (!s.ust) { C[s.id] = [n]; return; }
+    if (!s.cok) { C[s.id] = [n]; return; }
     if (v >= 0) { l.splice(v, 1); return; }
     if (n === yok) { C[s.id] = [n]; return; }
     l = l.filter(function (x) { return x !== yok; });
-    if (l.length < s.ust) l.push(n);
+    l.push(n);
     C[s.id] = l;
   }
   function bitti() {
@@ -135,7 +135,7 @@ textarea{min-height:92px;resize:vertical}
       if (s.yazi) { var l = r.yazili[s.id]; if (!l.length) k.appendChild(el('div', 'ip', 'Yazılı cevap yok.')); l.forEach(function (x) { k.appendChild(el('p', 'yz', x)); }); m.appendChild(k); return; }
       var v = r.sayilar[s.id], sira = s.o.map(function (o, n) { return [o, v[n]]; });
       if (s.id === 'puan') { var t = v.reduce(function (a, x, n) { return a + x * (n + 1); }, 0); k.appendChild(el('div', 'ip', 'Ortalama ' + (t / r.toplam).toFixed(1).replace('.', ',') + ' / 5')); }
-      if (s.ust) sira = sira.filter(function (x) { return x[1]; }).sort(function (a, c) { return c[1] - a[1]; });
+      if (s.cok) sira = sira.filter(function (x) { return x[1]; }).sort(function (a, c) { return c[1] - a[1]; });
       sira.forEach(function (x) { var c = el('div', 'cb'), y = el('div'), z = el('i'), w = el('b'); y.appendChild(el('span', '', x[0])); y.appendChild(el('strong', '', x[1] + ' kişi')); w.style.width = 100 * x[1] / r.toplam + '%'; z.appendChild(w); c.appendChild(y); c.appendChild(z); k.appendChild(c); });
       m.appendChild(k);
     });
