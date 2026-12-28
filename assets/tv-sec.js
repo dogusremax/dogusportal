@@ -2,7 +2,14 @@
    data-ben="yon" → /tv yönlendirir; "skorbord" / "nobet" → sayfa 3 dk'da bir sorar, seçim değişince geçer. */
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbzWtvlQxgUzeFeVWc2EeKqEqaySI7ynUluRkQHqgF6WfHbUKpyD93KMwOKxisocHPm6/exec?ne=tvSayfa';
-  var YOL = { skorbord: '/ofis-tv.html', nobet: '/tv-nobet.html' };
+  // Umut 27.12.2026: "TV'de önceki skorbord açsın, yenisine 1 Ocak'ta başlayacağız".
+  // 1 Ocak 2027 00:00 (İstanbul) öncesi eski ekran, sonrası yeni ekran; açık kalan TV en geç 3 dk içinde kendiliğinden geçer.
+  var YENI_BASLA = Date.UTC(2026, 11, 31, 21, 0, 0);
+  function yol(s) {
+    if (s === 'nobet') return '/tv-nobet.html';
+    if (s === 'skorbord') return Date.now() < YENI_BASLA ? '/danisman-skorbord-tv-eski.html' : '/ofis-tv.html';
+    return '';
+  }
   var ben = (document.currentScript && document.currentScript.getAttribute('data-ben')) || '';
   // 19.12.2026 müzik: ses sistemine bağlı TV (65") ekranlar uygulamasından /tv?muzik=1 ile açılır; bu TV hatırlanır
   try {
@@ -15,10 +22,10 @@
     if (ctl) setTimeout(function () { ctl.abort(); }, 6000);
     return fetch(API + '&t=' + Date.now(), ctl ? { signal: ctl.signal } : {})
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (d && d.muzik) sonMuzik = String(d.muzik); return d && YOL[d.sayfa] ? d.sayfa : null; })
+      .then(function (d) { if (d && d.muzik) sonMuzik = String(d.muzik); return d && yol(d.sayfa) ? d.sayfa : null; })
       .catch(function () { return null; });
   }
-  function git(s) { try { localStorage.setItem('tvEkran', '1'); } catch (e) {} location.replace(YOL[s]); }
+  function git(s) { try { localStorage.setItem('tvEkran', '1'); } catch (e) {} location.replace(yol(s)); }
   if (ben === 'yon') {
     var bitti = false;
     sor().then(function (s) { if (!bitti) { bitti = true; git(s || 'skorbord'); } });
@@ -52,7 +59,11 @@
   window.addEventListener('resize', function () { setTimeout(nabiz, 1500); });
   document.addEventListener('fullscreenchange', function () { setTimeout(nabiz, 500); });
   document.addEventListener('webkitfullscreenchange', function () { setTimeout(nabiz, 500); });
-  function kontrol() { sor().then(function (s) { if (s && (s !== ben || location.pathname !== YOL[s])) git(s); muzikBaslat(); }); }   // 22.12: eski skorbord sayfası açık kaldıysa yenisine geçer
+  function kontrol() { sor().then(function (s) {
+    if (!s && ben === 'skorbord') s = ben;   // sunucu cevap vermese de 1 Ocak geçişi olsun
+    if (s && (s !== ben || location.pathname !== yol(s))) git(s);
+    muzikBaslat();
+  }); }
   setTimeout(kontrol, 3000);
   // 19.12: liste bilgisi 6 sn'de gelmediyse müzik yedek listeyle başlar (sunucuyu beklemez)
   setTimeout(function () { if (!sonMuzik) sonMuzik = MUZIK_YEDEK; muzikBaslat(); }, 6000);
