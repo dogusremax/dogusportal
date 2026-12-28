@@ -236,7 +236,6 @@ function vKaydet(k) {
     </article>`; }).join('')}</div>` : '<p class="not">Henüz aradığınız ilan yok. Listeden bir ilanı arayıp sonucunu işaretlediğinizde burada takibe geçer.</p>'}
     </section>`;
   } else if (t === 'gosterim') g = `<section class="kart kyyon"><span class="kyik">🔑</span><h2>İmzalı gösterim</h2><p class="not">Matbu Evraklar'daki yer gösterme belgesi müşteriye tabletten ya da telefondan imzalatılınca gösterim kendiliğinden yazılır (+5 puan).</p><button class="ana" data-ac="matbu">Yer gösterme belgesini aç</button></section>`;
-  else if (t === 'musteri') g = `<section class="kart kyyon"><span class="kyik">👥</span><h2>Müşteri takip</h2><p class="not">Yeni müşteri ya da takip notu Müşteri Takip'ten girilir ve haftalık kotaya sayılır.</p><button class="ana" data-ac="musteri">Müşteri Takip'i aç</button></section>`;
   else g = `<section class="kart kyoto"><h2>⚡ Bunlar kendiliğinden yazılır</h2><p class="not">Elle kayıt gerekmez; belge imzalanınca ya da iş yapılınca puan ve kota kendiliğinden düşer.</p>${[
     ['🏠', 'Yetki', 'Techsign ile dijital imzalanınca', nYet ? `Bu hafta ${nYet}` : '', '<button class="kyek" data-tur="yetki">Elle yükle</button>'],
     ['🔑', 'İmzalı gösterim (+5)', 'Matbu yer gösterme belgesi imzalanınca', nGos ? `Bu hafta ${nGos}` : '', '<button class="kyek" data-ac="matbu">Belgeyi aç</button>'],
@@ -244,7 +243,7 @@ function vKaydet(k) {
     ['💳', 'Kapora (+20)', 'Kapora İste linkiyle ödeme bankaya düşünce', '', ''], ['📂', 'Kapora İste, Kira Masası', 'uygulama kendisi yazar', '', ''], ['🤝', 'Kapanış', 'Kapanış Formu', '', ''], ['🛎', 'Emlak Konut nöbeti', 'Kayda geçer: takibiniz için tutulur; puan, kota ve aktif gün saymaz', '', '']
   ].map(([ik, a, b, n, ek]) => `<div class="kysat"><span class="kyik">${ik}</span><div class="f"><b>${a}</b><small>${b}</small></div>${n ? `<i class="kysay">${n}</i>` : ''}${ek}</div>`).join('')}</section>`
     + (typeof payBenKart === 'function' ? payBenKart() : '');
-  return `<header class="ust"><div><div class="alt">Kanıtı olmayan iş puan getirmez</div><h1>Yeni kayıt</h1></div></header><div class="tipler kytip">${tipler.map(([id, ad, alt, n]) => `<button data-tur="${id}" aria-pressed="${id === t}"><span class="kyik">${KY_IK[id]}</span><span class="f"><b>${ad}</b><small>${alt}</small>${n ? `<i>${n}</i>` : ''}</span></button>`).join('')}</div>${g}${krYerinde(t === 'oto' ? 'sosyal' : t === 'musteri' ? 'kota' : t === 'gosterim' ? 'siralama' : t)}`;
+  return `<header class="ust"><div><div class="alt">Kanıtı olmayan iş puan getirmez</div><h1>Yeni kayıt</h1></div></header><div class="tipler kytip">${tipler.map(([id, ad, alt, n]) => `<button data-tur="${id}" aria-pressed="${id === t}"><span class="kyik">${KY_IK[id]}</span><span class="f"><b>${ad}</b><small>${alt}</small>${n ? `<i>${n}</i>` : ''}</span></button>`).join('')}</div>${g}${krYerinde(t === 'oto' ? 'sosyal' : t === 'gosterim' ? 'siralama' : t)}`;
 }
 function vTalep(k) {
   const L = S.talepler.filter(t => t.k === k);
@@ -641,6 +640,7 @@ document.addEventListener('click', async e => {
   if (d.git) { S.sekme = d.git; if (d.ysek2) { S.ysekme = d.ysek2; BG_ACIK.ysira = true; } if (d.git === 'bugun' || d.git === 'yaris') veriAl(); if (d.git === 'kisi') { K.acik = null; K.yeni = false; kisiYukle(); } if (d.git === 'portfoy') { PF.acik = null; PF.acikOfis = null; pfYukle(); } if (d.git === 'takvimim') { TK.son = null; tkYukle(); } }
   else if (d.ysek) S.ysekme = d.ysek;
   else if (d.sturu) { $('#sTur').value = d.sturu; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b)); const em = document.querySelector('.kykaydet em'); if (em) em.textContent = d.sturu === 'kibris_sunum' ? '+8 puan' : '+10 puan'; return; }
+  else if (d.tur === 'musteri') { uygAc('musteri'); return; }   // Umut 28.12 "neden ekstra aç butonu var": ara ekran yok, doğrudan Müşteri Takip açılır
   else if (d.tur) S.tur = d.tur;
   else if (b.id === 'cikisBtn') { cikisYap(); return; }
   else if (b.id === 'yenile') { veriAl(); return; }
