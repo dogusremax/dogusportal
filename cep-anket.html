@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f1c3f">
+<title>Doğuş Cep anketi</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f3f5f9;color:#14203f;font:500 16px/1.45 Montserrat,-apple-system,'Segoe UI',sans-serif}
+header{background:#0f1c3f;color:#fff;padding:calc(22px + env(safe-area-inset-top)) 16px 30px}
+header>div{padding:0 4px}
+header>div{max-width:588px;margin:0 auto}main{max-width:620px;margin:0 auto}
+header img{height:34px;display:block;margin-bottom:20px}
+h1{font-size:26px;line-height:1.2;margin:0 0 8px;font-weight:800}
+header p{margin:0;color:#c9d2e8;font-size:15px}
+main{padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+.k{background:#fff;border:1px solid #e1e6f0;border-radius:16px;padding:18px;margin-bottom:12px}
+.k h2{font-size:17px;line-height:1.35;margin:0;font-weight:700}
+.k .ip{font-size:13px;color:#5d6985;margin-top:4px}
+.k.eksik{border-color:#dc1c2e;box-shadow:0 0 0 1px #dc1c2e}
+.s{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.s button{min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid #cfd7e6;background:#fff;color:#14203f;font:600 15px/1.25 inherit;font-family:inherit;text-align:left;cursor:pointer}
+.s.tek button{flex:1 1 100%}
+.s.puan button{flex:1 1 0;text-align:center;font-size:19px;padding:12px 0}
+.s button[aria-pressed=true]{background:#0f1c3f;border-color:#0f1c3f;color:#fff}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #7fa0ff;outline-offset:2px}
+.uc{display:flex;justify-content:space-between;font-size:13px;color:#5d6985;margin-top:6px}
+textarea,input{width:100%;margin-top:12px;border:1.5px solid #cfd7e6;border-radius:12px;padding:12px;font:500 16px/1.4 inherit;font-family:inherit;color:inherit;background:#fff}
+textarea{min-height:92px;resize:vertical}
+.ana{width:100%;min-height:54px;border:0;border-radius:14px;background:#dc1c2e;color:#fff;font:700 17px inherit;font-family:inherit;cursor:pointer}
+.ana:disabled{opacity:.6}
+.ikinci{background:#fff;color:#14203f;border:1.5px solid #cfd7e6}
+.hata{color:#b81424;font-weight:600;min-height:24px;margin:8px 2px}
+.cb{margin-top:12px;font-size:14px}.cb div:first-child{display:flex;justify-content:space-between;gap:12px}
+.cb i{display:block;height:8px;border-radius:4px;background:#e8ecf4;margin-top:5px;overflow:hidden}.cb i b{display:block;height:100%;background:#0f1c3f}
+.yz{margin:12px 0 0;padding:10px 12px;background:#f3f5f9;border-radius:10px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body>
+<header><div><img src="assets/dogus-logo.png" alt="RE/MAX Doğuş"><h1 id="bas">Doğuş Cep'i nasıl buluyorsunuz?</h1><p id="alt">10 soru, yaklaşık 3 dakika. Anket isimsizdir: adınız, PIN'iniz ve cevap saatiniz kaydedilmez.</p></div></header>
+<main id="m"></main>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbwqxxXftJ_b1TrF_GFYfus6dtBe6lp4gDWTZVl9QuXAjYxjHfSvl2Ni_X3mJKm6zAss_w/exec';
+  var BOLUM = ['Bugün ekranı', 'Performans', 'Kaydet', 'Talepler', 'Kişiler', 'Portföyüm', 'Takvimim', 'FSBO listesi', 'Kapora İste', 'Matbu ve dijital imza', 'Danışman Koçu', 'Eğitimlerim'];
+  // Seçenek sayısı ve sırası apps-script CepAnket.js ile aynı olmalı.
+  var SORULAR = [
+    { id: 'puan', b: 'Doğuş Cep\'e genel olarak kaç puan verirsiniz?', o: ['1', '2', '3', '4', '5'], tip: 'puan', zorunlu: 1, uc: ['Hiç memnun değilim', 'Çok memnunum'] },
+    { id: 'siklik', b: 'Cep\'i ne sıklıkla açıyorsunuz?', o: ['Her gün', 'Haftada birkaç kez', 'Haftada bir ya da daha az', 'Henüz düzenli açmadım'], tip: 'tek', zorunlu: 1 },
+    { id: 'yarayan', b: 'En çok hangi bölümler işinize yarıyor?', o: BOLUM, ust: 3 },
+    { id: 'zor', b: 'Hangi bölümlerde zorlanıyorsunuz?', o: BOLUM.concat('Zorlandığım bölüm yok'), ust: 3, yok: 1 },
+    { id: 'neden', b: 'Zorlandıysanız nedeni nedir?', o: ['Yerini bulamıyorum', 'Nasıl yapıldığını bilmiyorum', 'Çok adım var', 'Yavaş açılıyor', 'Hata veriyor', 'Başka bir neden'], ust: 3 },
+    { id: 'kural', b: 'Kota ve puan kuralları sizin için ne kadar net?', o: ['Çok net', 'Genel olarak net', 'Kısmen net', 'Net değil'], tip: 'tek', zorunlu: 1 },
+    { id: 'kolay', b: 'Cep günlük işinizi kolaylaştırıyor mu?', o: ['Evet, belirgin şekilde', 'Biraz', 'Fark etmiyor', 'Zorlaştırıyor'], tip: 'tek', zorunlu: 1 },
+    { id: 'takilan', b: 'Cep\'le ilgili aklınıza en çok takılan konular hangileri?', o: ['Her adımı kaydetmek', 'Kayda ayırdığım zaman', 'Verilerimi kimin gördüğü', 'Takip edilme hissi', 'Puanlamanın adil olması', 'Talep havuzunun dağıtımı', 'Fotoğraf ve belge yüklemek', 'Müşteri kayıtlarımın ileride ne olacağı', 'Hizmet bedeli hesabı', 'Yapay zekâ koçlarının gizliliği', 'Eski sistemden geçiş', 'Aklıma takılan bir konu yok'], ust: 3, yok: 1 },
+    { id: 'egitim', b: 'Hangi konuda kısa bir eğitim ya da anlatım isterdiniz?', yazi: 1 },
+    { id: 'degisim', b: 'Cep\'te tek bir şeyi değiştirebilseydiniz bu ne olurdu?', yazi: 1 }
+  ];
+  var q = new URLSearchParams(location.search), ONIZLE = q.get('onizle') === '1', m = document.getElementById('m'), C = {}, cihaz = '';
+  function el(t, s, y) { var e = document.createElement(t); if (s) e.className = s; if (y != null) e.textContent = y; return e; }
+  function yaz(b, a) { document.getElementById('bas').textContent = b; document.getElementById('alt').textContent = a; }
+  function api(g) {
+    g.action = 'cepAnket';
+    return fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify(g) }).then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, error: 'Bağlantı kurulamadı, birazdan tekrar deneyebilirsiniz.' }; });
+  }
+
+  function form() {
+    var hata = el('div', 'hata'), d = el('button', 'ana', 'Cevaplarımı gönder');
+    m.textContent = '';
+    SORULAR.forEach(function (s, i) {
+      var k = el('section', 'k'); k.id = 'k_' + s.id;
+      var h = el('h2', '', (i + 1) + '. ' + s.b + (s.zorunlu ? ' *' : '')); h.id = 'h_' + s.id; k.appendChild(h);
+      if (s.ust) k.appendChild(el('div', 'ip', 'En çok ' + s.ust + ' seçim yapabilirsiniz.'));
+      if (s.yazi) {
+        k.appendChild(el('div', 'ip', 'İsteğe bağlı. İsimsiz kalması için ad yazmamanızı öneririz.'));
+        var t = el('textarea'); t.maxLength = 600; t.setAttribute('aria-labelledby', h.id); t.oninput = function () { C[s.id] = t.value; }; k.appendChild(t);
+      } else {
+        C[s.id] = [];
+        var g = el('div', 's ' + (s.tip || '')); g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', h.id);
+        var ds = s.o.map(function (o, n) {
+          var b = el('button', '', o); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+          b.onclick = function () { sec(s, n); ds.forEach(function (d, j) { d.setAttribute('aria-pressed', C[s.id].indexOf(j) >= 0); }); k.classList.remove('eksik'); hata.textContent = ''; };
+          g.appendChild(b); return b;
+        });
+        k.appendChild(g);
+        if (s.uc) { var u = el('div', 'uc'); u.appendChild(el('span', '', s.uc[0])); u.appendChild(el('span', '', s.uc[1])); k.appendChild(u); }
+      }
+      m.appendChild(k);
+    });
+    hata.setAttribute('role', 'alert'); d.type = 'button';
+    d.onclick = function () {
+      var eksik = SORULAR.filter(function (s) { return s.zorunlu && !C[s.id].length; });
+      if (eksik.length) {
+        eksik.forEach(function (s) { document.getElementById('k_' + s.id).classList.add('eksik'); });
+        document.getElementById('k_' + eksik[0].id).scrollIntoView({ block: 'center' });
+        hata.textContent = 'Yıldızlı ' + eksik.length + ' soru boş kalmış.'; return;
+      }
+      if (ONIZLE) return bitti();
+      d.disabled = true; d.textContent = 'Gönderiliyor'; hata.textContent = '';
+      api({ islem: 'kaydet', cihaz: cihaz, cevap: C }).then(function (r) {
+        if (r.ok) return bitti();
+        d.disabled = false; d.textContent = 'Cevaplarımı gönder'; hata.textContent = r.error || 'Gönderilemedi.';
+      });
+    };
+    m.appendChild(hata); m.appendChild(d);
+  }
+  function sec(s, n) {
+    var l = C[s.id], v = l.indexOf(n), yok = s.yok ? s.o.length - 1 : -1;
+    if (!s.ust) { C[s.id] = [n]; return; }
+    if (v >= 0) { l.splice(v, 1); return; }
+    if (n === yok) { C[s.id] = [n]; return; }
+    l = l.filter(function (x) { return x !== yok; });
+    if (l.length < s.ust) l.push(n);
+    C[s.id] = l;
+  }
+  function bitti() {
+    yaz('Teşekkür ederiz', ONIZLE ? 'Önizleme: hiçbir cevap kaydedilmedi.' : 'Cevaplarınız isimsiz olarak kaydedildi.');
+    m.textContent = ''; var k = el('section', 'k'); k.appendChild(el('h2', '', 'Görüşleriniz Cep\'te yapılacak düzenlemelere yön verecek.')); m.appendChild(k); scrollTo(0, 0);
+  }
+
+  function pinSor() {
+    yaz('Anket sonuçları', 'Bu bölüm yalnız yönetici girişiyle açılır.');
+    m.textContent = ''; var k = el('section', 'k'), f = el('form'), i = el('input'), h = el('div', 'hata'), d = el('button', 'ana', 'Sonuçları göster');
+    i.type = 'password'; i.inputMode = 'numeric'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'PIN'); i.placeholder = 'PIN'; h.setAttribute('role', 'alert');
+    f.onsubmit = function (e) {
+      e.preventDefault(); d.disabled = true; h.textContent = '';
+      api({ islem: 'sonuc', pin: i.value }).then(function (r) { d.disabled = false; if (r.ok) sonuc(r, i.value); else h.textContent = r.error; });
+    };
+    f.appendChild(i); f.appendChild(h); f.appendChild(d); k.appendChild(f); m.appendChild(k);
+  }
+  function sonuc(r, pin) {
+    yaz('Anket sonuçları', r.toplam + ' cevap geldi. Anket şu an ' + (r.acik ? 'cevaba açık.' : 'kapalı.'));
+    m.textContent = '';
+    if (!r.sayilar) { var b = el('section', 'k'); b.appendChild(el('h2', '', 'Sonuçlar en az ' + r.enAz + ' cevap gelince görünür.')); b.appendChild(el('div', 'ip', 'Az cevapla kimin ne yazdığı tahmin edilebileceği için bekletilir.')); m.appendChild(b); }
+    else SORULAR.forEach(function (s, i) {
+      var k = el('section', 'k'); k.appendChild(el('h2', '', (i + 1) + '. ' + s.b));
+      if (s.yazi) { var l = r.yazili[s.id]; if (!l.length) k.appendChild(el('div', 'ip', 'Yazılı cevap yok.')); l.forEach(function (x) { k.appendChild(el('p', 'yz', x)); }); m.appendChild(k); return; }
+      var v = r.sayilar[s.id], sira = s.o.map(function (o, n) { return [o, v[n]]; });
+      if (s.id === 'puan') { var t = v.reduce(function (a, x, n) { return a + x * (n + 1); }, 0); k.appendChild(el('div', 'ip', 'Ortalama ' + (t / r.toplam).toFixed(1).replace('.', ',') + ' / 5')); }
+      if (s.ust) sira = sira.filter(function (x) { return x[1]; }).sort(function (a, c) { return c[1] - a[1]; });
+      sira.forEach(function (x) { var c = el('div', 'cb'), y = el('div'), z = el('i'), w = el('b'); y.appendChild(el('span', '', x[0])); y.appendChild(el('strong', '', x[1] + ' kişi')); w.style.width = 100 * x[1] / r.toplam + '%'; z.appendChild(w); c.appendChild(y); c.appendChild(z); k.appendChild(c); });
+      m.appendChild(k);
+    });
+    if (pin == null) return;
+    var h = el('div', 'hata'), d = el('button', 'ana ikinci', r.acik ? 'Anketi cevaba kapat' : 'Anketi cevaba aç');
+    d.onclick = function () { d.disabled = true; api({ islem: 'ac', pin: pin, acik: !r.acik }).then(function (n) { if (n.ok) sonuc(n, pin); else { d.disabled = false; h.textContent = n.error; } }); };
+    m.appendChild(h); m.appendChild(d);
+  }
+
+  if (q.get('sonuc') === '1') return pinSor();
+  if (ONIZLE) return form();
+  try { cihaz = localStorage.getItem('cep_anket_cihaz') || ''; } catch (e) {}
+  if (!cihaz) { cihaz = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); try { localStorage.setItem('cep_anket_cihaz', cihaz); } catch (e) {} }
+  m.appendChild(el('p', '', 'Yükleniyor'));
+  api({ islem: 'durum' }).then(function (r) {
+    if (r.ok && r.acik) return form();
+    m.textContent = ''; var k = el('section', 'k'); k.appendChild(el('h2', '', r.ok ? 'Anket şu an cevaba kapalı.' : r.error || 'Anket açılamadı.')); m.appendChild(k);
+  });
+})();
+</script></body></html>
