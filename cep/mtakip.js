@@ -304,38 +304,39 @@ function mtYsIc(k, r) {
   return h;
 }
 
-/* ---------- yeni müşteri (eski formun bütün alanları ve kuralları) ---------- */
+/* ---------- yeni müşteri (kısa form; eski formun alanları "Detay ekle"de) ---------- */
 function mtYeniForm() {
   const F = MT.form || (MT.form = { tip: '', mulk: '', fiyat: '', emlak: '', oda: [], ilet: [], sicak: '' });
   const ms = F.tip === 'Mülk sahibi', kira = F.tip === 'Kiracı adayı' || F.mulk === 'Kiralamak istiyor';
   const cip = (ad, liste, sec, coklu) => `<div class="kcip" data-mtcip="${ad}">${liste.map(x => `<button type="button" data-mtcipd="${esc(x)}" aria-pressed="${coklu ? sec.includes(x) : sec === x}">${x}</button>`).join('')}</div>`;
-  return `<form id="mtYeniForm" class="mtyeni" novalidate>
-  <section class="kart form"><div class="mtbol"><span>1</span><h2>Kim?</h2></div>
+  /* Umut 28.12 "nasıl sadeleştiririz": tip, ad ve telefon yeter (Kişiler › Yeni ile aynı); gerisi isteğe bağlı "Detay ekle"de. Eşleştir bu detaylarla çalışır. */
+  return `<form id="mtYeniForm" class="mtyeni mtkisa" novalidate>
+  <section class="kart form"><h2>Yeni müşteri</h2>
     <div class="mttamseg">${['Alıcı adayı', 'Kiracı adayı', 'Mülk sahibi'].map(t => `<button type="button" data-mtftip="${t}" aria-pressed="${F.tip === t}">${t}</button>`).join('')}</div>
+    ${ms ? `<div class="mttamseg iki">${['Satmak istiyor', 'Kiralamak istiyor'].map(t => `<button type="button" data-mtfmulk="${t}" aria-pressed="${F.mulk === t}">${t}</button>`).join('')}</div>` : ''}
     <label>Ad soyad<input id="mfAd" data-ses autocomplete="off" autocapitalize="words"></label>
     <label>Telefon<input id="mfTel" type="tel" inputmode="tel" data-tel="parantez" autocomplete="off" placeholder="0 ( 5xx ) xxx xx xx"></label>
-    <label class="mtcheck"><input type="checkbox" id="mfYab"> Yabancı numara (ülke koduyla, örn. +49 151 2345 6789)</label>
+    <label class="mtcheck"><input type="checkbox" id="mfYab"> Yabancı numara</label>
     <div id="mfTelUyari"></div>
-    <label>E-posta <span class="ipucu">bilinmiyorsa boş kalabilir</span><input id="mfEmail" type="email" inputmode="email" autocapitalize="off"></label>
+    <label>Not <span class="ipucu">isteğe bağlı</span><textarea id="mfNot" rows="2" maxlength="2000" placeholder="Örn: Okula yakın olsun, otopark şart"></textarea></label>
   </section>
-  <section class="kart form"><div class="mtbol"><span>2</span><h2>${ms ? 'Mülk' : 'Ne arıyor?'}</h2></div>
-    ${ms ? `<label>Ne yapmak istiyor?</label><div class="mttamseg iki">${['Satmak istiyor', 'Kiralamak istiyor'].map(t => `<button type="button" data-mtfmulk="${t}" aria-pressed="${F.mulk === t}">${t}</button>`).join('')}</div>` : ''}
+  <details class="bgrup mtdetay" id="mtDetay"${F.det ? ' open' : ''}><summary><span class="f"><b>Detay ekle</b><small>${ms ? 'Adres, fiyat, m², oda' : 'Bölge, bütçe, m², oda'} · isteğe bağlı</small></span><i class="bgok" aria-hidden="true"></i></summary><div class="form mtdic">
+    <p class="not">Eşleştir, uygun müşteriyi bu bilgilerle bulur. Sonradan da not olarak eklenebilir.</p>
     <label>Emlak tipi</label>${cip('emlak', MT_EMLAK, F.emlak)}
     <label>${ms ? 'Mülkün adresi / konumu' : 'Bölge'}<input id="mfBolge" data-ses autocapitalize="words" placeholder="${ms ? 'Mülkün tam adresi veya konumu' : 'Örn: Fikirtepe, Kadıköy'}"></label>
-    ${ms ? (F.mulk ? `<label>${kira ? 'Kira' : 'Fiyat'} beklentisi var mı?</label><div class="mttamseg iki">${['Var', 'Yok'].map(t => `<button type="button" data-mtffiyat="${t}" aria-pressed="${F.fiyat === t}">${t}</button>`).join('')}</div>${F.fiyat === 'Var' ? `<label>${kira ? 'Aylık kira beklentisi (TL)' : 'Satış fiyatı beklentisi (TL)'}<input id="mfTek" inputmode="numeric" data-tl></label>` : ''}` : '')
+    ${ms ? `<label>${kira ? 'Aylık kira beklentisi (TL)' : 'Satış fiyatı beklentisi (TL)'}<input id="mfTek" inputmode="numeric" data-tl></label>`
       : `<div class="ikili"><label>${kira ? 'Aylık kira bütçesi' : 'Bütçe'} en az (TL)<input id="mfBMin" inputmode="numeric" data-tl></label><label>En çok (TL)<input id="mfBMax" inputmode="numeric" data-tl></label></div>`}
     ${ms ? '<label>m²<input id="mfM2Tek" inputmode="numeric" data-tl="0"></label>' : '<div class="ikili"><label>m² en az<input id="mfM2Min" inputmode="numeric" data-tl="0"></label><label>m² en çok<input id="mfM2Max" inputmode="numeric" data-tl="0"></label></div>'}
     <label>Oda sayısı <span class="ipucu">birden fazla seçilebilir</span></label>${cip('oda', MT_ODA, F.oda, 1)}
-  </section>
-  <section class="kart form"><div class="mtbol"><span>3</span><h2>İletişim</h2></div>
     <label>Nasıl ulaşalım?</label>${cip('ilet', MT_ILET, F.ilet, 1)}
+    <label>E-posta<input id="mfEmail" type="email" inputmode="email" autocapitalize="off"></label>
     <label>Sıcaklık <span class="ipucu">otomatik: son temasa göre hesaplanır</span></label>
     <div class="mttamseg dort">${[['', 'Otomatik'], ['sicak', 'Sıcak'], ['ilik', 'Ilık'], ['soguk', 'Soğuk']].map(([s, a]) => `<button type="button" data-mtfsicak="${s}" aria-pressed="${F.sicak === s}">${a}</button>`).join('')}</div>
-    <label>Danışman notu <span class="ipucu">sonradan düzenlenebilir</span><textarea id="mfNot" rows="3" maxlength="2000" placeholder="Örn: Okula yakın olsun, otopark şart"></textarea></label>
-    <p id="mfHata" class="mesaj" role="status"></p>
-    <button class="ana" type="submit">Müşteriyi kaydet</button>
-  </section></form>`;
+  </div></details>
+  <div class="mtkkay"><p id="mfHata" class="mesaj" role="status"></p>
+    <button class="ana" type="submit">Müşteriyi kaydet</button></div></form>`;
 }
+document.addEventListener('toggle', e => { if (e.target.id === 'mtDetay' && MT.form) MT.form.det = e.target.open; }, true);
 function mtTelBicim(i) {
   if ($('#mfYab') && $('#mfYab').checked) { i.value = '+' + i.value.replace(/[^\d ]/g, '').replace(/^ +/, ''); if (i.value === '+') i.value = ''; return; }
   let v = i.value.replace(/\D/g, ''); if (v && v[0] !== '0') v = '0' + v; v = v.slice(0, 11);
@@ -527,7 +528,6 @@ document.addEventListener('click', e => {
   else if (d.mtsonraki) { sec(b); const t = $('#mtSonraki'); if (!t) return; let kendi = t.value.trim(); MT_SONRAKI.forEach(o => { if (kendi.indexOf(o) === 0) kendi = kendi.slice(o.length).replace(/^\s*[—-]\s*/, ''); }); t.value = d.mtsonraki === 'Diğer' ? kendi : d.mtsonraki + (kendi ? ' — ' + kendi : ''); t.focus(); }
   else if (d.mtftip) { MT.form = { ...(MT.form || {}), tip: d.mtftip, mulk: '', fiyat: '' }; mtFormYeniden(); }
   else if (d.mtfmulk) { MT.form.mulk = d.mtfmulk; MT.form.fiyat = ''; mtFormYeniden(); }
-  else if (d.mtffiyat) { MT.form.fiyat = d.mtffiyat; mtFormYeniden(); }
   else if (d.mtfsicak !== undefined) { MT.form.sicak = d.mtfsicak; sec(b); }
   else if (d.mtcipd !== undefined) {
     const g = b.parentNode.dataset.mtcip, F = MT.form;
@@ -591,13 +591,11 @@ document.addEventListener('submit', async e => {
     if (g('mfTel')) { const h = mtTelHata(g('mfTel'), $('#mfYab').checked, g('mfAd')); if (h) hata.push(h); }
     if (g('mfEmail') && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g('mfEmail'))) hata.push('E-posta geçerli değil; bilinmiyorsa boş kalabilir.');
     else if (g('mfEmail') && typeof kfMailHata === 'function') { const em = kfMailHata(g('mfEmail')); if (em) hata.push('E-posta: ' + em + '; bilinmiyorsa boş kalabilir.'); }
-    if (!F.emlak) eksik.push('emlak tipi'); if (!g('mfBolge')) eksik.push(ms ? 'adres' : 'bölge');
     let bMin = '', bMax = '', m2Min = '', m2Max = '';
-    if (ms) { if (!F.mulk) eksik.push('satmak/kiralamak'); if (!F.fiyat) eksik.push('fiyat beklentisi var/yok'); if (F.fiyat === 'Var') { if (!say('mfTek')) eksik.push('fiyat tutarı'); else bMin = bMax = say('mfTek'); } if (!say('mfM2Tek')) eksik.push('m²'); else m2Min = m2Max = say('mfM2Tek'); }
-    else if (F.tip) { bMin = say('mfBMin'); bMax = say('mfBMax'); if (!bMin && !bMax) eksik.push('bütçe'); m2Min = say('mfM2Min'); m2Max = say('mfM2Max'); if (!m2Min && !m2Max) eksik.push('m²'); }
-    if (!F.oda.length) eksik.push('oda sayısı'); if (!F.ilet.length) eksik.push('iletişim tercihi');
+    if (ms) { if (!F.mulk) eksik.push('satmak/kiralamak'); bMin = bMax = say('mfTek'); m2Min = m2Max = say('mfM2Tek'); }
+    else { bMin = say('mfBMin'); bMax = say('mfBMax'); m2Min = say('mfM2Min'); m2Max = say('mfM2Max'); }
     if (eksik.length || hata.length) { msj.innerHTML = (eksik.length ? 'Eksik: ' + esc(eksik.join(', ')) : '') + (eksik.length && hata.length ? '<br>' : '') + hata.map(esc).join('<br>'); msj.className = 'mesaj hata'; return; }
-    const danismanNotu = g('mfNot').slice(0, 2000), notlar = ms ? '[' + F.mulk + (F.fiyat === 'Yok' ? ' • Fiyat beklentisi: Yok' : '') + ']' : '';
+    const danismanNotu = g('mfNot').slice(0, 2000), notlar = ms ? '[' + F.mulk + ']' : '';
     btn.disabled = true; btn.textContent = 'Kaydediliyor…'; msj.textContent = '';
     try {
       const r = await kyDene('mt', 'yeni', { tip: F.tip, ad: g('mfAd'), tel: g('mfTel'), email: g('mfEmail'), emlak: F.emlak, bolge: g('mfBolge'), butceMin: bMin, butceMax: bMax, m2Min, m2Max, odalar: F.oda, iletisim: F.ilet, notlar, danismanNotu, sicaklik: F.sicak }, 'Yeni müşteri: ' + g('mfAd'));

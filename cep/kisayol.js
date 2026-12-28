@@ -17,6 +17,7 @@ const HZ_SVG = {
   bolge: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   itiraz: '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h0"/>',
   kisi: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>',
+  kural: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
   yaris: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
   sunum: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 17c1.5-2 2.5-2 3.5 0s2 2 3.5 0"/>',
   fsbo: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/>',
@@ -26,7 +27,7 @@ const HZ_SVG = {
 const HZ_EKRAN = [
   ['e:portfoy', 'Portföyüm', 'portfoy'], ['e:mkap', 'Müşterilerim', 'mkap'], ['e:takvimim', 'Takvimim', 'takvimim'], ['e:evrak', 'Evrak Arşivim', 'evrak'],
   ['e:islem', 'İşlemlerim', 'islem'], ['e:mesaj', 'Hazır mesajlar', 'mesaj'], ['e:kisi', 'Kişiler', 'kisi'], ['e:bolge', 'Bölge fiyatı', 'bolge'],
-  ['e:itiraz', 'İtirazlara cevap', 'itiraz'], ['e:hafta', 'Haftalık özet', 'hafta'], ['e:yaris', 'Performans', 'yaris']
+  ['e:itiraz', 'İtirazlara cevap', 'itiraz'], ['e:hafta', 'Haftalık özet', 'hafta'], ['e:yaris', 'Performans', 'yaris'], ['e:kural', 'Kurallar', 'kural']
 ];
 const HZ_KAYDET = [['k:sunum', 'Sunum kaydet', 'sunum'], ['k:fsbo', 'FSBO araması', 'fsbo'], ['k:etki', 'Etki araması', 'etki']];
 /* Danışmanda listenin ilk dördü büyük düğme, kalanı küçük simge (Umut 27.12 "Büyük dörtlü"). Tek liste: önceden düzenini

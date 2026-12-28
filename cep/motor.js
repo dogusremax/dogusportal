@@ -231,26 +231,27 @@ function vYaris(k) {
   /* kürsü: ilk üç (2-1-3 dizilişi), altında senin satırın */
   const kursu = [1, 0, 2].map(j => { const o = L[j]; if (!o) return `<div class="ykb bos y${j + 1}"><div class="ykbas"></div><div class="ykblok"><b>${j + 1}</b></div></div>`; const ben = o.k === k; return `<div class="ykb y${j + 1}${ben ? ' ben' : ''}"><div class="ykbas"><span class="ykfoto">${FOTO(o.k)}<span class="ykmad">${['🥇', '🥈', '🥉'][j]}</span></span><b>${ben ? 'Sen' : esc(KISA(o.k))}</b><small>${deger(kat, o)}</small></div><div class="ykblok"><b>${j + 1}</b></div></div>`; }).join('');
   const benSatir = i >= 3 ? `<div class="ybenn"><span class="ysira">${i + 1}</span>${FOTO(k)}<div class="f"><b>Sen</b><small>${deger(kat, L[i])}</small></div><em>${i + 1 - 3} sıra sonra ilk üçtesin</em></div>` : i < 0 ? `<div class="ybenn yok"><span class="ysira">–</span>${FOTO(k)}<div class="f"><b>Sen</b><small>Bu kategoride henüz kaydın yok</small></div><em>İlk kayıtla sıraya gir</em></div>` : '';
-  const gecen = sonuc(ekle(wk, -7));
+  const gecen = sonuc(ekle(wk, -7)), kendi = ozet(k, wk);
+  /* Umut 28.12 sadeleştirme: önce kişinin kendi haftası; sıralama, kayıtlar ve kurallar kapalı başlıkta. Hesap aynı. */
+  const siraOzet = ['Islem', 'Portfoy', 'Uretim'].map(x => { const n = s.L[x].findIndex(o => o.k === k) + 1; return KATAD[x] + ' ' + (n ? n + '.' : '–'); }).join(' · ');
+  const ygrup = (id, ikon, ad, alt, ic) => `<details class="bgrup" data-bgrup="${id}"${BG_ACIK[id] ? ' open' : ''}><summary><span class="bgik">${ikon}</span><span class="f"><b>${ad}</b><small>${esc(alt)}</small></span><i class="bgok" aria-hidden="true"></i></summary><div class="bgic">${ic}</div></details>`;
   return `
   <header class="ust"><div><div class="alt">${haftaYaz(wk)} · Pazar 23:59'da kapanır</div><h1>Bu hafta</h1></div></header>
-  ${haftaSeridi(k)}${kotaKarti(k)}
+  ${kotaKarti(k)}
+  ${ygrup('ysira', '🏆', 'Sıralama', siraOzet, `<div class="ysizg">
   <div class="ysekme" role="tablist">${sekme}</div>
   <section class="kart ykursu${anim ? ' ygir' : ''}"><i class="ypar" aria-hidden="true">${'<b></b>'.repeat(14)}</i>
     <div class="sb"><h2>${KATIK[kat]} ${KATAD[kat]} sıralaması</h2><span class="ygeri">⏳ ${kalanGun ? kalanGun + ' gün kaldı' : 'bugün kapanıyor'}</span></div>
     ${L.length ? `<div class="ykurs">${kursu}</div>` : '<p class="ybos">Bu kategoride henüz kayıt yok. İlk kaydı yapan ilk sıraya geçer.</p>'}
     ${benSatir}
-    ${kat === 'Islem' ? `<p class="ynot"><b>İşlem sıralaması:</b> kapanışlarınız puan değil "değer" toplar. Bir satılık kapanış ${ISLEM_AG.satilik} değer, bir kiralık kapanış ${ISLEM_AG.kiralik} değerdir. Hedef ya da zorunluluk yoktur; ne kadar çok kapanış, o kadar yüksek değer. Ortak işlemde yalnızca payınız kadarı yazılır. Kapora İste ve Kira Masası kayıtları değer getirmez, yalnızca eşitlikte sizi öne geçirir. Örnek: 1 satılık + 2 kiralık = ${ISLEM_AG.satilik + 2 * ISLEM_AG.kiralik} değer.</p>` : ''}
-    ${kat === 'Uretim' ? `<p class="ynot">Üretim'de havuz hakkı için en az ${ESIK} puan gerekir.${s.unvan.Uretim.length ? '' : ' Şu an eşiği geçen yok.'}</p>` : ''}
   </section>
   <div class="ysag">
     <section class="kart yeski"><h2>🏆 Geçen haftanın birincileri <small>${haftaYaz(ekle(wk, -7))}</small></h2>
       ${['Islem', 'Portfoy', 'Uretim'].map(x => { const u = gecen.unvan[x], h = gecen.hak[x]; return `<div class="yesk"><span class="yskik">${KATIK[x]}</span><div class="f"><small>${KATAD[x]}</small><b>${u.length ? esc(u.map(KISA).join(' / ')) : x === 'Uretim' ? 'Eşiği geçen yok' : 'Kayıt yok'}</b></div><span class="pill ${h.length ? 'yesil' : ''}">${h.length ? 'Hak: ' + esc(h.map(KISA).join(' / ')) : 'hak yok'}</span></div>`; }).join('')}
     </section>
-    <section class="kart yhavuz"><h2>Havuz hakkı nasıl kazanılır</h2>
-      <ol><li><b>Kategorinde birinci ol</b><span>Birincinin kotası eksikse hak sıradakine geçer. Eşit birincilerin hepsi hak alır.</span></li><li><b>Ortak kotayı tamamla</b><span>${KOTA.musteri} müşteri takip, ${KOTA.story} story, ${KOTA.icerik} içerik, FSBO, ${KOTA.gun} aktif gün.</span></li><li><b>Kategori şartı</b><span>İşlem: kapanış ya da Kapora İste / Kira Masası kaydı. Portföy: 1 yetki. Üretim: ${ESIK} puan, 1 sunum ve 1 imzalı gösterim. Sıra İşlem → Portföy → Üretim; bir kişi haftada bir hak alır.</span></li></ol>
-    </section>
-  </div>`;
+  </div></div>`)}
+  ${ygrup('ykayit', '🗓', 'Bu haftaki kayıtlarınız', kendi.r.length ? `${kendi.r.length} kayıt · ${kendi.uretim} puan` : 'Henüz kayıt yok', haftaSeridi(k))}
+  ${krBag('havuz')}`;
 }
 function unvanListe(s) {
   return ['Islem', 'Portfoy', 'Uretim'].map(kat => `<div class="satir"><div class="f"><b>${KATAD[kat]}</b><small>${s.unvan[kat].length ? esc(s.unvan[kat].map(KISA).join(' / ')) : kat === 'Uretim' ? 'eşiği geçen yok' : 'kayıt yok'}</small></div><span class="pill ${s.hak[kat].length ? 'yesil' : ''}">${s.hak[kat].length ? 'Hak: ' + esc(s.hak[kat].map(KISA).join(' / ')) : 'hak yok'}</span></div>`).join('');}
