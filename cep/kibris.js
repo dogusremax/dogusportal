@@ -29,6 +29,7 @@ function kbForm(k) {
     <label class="ettel kbzaman"><span>Ne zaman</span><input id="kbZaman" type="datetime-local" required value="${kbSimdi()}" max="${kbSimdi()}"></label>`;
   const form = `<form id="kibrisForm" class="kart form kyform" novalidate>
     <div class="kyust"><span class="kyik">🏝</span><div><h2>Kıbrıs sunumu</h2><small>Kime, hangi projeyi anlattığınızla kaydedilir; puan hemen yazılır.</small></div></div>
+    ${kyOzel()}
     ${kyAdim(1, 'Müşteri', adim1)}
     ${kyAdim(2, 'Anlatılan proje', adim2)}
     ${kyAdim(3, 'Sunumun yeri ve zamanı', adim3)}
@@ -36,7 +37,7 @@ function kbForm(k) {
     <p id="kbMesaj" class="mesaj" role="status"></p></form>`;
   const L = (V.kayitlar || []).slice(0, 6);
   const yan = `<aside class="kart kyyan"><div class="sb"><h2>Bu hafta</h2><b class="num">${kbHafta(k)}</b></div>
-    <ul class="kykural"><li><b>👤 Kime anlatıldı</b><span>Müşterinin adı, soyadı ve cep telefonu olmadan Kıbrıs sunumu puan getirmez.</span></li><li><b>🔁 30 günde bir</b><span>Aynı müşteriye 30 gün içinde ikinci Kıbrıs sunumu kaydı açılmaz.</span></li><li><b>⏱ 24 saat</b><span>Kayıt, sunumdan sonraki 24 saat içinde girilmeli. Ofis ve danışman numaraları kabul edilmez.</span></li><li><b>🔒 Gizli</b><span>Müşteri bilgisi yalnız kaydeden danışmanda görünür; yönetim yalnız sayıyı ve kontrol sonucunu görür.</span></li></ul>
+    <ul class="kykural"><li><b>👤 Kime anlatıldı</b><span>Müşterinin adı, soyadı ve cep telefonu olmadan Kıbrıs sunumu puan getirmez.</span></li><li><b>🔁 30 günde bir</b><span>Aynı müşteriye 30 gün içinde ikinci Kıbrıs sunumu kaydı açılmaz.</span></li><li><b>⏱ 24 saat</b><span>Kayıt, sunumdan sonraki 24 saat içinde girilmeli. Ofis ve danışman numaraları kabul edilmez.</span></li></ul>
     <h2 class="etalt">Son Kıbrıs sunumları</h2>${L.length ? L.map(x => `<div class="etsatir"><span class="etbas" aria-hidden="true">${esc((x.ad || '?').charAt(0))}</span><div class="f"><b>${esc(x.ad)}</b><small>${esc(x.projeler)}</small></div><small class="etzaman">${esc(TRT(String(x.zaman || '').slice(0, 10)).slice(0, 5))}</small></div>`).join('') : '<p class="not">Son 30 günde kayıt yok.</p>'}</aside>`;
   return form + yan;
 }
