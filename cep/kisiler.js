@@ -45,7 +45,7 @@ async function kisiYukle(zorla) {
     const r = await mtApi('liste');
     if (r && r.ok) { K.liste = r.musteriler || []; K.t = Date.now(); K.hata = ''; try { localStorage.setItem(KV, JSON.stringify({ id: CO().id, t: K.t, v: K.liste })); } catch (e) {} }
     else K.hata = (r && r.hata) || 'Kişiler alınamadı.';
-  } catch (e) { K.hata = 'Kişiler alınamadı. İnternet bağlantını kontrol et.'; }
+  } catch (e) { K.hata = 'Kişiler alınamadı. İnternet bağlantınızı kontrol edebilirsiniz.'; }
   K.yukleniyor = false; if (K.hata) K.hataT = Date.now();
   if (S.sekme === 'kisi' || S.sekme === 'bugun') ciz();
 }
@@ -84,7 +84,7 @@ function bugunKisiKart() {
   const g = kisiGruplar();
   const b = g.bugun.slice(0, 3), s = g.sessiz.slice(0, 3);
   return `<section class="kart"><div class="sb"><h2>Bugün konuşulacaklar</h2><button class="link" data-kseg="bugun">${g.bugun.length ? 'Tümü (' + g.bugun.length + ')' : 'Kişiler'}</button></div>
-    ${b.length ? b.map(m => kisiSatir(m, kisiAlt(m, 'bugun'))).join('') : '<p class="not">Bugün için planlı görüşmen yok. Sessiz kalanlardan birini ara.</p>'}
+    ${b.length ? b.map(m => kisiSatir(m, kisiAlt(m, 'bugun'))).join('') : '<p class="not">Bugün için planlı görüşmeniz yok. Sessiz kalanlar listesine bakabilirsiniz.</p>'}
     ${s.length ? `<div class="sb ara-b"><h3>Sessiz kalanlar</h3><button class="link" data-kseg="sessiz">Tümü (${g.sessiz.length})</button></div>${s.map(m => kisiSatir(m, kisiAlt(m, 'sessiz'))).join('')}` : ''}
   </section>`;
 }
@@ -103,8 +103,8 @@ function vKisiler(k) {
   let L = K.seg === 'bugun' ? g.bugun : K.seg === 'sessiz' ? g.sessiz : g.tum;
   const q = K.ara.trim().toLocaleLowerCase('tr');
   if (q) L = (K.liste || []).filter(m => [m.ad, m.tel, m.notlar, m.bolge].join(' ').toLocaleLowerCase('tr').includes(q) || String(m.tel).replace(/\D/g, '').includes(q.replace(/\D/g, '') || '§'));
-  const bos = { bugun: 'Bugün için planlı görüşmen yok. Not düşerken "Sonraki adım" tarihini seçersen o gün burada çıkar.', sessiz: `${SESSIZ_GUN} günden uzun sessiz kalan müşterin yok. Harika.`, tum: 'Henüz müşteri kaydın yok. "Yeni kişi" ile ekle.' };
-  return `<header class="ust"><div><div class="alt">Müşterilerin ve takip</div><h1>Kişiler</h1></div></header>
+  const bos = { bugun: 'Bugün için planlı görüşmeniz yok. Not düşerken "Sonraki adım" tarihi seçilirse o gün burada çıkar.', sessiz: `${SESSIZ_GUN} günden uzun sessiz kalan müşteriniz yok. Harika.`, tum: 'Henüz müşteri kaydınız yok. "Yeni kişi" ile ekleyebilirsiniz.' };
+  return `<header class="ust"><div><div class="alt">Müşterileriniz ve takip</div><h1>Kişiler</h1></div></header>
   <div class="kseg" role="tablist">${segler.map(([id, ad, n]) => `<button role="tab" data-kseg="${id}" aria-selected="${K.seg === id && !q}">${ad}${n ? ` <span>${n}</span>` : ''}</button>`).join('')}</div>
   ${K.seg === 'talep' && !q ? vTalepIc(k) : `<section class="kart kliste"><div class="karasat"><input class="karama" id="kAra" type="search" placeholder="İsim, telefon ya da not ara" value="${esc(K.ara)}" autocomplete="off"><button class="kyeni" data-kyeni="1" aria-label="Yeni kişi">+ Yeni</button></div>
     ${K.hata && !K.liste ? `<p class="mesaj hata">${esc(K.hata)}</p><button class="ana" data-kyenile="1">Tekrar dene</button>` : !K.liste ? '<div class="iskelet"><i></i><i></i><i class="h"></i></div>' : L.length ? L.map(m => kisiSatir(m, kisiAlt(m, q ? 'tum' : K.seg))).join('') : `<p class="not">${q ? 'Bulunamadı.' : bos[K.seg]}</p>`}
@@ -112,7 +112,7 @@ function vKisiler(k) {
 }
 function vTalepIc(k) {
   const L = S.talepler.filter(t => t.k === k);
-  return L.length ? L.map(t => `<section class="kart"><div class="sb"><b>${esc(t.ad)}</b><small>${esc(t.tarih || '')}</small></div><p class="not">${esc(t.tur || '')}</p><p class="alinti">${esc(t.mesaj || '')}</p>${t.tel ? `<div class="ikili-b"><a class="ana" href="${telAra(t.tel)}">Ara</a><a class="ana ikincil" href="${telWa(t.tel)}" target="_blank" rel="noopener">WhatsApp</a></div><div class="not">Telefon: <b>${esc(t.tel)}</b></div>` : ''}</section>`).join('') : '<section class="kart"><p class="not">Sana atanmış site talebi yok. Site talepleri havuz hakkı sahiplerine sırayla düşer.</p></section>';
+  return L.length ? L.map(t => `<section class="kart"><div class="sb"><b>${esc(t.ad)}</b><small>${esc(t.tarih || '')}</small></div><p class="not">${esc(t.tur || '')}</p><p class="alinti">${esc(t.mesaj || '')}</p>${t.tel ? `<div class="ikili-b"><a class="ana" href="${telAra(t.tel)}">Ara</a><a class="ana ikincil" href="${telWa(t.tel)}" target="_blank" rel="noopener">WhatsApp</a></div><div class="not">Telefon: <b>${esc(t.tel)}</b></div>` : ''}</section>`).join('') : '<section class="kart"><p class="not">Size atanmış site talebi yok. Site talepleri havuz hakkı sahiplerine sırayla düşer.</p></section>';
 }
 function vKisiDetay(m) {
   const tip = String(m.tip || '');
@@ -152,7 +152,7 @@ function vKisiYeni() {
     <label>Telefon<input id="kTel" type="tel" inputmode="tel" required placeholder="0 ( 5xx ) xxx xx xx"></label>
     <label>Bölge <span class="ipucu">isteğe bağlı</span><input id="kBolge" data-ses placeholder="Fikirtepe, Kadıköy"></label>
     <label>Not<textarea id="kNot" rows="3" placeholder="Örn: 3+1 arıyor, otopark şart, bütçesi 9M"></textarea></label>
-    <button class="ana" type="submit">Kişiyi ekle</button><p class="not">Kayıt Müşteri Takip'e yazılır, yeni müşteri puanın oradaki kuralla verilir.</p><p id="kMesaj" class="mesaj" role="status"></p>
+    <button class="ana" type="submit">Kişiyi ekle</button><p class="not">Kayıt Müşteri Takip'e yazılır, yeni müşteri puanınız oradaki kuralla verilir.</p><p id="kMesaj" class="mesaj" role="status"></p>
   </form>`;
 }
 
@@ -185,7 +185,7 @@ document.addEventListener('submit', async e => {
   btn.disabled = true;
   try {
     if (f.id === 'kNotForm') {
-      const detay = $('#kDetay').value.trim(); if (!detay) { yaz('Ne olduğunu yaz ya da söyle.'); btn.disabled = false; return; }
+      const detay = $('#kDetay').value.trim(); if (!detay) { yaz('Kısa bir not gerekli, yazabilir ya da söyleyebilirsiniz.'); btn.disabled = false; return; }
       const g = secili('#kGun').kgun; let hatirlat = '';
       if (g) { const t = new Date(Date.parse(bugunYmd() + 'T10:00:00Z') + (+g) * 864e5); hatirlat = t.toISOString().slice(0, 10) + ' 10:00'; }
       const mAd = ((K.liste || []).find(x => x.id === K.acik) || {}).ad || 'Müşteri';
@@ -205,5 +205,5 @@ document.addEventListener('submit', async e => {
       if (r.kuyruk) { K.yeni = false; K.acik = null; ciz(); window.scrollTo(0, 0); return; }
       K.yeni = false; K.acik = r.id; await kisiYukle(true); if (!(K.liste || []).some(x => x.id === r.id)) K.acik = null; ciz(); window.scrollTo(0, 0);
     }
-  } catch (x) { yaz('Bağlantı hatası, tekrar dene.'); btn.disabled = false; }
+  } catch (x) { yaz('Bağlantı hatası, tekrar deneyebilirsiniz.'); btn.disabled = false; }
 }, true);

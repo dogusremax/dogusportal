@@ -58,11 +58,11 @@ function kyBugunKart() {
   if (!CO() || CO().isAdmin || S.goz) return '';
   const L = kyBenim(), bozuk = L.filter(x => x.dene >= 3), bekl = L.filter(x => x.dene < 3);
   const yg = KY.ygKalan ? `<section class="kart kykart"><b>📶 ${KY.ygKalan} yer gösterme formu telefonda bekliyor.</b> İnternet gelince kendiliğinden gider; tekrar doldurmaya gerek yok.</section>` : '';
-  if (!L.length) return yg || (navigator.onLine ? '' : '<section class="kart kykart"><b>📶 İnternet yok.</b> Not, kişi, takvim ve FSBO kayıtların telefonda saklanır, bağlantı gelince gider.</section>');
+  if (!L.length) return yg || (navigator.onLine ? '' : '<section class="kart kykart"><b>📶 İnternet yok.</b> Not, kişi, takvim ve FSBO kayıtlarınız telefonda saklanır, bağlantı gelince gider.</section>');
   return yg + `<section class="kart kykart"><div class="sb"><h2>📶 Telefonda bekleyen kayıt</h2><b class="num">${L.length}</b></div>
-    ${bekl.length ? `<p class="not">${navigator.onLine ? 'Gönderiliyor…' : 'İnternet gelince kendiliğinden gönderilecek. Uygulamayı kapatsan da silinmez.'}</p>` : ''}
+    ${bekl.length ? `<p class="not">${navigator.onLine ? 'Gönderiliyor…' : 'İnternet gelince kendiliğinden gönderilecek. Uygulama kapansa da silinmez.'}</p>` : ''}
     ${L.map(x => `<div class="kysatir"><span class="f"><b>${esc(x.etiket || 'Kayıt')}</b><small>${esc(new Date(x.t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}${x.dene >= 3 ? ' · ' + esc(x.hata) : ''}</small></span>${x.dene >= 3 ? `<button class="link kirmizi" type="button" data-kysil="${esc(x.id)}">Sil</button>` : ''}</div>`).join('')}
-    ${bozuk.length ? '<p class="not">Gönderilemeyenleri silip yeniden gir.</p>' : ''}
+    ${bozuk.length ? '<p class="not">Gönderilemeyenleri silip yeniden girebilirsiniz.</p>' : ''}
     ${bekl.length && navigator.onLine ? '<button class="link" type="button" data-kygonder="1">Şimdi gönder</button>' : ''}</section>`;
 }
 document.addEventListener('click', e => {

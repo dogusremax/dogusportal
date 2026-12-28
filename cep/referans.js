@@ -50,7 +50,7 @@ async function rfYaz(referans) {
     OG.ek = OG.ek || {}; const e = OG.ek[K.acik] = OG.ek[K.acik] || {}; if (referans) e.referans = referans; else delete e.referans;
     try { localStorage.setItem(OGV, JSON.stringify({ id: CO().id, t: Date.now(), v: OG.ek })); } catch (x) {}
     RF.duzenle = false; ciz();
-  } catch (x) { if (p) { p.textContent = x.message || 'Bağlantı hatası, tekrar dene.'; p.className = 'mesaj hata'; } }
+  } catch (x) { if (p) { p.textContent = x.message || 'Bağlantı hatası, tekrar deneyebilirsiniz.'; p.className = 'mesaj hata'; } }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -58,7 +58,7 @@ document.addEventListener('click', e => {
   if (d.rfvazgec) { if (rfRef(K.acik)) rfYaz(''); else { RF.duzenle = false; ciz(); } return; }
   if (d.rfkaydet) {
     const ad = (($('#rfAd') || {}).value || '').trim(), sec = ($('#rfKisi') || {}).value || '', v = sec || ad;
-    if (!v) { const p = $('#rfMesaj'); if (p) { p.textContent = 'Kişi seç ya da ad yaz.'; p.className = 'mesaj hata'; } return; }
+    if (!v) { const p = $('#rfMesaj'); if (p) { p.textContent = 'Kişi seçimi ya da ad gerekli.'; p.className = 'mesaj hata'; } return; }
     rfYaz(v); return;
   }
   if (d.rfgor) { const g = rfGor(); g[d.rfgor] = 1; try { localStorage.setItem(RF_GOR, JSON.stringify(g)); } catch (x) {} ciz(); return; }

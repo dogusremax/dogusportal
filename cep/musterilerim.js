@@ -17,7 +17,7 @@ async function muYukle(zorla) {
     const r = await pfApi('cepMusteri');
     if (r && r.success) { MU.liste = r.kapanislar || []; MU.uid = CO().id; MU.hata = ''; try { localStorage.setItem(MUV, JSON.stringify({ id: CO().id, t: Date.now(), v: MU.liste })); } catch (e) {} }
     else MU.hata = (r && r.error) || 'Kapanışlar alınamadı.';
-  } catch (e) { if (!MU.liste) MU.hata = 'Bağlantı yok, tekrar dene.'; }
+  } catch (e) { if (!MU.liste) MU.hata = 'Bağlantı yok, tekrar deneyebilirsiniz.'; }
   MU.t = Date.now(); MU.yuk = false;
   if (S.sekme === 'mkap') ciz();
 }
@@ -57,7 +57,7 @@ function muSoz() {
   krYukle();
   if (!KR.liste) return '<section class="kart"><div class="iskelet"><i></i><i></i></div></section>';
   const L = muSozOlaylar(), yakin = L.filter(o => o.gun <= 70), uzak = L.filter(o => o.gun > 70);
-  if (!L.length) return '<section class="kart"><p class="not">Kira Takip\'te sana ait aktif kira sözleşmesi yok. Kiralık kapanış formu doldurulunca sözleşme buraya kendiliğinden gelir.</p></section>';
+  if (!L.length) return '<section class="kart"><p class="not">Kira Takip\'te size ait aktif kira sözleşmesi yok. Kiralık kapanış formu doldurulunca sözleşme buraya kendiliğinden gelir.</p></section>';
   return `${yakin.length ? `<section class="kart krkart"><div class="sb"><h2>70 gün içinde</h2><b class="num">${yakin.length}</b></div>${yakin.map(muSozSatir).join('')}</section>` : ''}
     ${uzak.length ? `<section class="kart"><div class="sb"><h2>Sonraki tarihler</h2><b class="num">${uzak.length}</b></div>${uzak.map(muSozSatir).join('')}</section>` : ''}
     <p class="not kucuk">Kira yenilemesi 70 ve 7 gün kala e-postana da gelir. Sözleşmeler Kira Takip tablosundan gelir; bir eksik ya da yanlış görürsen ofise haber ver.</p>`;
@@ -72,7 +72,7 @@ function muKisiSatir(ad, tel, rol) {
 function muKap() {
   muYukle();
   if (!MU.liste) return MU.hata ? `<section class="kart"><p class="mesaj hata">${esc(MU.hata)}</p></section>` : '<section class="kart"><div class="iskelet"><i></i><i></i></div></section>';
-  if (!MU.liste.length) return '<section class="kart"><p class="not">Kapanış formunda sana ait kapanış yok.</p></section>';
+  if (!MU.liste.length) return '<section class="kart"><p class="not">Kapanış formunda size ait kapanış yok.</p></section>';
   return `<section class="kart"><div class="sb"><h2>Kapanışlarım</h2><b class="num">${MU.liste.length}</b></div>${MU.liste.map(x => { const kir = muKiralik(x); return `<div class="krsatir musatir"><div class="f"><b>${esc(pfKisaAdres(x.adres) || 'Adres yok')}</b><small>${esc([kir ? 'Ev sahibi ' + (x.sahip || '-') : 'Satıcı ' + (x.sahip || '-'), (kir ? 'Kiracı ' : 'Alıcı ') + (x.alici || '-')].join(' · '))}</small><span class="krtarih" style="color:#5F6676">${esc(x.tur || '')} · ${esc(muGunYil(x.tarih))}</span></div>
     <div class="muikler">${muIkon(kir ? 'Ev sahibi' : 'Satıcı', x.sahipTel)}${muIkon(kir ? 'Kiracı' : 'Alıcı', x.aliciTel)}</div></div>`; }).join('')}</section>`;
 }
@@ -134,7 +134,7 @@ function vMusterilerim() {
   if (S.goz) return `<header class="ust"><div><h1>Müşterilerim</h1></div></header><section class="kart"><p class="not">Danışman gözüyle bakarken müşteri bilgisi gösterilmez.</p></section>`;
   const seg = [['soz', 'Sözleşmeler'], ['kap', 'Kapanışlar'], ['ozel', 'Özel gün']];
   return `<div class="kgeri"><button class="link" data-git="uyg">‹ Uygulamalar</button></div>
-    <header class="ust"><div><div class="alt">Kapanış müşterilerin, kira ve tahliye tarihleri</div><h1>Müşterilerim</h1></div></header>
+    <header class="ust"><div><div class="alt">Kapanış müşterileriniz, kira ve tahliye tarihleri</div><h1>Müşterilerim</h1></div></header>
     <div class="seg" role="tablist" style="margin-bottom:12px">${seg.map(([id, ad]) => `<button role="tab" data-museg="${id}" aria-selected="${MU.seg === id}">${ad}</button>`).join('')}</div>
     ${MU.seg === 'kap' ? muKap() : MU.seg === 'ozel' ? muOzel() : muSoz()}`;
 }

@@ -37,7 +37,7 @@ const ARA_EKRAN = [
   ['bugun', 'Bugün', 'Ana sayfa, haftalık hedefim', 'ana sayfa kota hedef disiplin halka hafta motivasyon'],
   ['yaris', 'Performans', 'İşlem, portföy, üretim sıralaması', 'performans yarış sıralama skor kürsü şampiyon birinci havuz madalya'],
   ['kaydet', 'Yeni kayıt', 'Kaydet ekranı', 'kaydet kayıt puan ekle'],
-  ['kisi', 'Kişiler', 'Müşterilerin, bugün aranacaklar', 'müşteri rehber arama aranacak sessiz'],
+  ['kisi', 'Kişiler', 'Müşterileriniz, bugün aranacaklar', 'müşteri rehber arama aranacak sessiz'],
   ['portfoy', 'Portföyüm', 'Yetkilerin, gösterimler, mal sahibine rapor', 'portföy yetki ilan ev daire mal sahibi rapor'],
   ['evrak', 'Evrak Arşivim', 'Yetki, yer gösterme, kontrat, dekont', 'evrak belge drive klasör pdf dekont kontrat'],
   ['islem', 'İşlemlerim', 'Kaporadan tapuya adım adım', 'işlem tapu kapora süreç kredi'],
@@ -47,7 +47,7 @@ const ARA_EKRAN = [
   ['hesap', 'Alıcı hesaplayıcı', 'Tapu harcı, masraf, kredi, bütçe', 'hesap harç tapu kredi masraf bütçe'],
   ['bolge', 'Bölge fiyatı', 'm² fiyatı, ev ne eder', 'fiyat metrekare m2 değer bölge sahibinden'],
   ['itiraz', 'İtirazlara cevap', 'Hizmet bedeli çok, kendim satarım…', 'itiraz cevap komisyon hizmet bedeli ikna'],
-  ['hafta', 'Haftalık özet', 'Bu hafta ne yaptın, önümüzdeki 7 gün', 'özet hafta rapor'],
+  ['hafta', 'Haftalık özet', 'Bu hafta yapılanlar, önümüzdeki 7 gün', 'özet hafta rapor'],
   ['kural', 'Kurallar', 'Havuz hakkı, puan, kota ve kayıt kuralları', 'kural puan kota havuz hak eşik nasıl hesaplanır']
 ];
 const ARA_KAYDET = [
@@ -69,7 +69,7 @@ const ARA_SSS = [
   ['Yetki nasıl sayılır?', 'Techsign ile dijital imzalanan yetki kendiliğinden düşer; diğerleri Kaydet › Yetkiyi elle yükle.', 'kaydet:yetki', 'yetki portföy techsign'],
   ['Story / post nasıl sayılır?', '@remaxdogus etiketiyle paylaşılan story ve postlar kendiliğinden sayılır. Story / post günde en çok 2, içerik (reels, karusel, video) günde en çok 1 sayılır.', 'kaydet:oto', 'story post instagram etiket içerik'],
   ['Story\'den reels sayılır mı?', 'Hayır. Her içerik kendi sınıfında özgün olmalı: story\'den reels yapmak, reels\'i story\'de paylaşmak, aynı içeriği yeniden yüklemek ya da ofis paylaşımını tekrarlamak sayılmaz.', 'kaydet:oto', 'story reels özgün tekrar kopya sosyal medya standart karusel portföy'],
-  ['Çıkış nasıl yapılır?', 'Başlıktaki fotoğrafınıza (bilgisayarda sol alttaki adınıza) dokunup Çıkış yap.', 'uyg', 'çıkış pin oturum']
+  ['Çıkış nasıl yapılır?', 'Başlıktaki fotoğrafınıza (bilgisayarda sol alttaki adınıza) dokununca Çıkış yap düğmesi çıkar.', 'uyg', 'çıkış pin oturum']
 ];
 /* ekranların simgesi: uygulama simgelerinden en yakını */
 const ARA_EK_IK = { bugun: 'kapanis', yaris: 'skor', kaydet: 'kapanis', kisi: 'musteri', portfoy: 'kira', evrak: 'evrak', islem: 'satis', takvimim: 'takvim', mkap: 'musteri', mesaj: 'sizden', hesap: 'hesap', bolge: 'dtskor', itiraz: 'rehber', hafta: 'koc', talep: 'talepmasa',

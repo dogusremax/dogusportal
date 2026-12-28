@@ -67,7 +67,7 @@ function bugunIslemKart() {
   return `<section class="kart"><div class="sb"><h2>📋 Süren işlemler</h2><button class="link" data-git="islem">Tümü (${sur.length})</button></div>
     ${G.length ? `<p class="not iskirmizi">${G.length} adımın tarihi geldi ya da geçti.</p>` : ''}${sur.slice(0, 3).map(isSatir).join('')}</section>`;
 }
-async function isKaydet(x) { x.t = Date.now(); isSakla(); try { const r = await pfApi('cepIslemYaz', { islem: 'adim', id: x.id, adimlar: x.adimlar }); if (!r.success) throw 0; } catch (e) { IS.hata = 'Kaydedilemedi, internet gelince tekrar dene.'; } }
+async function isKaydet(x) { x.t = Date.now(); isSakla(); try { const r = await pfApi('cepIslemYaz', { islem: 'adim', id: x.id, adimlar: x.adimlar }); if (!r.success) throw 0; } catch (e) { IS.hata = 'Kaydedilemedi, internet gelince tekrar deneyebilirsiniz.'; } }
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.isac) { IS.acik = d.isac; IS.yeni = false; S.sekme = 'islem'; ciz(); window.scrollTo(0, 0); return; }
@@ -80,7 +80,7 @@ document.addEventListener('click', async e => {
   if (d.isbitti && x) { x.bitti = !x.bitti; isSakla(); ciz(); pfApi('cepIslemYaz', { islem: 'bitti', id: x.id, deger: x.bitti }).catch(() => {}); return; }
   if (d.issil && x) { if (!confirmSil(b)) return; IS.liste = IS.liste.filter(y => y !== x); IS.acik = null; isSakla(); ciz(); pfApi('cepIslemYaz', { islem: 'sil', id: x.id }).catch(() => {}); }
 });
-function confirmSil(b) { if (b.dataset.onay) return true; b.dataset.onay = '1'; b.textContent = 'Emin misin? Tekrar dokun'; setTimeout(() => { b.dataset.onay = ''; b.textContent = 'Sil'; }, 4000); return false; }
+function confirmSil(b) { if (b.dataset.onay) return true; b.dataset.onay = '1'; b.textContent = 'Emin misiniz? Silmek için tekrar dokunun'; setTimeout(() => { b.dataset.onay = ''; b.textContent = 'Sil'; }, 4000); return false; }
 document.addEventListener('change', e => {
   const t = e.target; if (t.dataset.istarih !== undefined) { const x = (IS.liste || []).find(y => y.id === IS.acik); if (!x) return; x.adimlar[+t.dataset.istarih].tarih = t.value; isKaydet(x); return; }
   if (t.id === 'isPf' && t.value) { const p = (PF.liste || []).find(q => q.anahtar === t.value), i = $('#isBaslik'); if (p && i && !i.value) i.value = pfKisaAdres(p.adres) + (p.malSahibi ? ' · ' + p.malSahibi : ''); if (p && p.tur) { const tb = document.querySelector(`#isTur button[data-istur="${p.tur === 'Kiralık' ? 'Kiralık' : 'Satılık'}"]`); if (tb) tb.click(); } }
@@ -88,7 +88,7 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'isForm') return; e.preventDefault();
   const tur = (($('#isTur button[aria-pressed=true]') || {}).dataset || {}).istur || 'Satılık', baslik = $('#isBaslik').value.trim(), msj = $('#isMesaj'), btn = e.target.querySelector('button[type=submit]');
-  if (!baslik) { msj.textContent = 'Başlık yaz.'; msj.className = 'mesaj hata'; return; }
+  if (!baslik) { msj.textContent = 'Başlık gerekli.'; msj.className = 'mesaj hata'; return; }
   const x = { baslik, tur, kisiId: $('#isKisi').value, anahtar: $('#isPf').value, adimlar: IS_ADIM[tur].map(([id]) => ({ id, ok: id === 'kapora', tarih: '' })) };
   btn.disabled = true; btn.textContent = 'Başlatılıyor…';
   try { const r = await pfApi('cepIslemYaz', { islem: 'ekle', ...x }); if (!r.success) throw new Error(r.error || ''); x.id = r.id; x.olusturma = new Date().toISOString(); x.bitti = false; IS.liste = [x, ...(IS.liste || [])]; isSakla(); IS.yeni = false; IS.acik = x.id; ciz(); window.scrollTo(0, 0); }

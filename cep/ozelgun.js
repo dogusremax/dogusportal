@@ -86,7 +86,7 @@ async function ogYaz(dogum) {
     OG.ek = OG.ek || {}; const e = OG.ek[K.acik] = OG.ek[K.acik] || {}; if (dogum) e.dogum = dogum; else delete e.dogum;
     try { localStorage.setItem(OGV, JSON.stringify({ id: CO().id, t: Date.now(), v: OG.ek })); } catch (e) {}
     OG.duzenle = false; ciz();
-  } catch (x) { if (p) { p.textContent = x.message || 'Bağlantı hatası, tekrar dene.'; p.className = 'mesaj hata'; } }
+  } catch (x) { if (p) { p.textContent = x.message || 'Bağlantı hatası, tekrar deneyebilirsiniz.'; p.className = 'mesaj hata'; } }
 }
 
 document.addEventListener('click', e => {
@@ -97,7 +97,7 @@ document.addEventListener('click', e => {
   if (d.ogkaydet) {
     const g = +($('#ogGun') || {}).value, a = +($('#ogAy') || {}).value, p = $('#ogMesaj');
     const gecerli = g && a && new Date(2024, a - 1, g).getMonth() === a - 1;
-    if (!gecerli) { if (p) { p.textContent = 'Gün ve ayı seç.'; p.className = 'mesaj hata'; } return; }
+    if (!gecerli) { if (p) { p.textContent = 'Gün ve ay seçimi gerekli.'; p.className = 'mesaj hata'; } return; }
     ogYaz(String(a).padStart(2, '0') + '-' + String(g).padStart(2, '0')); return;
   }
   if (d.ogkutla) {

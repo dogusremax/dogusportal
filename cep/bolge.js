@@ -6,7 +6,7 @@ const bfTL = n => Math.round(n || 0).toLocaleString('tr-TR') + ' TL';
 async function bfYukle() {
   if (BF.yukleniyor || BF.veri) return; BF.yukleniyor = true;
   try { const r = await pfApi('cepBolgeFiyat'); if (r && r.success) BF.veri = r; else BF.hata = (r && r.error) || 'Fiyat verisi alınamadı.'; }
-  catch (e) { BF.hata = 'Fiyat verisi alınamadı. İnternet bağlantını kontrol et.'; }
+  catch (e) { BF.hata = 'Fiyat verisi alınamadı. İnternet bağlantınızı kontrol edebilirsiniz.'; }
   BF.yukleniyor = false; if (S.sekme === 'bolge') ciz();
 }
 function bfTahmin(t) {

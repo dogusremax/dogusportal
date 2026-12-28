@@ -115,7 +115,7 @@ function bugunTakvimKart() {
     ${TK.form && S.sekme === "takvimim" ? tkForm() : ""}
     ${nasil.length ? `<h3 class="tkgun">Nasıl geçti? Not düş</h3>${nasil.map(tkSatir).join('')}` : ''}
     ${b.length ? `<h3 class="tkgun">Bugün</h3>${tkRota(bugun)}${b.map(tkSatir).join('')}` : ''}${y.length ? `<h3 class="tkgun">Yarın</h3>${y.map(tkSatir).join('')}` : ''}
-    ${!L.length && !nasil.length && TK.liste && !TK.form ? '<p class="not">Bugün ve yarın için randevun yok.</p>' : ''}
+    ${!L.length && !nasil.length && TK.liste && !TK.form ? '<p class="not">Bugün ve yarın için randevunuz yok.</p>' : ''}
   </section>`;
 }
 function tkForm() {
@@ -145,7 +145,7 @@ function tkRota(gun) {
 }
 function tkKisiCip() {
   const m = TK.kisi; if (!m) return '';
-  return `<div class="tkkisicip"><span>👤 ${esc(m.ad)}</span><small>Kişiler'deki müşterine bağlandı</small><button type="button" data-tkkisisil="1" aria-label="Bağlama">✕</button></div>`;
+  return `<div class="tkkisicip"><span>👤 ${esc(m.ad)}</span><small>Kişiler'deki müşterinize bağlandı</small><button type="button" data-tkkisisil="1" aria-label="Bağlama">✕</button></div>`;
 }
 function tkGcal(r) {
   const t = r.tarih.replace(/-/g, ''), s = r.saat ? r.saat.replace(':', '') + '00' : '';
@@ -274,7 +274,7 @@ function tkPlanGor() {
   const bugun = bugunYmd(), L = (TK.liste || []).filter(r => r.tarih >= bugun || (!r.bitti && r.kisiId)), gun = {};
   L.forEach(r => (gun[r.tarih] = gun[r.tarih] || []).push(r));
   const G = Object.keys(gun).sort();
-  return G.length ? G.map(g => `<div class="tkplan"><div class="tkplang${g === bugun ? ' bugun' : ''}"><small>${TK_GK[tkHg(g)]}</small><b>${+g.slice(8)}</b><small>${tkAyAd(g).slice(0, 3)}</small></div><div class="f">${g >= bugun ? tkRota(g) : ''}${gun[g].map(r => `<button class="tkprow${r.bitti ? ' bitti' : ''}${TK.acik === r.id ? ' acik' : ''}" data-tkac="${esc(r.id)}" style="--c:${TK_RENK[r.tur] || TK_RENK.diger}"><i></i><span class="s">${esc(r.saat || 'Tüm gün')}</span><span class="f"><b>${esc(r.baslik)}</b><small>${esc(TK_TUR[r.tur] || '')}${r.kisiAd ? ' · ' + esc(r.kisiAd) : ''}${r.adres ? ' · ' + esc(typeof pfKisaAdres === 'function' ? pfKisaAdres(r.adres) : r.adres) : ''}</small></span>${r.kisiId && !r.bitti && tkGecti(r) ? '<em>Not düş</em>' : ''}</button>`).join('')}</div></div>`).join('') : '<p class="not">Önümüzdeki günlerde randevun yok.</p>';
+  return G.length ? G.map(g => `<div class="tkplan"><div class="tkplang${g === bugun ? ' bugun' : ''}"><small>${TK_GK[tkHg(g)]}</small><b>${+g.slice(8)}</b><small>${tkAyAd(g).slice(0, 3)}</small></div><div class="f">${g >= bugun ? tkRota(g) : ''}${gun[g].map(r => `<button class="tkprow${r.bitti ? ' bitti' : ''}${TK.acik === r.id ? ' acik' : ''}" data-tkac="${esc(r.id)}" style="--c:${TK_RENK[r.tur] || TK_RENK.diger}"><i></i><span class="s">${esc(r.saat || 'Tüm gün')}</span><span class="f"><b>${esc(r.baslik)}</b><small>${esc(TK_TUR[r.tur] || '')}${r.kisiAd ? ' · ' + esc(r.kisiAd) : ''}${r.adres ? ' · ' + esc(typeof pfKisaAdres === 'function' ? pfKisaAdres(r.adres) : r.adres) : ''}</small></span>${r.kisiId && !r.bitti && tkGecti(r) ? '<em>Not düş</em>' : ''}</button>`).join('')}</div></div>`).join('') : '<p class="not">Önümüzdeki günlerde randevunuz yok.</p>';
 }
 function tkDetay() {
   const r = (TK.liste || []).find(x => x.id === TK.acik); if (!r) return '';
@@ -371,6 +371,6 @@ document.addEventListener('submit', async e => {
     TK.t = Date.now(); tkSakla(); TK.form = false; TK.son = r; TK.metin = ''; TK.adres = '';
     if (S.sekme !== 'takvimim') S.sekme = 'takvimim';
     ciz(); window.scrollTo(0, 0);
-  } catch (z) { msj.textContent = z.message || 'Kaydedilemedi, tekrar dene.'; msj.className = 'mesaj hata'; btn.disabled = false; btn.textContent = 'Takvime yaz'; }
+  } catch (z) { msj.textContent = z.message || 'Kaydedilemedi, tekrar deneyebilirsiniz.'; msj.className = 'mesaj hata'; btn.disabled = false; btn.textContent = 'Takvime yaz'; }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'tkAdres') TK.adres = e.target.value; });

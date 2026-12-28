@@ -16,7 +16,7 @@ async function evYukle(zorla) {
   try {
     const r = await pfApi('cepEvrak', { kim: EV.kim, zorla: zorla ? 1 : 0 });
     if (r && r.success) { EV.veri = r; EV.taze = Date.now(); evSakla(); } else if (!EV.veri) EV.hata = (r && r.error) || 'Evraklar alınamadı.';
-  } catch (e) { if (!EV.veri) EV.hata = 'Bağlantı yok, tekrar dene.'; }
+  } catch (e) { if (!EV.veri) EV.hata = 'Bağlantı yok, tekrar deneyebilirsiniz.'; }
   EV.yuk = false; if (S.sekme === 'evrak') ciz();
 }
 const evAd = (ad, kisi) => String(ad).replace(/\.(pdf|jpe?g|png|heic|docx?)$/i, '').replace(new RegExp('\\s*_\\s*' + (kisi || '§').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$'), '').replace(/\s+_\s+/g, ' · ').replace(/_/g, ' ');
