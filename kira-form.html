@@ -152,7 +152,7 @@ button.ana:disabled{opacity:.5;cursor:not-allowed}
 
 <script>
 /* dogus-whatsapp benzeri: tek arka uç adresi */
-var API = 'https://script.google.com/macros/s/AKfycbyMU_jau9MsWaYq-nT56GRZRtQrTxjaPlh5qgMifmMbX09jt3U8kVj7lhANx8zieDMqNA/exec';
+var API = 'https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec?servis=kira';   // 28.12: Kapanış/Matbu ile aynı sunucu (KiraMasasi.js)
 
 var token = new URLSearchParams(location.search).get('k') || '';
 /* Önizleme: kira-form.html?onizle=kiraci | sahip | kefil — linksiz, süresiz; hiçbir şey kaydedilmez */
@@ -199,7 +199,7 @@ else if (GOMULU.alanlar[ROL.replace(/\d+$/, '')]) {
 }
 
 function formuDogrula(cizildi, deneme) {
-  istekAt(API + '?action=form&k=' + encodeURIComponent(token), null, 25).then(function (d) {
+  istekAt(API + '&action=form&k=' + encodeURIComponent(token), null, 25).then(function (d) {
     if (!d.ok) { mesajGoster(d.gonderildi ? 'tamam' : 'hata', d.hata); return; }
     if (!cizildi) { ciz(d); return; }
     TANIM.dosyaNo = d.dosyaNo || ''; TANIM.adres = d.adres || ''; TANIM.danisman = d.danisman || '';

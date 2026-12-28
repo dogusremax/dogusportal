@@ -156,7 +156,7 @@ mark{background:rgba(255,170,0,.35);color:inherit;border-radius:3px;padding:0 1p
   <div class="yuk" id="gyuk">Belge açılıyor…</div><iframe id="gcerceve" allow="autoplay" title="Belge"></iframe></div>
 
 <script>
-var API = 'https://script.google.com/macros/s/AKfycbyMU_jau9MsWaYq-nT56GRZRtQrTxjaPlh5qgMifmMbX09jt3U8kVj7lhANx8zieDMqNA/exec';
+var API = 'https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec?servis=kira';   // 28.12: Kapanış/Matbu ile aynı sunucu (KiraMasasi.js)
 var WA_SERVIS = 'https://script.google.com/macros/s/AKfycbwqxxXftJ_b1TrF_GFYfus6dtBe6lp4gDWTZVl9QuXAjYxjHfSvl2Ni_X3mJKm6zAss_w/exec';
 var FORM_ADRES = 'https://dogusportal.com/danisman-form.html?k=';
 
@@ -223,7 +223,7 @@ function girisEkrani(mesaj){
 $('cikis').onclick = function(){ try{ sessionStorage.removeItem('de_pin'); localStorage.removeItem(MEVCUT_ANAHTAR); }catch(e){} S.mevcut=null; S.liste=[]; girisEkrani(); };
 
 function yukle(){
-  return istek(API + '?action=deListe&pin=' + encodeURIComponent(S.pin)).then(function(d){
+  return istek(API + '&action=deListe&pin=' + encodeURIComponent(S.pin)).then(function(d){
     if(!d.ok){ try{ sessionStorage.removeItem('de_pin'); }catch(e){} girisEkrani(d.hata === 'Yetki yok.' ? 'PIN hatalı.' : d.hata); return; }
     try{ sessionStorage.setItem('de_pin', S.pin); }catch(e){}
     S.liste=d.liste||[]; S.katalog=d.katalog||[]; S.etiket=d.etiket||{}; S.linkGun=d.linkGun||7;
@@ -303,7 +303,7 @@ try { var _m = JSON.parse(localStorage.getItem(MEVCUT_ANAHTAR) || 'null'); if (_
 var mevcutIstek = null;
 function mevcutCek(yenile){
   if (mevcutIstek && !yenile) return mevcutIstek;
-  var p = istek(API + '?action=deMevcut&pin=' + encodeURIComponent(S.pin) + (yenile ? '&yenile=1' : ''), null, 90).then(function(d){
+  var p = istek(API + '&action=deMevcut&pin=' + encodeURIComponent(S.pin) + (yenile ? '&yenile=1' : ''), null, 90).then(function(d){
     if(!d.ok) throw new Error(d.hata || 'Liste alınamadı');
     S.mevcut = d;
     try { localStorage.setItem(MEVCUT_ANAHTAR, JSON.stringify(d)); } catch(e){}

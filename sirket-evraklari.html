@@ -159,7 +159,7 @@ button{font-family:inherit;cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-var API = 'https://script.google.com/macros/s/AKfycbyMU_jau9MsWaYq-nT56GRZRtQrTxjaPlh5qgMifmMbX09jt3U8kVj7lhANx8zieDMqNA/exec';
+var API = 'https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec?servis=kira';   // 28.12: Kapanış/Matbu ile aynı sunucu (KiraMasasi.js)
 var KATEGORILER = ['Ticaret Sicil Gazetesi','Vergi Levhası','İmza Sirküleri','Faaliyet Belgesi','Yetki Belgesi',
   'Sözleşmeler','Vekaletname','Sigorta / Poliçe','Banka Evrakları','Kimlik / Temsilci','Teklif & Sunum','Diğer'];
 /* Büyük dosyalar 4 MB'lık parçalar hâlinde kapanis-matbu projesi üzerinden Drive'a aktarılır */
@@ -247,7 +247,7 @@ function listeyiAc(evraklar){
 /* sessiz: saklanan liste ekranda, güncel liste arkadan gelir; değiştiyse yeniden çizilir */
 function yukle(ilk, sessiz){
   if (!ilk && !sessiz) $('icerik').innerHTML = '<div class="bos">Evraklar yükleniyor…</div>';
-  return istek(API + '?action=sirketListe&pin=' + encodeURIComponent(S.pin)).then(function(d){
+  return istek(API + '&action=sirketListe&pin=' + encodeURIComponent(S.pin)).then(function(d){
     if (!d.ok) { try{ sessionStorage.removeItem('se_pin'); if (d.hata === 'Yetki yok.') localStorage.removeItem(LISTE_ANAHTAR); }catch(e){} girisEkrani(d.hata === 'Yetki yok.' ? 'PIN hatalı.' : d.hata); return; }
     try{ sessionStorage.setItem('se_pin', S.pin); }catch(e){}
     var yeni = d.evraklar || [];
