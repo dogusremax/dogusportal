@@ -220,6 +220,8 @@ textarea{min-height:92px;resize:vertical}
   m.appendChild(el('p', '', 'Yükleniyor'));
   api({ islem: 'durum' }).then(function (r) {
     tur = r.tur || 0;
+    // Süre dolduysa yeni açanlar yalnız bunu görür; formu önceden açık olan kısa pay içinde gönderebilir.
+    if (r.ok && typeof r.kalan === 'number' && r.kalan <= 0) { yaz('Anketimiz sona ermiştir.', ''); m.textContent = ''; return; }
     var bitmis = r.ok && r.acik && isaretli(tur);
     if (r.ok && r.acik && !bitmis) { if (typeof r.kalan === 'number') geriSay(r.kalan); return form(); }
     m.textContent = ''; var k = el('section', 'k'); k.appendChild(el('h2', '', bitmis ? 'Bu telefondan cevap gönderildi, teşekkür ederiz.' : r.ok ? 'Anket şu an cevaba kapalı.' : r.error || 'Anket açılamadı.')); m.appendChild(k);
