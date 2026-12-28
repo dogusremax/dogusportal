@@ -4,13 +4,16 @@
    arkadan gelir (Kişiler ile aynı önbellek). Eski sayfanın bütün işleri burada:
    - Danışman: Müşterilerim (sıcaklık, not bekleyen, bugün aranacaklar), müşteri detayı (bilgiler, sıcaklık, WhatsApp
      yazışması, takip notu + hatırlatma, geçmiş), yeni müşteri (tam form), portföy eşleştir.
+   29.12 (Umut "düzeni çok karışık"): iki satırlık liste, üç sekme; müşteri sayfasında önce not, gerisi kapalı başlıklarda;
+   yönetim danışman listesiyle açılır.
    - Broker: panel (sayılar, haftalık takip, sıcaklık, tip, nöbet dışı, tüm kayıtlar + durum/sil), Talep Skorbordu,
      Benim Müşterilerim (yalnız Umut).
    "Klasik görünüm" düğmesi 26.12.2026'da kaldırıldı (Umut "arkada uygulama bırakma"). Veri aynı tablo, aynı puan kuralı (Müşteri Takip doPost). */
-const MT = { seg: '', acik: null, filtre: 'tum', ara: '', nobetci: null, dyuk: false, hata: '', yon: null, yonT: 0, yonYuk: false, ben: null, benT: 0, benYuk: false,
-  es: { durum: '', oda: '', emlak: '', sonuc: null, yuk: false, hata: '' }, ys: {}, sil: null, br: { ara: '', dan: '', tip: '', sicak: '', hepsi: false }, sk: { f: '', dan: '' }, form: null };
+const MT = { seg: '', acik: null, filtre: '', sic: '', ac: {}, nt: null, ara: '', nobetci: null, dyuk: false, hata: '', yon: null, yonT: 0, yonYuk: false, ben: null, benT: 0, benYuk: false,
+  es: { durum: '', oda: '', emlak: '', bolge: '', m2: '', fiyat: '', sonuc: null, yuk: false, hata: '' }, ys: {}, sil: null, br: { ara: '', dan: '', tip: '', sicak: '', hepsi: false, tum: false }, sk: { f: '', dan: '' }, form: null };
 const MTV_YON = 'cep_mtak_yon_v1', MTV_BEN = 'cep_mtak_ben_v1';
 const MT_KAT = ['Aradım', 'SMS / Mesaj', 'WhatsApp', 'Randevu', 'Gezdirdim', 'Pazarlık', 'Yetki görüşmesi', 'İşlem sonuçlandı', 'Kayıp / Bıraktı', 'Diğer'];
+const MT_KAT_SIK = ['Aradım', 'WhatsApp', 'Randevu', 'Gezdirdim'];   // hep görünenler; ötekiler "Diğerleri…"nde
 const MT_SONRAKI = ['Arayacağım', 'Rapor hazırlayıp teslim edeceğim', 'Yer göstereceğim', 'Teklif ileteceğim', 'Diğer'];
 const MT_ODA = ['1+0', '1+1', '2+1', '3+1', '3+2', '4+1', '4+2', '5+1', '5+2', '6+', 'Dubleks', 'Diğer'];
 const MT_ES_ODA = ['1+0', '1+1', '2+1', '3+1', '3+2', '4+1', '4+2', '5+1'];
@@ -105,7 +108,7 @@ setTimeout(() => { const f = () => { if (CO() && !S.goz) { mtOnbellek(); if (mtA
 /* ---------- ana ekran ---------- */
 function vMusteriTakip() {
   if (S.goz) return `<header class="ust"><div><div class="alt">Müşteri bilgisi gizli</div><h1>Müşteri Takip</h1></div></header><section class="kart"><p class="not">Danışman gözüyle bakarken müşteriler gösterilmez.</p></section>`;
-  if (MT.uid !== CO().id) { Object.assign(MT, { uid: CO().id, seg: '', acik: null, yon: null, ben: null, nobetci: null, hata: '', ys: {}, form: null }); }
+  if (MT.uid !== CO().id) { Object.assign(MT, { uid: CO().id, seg: '', acik: null, yon: null, ben: null, nobetci: null, hata: '', ys: {}, form: null, filtre: '', sic: '', ac: {}, nt: null, br: { ara: '', dan: '', tip: '', sicak: '', hepsi: false, tum: false } }); }
   mtOnbellek();
   const admin = mtAdmin();
   if (!MT.seg) MT.seg = admin ? 'panel' : 'liste';
@@ -113,99 +116,57 @@ function vMusteriTakip() {
   if (!admin && !['liste', 'yeni', 'esles'].includes(MT.seg)) MT.seg = 'liste';
   if (MT.acik) { const k = mtBul(MT.acik); if (k) return mtDetay(k); MT.acik = null; }
   mtYukle();
-  const segler = admin
-    ? [['panel', 'Broker paneli', MT_IK.pano], ['skor', 'Talep skorbordu', MT_IK.canli]].concat((MT.yon && MT.yon.benimVar) || (MT.yon == null && CO().id !== 'makbule') ? [['benim', 'Benim müşterilerim', MT_IK.ben]] : [])
-    : [['liste', 'Müşterilerim', MT_IK.liste], ['yeni', 'Yeni müşteri', MT_IK.arti], ['esles', 'Eşleştir', MT_IK.hedef]];
-  const benimSekme = admin && MT.seg === 'benim';
-  const ic = MT.seg === 'yeni' ? mtYeniForm() : MT.seg === 'esles' ? mtEsles() : MT.seg === 'skor' ? mtSkor() : MT.seg === 'panel' ? mtPanel() : mtListe();
+  if (MT.seg === 'yeni' || MT.seg === 'esles') return `<div class="kgeri"><button class="link" data-mtseg="${admin ? 'benim' : 'liste'}">‹ Müşteri Takip</button></div>${MT.seg === 'yeni' ? mtYeniForm() : mtEsles()}`;
+  if (admin && MT.seg === 'panel' && (MT.br.dan || MT.br.tum)) return mtBrKisi();
+  const bek = admin && MT.yon ? MT.yon.kayitlar.filter(k => mtTalepMi(k) && mtSkCoz(k).durum === 'bekliyor').length : 0;   // hiç aranmamış talep
+  const segler = admin ? [['panel', 'Ekip'], ['skor', bek ? `Talepler <em>${bek}</em>` : 'Talepler']].concat((MT.yon && MT.yon.benimVar) || (MT.yon == null && CO().id !== 'makbule') ? [['benim', 'Müşterilerim']] : []) : [];
   return `${mtHero()}
-  <nav class="mtseg" role="tablist">${segler.map(([id, ad, ik]) => `<button role="tab" data-mtseg="${id}" aria-selected="${MT.seg === id || (benimSekme && id === 'benim') || (admin && ['yeni', 'esles'].includes(MT.seg) && id === 'benim')}">${ik}<span>${ad}</span></button>`).join('')}</nav>
-  ${admin && ['benim', 'yeni', 'esles'].includes(MT.seg) ? `<div class="mtalt">${[['benim', 'Liste'], ['yeni', 'Yeni müşteri'], ['esles', 'Eşleştir']].map(([id, ad]) => `<button data-mtseg="${id}" aria-pressed="${MT.seg === id}">${ad}</button>`).join('')}</div>` : ''}
-  ${ic}`;
+  ${segler.length ? `<nav class="mtseg" role="tablist">${segler.map(([id, ad]) => `<button role="tab" data-mtseg="${id}" aria-selected="${MT.seg === id}"><span>${ad}</span></button>`).join('')}</nav>` : ''}
+  ${MT.seg === 'skor' ? mtSkor() : MT.seg === 'panel' ? mtPanel() : mtListe()}`;
 }
 function mtHero() {
-  const admin = mtAdmin() && !mtBenim();
-  const nb = MT.nobetci ? (!mtAdmin() && CO().name && MT.nobetci.split(' ')[0] === CO().name.split(' ')[0] ? '<b>Bugün nöbetçi sizsiniz</b>' : `Bugün nöbetçi: <b>${esc(MT.nobetci)}</b>`) : '';
-  let say = [], dag = null, yuk = false;
-  if (admin) {
-    const d = MT.yon; yuk = !d;
-    if (d) {
-      const pzt = mtPzt(); let takipsiz = 0;
-      d.kayitlar.forEach(k => { if (k.durum !== 'Tamamlandı' && !(k.takipler || []).some(t => String(t.tarih) >= pzt && !mtOto(t))) takipsiz++; });
-      const bekleyen = d.kayitlar.filter(mtTalepMi).filter(k => !(k.takipler || []).some(t => !mtOto(t) && t.kategori !== 'Web formu' && t.yazan !== 'Web formu') && k.durum !== 'Tamamlandı').length;
-      say = [[d.istat.toplam, 'Toplam müşteri'], [d.istat.buAy, 'Bu ay yeni', d.istat.gecenAy ? 'geçen ay ' + d.istat.gecenAy : ''], [takipsiz, 'Bu hafta takipsiz', '', takipsiz ? 'k' : 'y'], [bekleyen, 'Aranmayı bekleyen talep', '', bekleyen ? 'k' : 'y']];
-      dag = d.sicaklikDagilim;
-    }
-  } else {
-    const L = mtEl(); yuk = !(mtBenim() ? MT.ben : K.liste);
-    if (!yuk) {
-      const A = L.filter(m => m.durum !== 'Tamamlandı'), pzt = mtPzt(), bugun = bugunYmd();
-      const eksik = A.filter(m => !(m.takipler || []).some(t => String(t.tarih) >= pzt && !mtOto(t))).length;
-      const aran = A.filter(m => { const t = (m.takipler || [])[0]; return t && t.hatirlat && String(t.hatirlat).slice(0, 10) <= bugun; }).length;
-      say = [[A.length, 'Aktif müşteri'], [A.filter(m => m.sicaklik === 'sicak').length, 'Sıcak'], [aran, 'Bugün aranacak', '', aran ? 'k' : 'y'], [eksik, 'Bu hafta not bekleyen', '', eksik ? 'k' : 'y']];
-      dag = { sicak: 0, ilik: 0, soguk: 0, olu: 0 }; A.forEach(m => { dag[m.sicaklik] = (dag[m.sicaklik] || 0) + 1; });
-    }
-  }
-  const top = dag ? Math.max(1, Object.values(dag).reduce((a, b) => a + (b || 0), 0)) : 1;
-  const ad = mtAdmin() ? (mtBenim() ? 'Benim müşterilerim' : 'Broker paneli') : (CO().name || '').split(' ')[0];
+  const nb = MT.nobetci ? (!mtAdmin() && CO().name && MT.nobetci.split(' ')[0] === CO().name.split(' ')[0] ? 'Bugün nöbetçi sizsiniz' : 'Bugün nöbetçi: ' + esc(MT.nobetci)) : '';
   const yenile = MT.dyuk || MT.yonYuk || MT.benYuk;
-  return `<section class="kart mthero bvip">
-    <div class="mthbas"><div><small>Müşteri Takip${ad ? ' · ' + esc(ad) : ''}</small><h1>${mtAdmin() && admin ? 'Ekibin müşterileri' : 'Müşterileriniz'}</h1>${nb ? `<p class="mtnob"><i></i>${nb}</p>` : ''}</div>
-    <button class="mtyen${yenile ? ' don' : ''}" data-mtyenile="1" aria-label="Yenile" title="Yenile"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>
-    ${yuk ? '<div class="mthsay iskelet"><i></i><i></i></div>' : `<div class="mthsay">${say.map(([n, a, alt, r]) => `<div class="${r || ''}"><b class="say" data-say="${n}">${n}</b><span>${a}</span>${alt ? `<em>${alt}</em>` : ''}</div>`).join('')}</div>`}
-    ${dag ? `<div class="mthdag" role="img" aria-label="Sıcaklık dağılımı">${Object.keys(MT_SICAK).map(s => dag[s] ? `<span style="flex:${dag[s]};background:${MT_SICAK[s][1]}" title="${MT_SICAK[s][0]} ${dag[s]}"></span>` : '').join('')}</div>
-    <div class="mthlej">${Object.keys(MT_SICAK).map(s => `<span><i style="background:${MT_SICAK[s][1]}"></i>${MT_SICAK[s][0]} <b>${dag[s] || 0}</b></span>`).join('')}<small>son temasa göre · %${Math.round((dag.sicak || 0) / top * 100)} sıcak</small></div>` : ''}
-    ${MT.hata ? `<p class="mthata">${esc(MT.hata)}</p>` : ''}
-  </section>`;
+  return `<header class="ust mtust"><div>${nb ? `<div class="alt">${nb}</div>` : ''}<h1>Müşteri Takip</h1>${MT.hata ? `<p class="mthata">${esc(MT.hata)}</p>` : ''}</div>
+    <button class="mtyen${yenile ? ' don' : ''}" data-mtyenile="1" aria-label="Yenile" title="Yenile"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></header>`;
 }
 
 /* ---------- danışman: Müşterilerim ---------- */
 function mtListe() {
   const L = mtEl(), varmi = mtBenim() ? MT.ben : K.liste;
-  if (!varmi) return '<section class="kart"><div class="iskelet"><i></i><i></i><i class="h"></i></div></section><section class="kart"><div class="iskelet"><i></i><i class="h"></i></div></section>';
-  const bugun = bugunYmd(), pzt = mtPzt();
-  const aran = L.filter(m => m.durum !== 'Tamamlandı').filter(m => { const t = (m.takipler || [])[0]; return t && t.hatirlat && String(t.hatirlat).slice(0, 10) <= bugun; });
-  const eksik = L.filter(m => m.durum !== 'Tamamlandı' && !(m.takipler || []).some(t => String(t.tarih) >= pzt && !mtOto(t)));
-  const gun = yerel(simdi()).getUTCDay();
-  let h = '';
-  if (aran.length) h += `<section class="kart mtaran"><div class="sb"><h2>${MT_IK.saat}Bugün aranacaklar <span>${aran.length}</span></h2></div><p class="not">Hatırlatma koyduğunuz müşteriler. Yeni not yazınca listeden çıkar.</p>
-    <div class="mtcipler">${aran.map(m => { const t = m.takipler[0], gec = String(t.hatirlat).slice(0, 10) < bugun; return `<button data-mtac="${esc(m.id)}" class="${gec ? 'gec' : ''}">${mtAv(m)}<span><b>${esc(m.ad)}</b><small>${gec ? 'gecikti' : esc(String(t.hatirlat).slice(11, 16))}${t.sonrakiAdim ? ' · ' + esc(String(t.sonrakiAdim).slice(0, 34)) : ''}</small></span></button>`; }).join('')}</div></section>`;
-  if (eksik.length && (gun === 5 || gun === 6 || gun === 0) && !mtBenim()) h += `<section class="kart mtuyari"><div><b>Bu hafta ${eksik.length} müşterinize takip notu yazılmadı</b><span>Pazartesiden önce notlar yazılırsa broker panelinde eksik görünmez.</span></div><button data-mtfiltre="eksik">Göster</button></section>`;
-  if (!L.length) return h + `<section class="kart mtbos"><b>Henüz müşteri kaydınız yok</b><p class="not">"Yeni müşteri" sekmesinden ilk müşterinizi ekleyebilirsiniz.</p><button class="ana" data-mtseg="yeni">Yeni müşteri ekle</button></section>`;
-  const say = { tum: L.length, eksik: eksik.length, sicak: 0, ilik: 0, soguk: 0, olu: 0 }; L.forEach(m => { say[m.sicaklik] = (say[m.sicaklik] || 0) + 1; });
-  const fs = [['tum', 'Tümü'], ['eksik', 'Not bekleyen', '#B45309'], ['sicak', 'Sıcak', MT_SICAK.sicak[1]], ['ilik', 'Ilık', MT_SICAK.ilik[1]], ['soguk', 'Soğuk', MT_SICAK.soguk[1]], ['olu', 'Ölü', MT_SICAK.olu[1]]];
-  h += `<section class="kart mtliste"><div class="mtara"><span>${MT_IK.ara}</span><input id="mtAra" type="search" placeholder="İsim, bölge ya da telefon ara" value="${esc(MT.ara)}" autocomplete="off"></div>
-    <div class="mtfil">${fs.map(([id, ad, c]) => `<button data-mtfiltre="${id}" aria-pressed="${MT.filtre === id}">${c ? `<i style="background:${c}"></i>` : ''}${ad} <span>${say[id] || 0}</span></button>`).join('')}</div>
-    <div id="mtListeKap">${mtListeIc()}</div></section>`;
-  return h;
+  if (!varmi) return '<section class="kart"><div class="iskelet"><i></i><i></i><i class="h"></i></div></section>';
+  if (!L.length) return `<section class="kart mtbos"><b>Henüz müşteri kaydınız yok</b><p class="not">İlk müşteri eklenince burada görünür.</p><button class="ana" data-mtseg="yeni">Yeni müşteri</button></section>`;
+  const aran = L.filter(mtAranacak).length, eksik = L.filter(mtEksik).length;
+  if (!MT.filtre) MT.filtre = aran ? 'aran' : 'tum';
+  return `<section class="kart mtliste"><div class="mtust2"><div class="mtara"><span>${MT_IK.ara}</span><input id="mtAra" type="search" placeholder="Müşteri ara" aria-label="Müşterilerde arama" value="${esc(MT.ara)}" autocomplete="off"></div><button class="mtyeniac" data-mtseg="yeni">${MT_IK.arti}Yeni müşteri</button></div>
+    <div class="mttamseg mtuc">${[['aran', 'Aranacaklar', aran], ['eksik', 'Not bekleyen', eksik], ['tum', 'Tümü', L.length]].map(([id, ad, n]) => `<button data-mtfiltre="${id}" aria-pressed="${MT.filtre === id}">${ad} <span>${n}</span></button>`).join('')}</div>
+    <div id="mtListeKap">${mtListeIc()}</div></section>
+    <button class="link mtesac" data-mtseg="esles">Portföye uygun müşteri bul ›</button>`;
 }
 function mtListeIc() {
   if (mtAdmin() && !mtBenim()) return mtBrListeIc();
-  const L = mtEl(), pzt = mtPzt(), q = MT.ara.trim().toLocaleLowerCase('tr'), qr = q.replace(/\D/g, '');
-  const eksik = m => m.durum !== 'Tamamlandı' && !(m.takipler || []).some(t => String(t.tarih) >= pzt && !mtOto(t));
-  const A = L.filter(m => {
-    if (MT.filtre === 'eksik' && !eksik(m)) return false;
-    if (MT_SICAK[MT.filtre] && m.sicaklik !== MT.filtre) return false;
+  const q = MT.ara.trim().toLocaleLowerCase('tr'), qr = q.replace(/\D/g, ''), f = q ? 'tum' : MT.filtre;   // arama her zaman bütün müşterilerde
+  const A = mtEl().filter(m => {
+    if (f === 'aran' && !mtAranacak(m)) return false;
+    if (f === 'eksik' && !mtEksik(m)) return false;
+    if (f === 'tum' && !q && MT.sic && m.sicaklik !== MT.sic) return false;
     if (q) { const hav = ((m.ad || '') + ' ' + (m.bolge || '')).toLocaleLowerCase('tr'); if (!hav.includes(q) && !(qr.length >= 3 && String(m.tel || '').replace(/\D/g, '').includes(qr))) return false; }
     return true;
   });
-  return `<div class="mtsay">${A.length} müşteri</div><div class="mtizgara">${A.length ? A.map(m => mtKart(m, eksik(m))).join('') : '<p class="not mtyok">Bu filtrede müşteri yok.</p>'}</div>`;
+  if (f === 'aran') A.sort((a, b) => String(a.takipler[0].hatirlat) < String(b.takipler[0].hatirlat) ? -1 : 1);
+  const bos = q ? 'Aramaya uyan müşteri yok.' : f === 'aran' ? 'Bugün aranacak müşteri yok.' : f === 'eksik' ? 'Bu hafta bütün müşterilere not yazıldı.' : 'Bu sıcaklıkta müşteri yok.';
+  return `${f === 'eksik' && A.length ? '<p class="not mtacik">Bu hafta not yazılmayan müşteriler</p>' : ''}${f === 'tum' && !q ? mtSicSec('mtSic', MT.sic, mtEl()) : ''}
+  <div class="mtsatirlar">${A.map(m => mtSatir(m)).join('') || `<p class="not mtyok">${bos}</p>`}</div>`;
 }
-function mtKart(k, eksik, admin) {
-  const ar = [mtTip(k), ((k.odalar ? k.odalar + ' ' : '') + (k.emlak || '')).trim(), k.bolge].filter(Boolean).map(esc).join(' · ');
-  const ik = [mtButce(k), mtM2(k)].filter(Boolean).map(esc).join(' · ');
-  const son = (k.takipler || [])[0];
-  const tags = [];
-  if (admin) tags.push(`<span class="mttag">${esc(k.danisman)}</span>`);
-  if (eksik) tags.push('<span class="mttag u">Bu hafta not yok</span>');
-  if (admin && k.nobetMi === 'Hayir') tags.push('<span class="mttag k">Nöbet dışı</span>');
-  if (k.durum === 'Tamamlandı') tags.push('<span class="mttag g">Tamamlandı</span>');
-  return `<article class="mtk">
-    <button class="mtkust" data-mtac="${esc(k.id)}">${mtAv(k)}<span class="mtkb"><b>${esc(k.ad || 'İsimsiz')}</b><small>${ar}</small>${ik ? `<small>${ik}</small>` : ''}</span>${mtPill(k.sicaklik)}</button>
-    ${tags.length ? `<div class="mttags">${tags.join('')}</div>` : ''}
-    ${son ? `<div class="mtson"><div><b>${esc(son.kategori || 'Not')}</b><small>${esc(mtZaman(son.tarih))}${son.yazan && son.yazan !== k.danisman ? ' · ' + esc(son.yazan) : ''}</small></div><p>${esc(son.detay)}</p>${son.sonrakiAdim || son.hatirlat ? `<em>→ ${esc(son.sonrakiAdim || 'Hatırlatma')}${son.hatirlat ? ` <span>${MT_IK.saat}${esc(mtHatirYaz(son.hatirlat))}</span>` : ''}</em>` : ''}</div>` : `<div class="mtson bos">Henüz takip notu yok${k.tarih ? ' · kayıt ' + esc(mtZaman(k.tarih)) : ''}</div>`}
-    <div class="mtaks">${k.tel ? `<a href="${telAra(k.tel)}" aria-label="Ara">${MT_IK.tel}<span>Ara</span></a><a class="wa" href="${telWa(k.tel)}" target="_blank" rel="noopener" aria-label="WhatsApp">${MT_IK.wa}<span>WhatsApp</span></a>` : ''}<button class="not" data-mtnot="${esc(k.id)}">${MT_IK.arti}<span>Not</span></button></div>
-  </article>`;
+const mtAranacak = m => { const t = (m.takipler || [])[0]; return m.durum !== 'Tamamlandı' && !!(t && t.hatirlat) && String(t.hatirlat).slice(0, 10) <= bugunYmd(); };
+const mtEksik = m => { const pzt = mtPzt(); return m.durum !== 'Tamamlandı' && !(m.takipler || []).some(t => String(t.tarih) >= pzt && !mtOto(t)); };
+const mtSicSec = (id, v, L) => `<select id="${id}" class="mtsic" aria-label="Sıcaklık"><option value="">Bütün sıcaklıklar</option>${Object.keys(MT_SICAK).map(x => `<option value="${x}"${v === x ? ' selected' : ''}>${MT_SICAK[x][0]} (${L.filter(m => m.sicaklik === x).length})</option>`).join('')}</select>`;
+/* İki satırlık müşteri (Umut 29.12 "düzeni çok karışık"): ad + sıcaklık, altında aranacağı zaman ya da son not; ayrıntı dokununca */
+function mtSatir(k, admin) {
+  const son = (k.takipler || [])[0], hat = son && son.hatirlat && k.durum !== 'Tamamlandı' ? String(son.hatirlat) : '', gec = hat && hat.slice(0, 10) < bugunYmd();
+  const alt = son ? esc(son.detay || son.kategori || 'Not') : [mtTip(k), k.odalar, k.bolge].filter(Boolean).map(esc).join(' · ') || 'Henüz not yok';
+  const s = MT_SICAK[k.sicaklik];
+  return `<div class="mtsat"><button data-mtac="${esc(k.id)}">${mtAv(k)}<span><b>${esc(k.ad || 'İsimsiz')}${k.durum === 'Tamamlandı' ? '<em class="t">Tamamlandı</em>' : s ? `<em style="color:${s[1]}">${s[0]}</em>` : ''}</b><small>${hat ? `<strong${gec ? ' class="gec"' : ''}>${gec ? 'Gecikti' : esc(mtHatirYaz(hat))}</strong> · ` : ''}${alt}${!hat && son ? ' · ' + esc(mtZaman(son.tarih)) : ''}</small>${admin ? `<small>${esc(admin)}</small>` : ''}</span></button>${k.tel ? `<a href="${telAra(k.tel)}" aria-label="${esc(k.ad || 'Müşteri')} aranır">${MT_IK.tel}<span>Ara</span></a>` : ''}</div>`;
 }
 
 /* ---------- müşteri detayı ---------- */
@@ -214,35 +175,36 @@ function mtDetay(k) {
   const fe = k.tip === 'Mülk sahibi' ? 'Fiyat beklentisi' : 'Bütçe';
   const bilgi = [['Tip', mtTip(k)], ['Emlak', k.emlak], ['Bölge', k.bolge], ['Oda', k.odalar], [fe, mtButce(k)], ['m²', mtM2(k)], ['Durum', k.durum], ['Kayıt', TRT(String(k.tarih || '').slice(0, 10))], ['İletişim tercihi', k.iletisim], ['E-posta', k.email], ...(admin ? [['Danışman', k.danisman]] : [])].filter(x => x[1]);
   const notlar = String(k.notlar || '');
-  const ys = MT.ys[k.id];
-  if (!ys) mtYsYukle(k);
-  const hat = mtHatirSec();
+  if (MT.acId !== k.id) { MT.acId = k.id; MT.ac = { gec: innerWidth >= 1100 }; }
+  const ys = MT.ys[k.id]; if (MT.ac.ys && !ys) mtYsYukle(k);
+  const n = MT.nt && MT.nt.id === k.id ? MT.nt : { d: '', s: '', kat: MT_KAT[0], h: '' }, son = T[0];
+  const bol = (id, ad, alt, ic) => `<details class="bgrup mtbolum" data-mtbol="${id}"${MT.ac[id] ? ' open' : ''}><summary><span class="f"><b>${ad}</b><small>${alt}</small></span><i class="bgok" aria-hidden="true"></i></summary><div class="mtbic">${ic}</div></details>`;
+  const katlar = MT_KAT_SIK.concat(MT_KAT.filter(c => !MT_KAT_SIK.includes(c)));
   return `<div class="kgeri"><button class="link" data-mtkapat="1">‹ Müşteri Takip</button></div>
   <div class="mtdet">
   <div class="mtsol">
   <section class="kart mtdbas bvip">
-    <div class="mtdkim">${mtAv(k, 'buyuk')}<div><h1>${esc(k.ad || 'İsimsiz')}</h1><small>${esc(mtTip(k))}${admin ? ' · ' + esc(k.danisman) : ''}${k.sonTemas ? ' · son temas ' + esc(mtZaman(k.sonTemas)) : ''}</small></div>${mtPill(k.sicaklik)}</div>
+    <div class="mtdkim">${mtAv(k, 'buyuk')}<div><h1>${esc(k.ad || 'İsimsiz')}</h1><small>${[mtTip(k), k.odalar, k.bolge].filter(Boolean).map(esc).join(' · ')}${admin ? ' · ' + esc(k.danisman) : ''}</small></div>${mtPill(k.sicaklik)}</div>
     ${k.tel ? `<div class="mtdtel"><b>${esc(TELF(k.tel))}</b><div><a href="${telAra(k.tel)}">${MT_IK.tel}Ara</a><a class="wa" href="${telWa(k.tel)}" target="_blank" rel="noopener">${MT_IK.wa}WhatsApp</a></div></div>` : ''}
-    <div class="mtdsic"><span>Sıcaklık${k.sicaklikOto ? ` <em>· otomatik olsa ${MT_SICAK[k.sicaklikOto] ? MT_SICAK[k.sicaklikOto][0] : ''}</em>` : ''}</span><div>${[['sicak', 'Sıcak'], ['ilik', 'Ilık'], ['soguk', 'Soğuk'], ['', 'Otomatik']].map(([s, a]) => `<button data-mtsicak="${s}" aria-pressed="${(k.sicaklikElle || '') === s}"${s ? ` style="--c:${MT_SICAK[s][1]}"` : ''}>${a}</button>`).join('')}</div></div>
   </section>
-  <section class="kart"><h2>Bilgiler</h2><dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${notlar ? `<p class="alinti">${esc(notlar).replace(/\n/g, '<br>')}</p>` : ''}${mtDnotKutu(k)}
-    ${admin && !mtBenim() ? `<div class="mtdurum"><span>Durum</span><div>${['Yeni', 'Takipte', 'Tamamlandı'].map(s => `<button data-mtdurum="${s}" aria-pressed="${k.durum === s}">${s}</button>`).join('')}</div>${MT.sil === k.id ? `<div class="mtsilon">Kayıt kalıcı silinsin mi?<button data-mtsilvaz="1">Vazgeç</button><button class="k" data-mtsilet="1">Sil</button></div>` : '<button class="mtsil" data-mtsil="1">Kaydı sil</button>'}</div>` : ''}
-  </section>
-  <section class="kart mtys"><div class="sb"><h2>${MT_IK.wa}WhatsApp yazışması</h2><small>0216 315 15 15</small></div><div class="mtysakis" id="mtYs">${mtYsIc(k, ys)}</div>${ys && ys.ok && ys.wa && admin ? `<a class="link mtysgk" href="/gelen-kutusu.html?wa=${encodeURIComponent(ys.wa)}" target="_blank" rel="noopener">Gelen Kutusu'nda cevap yaz ↗</a>` : ''}</section>
-  </div>
-  <div class="mtsag">
-  <form id="mtNotForm" class="kart form mtnotf"><h2>Takip notu</h2>
-    <div class="kcip" id="mtKat">${MT_KAT.map((c, i) => `<button type="button" data-mtkat="${esc(c)}" aria-pressed="${i === 0}">${c}</button>`).join('')}</div>
+  <form id="mtNotForm" class="kart form mtnotf"><h2>Ne oldu?</h2>
+    <div class="kcip" id="mtKat">${katlar.map((c, i) => `<button type="button" data-mtkat="${esc(c)}" aria-pressed="${n.kat === c}"${i >= MT_KAT_SIK.length && !MT.ac.kat && n.kat !== c ? ' hidden' : ''}>${c}</button>`).join('')}${MT.ac.kat ? '' : '<button type="button" class="mtdaha" data-mtdaha="1">Diğerleri…</button>'}</div>
     ${typeof talepSorunAlan === 'function' ? talepSorunAlan(k.notlar) : ''}
-    <label>Ne oldu?<textarea id="mtDetay" rows="3" placeholder="Örn: Cumartesi 14:00 randevu verdik, fiyatı düşürmeye razı"></textarea></label>
-    <label>Sonraki adım <span class="ipucu">isteğe bağlı</span><textarea id="mtSonraki" rows="2" placeholder="Örn: Yeni fiyatla tekrar arayacağım"></textarea></label>
-    <div class="kcip kucuk">${MT_SONRAKI.map(c => `<button type="button" data-mtsonraki="${esc(c)}">${c}</button>`).join('')}</div>
-    <label>Ne zaman hatırlatılsın? <span class="ipucu">telefona bildirim gelir</span></label>
-    <div class="kcip" id="mtHat">${hat.map(([a, v], i) => `<button type="button" data-mthat="${v}" aria-pressed="${i === 0}">${a}</button>`).join('')}</div>
-    <input id="mtHatirlat" type="datetime-local" aria-label="Hatırlatma zamanı" class="mthatgir">
+    <label>Not<textarea id="mtDetay" rows="3" placeholder="Örn: Cumartesi 14:00 randevu verdik, fiyatı düşürmeye razı">${esc(n.d)}</textarea></label>
+    <details class="mtadim"${n.s ? ' open' : ''}><summary>Sonraki adım ekle</summary><div class="kcip kucuk">${MT_SONRAKI.map(c => `<button type="button" data-mtsonraki="${esc(c)}">${c}</button>`).join('')}</div><textarea id="mtSonraki" rows="2" aria-label="Sonraki adım" placeholder="Örn: Yeni fiyatla tekrar arayacağım">${esc(n.s)}</textarea></details>
+    <div class="mthatk"><span>Hatırlatma</span><div class="kcip" id="mtHat"><button type="button" data-mthat="" aria-pressed="${!n.h}">Yok</button><button type="button" data-mthat="tarih" aria-pressed="${!!n.h}">Tarih seç</button></div></div>
+    <input id="mtHatirlat" type="datetime-local" aria-label="Hatırlatma zamanı" class="mthatgir" value="${esc(n.h)}"${n.h ? '' : ' hidden'}>
     <button class="ana" type="submit">Notu kaydet</button><p id="mtMesaj" class="mesaj" role="status"></p>
   </form>
-  <section class="kart"><h2>Takip geçmişi <span class="mtadet">${T.length}</span></h2>${T.length ? `<ol class="mttl">${T.map(mtTakipLi).join('')}</ol>` : '<p class="not">Henüz takip notu yok.</p>'}</section>
+  </div>
+  <div class="mtsag">
+  ${bol('gec', `Takip geçmişi <span class="mtadet">${T.length}</span>`, son ? esc(mtZaman(son.tarih)) + ' · ' + esc(son.detay || son.kategori || '') : 'Henüz takip notu yok', T.length ? `<ol class="mttl">${T.map(mtTakipLi).join('')}</ol>` : '<p class="not">Henüz takip notu yok.</p>')}
+  ${bol('bil', 'Bilgiler', [mtButce(k), mtM2(k), k.emlak].filter(Boolean).map(esc).join(' · ') || 'Bütçe, bölge, sıcaklık', `
+    <dl class="kbilgi">${bilgi.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${notlar ? `<p class="alinti">${esc(notlar).replace(/\n/g, '<br>')}</p>` : ''}${mtDnotKutu(k)}
+    <div class="mtdsic acik"><span>Sıcaklık${k.sicaklikOto && k.sicaklikElle ? ` <em>· otomatik olsa ${MT_SICAK[k.sicaklikOto] ? MT_SICAK[k.sicaklikOto][0] : ''}</em>` : ''}</span><div>${[['sicak', 'Sıcak'], ['ilik', 'Ilık'], ['soguk', 'Soğuk'], ['', 'Otomatik']].map(([s, a]) => `<button data-mtsicak="${s}" aria-pressed="${(k.sicaklikElle || '') === s}"${s ? ` style="--c:${MT_SICAK[s][1]}"` : ''}>${a}</button>`).join('')}</div></div>
+    ${admin && !mtBenim() ? `<div class="mtdurum"><span>Durum</span><div>${['Yeni', 'Takipte', 'Tamamlandı'].map(s => `<button data-mtdurum="${s}" aria-pressed="${k.durum === s}">${s}</button>`).join('')}</div>${MT.sil === k.id ? `<div class="mtsilon">Kayıt kalıcı silinsin mi?<button data-mtsilvaz="1">Vazgeç</button><button class="k" data-mtsilet="1">Sil</button></div>` : '<button class="mtsil" data-mtsil="1">Kaydı sil</button>'}</div>` : ''}`)}
+  ${bol('ys', 'WhatsApp yazışması', '0216 315 15 15 hattı', `<div class="mtysakis" id="mtYs">${mtYsIc(k, ys)}</div>${ys && ys.ok && ys.wa && admin ? `<a class="link mtysgk" href="/gelen-kutusu.html?wa=${encodeURIComponent(ys.wa)}" target="_blank" rel="noopener">Gelen Kutusu'nda cevap yaz ↗</a>` : ''}`)}
+  ${k.tip === 'Mülk sahibi' && (!admin || mtBenim()) ? `<button class="ana ikincil" data-mtesmus="${esc(k.id)}">Bu mülke uygun müşteri bul</button>` : ''}
   </div></div>`;
 }
 /* Danışman notu (Umut 17.12): danışmanın kendi yazdığı, sonradan düzenlenebilen müşteri notu. Mavi kayıt notu salt okunur kalır.
@@ -266,14 +228,12 @@ function mtTakipLi(t) {
     <div class="mtnotdb"><button type="button" class="link" data-mttdvaz="1"${td.kay ? ' disabled' : ''}>Vazgeç</button><button type="button" class="ana" data-mttdkay="1"${td.kay ? ' disabled' : ''}>${td.kay ? 'Kaydediliyor…' : 'Kaydet'}</button></div></div>${alt}</div></li>`;
   return `<li class="${mtOto(t) ? 'oto' : ''}"><i></i><div>${ust}<p><b>${esc(t.kategori || 'Not')}:</b> ${esc(t.detay || '')}</p>${alt}${mtNotumu(t) ? `<button type="button" class="mttdz" data-mttd="${esc(t.id)}" aria-label="Notu düzenle">${MT_IK.kalem}Düzenle</button>` : ''}</div></li>`;
 }
-function mtHatirSec() {
-  const s = yerel(simdi()), z = d => d.toISOString().slice(0, 16);
-  const gun = (n, h) => { const d = new Date(s); d.setUTCDate(d.getUTCDate() + n); d.setUTCHours(h, 0, 0, 0); return z(d); };
-  const bir = new Date(s.getTime() + 3600e3); bir.setUTCMinutes(Math.ceil(bir.getUTCMinutes() / 5) * 5, 0, 0);
-  const L = [['Yok', ''], ['1 saat sonra', z(bir)]];
-  if (s.getUTCHours() < 17) L.push(['Bu akşam 18:00', gun(0, 18)]);
-  L.push(['Yarın 10:00', gun(1, 10)], ['2 gün sonra', gun(2, 10)], ['1 hafta sonra', gun(7, 10)]);
-  return L;
+/* Hatırlatma: "Yok" ya da "Tarih seç" (Umut 28.12); tarih seçilince ertesi gün 09:00 hazır gelir */
+const mtHatirVarsayilan = () => { const d = yerel(simdi()); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10) + 'T09:00'; };
+/* Yazılan not, ekran yeniden çizilince (sıcaklık, bilgi düzenleme) kaybolmasın */
+function mtNotTut() {
+  const f = $('#mtNotForm'); if (!f || !MT.acik) return;
+  MT.nt = { id: MT.acik, d: $('#mtDetay').value, s: $('#mtSonraki').value, h: $('#mtHatirlat').value, kat: (f.querySelector('#mtKat [aria-pressed=true]') || {}).dataset?.mtkat || MT_KAT[0] };
 }
 async function mtYsYukle(k) {
   if (MT.ys[k.id] === 0) return; MT.ys[k.id] = 0;
@@ -357,11 +317,11 @@ const mtBuyuk = i => { const p = i.selectionStart, s = i.value.toLocaleLowerCase
 /* ---------- eşleştir ---------- */
 function mtEsles() {
   const E = MT.es, kira = E.durum === 'Kiralık';
-  return `<div class="mtes"><form id="mtEsForm" class="kart form" novalidate><h2>Portföy eşleştir</h2><p class="not">Yeni portföyün özellikleri girilince kayıtlı müşterilerden en uygun 3 kişi çıkar.</p>
+  return `<div class="mtes"><form id="mtEsForm" class="kart form" novalidate><h2>Portföye uygun müşteri bul</h2><p class="not">Yeni portföyün özellikleri girilince kayıtlı müşterilerden en uygun 3 kişi çıkar.</p>
     <div class="mttamseg iki">${['Satılık', 'Kiralık'].map(t => `<button type="button" data-mtesd="${t}" aria-pressed="${E.durum === t}">${t}</button>`).join('')}</div>
     <label>Emlak tipi</label><div class="kcip">${MT_EMLAK.map(x => `<button type="button" data-mtese="${x}" aria-pressed="${E.emlak === x}">${x}</button>`).join('')}</div>
-    <label>Bölge / konum<input id="esBolge" data-ses autocapitalize="words" placeholder="Örn: Fikirtepe, Göztepe"></label>
-    <div class="ikili"><label>m²<input id="esM2" inputmode="numeric" data-tl="0" placeholder="Örn: 100"></label><label>${kira ? 'Aylık kira (TL)' : 'Satış fiyatı (TL)'}<input id="esFiyat" inputmode="numeric" data-tl placeholder="Örn: 15.000.000"></label></div>
+    <label>Bölge / konum<input id="esBolge" data-ses autocapitalize="words" value="${esc(E.bolge)}" placeholder="Örn: Fikirtepe, Göztepe"></label>
+    <div class="ikili"><label>m²<input id="esM2" inputmode="numeric" data-tl="0" value="${esc(E.m2)}" placeholder="Örn: 100"></label><label>${kira ? 'Aylık kira (TL)' : 'Satış fiyatı (TL)'}<input id="esFiyat" inputmode="numeric" data-tl value="${E.fiyat ? esc(TLF(E.fiyat).replace(' TL', '')) : ''}" placeholder="Örn: 15.000.000"></label></div>
     <label>Oda sayısı</label><div class="kcip">${MT_ES_ODA.map(x => `<button type="button" data-mteso="${x}" aria-pressed="${E.oda === x}">${x}</button>`).join('')}</div>
     <p id="esHata" class="mesaj" role="status">${esc(E.hata)}</p>
     <button class="ana" type="submit"${E.yuk ? ' disabled' : ''}>${E.yuk ? 'Aranıyor…' : E.sonuc ? 'Tekrar eşleştir' : 'Eşleştir'}</button></form>
@@ -369,7 +329,7 @@ function mtEsles() {
 }
 function mtEsSonuc() {
   const r = MT.es.sonuc;
-  if (!r) return `<section class="kart mtbos"><b>${MT_IK.hedef}</b><p class="not">Portföy girilip "Eşleştir"e basılınca uygun müşteriler burada görünür.</p></section>`;
+  if (!r) return `<section class="kart mtbos"><b>${MT_IK.hedef}</b><p class="not">Portföy girilip "Eşleştir" seçilince uygun müşteriler burada görünür.</p></section>`;
   if (!r.sonuclar || !r.sonuclar.length) return '<section class="kart mtbos"><b>Uygun müşteri bulunamadı</b><p class="not">Bu portföyle eşleşen aday yok. Yeni müşteri girildikçe tekrar denenebilir.</p></section>';
   const kr = [['emlak', 'Emlak'], ['bolge', 'Bölge'], ['m2', 'm²'], ['fiyat', 'Fiyat'], ['oda', 'Oda']];
   return `<div class="sb mtesbas"><h2>${r.sonuclar.length} uygun müşteri</h2>${r.toplamAday > r.sonuclar.length ? `<small>${r.toplamAday} aday tarandı</small>` : ''}</div>` + r.sonuclar.map((s, i) => {
@@ -386,32 +346,38 @@ function mtEsSonuc() {
 function mtPanel() {
   const d = MT.yon;
   if (!d) return '<section class="kart"><div class="iskelet"><i></i><i></i><i class="h"></i></div></section>';
-  const pzt = mtPzt(), ekip = {};
-  d.kayitlar.forEach(k => { const e = ekip[k.danisman] || (ekip[k.danisman] = { ad: k.danisman, kayit: 0, aktif: 0, takipli: 0 }); e.kayit++; if (k.durum !== 'Tamamlandı') { e.aktif++; if ((k.takipler || []).some(t => String(t.tarih) >= pzt && !mtOto(t))) e.takipli++; } });
-  const E = Object.values(ekip).sort((a, b) => ((b.aktif - b.takipli) - (a.aktif - a.takipli)) || (b.kayit - a.kayit));
-  const B = MT.br, tipler = Object.entries(d.tipDagilim || {});
-  return `<div class="mtpano">
-  <div class="mtpsol">
-  <section class="kart mtliste"><div class="sb"><h2>Tüm kayıtlar</h2><small id="mtBrSay"></small></div>
-    <div class="mtara"><span>${MT_IK.ara}</span><input id="mtBrAra" type="search" placeholder="İsim, telefon ya da bölge ara" value="${esc(B.ara)}" autocomplete="off"></div>
-    <div class="ikili"><select id="mtBrDan" aria-label="Danışman"><option value="">Tüm danışmanlar</option>${(d.danismanlar || []).map(x => `<option${B.dan === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select><select id="mtBrTip" aria-label="Tip"><option value="">Tüm tipler</option>${['Alıcı adayı', 'Kiracı adayı', 'Mülk sahibi'].map(x => `<option${B.tip === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
-    <div class="mtfil">${[['', 'Tümü']].concat(Object.keys(MT_SICAK).map(s => [s, MT_SICAK[s][0]])).map(([s, a]) => `<button data-mtbrs="${s}" aria-pressed="${B.sicak === s}">${s ? `<i style="background:${MT_SICAK[s][1]}"></i>` : ''}${a}${s ? ` <span>${(d.sicaklikDagilim || {})[s] || 0}</span>` : ''}</button>`).join('')}</div>
+  const eksik = d.kayitlar.filter(mtEksik).length, B = MT.br;
+  return `<section class="kart mtliste">
+    <p class="mtozet"><b>${d.istat.toplam}</b> müşteri · bu ay <b>${d.istat.buAy}</b> yeni · <b${eksik ? ' class="k"' : ''}>${eksik}</b> not bekliyor</p>
+    <div class="mtara"><span>${MT_IK.ara}</span><input id="mtBrAra" type="search" placeholder="Bütün müşterilerde ara" aria-label="Bütün müşterilerde arama" value="${esc(B.ara)}" autocomplete="off"></div>
     <div id="mtListeKap">${mtBrListeIc()}</div></section>
-  </div>
-  <div class="mtpsag">
-  <section class="kart"><div class="sb"><h2>Bu hafta takip notu</h2><small>yazılan / aktif</small></div>
-    <div class="mtekip">${E.map(e => { const o = e.aktif ? e.takipli / e.aktif : 1, r = o >= 1 ? '#16794A' : o >= .6 ? '#B45309' : '#C81E2A', ek = e.aktif - e.takipli; return `<button data-mtbrdan="${esc(e.ad)}"><span><b>${esc(e.ad)}</b><small style="color:${ek > 0 ? '#C81E2A' : '#16794A'}">${ek > 0 ? ek + ' müşteri eksik' : 'Tamam'} · ${e.kayit} kayıt</small></span><span class="mtbar"><i style="width:${Math.round(o * 100)}%;background:${r}"></i></span><em>${e.takipli}/${e.aktif}</em></button>`; }).join('')}</div></section>
-  ${tipler.length ? `<section class="kart"><h2>Müşteri tipi</h2><div class="mttipler">${tipler.map(([t, n]) => `<div><b>${n}</b><span>${esc(t || 'Belirsiz')}</span></div>`).join('')}</div></section>` : ''}
-  ${(d.nobetDisi || []).length ? `<section class="kart"><div class="sb"><h2>Nöbet dışı kayıtlar</h2><span class="mttag k">${d.nobetDisi.length}</span></div>${d.nobetDisi.slice(0, 10).map(k => `<button class="mtnd" data-mtac="${esc(k.id)}"><b>${esc(k.danisman)}</b><small>${esc(TRT(String(k.tarih).slice(0, 10)))} · ${esc(k.ad)} · ${esc(k.tip)}</small></button>`).join('')}</section>` : ''}
-  </div></div>`;
+  ${(d.nobetDisi || []).length ? `<details class="bgrup mtbolum"><summary><span class="f"><b>Nöbet dışı kayıtlar <span class="mtadet">${d.nobetDisi.length}</span></b><small>Nöbetçi olmayan danışmanın girdiği müşteriler</small></span><i class="bgok" aria-hidden="true"></i></summary><div class="mtbic">${d.nobetDisi.slice(0, 10).map(k => `<button class="mtnd" data-mtac="${esc(k.id)}"><b>${esc(k.danisman)}</b><small>${esc(TRT(String(k.tarih).slice(0, 10)))} · ${esc(k.ad)} · ${esc(k.tip)}</small></button>`).join('')}</div></details>` : ''}`;
+}
+/* Yönetimin açılış listesi: danışman başına bir satır; ada dokununca o danışmanın müşterileri */
+function mtEkipIc() {
+  const ekip = {};
+  MT.yon.kayitlar.forEach(k => { const e = ekip[k.danisman] || (ekip[k.danisman] = { ad: k.danisman, kayit: 0, aktif: 0, eksik: 0 }); e.kayit++; if (k.durum !== 'Tamamlandı') { e.aktif++; if (mtEksik(k)) e.eksik++; } });
+  const E = Object.values(ekip).sort((a, b) => (b.eksik - a.eksik) || (b.kayit - a.kayit));
+  return `<div class="mtkisiler">${E.map(e => `<button data-mtbrdan="${esc(e.ad)}"><span><b>${esc(e.ad)}</b><small>${e.aktif} aktif müşteri</small></span><em class="${e.eksik ? 'k' : 'y'}">${e.eksik ? e.eksik + ' not bekliyor' : 'Tamam'}</em><i>›</i></button>`).join('')}<button data-mtbrtum="1"><span><b>Bütün müşteriler</b><small>${MT.yon.kayitlar.length} kayıt</small></span><i>›</i></button></div>`;
+}
+function mtBrKisi() {
+  const B = MT.br, d = MT.yon;
+  if (!d) return mtHero() + mtPanel();
+  const L = d.kayitlar.filter(k => !B.dan || k.danisman === B.dan);
+  return `<div class="kgeri"><button class="link" data-mtbrgeri="1">‹ Ekip</button></div>
+  <section class="kart mtliste"><div class="sb"><h2>${esc(B.dan || 'Bütün müşteriler')}</h2><small id="mtBrSay"></small></div>
+    <div class="mtara"><span>${MT_IK.ara}</span><input id="mtBrAra" type="search" placeholder="İsim, telefon ya da bölge" aria-label="Müşterilerde arama" value="${esc(B.ara)}" autocomplete="off"></div>
+    <div class="ikili mtsecim"><select id="mtBrTip" aria-label="Tip"><option value="">Bütün tipler</option>${['Alıcı adayı', 'Kiracı adayı', 'Mülk sahibi'].map(x => `<option${B.tip === x ? ' selected' : ''}>${x}</option>`).join('')}</select>${mtSicSec('mtBrSic', B.sicak, L)}</div>
+    <div id="mtListeKap">${mtBrListeIc()}</div></section>`;
 }
 function mtBrListeIc() {
   const d = MT.yon; if (!d) return '';
-  const B = MT.br, q = B.ara.trim().toLocaleLowerCase('tr'), pzt = mtPzt();
+  const B = MT.br, q = B.ara.trim().toLocaleLowerCase('tr');
+  if (!B.dan && !B.tum && !q) return mtEkipIc();
   const A = d.kayitlar.filter(k => (!B.dan || k.danisman === B.dan) && (!B.tip || k.tip === B.tip) && (!B.sicak || k.sicaklik === B.sicak) && (!q || ((k.ad || '') + ' ' + (k.tel || '') + ' ' + String(k.tel || '').replace(/\D/g, '') + ' ' + (k.bolge || '')).toLocaleLowerCase('tr').includes(q)));
   const G = B.hepsi ? A : A.slice(0, 60);
   setTimeout(() => { const s = $('#mtBrSay'); if (s) s.textContent = A.length + ' kayıt'; }, 0);
-  return `<div class="mtizgara">${G.map(k => mtKart(k, k.durum !== 'Tamamlandı' && !(k.takipler || []).some(t => String(t.tarih) >= pzt && !mtOto(t)), true)).join('') || '<p class="not mtyok">Kayıt yok.</p>'}</div>${G.length < A.length ? `<button class="ana ikincil mthepsi" data-mtbrhepsi="1">Kalan ${A.length - G.length} kaydı göster</button>` : ''}`;
+  return `<div class="mtsatirlar">${G.map(k => mtSatir(k, B.dan ? '' : k.danisman)).join('') || '<p class="not mtyok">Kayıt yok.</p>'}</div>${G.length < A.length ? `<button class="ana ikincil mthepsi" data-mtbrhepsi="1">Kalan ${A.length - G.length} kaydı göster</button>` : ''}`;
 }
 
 /* ---------- talep skorbordu ---------- */
@@ -475,14 +441,19 @@ function mtDurumYaz(id, durum) {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !b.closest('#uyg')) return; const d = b.dataset;
   const sec = el => el.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === el ? 'true' : 'false'));
-  if (d.mtseg) { MT.seg = d.mtseg; MT.acik = null; MT.sil = null; if (d.mtseg === 'yeni') MT.form = null; ciz(); window.scrollTo(0, 0); mtYukle(); }
+  if (d.mtseg) { MT.seg = d.mtseg; MT.acik = null; MT.sil = null; if (d.mtseg === 'yeni') MT.form = null; if (d.mtseg === 'esles') MT.es = { ...MT.es, durum: '', oda: '', emlak: '', bolge: '', m2: '', fiyat: '', sonuc: null, hata: '' }; ciz(); window.scrollTo(0, 0); mtYukle(); }
   else if (d.mtac) { MT.acik = d.mtac; MT.sil = null; S.sekme = 'mtak'; ciz(); window.scrollTo(0, 0); }
   else if (d.mtnot) { MT.acik = d.mtnot; MT.sil = null; S.sekme = 'mtak'; ciz(); setTimeout(() => { const f = $('#mtNotForm'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'start' }); const t = $('#mtDetay'); if (t) t.focus({ preventScroll: true }); } }, 60); }
   else if (d.mtkapat) { MT.acik = null; MT.sil = null; ciz(); window.scrollTo(0, 0); }
   else if (d.mtyenile) { b.classList.add('don'); mtYukle(true); }
-  else if (d.mtfiltre) { MT.filtre = MT.filtre === d.mtfiltre && d.mtfiltre !== 'tum' ? 'tum' : d.mtfiltre; if (MT.seg !== 'liste' && MT.seg !== 'benim') MT.seg = mtAdmin() ? 'benim' : 'liste'; ciz(); }
-  else if (d.mtbrs !== undefined) { MT.br.sicak = d.mtbrs; MT.br.hepsi = false; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); $('#mtListeKap').innerHTML = mtBrListeIc(); }
-  else if (d.mtbrdan !== undefined) { MT.br.dan = MT.br.dan === d.mtbrdan ? '' : d.mtbrdan; MT.br.hepsi = false; ciz(); const l = $('#mtListeKap'); if (l) l.closest('.kart').scrollIntoView({ behavior: 'smooth' }); }
+  else if (d.mtfiltre) { MT.filtre = d.mtfiltre; MT.ara = ''; ciz(); }
+  else if (d.mtbrdan || d.mtbrtum || d.mtbrgeri) { MT.br = { ara: '', dan: d.mtbrdan || '', tip: '', sicak: '', hepsi: false, tum: !!d.mtbrtum }; ciz(); window.scrollTo(0, 0); }
+  else if (d.mtdaha) { mtNotTut(); MT.ac.kat = true; ciz(); }
+  else if (d.mtesmus) {
+    const k = mtBul(d.mtesmus); if (!k) return;
+    MT.es = { ...MT.es, durum: mtTip(k) === 'Ev sahibi' ? 'Kiralık' : mtTip(k) === 'Satıcı' ? 'Satılık' : '', emlak: MT_EMLAK.includes(k.emlak) ? k.emlak : '', oda: MT_ES_ODA.find(o => String(k.odalar || '').split(/,\s*/).includes(o)) || '', bolge: k.bolge || '', m2: mtSayi(k.m2Max) || mtSayi(k.m2Min) || '', fiyat: mtSayi(k.butceMax) || mtSayi(k.butceMin) || '', sonuc: null, hata: '' };
+    MT.acik = null; MT.seg = 'esles'; ciz(); window.scrollTo(0, 0);
+  }
   else if (d.mtbrhepsi) { MT.br.hepsi = true; $('#mtListeKap').innerHTML = mtBrListeIc(); }
   else if (d.mtskf !== undefined) { MT.sk.f = MT.sk.f === d.mtskf ? '' : d.mtskf; ciz(); }
   else if (d.mtskdan !== undefined) { MT.sk.dan = MT.sk.dan === d.mtskdan ? '' : d.mtskdan; ciz(); }
@@ -523,9 +494,9 @@ document.addEventListener('click', e => {
       else { if (MT.td) MT.td.kay = false; ciz(); kyToast((r && r.hata) || 'Not kaydedilemedi, tekrar denenmesini rica ederim.'); }
     }).catch(() => { if (MT.td) MT.td.kay = false; ciz(); kyToast('Bağlantı hatası, not kaydedilemedi.'); });
   }
-  else if (d.mtkat !== undefined) sec(b);
-  else if (d.mthat !== undefined) { sec(b); const i = $('#mtHatirlat'); if (i) i.value = d.mthat; }
-  else if (d.mtsonraki) { sec(b); const t = $('#mtSonraki'); if (!t) return; let kendi = t.value.trim(); MT_SONRAKI.forEach(o => { if (kendi.indexOf(o) === 0) kendi = kendi.slice(o.length).replace(/^\s*[—-]\s*/, ''); }); t.value = d.mtsonraki === 'Diğer' ? kendi : d.mtsonraki + (kendi ? ' — ' + kendi : ''); t.focus(); }
+  else if (d.mtkat !== undefined) { sec(b); mtNotTut(); }
+  else if (d.mthat !== undefined) { sec(b); const i = $('#mtHatirlat'); if (i) { i.hidden = !d.mthat; i.value = d.mthat ? i.value || mtHatirVarsayilan() : ''; } mtNotTut(); }
+  else if (d.mtsonraki) { sec(b); const t = $('#mtSonraki'); if (!t) return; let kendi = t.value.trim(); MT_SONRAKI.forEach(o => { if (kendi.indexOf(o) === 0) kendi = kendi.slice(o.length).replace(/^\s*[—-]\s*/, ''); }); t.value = d.mtsonraki === 'Diğer' ? kendi : d.mtsonraki + (kendi ? ' — ' + kendi : ''); mtNotTut(); t.focus(); }
   else if (d.mtftip) { MT.form = { ...(MT.form || {}), tip: d.mtftip, mulk: '', fiyat: '' }; mtFormYeniden(); }
   else if (d.mtfmulk) { MT.form.mulk = d.mtfmulk; MT.form.fiyat = ''; mtFormYeniden(); }
   else if (d.mtfsicak !== undefined) { MT.form.sicak = d.mtfsicak; sec(b); }
@@ -551,14 +522,19 @@ document.addEventListener('input', e => {
   else if (i.id === 'mtDnGir') { if (MT.dn) MT.dn.v = i.value; }
   else if (i.id === 'mfTel') mtTelBicim(i);
   else if (i.id === 'mfAd' || i.id === 'mfBolge' || i.id === 'esBolge') mtBuyuk(i);
-  else if (i.id === 'mtHatirlat') { const g = $('#mtHat'); if (g) g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.mthat === i.value ? 'true' : 'false')); }
+  else if (i.id === 'mtDetay' || i.id === 'mtSonraki' || i.id === 'mtHatirlat') mtNotTut();
 });
 document.addEventListener('change', e => {
   const i = e.target; if (!i.closest || !i.closest('#uyg')) return;
-  if (i.id === 'mtBrDan') { MT.br.dan = i.value; MT.br.hepsi = false; $('#mtListeKap').innerHTML = mtBrListeIc(); }
+  if (i.id === 'mtSic') { MT.sic = i.value; $('#mtListeKap').innerHTML = mtListeIc(); }
+  else if (i.id === 'mtBrSic') { MT.br.sicak = i.value; MT.br.hepsi = false; $('#mtListeKap').innerHTML = mtBrListeIc(); }
   else if (i.id === 'mtBrTip') { MT.br.tip = i.value; MT.br.hepsi = false; $('#mtListeKap').innerHTML = mtBrListeIc(); }
   else if (i.id === 'mfYab') { const t = $('#mfTel'); t.dataset.tel = i.checked ? '0' : 'parantez'; t.value = ''; t.placeholder = i.checked ? '+49 151 2345 6789' : '0 ( 5xx ) xxx xx xx'; $('#mfTelUyari').innerHTML = ''; }
 });
+document.addEventListener('toggle', e => {
+  const b = e.target.dataset && e.target.dataset.mtbol; if (!b || !MT.acik) return;
+  MT.ac[b] = e.target.open; const k = b === 'ys' && e.target.open && mtBul(MT.acik); if (k && !MT.ys[k.id]) mtYsYukle(k);
+}, true);
 document.addEventListener('focusout', async e => {
   const i = e.target; if (i.id !== 'mfTel' || String(i.value).replace(/\D/g, '').length < 10) return;
   try { const r = await mtApi('telvar', { tel: i.value }); const u = $('#mfTelUyari'); if (!u) return;
@@ -581,7 +557,7 @@ document.addEventListener('submit', async e => {
       if (k) { k.takipler = [{ kategori: kat, detay, sonrakiAdim: son, tarih: zaman, hatirlat: hy, yazan: mtAdmin() ? 'Umut Tokkuş' : k.danisman }, ...(k.takipler || [])]; k.sonTemas = zaman; k.takipSayisi = (k.takipSayisi || 0) + 1; if (hy) k.takip = hy.slice(0, 10); if (k.durum === 'Yeni') k.durum = 'Takipte'; k.sicaklikOto = 'sicak'; if (!k.sicaklikElle) k.sicaklik = 'sicak'; }
       try { if (!mtAdmin()) localStorage.setItem(KV, JSON.stringify({ id: CO().id, t: Date.now(), v: K.liste })); } catch (x) {}
       if (!mtAdmin() && r.id) S.kayitlar.push({ id: r.id, k: CO().id, t: 'musteri', ts: simdi() });   // kota halkası anında dolsun
-      ciz();
+      MT.nt = null; ciz();
       kyToast(r.kuyruk ? 'İnternet yok: not telefonda saklandı, bağlantı gelince gönderilecek.' : r.puan ? `Not kaydedildi, +${r.puan} puan.` : (r.puanNeden || (hy ? 'Not kaydedildi · ' + mtHatirYaz(hy) + ' hatırlatılacak' : 'Not kaydedildi.')));
     } catch (x) { yaz('Bağlantı hatası, tekrar denenmesini rica ederim.'); btn.disabled = false; btn.textContent = 'Notu kaydet'; }
   } else if (f.id === 'mtYeniForm') {
