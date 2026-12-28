@@ -23,7 +23,7 @@ function krKonular() {
       ['Kime, hangi mülk', 'Kişinin adı, soyadı, cep telefonu ve mülkün adresi olmadan sunum puan getirmez.'],
       ['2. sunum', `Kayıtlı 1. sunumun devamıdır: en az ${SN_ARA_SAAT} saat sonra, en çok ${SN_IKINCI_GUN} gün içinde, her 1. sunuma bir kez.`],
       ['Tekrar yok', 'Aynı kişiye aynı mülk için ikinci 1. sunum açılmaz. Ofis ve ekip numaraları kabul edilmez.'],
-      [`${saat} saat`, `Kayıt, sunumdan sonraki ${saat} saat içinde girilmeli.`]]],
+      [`${saat} saat`, `Kayıt, sunumdan sonraki ${saat} saat içinde girilmeli; sistem kayıt anını sunum zamanı olarak yazar.`]]],
     ['kibris', '🏝', 'Kıbrıs sunumu', 'Müşteri ve proje · 24 saat içinde', [
       ['Kime anlatıldı', 'Müşterinin adı, soyadı ve cep telefonu olmadan Kıbrıs sunumu puan getirmez.'],
       ['30 günde bir', 'Aynı müşteriye 30 gün içinde ikinci Kıbrıs sunumu kaydı açılmaz.'],

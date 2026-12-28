@@ -4,6 +4,7 @@ const API = 'https://script.google.com/macros/s/AKfycbylNnt48KJxD-HBqoopEfYZjv4A
 const OT = 'cep_oturum_v1';
 S = { kayitlar: [], iade: {}, sekme: 'bugun', ysekme: 'Islem', tur: 'sunum', fsboAranabilir: {}, fsboListe: [], talepler: [] };
 let O = null;
+window.veriAl = () => veriAl();   // sunum.js ve kibris.js kayıttan sonra çağırır; dışarıdan görünmediği için kaydedilen iş "Bağlantı hatası" gösteriyordu (28.12)
 window.cepOturum = () => O;   // kisiler.js okur
 // 1 Ocak 2027 08:00 (TR) PIN yenileme: bu andan önce açılmış oturumlar eski PIN'i taşır, yeniden giriş istenir
 const PIN_DEGISIM = Date.parse('2027-01-01T05:00:00Z');
