@@ -34,7 +34,7 @@ const ARA_IKON = {
 };
 /* Cep'in kendi ekranları ve Kaydet türleri; anahtar kelimeler danışmanın aklına gelecek sözcükler */
 const ARA_EKRAN = [
-  ['bugun', 'Bugün', 'Ana sayfa, haftalık kota', 'ana sayfa kota disiplin halka hafta motivasyon'],
+  ['bugun', 'Bugün', 'Ana sayfa, haftalık hedefim', 'ana sayfa kota hedef disiplin halka hafta motivasyon'],
   ['yaris', 'Performans', 'İşlem, portföy, üretim sıralaması', 'performans yarış sıralama skor kürsü şampiyon birinci havuz madalya'],
   ['kaydet', 'Yeni kayıt', 'Kaydet ekranı', 'kaydet kayıt puan ekle'],
   ['kisi', 'Kişiler', 'Müşterilerin, bugün aranacaklar', 'müşteri rehber arama aranacak sessiz'],
@@ -63,7 +63,7 @@ const ARA_UYG_EK = { odeme: 'kapora iban ödeme link', kira: 'kira kontrat kirac
 const ARA_SSS = [
   ['Puan nasıl yazılır?', '1. ve 2. sunum 10, Kıbrıs sunumu 8, imzalı gösterim 5, kapora 20 puan. Emlak Konut nöbeti yalnız kayda geçer, puan getirmez. Kanıtı olmayan iş puan getirmez.', 'kaydet', 'puan üretim kural'],
   ['İşlem sıralaması nasıl hesaplanır?', 'Kapanışlarınız puan değil "değer" toplar. Bir satılık kapanış 2 değer, bir kiralık kapanış 1 değerdir. Hedef ya da zorunluluk yoktur; ne kadar çok kapanış, o kadar yüksek değer. Ortak işlemde yalnızca payınız kadarı yazılır. Kapora İste ve Kira Masası kayıtları değer getirmez, yalnızca eşitlikte sizi öne geçirir. Örnek: 1 satılık + 2 kiralık = 4 değer.', 'yaris', 'işlem sıralama değer kapanış satılık kiralık kapora kira masası'],
-  ['Haftalık kota nedir?', '5 müşteri takip, 5 story/post, 3 içerik, FSBO araması ve 5 aktif gün. Hafta pazartesi başlar.', 'bugun', 'kota haftalık disiplin'],
+  ['Haftalık hedefim (kota) nedir?', '5 müşteri takip, 5 story/post, 3 içerik, FSBO araması ve 5 aktif gün. Hafta pazartesi başlar.', 'bugun', 'kota hedef haftalık disiplin'],
   ['Havuz hakkı nasıl alınır?', 'Kategoride birinci olup ortak kotayı tamamlayıp kategori şartını tutturan, siteden gelen müşteriyi alır.', 'yaris', 'havuz hak müşteri dağıtım'],
   ['Gösterim puanı nasıl düşer?', 'Matbu yer gösterme belgesi müşteriye imzalatılınca gösterim kendiliğinden yazılır (+5).', 'ac:yergoster', 'gösterim yer gösterme matbu'],
   ['Yetki nasıl sayılır?', 'Techsign ile dijital imzalanan yetki kendiliğinden düşer; diğerleri Kaydet › Yetkiyi elle yükle.', 'kaydet:yetki', 'yetki portföy techsign'],

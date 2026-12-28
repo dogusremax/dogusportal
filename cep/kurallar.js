@@ -14,7 +14,7 @@ function krKonular() {
       ['Portföy', 'Yetki sayısı; eşitlikte ilk yetkiyi alan öndedir.'],
       ['Üretim', `1. ve 2. sunum ${p('sunum1')}, Kıbrıs sunumu ${p('kibris')}, imzalı gösterim ${p('gosterim')}, kapora ${p('kapora')}, ortak kapora ${p('kapora_ortak')}${PUAN.egitim ? `, tamamlanan eğitim ${p('egitim')}` : ''}. Havuz hakkı için en az ${ESIK} puan gerekir.`],
       ['Hafta', 'Pazartesi başlar, Pazar 23:59\'da kapanır.']]],
-    ['kota', '✅', 'Haftalık kota', 'Her hafta tamamlanacak beş iş', [
+    ['kota', '✅', 'Haftalık hedef', 'Her hafta tamamlanacak beş iş', [
       ['Müşteri takip', `${KOTA.musteri} kayıt: yeni müşteri ya da takip notu.`],
       ['Story / post ve içerik', `${KOTA.story} story / post ve ${KOTA.icerik} içerik; @remaxdogus etiketiyle, yönetim onayından sonra sayılır.`],
       ['FSBO araması', `En fazla ${KOTA.fsbo}; aranabilir ilan azsa hedef o kadar olur.`],
