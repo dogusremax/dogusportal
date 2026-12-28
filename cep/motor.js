@@ -177,7 +177,7 @@ function kotaKarti(k, kisa) {
         <div class="halka bvtop" style="--c:${toplamYuzde >= 100 ? '#22C55E' : '#5B9BFF'}"><svg viewBox="0 0 120 120" role="img" aria-label="Haftalık kota yüzde ${toplamYuzde}"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="11"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#bvgrad)" stroke-width="11" stroke-linecap="round" stroke-opacity="${toplamYuzde ? 1 : 0}" stroke-dasharray="${(toplamYuzde / 100 * 314.16).toFixed(1)} 314.16" transform="rotate(-90 60 60)"/><defs><linearGradient id="bvgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="${toplamYuzde >= 100 ? '#22C55E' : '#3B82F6'}"/></linearGradient></defs><text x="60" y="68" text-anchor="middle">${toplamYuzde}</text></svg><span class="bvyuz">%</span></div>
         <div class="bvmetin">
           <small>${haftaYaz(wk)} · ${kalanGun ? kalanGun + ' gün kaldı' : 'bugün son gün'}</small>
-          <h2>Disiplin kotası <b>${tamam}/5</b></h2>
+          <h2>Haftalık hedefim <b>${tamam}/5</b></h2>
           ${kisa ? '<button class="link" data-git="yaris">Kalanlar ve sıralama ›</button>' : `<p>${esc(motivasyon)}</p>`}
         </div>
       </div>

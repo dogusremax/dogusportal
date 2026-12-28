@@ -15,6 +15,7 @@ const HZ_SVG = {
   mesaj: '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
   hafta: '<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',
   bolge: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  hesap: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/>',
   itiraz: '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h0"/>',
   kisi: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>',
   kural: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
@@ -26,7 +27,7 @@ const HZ_SVG = {
 /* Cep'in kendi ekranları ve Kaydet türleri (yalnız danışman); uygulamalar CEP_UYG'den gelir */
 const HZ_EKRAN = [
   ['e:portfoy', 'Portföyüm', 'portfoy'], ['e:mkap', 'Müşterilerim', 'mkap'], ['e:takvimim', 'Takvimim', 'takvimim'], ['e:evrak', 'Evrak Arşivim', 'evrak'],
-  ['e:islem', 'İşlemlerim', 'islem'], ['e:mesaj', 'Hazır mesajlar', 'mesaj'], ['e:kisi', 'Kişiler', 'kisi'], ['e:bolge', 'Bölge fiyatı', 'bolge'],
+  ['e:islem', 'İşlemlerim', 'islem'], ['e:mesaj', 'Hazır mesajlar', 'mesaj'], ['e:kisi', 'Kişiler', 'kisi'], ['e:bolge', 'Bölge fiyatı', 'bolge'], ['e:hesap', 'Alıcı hesaplayıcı', 'hesap'],
   ['e:itiraz', 'İtirazlara cevap', 'itiraz'], ['e:hafta', 'Haftalık özet', 'hafta'], ['e:yaris', 'Performans', 'yaris'], ['e:kural', 'Kurallar', 'kural']
 ];
 const HZ_KAYDET = [['k:sunum', 'Sunum kaydet', 'sunum'], ['k:fsbo', 'FSBO araması', 'fsbo'], ['k:etki', 'Etki araması', 'etki']];
@@ -63,7 +64,7 @@ function hzListe() {
   return ham.filter((id, i) => K[id] && ham.indexOf(id) === i).slice(0, HZ_EN_COK);
 }
 /* Büyük düğmenin alt satırı ve köşedeki sayısı: [yazı, sayı, kırmızı mı]. Haftalık hedefi olmayanda sayı yoktur. */
-const HZ_ALT = { 'e:portfoy': 'Yetkiler ve gösterimler', 'e:mkap': 'Kapanış müşterileri', 'e:evrak': 'Yetki, kontrat, dekont', 'e:islem': 'Kaporadan tapuya', 'e:mesaj': 'Kişiye özel WhatsApp', 'e:kisi': 'Müşteri kartları', 'e:bolge': 'm² fiyatı', 'e:itiraz': 'Hazır cevaplar', 'e:hafta': 'Bu hafta yapılanlar', 'e:yaris': 'Kota ve sıralama', matbu: 'Sözleşme ve formlar', yergoster: 'Müşteriye imzalat', kapanis: 'Satış ve kiralama', posta: 'Kurumsal e-posta', notal: 'Yazıyla ya da sesle' };
+const HZ_ALT = { 'e:portfoy': 'Yetkiler ve gösterimler', 'e:mkap': 'Kapanış müşterileri', 'e:evrak': 'Yetki, kontrat, dekont', 'e:islem': 'Kaporadan tapuya', 'e:mesaj': 'Kişiye özel WhatsApp', 'e:kisi': 'Müşteri kartları', 'e:bolge': 'm² fiyatı', 'e:hesap': 'Harç, masraf, kredi', 'e:itiraz': 'Hazır cevaplar', 'e:hafta': 'Bu hafta yapılanlar', 'e:yaris': 'Kota ve sıralama', matbu: 'Sözleşme ve formlar', yergoster: 'Müşteriye imzalat', kapanis: 'Satış ve kiralama', posta: 'Kurumsal e-posta', notal: 'Yazıyla ya da sesle' };
 function hzBilgi(x) {
   const k = hzKim(), yaz = HZ_ALT[x.id] || x.alt || '';
   if (typeof ozet !== 'function' || !KISI[k]) return [yaz, ''];
