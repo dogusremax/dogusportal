@@ -22,34 +22,38 @@ function snHafta(k) { return S.kayitlar.filter(x => x.k === k && /^(sunum1|sunum
 /* Umut 28.12: kısa form. Kişi (tek kutuda ad soyad), telefon, kısa adres, not ve hatırlatma. Yer ve Satılık/Kiralık sorulmaz;
    sunum zamanı kayıt anıdır (sunucu yazar). Hatırlatma seçimi etki.js'teki etHatAyarla ile ortak. */
 const SN_HAT = [['', 'Yok'], ['1', 'Yarın'], ['3', '3 gün'], ['7', '1 hafta'], ['30', '1 ay'], ['tarih', 'Tarih seç']];
-/* yazılan ada uyan kendi kayıtlı müşterileri (en çok 3; önce mülk sahipleri) */
-function snOner() {
-  const el = $('#snOneri'), g = $('#snAdSoyad'); if (!el || !g) return;
-  const q = araNrm(g.value.trim()), sahip = m => /sahib/i.test(m.tip || '') ? 0 : 1;
-  const L = q.length < 2 || S.goz ? [] : (K.liste || []).filter(m => m.tel && araNrm(m.ad).split(/\s+/).some((_, i, a) => a.slice(i).join(' ').startsWith(q)) && !(araNrm(m.ad) === q && $('#snTel').value.trim())).sort((a, b) => sahip(a) - sahip(b)).slice(0, 3);
-  el.innerHTML = L.map(m => `<button type="button" data-snkayitli="${esc(m.id)}">${esc(m.ad)}<em>${esc(m.tip || 'Müşteri')}</em></button>`).join('');
+/* Kısa formların ortak alanları (Sunum: on='sn', Kıbrıs sunumu: on='kb') */
+const snAlan = (ad, ic) => `<div class="kyadim snalan">${ad ? `<div class="kybas">${ad}</div>` : ''}${ic}</div>`;
+const snKisiAlan = (ad, on) => snAlan(ad, `<input id="${on}AdSoyad" data-sngir="${on}" required data-min="5" autocomplete="off" autocapitalize="words" placeholder="Ad soyad" aria-label="Ad soyad">
+      <div id="${on}Oneri" class="snoneri" aria-label="Kayıtlı müşteriler"></div>
+      <input id="${on}Tel" type="tel" inputmode="tel" required autocomplete="off" placeholder="Cep telefonu" aria-label="Cep telefonu">`);
+const snNotAlan = on => snAlan('Not <em class="etist">isteğe bağlı</em>', `<textarea id="${on}Not" rows="2" maxlength="300" placeholder="Görüşmeden kısa not" aria-label="Not"></textarea>`)
+  + snAlan('Hatırlatma <em class="etist">isteğe bağlı</em>', `<input type="hidden" id="etHatSec" value=""><div class="kycip snhat" role="radiogroup" aria-label="Hatırlatma" data-etcip="etHatSec">${SN_HAT.map(([v, a]) => `<button type="button" role="radio" aria-checked="${!v}" data-etsec="${v}">${a}</button>`).join('')}</div>
+    <input id="etHat" type="date" min="${etGunSonra(0)}" hidden aria-label="Hatırlatma tarihi"><p class="ethatyaz" id="etHatYaz" hidden></p>`);
+const snAyir = on => { const as = $(`#${on}AdSoyad`).value.trim().split(/\s+/), soyad = as.length > 1 ? as.pop() : ''; return { ad: as.join(' '), soyad, tel: $(`#${on}Tel`).value }; };
+/* yazılan ada uyan kendi kayıtlı müşterileri (en çok 3; Sunum'da önce mülk sahipleri) */
+function snOner(on) {
+  const el = $(`#${on}Oneri`), g = $(`#${on}AdSoyad`); if (!el || !g) return;
+  const q = araNrm(g.value.trim()), sahip = m => on === 'sn' && /sahib/i.test(m.tip || '') ? 0 : 1;
+  const L = q.length < 2 || S.goz ? [] : (K.liste || []).filter(m => m.tel && araNrm(m.ad).split(/\s+/).some((_, i, a) => a.slice(i).join(' ').startsWith(q)) && !(araNrm(m.ad) === q && $(`#${on}Tel`).value.trim())).sort((a, b) => sahip(a) - sahip(b)).slice(0, 3);
+  el.innerHTML = L.map(m => `<button type="button" data-snkayitli="${esc(m.id)}" data-snon="${on}">${esc(m.ad)}<em>${esc(m.tip || 'Müşteri')}</em></button>`).join('');
 }
 function snForm(k) {
   const V = snVeri(), iki = SN.tur === 'sunum2';
   setTimeout(kyDurum, 0);
-  const alan = (ad, ic) => `<div class="kyadim snalan">${ad ? `<div class="kybas">${ad}</div>` : ''}${ic}</div>`;
   const tur = `<div class="sntur" role="radiogroup" aria-label="Sunum türü">${[['sunum1', '1. sunum'], ['sunum2', '2. sunum']].map(([v, a]) => `<button type="button" role="radio" aria-checked="${SN.tur === v}" data-snt="${v}">${a}</button>`).join('')}</div>`;
-  const not = alan('Not <em class="etist">isteğe bağlı</em>', `<textarea id="snNot" rows="2" maxlength="300" placeholder="Görüşmeden kısa not" aria-label="Not"></textarea>`) + alan('Hatırlatma <em class="etist">isteğe bağlı</em>', `<input type="hidden" id="etHatSec" value=""><div class="kycip snhat" role="radiogroup" aria-label="Hatırlatma" data-etcip="etHatSec">${SN_HAT.map(([v, a]) => `<button type="button" role="radio" aria-checked="${!v}" data-etsec="${v}">${a}</button>`).join('')}</div>
-    <input id="etHat" type="date" min="${etGunSonra(0)}" hidden aria-label="Hatırlatma tarihi"><p class="ethatyaz" id="etHatYaz" hidden></p>`);
   let ic;
   if (iki) {
     const A = snAcik();
-    ic = alan('Hangi 1. sunumun devamı', `<input id="snBag" class="kbgizli" required data-min="1" tabindex="-1" aria-hidden="true" value="${esc(SN.bag)}">
+    ic = snAlan('Hangi 1. sunumun devamı', `<input id="snBag" class="kbgizli" required data-min="1" tabindex="-1" aria-hidden="true" value="${esc(SN.bag)}">
       ${A.length ? `<div class="snbirler" role="radiogroup" aria-label="1. sunum">${A.map(x => `<button type="button" role="radio" class="snbir" aria-checked="${SN.bag === x.id}" data-snbag="${esc(x.id)}"><span class="etbas" aria-hidden="true">${esc((x.ad || '?').charAt(0))}</span><span class="f"><b>${esc(x.ad + ' ' + x.soyad)}</b><small>${esc(snAdresYaz(x.adres))}</small></span><small class="etzaman">1. sunum<br>${esc(snGun(x.zaman))}</small></button>`).join('')}</div>`
         : '<p class="not snbos">Son 90 günde 2. sunumu bekleyen kayıtlı 1. sunum yok. 2. sunum, Cep\'e kaydedilmiş bir 1. sunumun devamı olarak girilir.</p>'}`);
   } else {
-    ic = alan('Kişi', `<input id="snAdSoyad" required data-min="5" autocomplete="off" autocapitalize="words" placeholder="Ad soyad" aria-label="Sunum yapılan kişinin adı soyadı">
-      <div id="snOneri" class="snoneri" aria-label="Kayıtlı müşteriler"></div>
-      <input id="snTel" type="tel" inputmode="tel" required autocomplete="off" placeholder="Cep telefonu" aria-label="Cep telefonu">`)
-      + alan('Mülk', `<input id="snAdres" data-ses required data-min="5" maxlength="160" autocomplete="off" placeholder="Kısa adres, örn. Özbey Sk. 12/4" aria-label="Sunum yapılan mülkün kısa adresi">`);
+    ic = snKisiAlan('Kişi', 'sn')
+      + snAlan('Mülk', `<input id="snAdres" data-ses required data-min="5" maxlength="160" autocomplete="off" placeholder="Kısa adres, örn. Özbey Sk. 12/4" aria-label="Sunum yapılan mülkün kısa adresi">`);
   }
   const form = `<form id="snForm" class="kart form kyform snsade" novalidate>
-    ${tur}${ic}${not}
+    ${tur}${ic}${snNotAlan('sn')}
     <button class="ana kykaydet" type="submit"><span>Kaydet</span><em>+10 puan</em></button>
     <p id="snMesaj" class="mesaj" role="status"></p>
     <p class="snozel"><span aria-hidden="true">🔒</span> Kişi, telefon ve adresi yalnız siz görebilirsiniz.</p></form>`;
@@ -61,14 +65,14 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.snt) { if (SN.tur !== d.snt) { SN.tur = d.snt; SN.bag = ''; ciz(); } return; }
   if (d.snbag !== undefined) { SN.bag = d.snbag; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b)); const i = $('#snBag'); if (i) i.value = SN.bag; kyDurum(); return; }
-  if (d.snkayitli !== undefined) { const m = (K.liste || []).find(x => x.id === d.snkayitli); if (!m) return; $('#snAdSoyad').value = m.ad; $('#snTel').value = typeof etBicim === 'function' ? etBicim(m.tel) : m.tel; snOner(); kyDurum(); return; }
+  if (d.snkayitli !== undefined) { const m = (K.liste || []).find(x => x.id === d.snkayitli); if (!m) return; const on = d.snon; $(`#${on}AdSoyad`).value = m.ad; $(`#${on}Tel`).value = typeof etBicim === 'function' ? etBicim(m.tel) : m.tel; snOner(on); kyDurum(); return; }
   if (d.sndonem) { SN.donem = d.sndonem; ciz(); return; }
   if (d.snkisi !== undefined) { SN.kisi = d.snkisi; ciz(); return; }
   if (d.snyturu !== undefined) { SN.yturu = d.snyturu; ciz(); return; }
   if (d.snyenile) { snYonYukle(true); return; }
 });
-document.addEventListener('input', e => { if (e.target.id === 'snAdSoyad') snOner(); });
-document.addEventListener('focusin', e => { if (e.target.id === 'snAdSoyad' && !K.liste) { kisiOnbellek(); if (!K.liste) kisiYukle().then(snOner).catch(() => {}); } });
+document.addEventListener('input', e => { if (e.target.dataset.sngir) snOner(e.target.dataset.sngir); });
+document.addEventListener('focusin', e => { if (e.target.dataset.sngir && !K.liste) { const on = e.target.dataset.sngir; kisiOnbellek(); if (!K.liste) kisiYukle().then(() => snOner(on)).catch(() => {}); } });
 document.addEventListener('input', e => { if (e.target.id === 'snTel' && typeof etBicim === 'function') { const p = e.target.selectionStart === e.target.value.length; e.target.value = etBicim(e.target.value); if (p) e.target.setSelectionRange(e.target.value.length, e.target.value.length); } });
 document.addEventListener('submit', async e => {
   const f = e.target; if (f.id !== 'snForm') return;
@@ -83,8 +87,7 @@ document.addEventListener('submit', async e => {
     if (b1 && Date.now() - new Date(b1.zaman) < SN_ARA_SAAT * 36e5) return yaz(`2. sunum, 1. sunumdan ayrı bir görüşme olmalı (en az ${SN_ARA_SAAT} saat sonra).`);
     v.bag = SN.bag;
   } else {
-    const as = $('#snAdSoyad').value.trim().split(/\s+/), soyad = as.length > 1 ? as.pop() : '';
-    Object.assign(v, { ad: as.join(' '), soyad, tel: $('#snTel').value, adres: $('#snAdres').value.trim() });
+    Object.assign(v, { ...snAyir('sn'), adres: $('#snAdres').value.trim() });
     if (v.ad.length < 2 || v.soyad.length < 2) return yaz('Sunum yapılan kişinin adı ve soyadı birlikte gerekli.');
     if (String(v.tel).replace(/\D/g, '').replace(/^90(?=\d{10}$)/, '').replace(/^0/, '').length !== 10) return yaz('Cep telefonu 10 haneli olmalı (0 ( 5xx ) xxx xx xx).');
     { const h = typeof kfTelHata === 'function' ? kfTelHata(v.tel, v.ad + ' ' + v.soyad) : ''; if (h) return yaz('Telefon: ' + h + '.'); }   // ortak kimlik filtresi
