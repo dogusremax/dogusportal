@@ -92,11 +92,11 @@ textarea{min-height:92px;resize:vertical}
       .catch(function () { return { ok: false, error: 'Bağlantı kurulamadı, birazdan tekrar deneyebilirsiniz.' }; });
   }
 
-  // Kalan süre sunucudan gelir; telefonun saati yanlış olsa da doğru sayar.
-  var sayac = 0;
+  // Açılışta telefonun saatiyle başlar, sunucu cevabı gelince (2-3 sn) onun verdiği süreyle düzeltilir.
+  var sayac = 0, BITIS = new Date('2026-12-28T18:00:00+03:00');
   function geriSay(kalan) {
     var g = document.getElementById('gs'), son = performance.now() + kalan;
-    g.hidden = false;
+    clearInterval(sayac); g.hidden = false;
     function iki(x) { return ('0' + x).slice(-2); }
     function yazS() {
       var t = Math.max(0, Math.ceil((son - performance.now()) / 1000));
@@ -215,15 +215,20 @@ textarea{min-height:92px;resize:vertical}
   }
 
   if (q.get('sonuc') === '1') return pinSor();
-  if (ONIZLE) { geriSay(new Date('2026-12-28T18:00:00+03:00') - Date.now()); return form(); }
+  if (ONIZLE) { geriSay(BITIS - Date.now()); return form(); }
   try { localStorage.removeItem('cep_anket_cihaz'); } catch (e) {}   // ilk sürümün telefonda tuttuğu kod
-  m.appendChild(el('p', '', 'Yükleniyor'));
+  // Sunucu cevabı beklenmeden sorular gösterilir; anket kapalıysa ya da bittiyse cevap gelince ekran değişir.
+  var isaretVar = false; try { isaretVar = localStorage.getItem('cep_anket_bitti') !== null; } catch (e) {}
+  var hemen = !isaretVar && Date.now() < BITIS;
+  if (hemen) { geriSay(BITIS - Date.now()); form(); } else m.appendChild(el('p', '', 'Yükleniyor'));
   api({ islem: 'durum' }).then(function (r) {
+    if (!r.ok && hemen) return;   // bağlantı kopuksa form kalır, gönderirken hata gösterilir
     tur = r.tur || 0;
+    clearInterval(sayac); document.getElementById('gs').hidden = true;
     // Süre dolduysa yeni açanlar yalnız bunu görür; formu önceden açık olan kısa pay içinde gönderebilir.
     if (r.ok && typeof r.kalan === 'number' && r.kalan <= 0) { yaz('Anketimiz sona ermiştir.', ''); m.textContent = ''; return; }
     var bitmis = r.ok && r.acik && isaretli(tur);
-    if (r.ok && r.acik && !bitmis) { if (typeof r.kalan === 'number') geriSay(r.kalan); return form(); }
+    if (r.ok && r.acik && !bitmis) { if (typeof r.kalan === 'number') geriSay(r.kalan); if (!hemen) form(); return; }
     m.textContent = ''; var k = el('section', 'k'); k.appendChild(el('h2', '', bitmis ? 'Bu telefondan cevap gönderildi, teşekkür ederiz.' : r.ok ? 'Anket şu an cevaba kapalı.' : r.error || 'Anket açılamadı.')); m.appendChild(k);
   });
 })();
