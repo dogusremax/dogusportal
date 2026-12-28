@@ -23,7 +23,7 @@ function pfVitrinKart(p) {
   const F = p.foto || [], V = (PF.vitrin || []).filter(v => v.anahtar === p.anahtar);
   const kisiler = (K.liste || []).filter(m => m.tel).sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'tr'));
   return `<section class="kart form vtkart"><h2>Müşteriye gönder <span class="pfsay">${F.length} foto</span></h2>
-    <p class="not">Fotoğraf ve açıklama ekle, müşteriye özel link gönder. Müşteri linki açınca burada ve Bugün ekranında görürsün. Kapı numarası ve mal sahibi bilgisi sayfada görünmez.</p>
+    <p class="not">Fotoğraf ve açıklama eklenince müşteriye özel link gönderebilirsiniz. Müşteri linki açınca burada ve Bugün ekranında görürsünüz. Kapı numarası ve mal sahibi bilgisi sayfada görünmez.</p>
     <div class="vtfoto">${F.map((id, i) => `<div class="vtf"><img src="${vtResim(id)}" alt="" loading="lazy">${i === 0 ? '<i>Kapak</i>' : `<button type="button" class="vtkapak" data-vtkapak="${esc(id)}" title="Kapak yap">★</button>`}<button type="button" class="vtsil" data-vtsil="${esc(id)}" aria-label="Fotoğrafı sil">×</button></div>`).join('')}
       <label class="vtekle">${VT.yukleniyor ? `<span>Yükleniyor… ${VT.yukleniyor}</span>` : '<span>+ Fotoğraf</span>'}<input type="file" accept="image/*" multiple data-vtyukle="1" ${VT.yukleniyor ? 'disabled' : ''}></label></div>
     <label>Açıklama <span class="ipucu">isteğe bağlı: oda, m², kat, öne çıkan özellik</span><textarea id="vtAciklama" data-ses rows="3" placeholder="3+1, 125 m², 4. kat, metroya 5 dk, yeni bina">${esc(p.aciklama || '')}</textarea></label>
@@ -40,7 +40,7 @@ function bugunVitrinKart() {
   const L = PF.vitrin.filter(v => v.goruntu && v.son && Date.now() - Date.parse(v.son) < 2 * 864e5).slice(0, 4);
   if (!L.length) return '';
   const pf = a => (PF.liste || []).find(p => p.anahtar === a) || {};
-  return `<section class="kart vtbugun"><h2>👀 Portföyüne baktılar</h2><p class="not">Sıcakken ara: müşteri sayfayı az önce açtı.</p>
+  return `<section class="kart vtbugun"><h2>👀 Portföyünüze baktılar</h2><p class="not">Müşteri sayfayı az önce açtı, aramak için uygun zaman.</p>
     ${L.map(v => { const m = (K.liste || []).find(x => x.id === v.kisiId); return `<div class="vtgor"><b>${esc(v.kisi || 'Müşteri')}</b><small>${esc(pfKisaAdres(pf(v.anahtar).adres || ''))} · ${vtSaat(v.son)}</small>${m && m.tel ? `<a class="kucukbtn" href="${telAra(m.tel)}">Ara</a>` : `<button class="link" data-pf="${esc(v.anahtar)}">Aç ›</button>`}</div>`; }).join('')}
   </section>`;
 }
@@ -71,7 +71,7 @@ document.addEventListener('click', async e => {
   }
   if (d.vtgonder && x && !S.goz) {
     const ack = ($('#vtAciklama') || {}).value || '', sec = ($('#vtKisi') || {}).value || '';
-    if (!sec) { const m = $('#vtMesaj'); if (m) { m.textContent = 'Kime göndereceğini seç.'; m.className = 'mesaj hata'; } return; }
+    if (!sec) { const m = $('#vtMesaj'); if (m) { m.textContent = 'Gönderilecek kişinin seçimi gerekli.'; m.className = 'mesaj hata'; } return; }
     const kisi = sec === '_' ? null : (K.liste || []).find(m => m.id === sec);
     const pencere = window.open('about:blank', '_blank');   // iOS: açılır pencere tıklamayla açılmalı
     b.disabled = true; b.textContent = 'Hazırlanıyor…';

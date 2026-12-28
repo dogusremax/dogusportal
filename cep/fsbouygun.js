@@ -34,17 +34,17 @@ function bugunFsboUygun() {
   if (!CO() || CO().isAdmin || S.goz) return '';
   if (!K.liste) { if (typeof kisiYukle === 'function') kisiYukle(); return ''; }
   const L = fuEslesme(); if (!L.length) return '';
-  return `<section class="kart fdkart"><div class="sb"><h2>🎯 Müşterine uygun yeni ilan</h2><b class="num">${L.length}</b></div>
-    <p class="not">Sahibinden'de mal sahibinin kendi koyduğu ilan. "Alıcım var" diyerek ara, yetkiyi konuş.</p>
+  return `<section class="kart fdkart"><div class="sb"><h2>🎯 Müşterinize uygun yeni ilan</h2><b class="num">${L.length}</b></div>
+    <p class="not">Sahibinden'de mal sahibinin kendi koyduğu ilan. "Alıcım var" diyerek arayıp yetkiyi konuşabilirsiniz.</p>
     ${L.slice(0, 4).map(({ f, alicilar }) => fuSatir(f, `<span class="fualt">Uygun: ${alicilar.slice(0, 3).map(({ m }) => `<button class="pill yesil fubtn" type="button" data-kisi="${esc(m.id)}">${esc(String(m.ad || 'Müşteri').split(' ')[0])}</button>`).join('')}${alicilar.length > 3 ? `<span class="pill">+${alicilar.length - 3}</span>` : ''}</span>`,
       `<button class="link" type="button" data-fugor="${esc(f.id)}">Gördüm</button>`)).join('')}
-    <button class="link" type="button" data-fdkaydet="1">Aradıktan sonra Kaydet › FSBO'dan işaretle</button></section>`;
+    <button class="link" type="button" data-fdkaydet="1">Aradıktan sonra Kaydet › FSBO'dan işaretlenir</button></section>`;
 }
 /* Kişi detayı: bu müşteriye uyan piyasadaki ilanlar */
 function fuKisiKart(m) {
   if (!CO() || CO().isAdmin || S.goz || !/Alıcı|Kiracı/.test(String(m.tip || ''))) return '';
   const L = fuIlanlar().filter(f => fuUyar(m, f)).slice(0, 4); if (!L.length) return '';
-  return `<section class="kart fdkart"><h2>🎯 Piyasada uygun ilan <span class="pfsay">${L.length}</span></h2><p class="not">Son 7 günün sahibinden ilanları. Mal sahibini ara, yetkiyi al, müşterine göster.</p>${L.map(f => fuSatir(f, '')).join('')}</section>`;
+  return `<section class="kart fdkart"><h2>🎯 Piyasada uygun ilan <span class="pfsay">${L.length}</span></h2><p class="not">Son 7 günün sahibinden ilanları. Yetki alınınca müşterinize gösterebilirsiniz.</p>${L.map(f => fuSatir(f, '')).join('')}</section>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;

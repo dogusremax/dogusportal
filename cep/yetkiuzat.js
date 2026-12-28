@@ -32,13 +32,13 @@ function bugunYetkiUzat() {
   if (!CO() || CO().isAdmin || S.goz || !PF.liste) return '';
   const L = yuListe(); if (!L.length) return '';
   return `<section class="kart yukart"><div class="sb"><h2>📝 Yetki uzatma zamanı</h2><b class="num">${L.length}</b></div>
-    <p class="not">Yetkisi bitmeden mal sahibiyle konuş. Mesajda portföyün kendi rakamları hazır.</p>
+    <p class="not">Yetki bitmeden mal sahibiyle görüşmek için uygun zaman. Mesajda portföyün kendi rakamları hazır.</p>
     ${L.slice(0, 4).map(p => { const k = pfKalan(p), o = yuOzet(p); return `<div class="krsatir">
       <div class="f"><b>${esc(pfKisaAdres(p.adres))}</b><small>${esc([p.tur, p.bedel && TLF(p.bedel), p.malSahibi].filter(Boolean).join(' · '))}</small>
         <span class="krtarih">${esc(pfGun(p.bitis))} · ${k < 0 ? `<em>${-k} gün önce bitti</em>` : k === 0 ? '<em>bugün bitiyor</em>' : k + ' gün kaldı'}</span>
         <span class="yuozet">${o.toplam} gösterim (30 günde ${o.son30})${o.bakis ? ` · ${o.bakis} link bakışı` : ''}${o.cevap ? ` · ${o.begen} beğeni${o.pahali ? `, ${o.pahali} "fiyat yüksek"` : ''}` : ''}</span></div>
       <div class="fdbtn">${p.tel ? `<button class="ana" type="button" data-yumesaj="${esc(p.anahtar)}">Uzatma mesajı</button>` : ''}<button class="ana ikincil" type="button" data-yuyukle="1">Yeni yetkiyi yükle</button><button class="link" type="button" data-yugor="${esc(p.anahtar + '|' + p.bitis)}">Gizle</button></div>
-      ${o.pahali >= 2 ? '<p class="not kucuk">Birden fazla ziyaretçi fiyatı yüksek buldu: uzatırken fiyatı da konuşmak için Bölge fiyatı ekranına bak.</p>' : ''}</div>`; }).join('')}
+      ${o.pahali >= 2 ? '<p class="not kucuk">Birden fazla ziyaretçi fiyatı yüksek buldu: uzatırken fiyatı da konuşmak için Bölge fiyatı ekranı yardımcı olur.</p>' : ''}</div>`; }).join('')}
   </section>`;
 }
 document.addEventListener('click', e => {

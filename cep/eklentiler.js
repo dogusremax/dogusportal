@@ -22,8 +22,8 @@ function uyEslesmeler() {
 function bugunAliciUyari() {
   if (!CO() || CO().isAdmin || S.goz) return '';
   const L = uyEslesmeler(); if (!L.length) return '';
-  return `<section class="kart uykart"><h2>🔔 Yeni portföy, uygun müşterin var <span class="pfsay">${L.length}</span></h2>
-    ${L.slice(0, 4).map(x => `<div class="uysatir"><button class="uyana" data-kisi="${esc(x.m.id)}"><b>${esc(x.m.ad || 'Müşteri')}</b><small>${esc(pfKisaAdres(x.p.adres))}${x.p.bedel ? ' · ' + esc(TLF(x.p.bedel)) : ''}</small><em class="pfroz gos">${esc(x.ben ? 'senin portföyün' : x.p.danisman)} · ${esc(pfNeden(x.u))}</em></button><button class="uykapat" data-uygor="${esc(x.an)}" aria-label="Gördüm, gizle">✓</button></div>`).join('')}
+  return `<section class="kart uykart"><h2>🔔 Yeni portföy, uygun müşteriniz var <span class="pfsay">${L.length}</span></h2>
+    ${L.slice(0, 4).map(x => `<div class="uysatir"><button class="uyana" data-kisi="${esc(x.m.id)}"><b>${esc(x.m.ad || 'Müşteri')}</b><small>${esc(pfKisaAdres(x.p.adres))}${x.p.bedel ? ' · ' + esc(TLF(x.p.bedel)) : ''}</small><em class="pfroz gos">${esc(x.ben ? 'sizin portföyünüz' : x.p.danisman)} · ${esc(pfNeden(x.u))}</em></button><button class="uykapat" data-uygor="${esc(x.an)}" aria-label="Gördüm, gizle">✓</button></div>`).join('')}
     ${L.length > 4 ? `<p class="not">+${L.length - 4} eşleşme daha. Gördüklerini ✓ ile kapatınca sıradakiler gelir.</p>` : ''}
   </section>`;
 }
@@ -31,7 +31,7 @@ function bugunAliciUyari() {
 /* ── İtirazlara cevap rehberi ── */
 const ITIRAZ = [
   ['Mal sahibi', [
-    ['"Komisyon çok yüksek."', 'Hizmet bedelini evi satmanın maliyeti olarak değil, eline geçecek fiyatın güvencesi olarak anlat. Doğru fiyatlama, profesyonel fotoğraf, ilan, alıcı havuzu ve pazarlığı sizin yerinize ben yönetiyorum. Tecrübe gösteriyor ki pazarlığı profesyonelin yürüttüğü evlerde satış fiyatı hizmet bedelinden daha fazla fark ediyor. İsterseniz bölgedeki son satışları birlikte inceleyelim.'],
+    ['"Komisyon çok yüksek."', 'Hizmet bedeli evi satmanın maliyeti değil, elinize geçecek fiyatın güvencesidir. Doğru fiyatlama, profesyonel fotoğraf, ilan, alıcı havuzu ve pazarlığı sizin yerinize ben yönetiyorum. Tecrübe gösteriyor ki pazarlığı profesyonelin yürüttüğü evlerde satış fiyatı hizmet bedelinden daha fazla fark ediyor. İsterseniz bölgedeki son satışları birlikte inceleyelim.'],
     ['"Kendim satarım."', 'Elbette satabilirsiniz; sormak istediğim, bunun size zamanı ve güvenliği. Her gelen arayanı kim olduğunu bilmeden eve almak, kredisi çıkmayacak alıcıyla vakit kaybetmek, tapu ve kapora sürecini tek başına yürütmek riskli. Ben alıcıyı önceden eliyor, yalnız ciddi ve ödeme gücü olanı getiriyorum. 30 gün deneyelim; sonuç alamazsak yolumuza devam ederiz.'],
     ['"Başka emlakçılara da verdim."', 'Çok emlakçıya verilen ev ilan sitelerinde farklı fiyatlarla görünür, alıcı "bu ev satılmıyor, bir sorunu var" diye düşünür ve pazarlık gücünüz düşer. Tek yetkili danışman sizin evinizi kendi portföyü gibi sahiplenir, bütçe ayırır, raporlar. Size her hafta yazılı rapor veriyorum; bunu kaç kişi veriyor?'],
     ['"Fiyatım bu, indirmem."', 'Fiyatı siz belirlersiniz; benim görevim piyasanın ne söylediğini size göstermek. Bölgedeki benzer evlerin ilan ve satış fiyatlarına birlikte bakalım (Cep\'te Bölge fiyatı). İlk iki haftada gelen ilgiye göre birlikte karar verelim; ilgi yoksa piyasa bize bir şey söylüyordur.'],

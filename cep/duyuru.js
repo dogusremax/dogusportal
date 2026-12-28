@@ -39,7 +39,7 @@ document.addEventListener('click', async e => {
   if (d.dysil) { DY.liste = (DY.liste || []).filter(y => y.id !== d.dysil); ciz(); pfApi('cepDuyuruYaz', { islem: 'sil', id: d.dysil }).catch(() => {}); return; }
   if (d.dyyaz) {
     const metin = (($('#dyMetin') || {}).value || '').trim(), p = $('#dyMesaj');
-    if (!metin) { if (p) { p.textContent = 'Duyuru metnini yaz.'; p.className = 'mesaj hata'; } return; }
+    if (!metin) { if (p) { p.textContent = 'Duyuru metni gerekli.'; p.className = 'mesaj hata'; } return; }
     b.disabled = true; b.textContent = 'Yayınlanıyor…';
     try {
       const r = await pfApi('cepDuyuruYaz', { islem: 'ekle', metin, gun: DY.gun, onemli: DY.onemli });

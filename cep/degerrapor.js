@@ -15,7 +15,7 @@ function drKart(t) {
     <label>Mülk <span class="ipucu">sokak/site, kapı no yazma</span><input id="drAdres" value="${esc(DR.adres)}" placeholder="Örn: Fikirtepe, Dumlupınar Cad."></label>
     <button class="ana" type="button" data-drhazirla="1">Raporu hazırla</button>
     ${DR.url ? `<img class="dronizle" src="${DR.url}" alt="Değer raporu önizlemesi"><div class="ikili-b"><button class="ana" type="button" data-drpaylas="1">WhatsApp ile gönder</button><a class="ana ikincil" href="${DR.url}" download="deger-raporu.png">İndir</a></div>` : ''}`
-    : '<p class="not">Önce yukarıda metrekareyi gir, rapor o hesaptan hazırlanır.</p>'}</section>`;
+    : '<p class="not">Metrekare yukarıya girilince rapor o hesaptan hazırlanır.</p>'}</section>`;
 }
 function drSatir(c, metin, x, y, font, renk, max) { c.font = font; c.fillStyle = renk; const k = String(metin).split(' '); let s = ''; for (const w of k) { const d = s ? s + ' ' + w : w; if (c.measureText(d).width > max && s) { c.fillText(s, x, y); y += parseInt(font.match(/(\d+)px/)[1]) * 1.3; s = w; } else s = d; } if (s) c.fillText(s, x, y); return y; }
 async function drCiz(v) {

@@ -147,7 +147,7 @@ function eksikler(o) {
   return e;
 }
 const BT_T0 = Date.now();
-/* Bu haftaki kayıtların şeridi ve kotanın tamamı Performans'ta; Bugün'de kotanın kısası durur (Umut 27.12 "Büyük dörtlü":
+/* Bu haftaki kayıtlarınız şeridi ve kotanın tamamı Performans'ta; Bugün'de kotanın kısası durur (Umut 27.12 "Büyük dörtlü":
    ana sayfada önce en çok kullanılanlar, sonra günün planı). Kota, puan ve sıralama hesabı aynı. */
 function haftaSeridi(k) {
   const o = ozet(k, BU());
@@ -157,9 +157,9 @@ function haftaSeridi(k) {
   const kParca = tumK.map(x => `<span class="btoge${PUAN[x.t] ? ' puan' : ''}"><b>${esc(AD[x.t])}</b><em>${kEt(x)}</em><small>${saatYaz(x.ts)}</small></span><i class="btay" aria-hidden="true">◆</i>`).join('');
   /* akıcı ve kesintisiz: iki eş yarım, ekran yenilense de şerit kaldığı yerden devam eder (ortak başlangıç saatine göre gecikme) */
   const btSure = Math.max(20, tumK.length * 4), btGec = -(((Date.now() - BT_T0) / 1000) % btSure).toFixed(2);
-  return `<section class="kart bticker" aria-label="Bu haftaki kayıtların">
-    <div class="btbas"><span class="btcanli"><i></i>CANLI</span><b>Bu haftaki kayıtların</b><span class="btsay">${o.r.length} kayıt · <b>${o.uretim}</b> puan</span></div>
-    ${tumK.length ? `<div class="btserit"><div class="btiz" style="animation-duration:${btSure}s;animation-delay:${btGec}s"><div class="btyarim">${kParca}</div><div class="btyarim" aria-hidden="true">${kParca}</div></div></div>` : '<p class="btbos">Bu hafta henüz kayıt yok. İlk kaydınla şerit hareketlenir.</p>'}
+  return `<section class="kart bticker" aria-label="Bu haftaki kayıtlarınız">
+    <div class="btbas"><span class="btcanli"><i></i>CANLI</span><b>Bu haftaki kayıtlarınız</b><span class="btsay">${o.r.length} kayıt · <b>${o.uretim}</b> puan</span></div>
+    ${tumK.length ? `<div class="btserit"><div class="btiz" style="animation-duration:${btSure}s;animation-delay:${btGec}s"><div class="btyarim">${kParca}</div><div class="btyarim" aria-hidden="true">${kParca}</div></div></div>` : '<p class="btbos">Bu hafta henüz kayıt yok. İlk kaydınızla şerit hareketlenir.</p>'}
   </section>`;
 }
 function kotaKarti(k, kisa) {
@@ -170,23 +170,23 @@ function kotaKarti(k, kisa) {
   const topH = o.kota.reduce((a, q) => a + q.h, 0), topV = o.kota.reduce((a, q) => a + Math.min(q.v, q.h), 0);
   const toplamYuzde = topH ? Math.round(topV / topH * 100) : 0;
   const kalanGun = 6 - ((new Date().getDay() + 6) % 7);
-  const motivasyon = toplamYuzde >= 100 ? 'Harika hafta! Kotan tamam, şimdi kategoride öne geç.' : toplamYuzde >= 70 ? 'Bitişe çok az kaldı, bu hafta senin.' : toplamYuzde >= 40 ? 'Yarıyı geçtin, ritmi bozma.' : toplamYuzde > 0 ? 'İyi başladın, her gün küçük bir adım yeter.' : 'Hafta yeni başladı, ilk adımı bugün at.';
+  const motivasyon = toplamYuzde >= 100 ? 'Harika hafta! Kotanız tamam, sıra kategoride öne geçmekte.' : toplamYuzde >= 70 ? 'Bitişe çok az kaldı, bu hafta sizin.' : toplamYuzde >= 40 ? 'Yarıyı geçtiniz, ritminiz çok iyi.' : toplamYuzde > 0 ? 'İyi başladınız, her gün küçük bir adım yeter.' : 'Hafta yeni başladı, ilk adım için bugün güzel bir gün.';
   return `<section class="kart bozet bvip${kisa ? ' bkisa' : ''}">
     <div class="bozk">
       <div class="bvbas">
-        <div class="halka bvtop" style="--c:${toplamYuzde >= 100 ? '#22C55E' : '#5B9BFF'}"><svg viewBox="0 0 120 120" role="img" aria-label="Haftalık kota yüzde ${toplamYuzde}"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="11"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#bvgrad)" stroke-width="11" stroke-linecap="round" stroke-opacity="${toplamYuzde ? 1 : 0}" stroke-dasharray="${(toplamYuzde / 100 * 314.16).toFixed(1)} 314.16" transform="rotate(-90 60 60)"/><defs><linearGradient id="bvgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="${toplamYuzde >= 100 ? '#22C55E' : '#3B82F6'}"/></linearGradient></defs><text x="60" y="68" text-anchor="middle">${toplamYuzde}</text></svg><span class="bvyuz">%</span></div>
+        ${kisa ? '' : `<div class="halka bvtop" style="--c:${toplamYuzde >= 100 ? '#22C55E' : '#5B9BFF'}"><svg viewBox="0 0 120 120" role="img" aria-label="Haftalık kota yüzde ${toplamYuzde}"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="11"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#bvgrad)" stroke-width="11" stroke-linecap="round" stroke-opacity="${toplamYuzde ? 1 : 0}" stroke-dasharray="${(toplamYuzde / 100 * 314.16).toFixed(1)} 314.16" transform="rotate(-90 60 60)"/><defs><linearGradient id="bvgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="${toplamYuzde >= 100 ? '#22C55E' : '#3B82F6'}"/></linearGradient></defs><text x="60" y="68" text-anchor="middle">${toplamYuzde}</text></svg><span class="bvyuz">%</span></div>`}
         <div class="bvmetin">
           <small>${haftaYaz(wk)} · ${kalanGun ? kalanGun + ' gün kaldı' : 'bugün son gün'}</small>
           <h2>Haftalık hedefim <b>${tamam}/5</b></h2>
-          ${kisa ? '<button class="link" data-git="yaris">Kalanlar ve sıralama ›</button>' : `<p>${esc(motivasyon)}</p>`}
+          ${kisa ? '<button class="link" data-git="yaris">Kalanlar ›</button>' : `<p>${esc(motivasyon)}</p>`}
         </div>
       </div>
       <div class="halkalar bvhalkalar">${o.kota.map(q => halkaRenk(q)).join('')}</div>
-      ${kisa ? '' : e.length ? `<div class="bvcip"><small>Kalan işler</small>${o.kota.filter(q => !q.ok).map(q => `<button data-git="kaydet"><i style="background:${KOTA_RENK[q.id] || '#5B9BFF'}"></i>${q.h - q.v} ${esc(EK_AD[q.id] || q.ad)}</button>`).join('')}</div>` : '<div class="bvcip tamam">✓ Ortak kota tamam. Kategori şartını da tutturursan havuz hakkı senin.</div>'}
+      ${kisa ? '' : e.length ? `<div class="bvcip"><small>Kalan işler</small>${o.kota.filter(q => !q.ok).map(q => `<button data-git="kaydet"><i style="background:${KOTA_RENK[q.id] || '#5B9BFF'}"></i>${q.h - q.v} ${esc(EK_AD[q.id] || q.ad)}</button>`).join('')}</div>` : '<div class="bvcip tamam">✓ Ortak kota tamam. Kategori şartı da tutarsa havuz hakkı sizin.</div>'}
     </div>
     ${kisa ? '' : `<div class="bozy">
       <div class="bvesik"><div class="bar"><i style="width:${uOran}%"></i></div><span class="bvbayrak" title="Havuz hakkı eşiği">🏁 ${ESIK}</span></div>
-      <p class="not">${o.uretim >= ESIK ? 'Üretim eşiğini geçtin, havuz hakkına adaysın.' : 'Üretim eşiğine ' + (ESIK - o.uretim) + ' puan: ' + Math.ceil((ESIK - o.uretim) / PUAN.sunum1) + ' sunum yeter.'}</p>
+      <p class="not">${o.uretim >= ESIK ? 'Üretim eşiğini geçtiniz, havuz hakkına adaysınız.' : 'Üretim eşiğine ' + (ESIK - o.uretim) + ' puan: ' + Math.ceil((ESIK - o.uretim) / PUAN.sunum1) + ' sunum yeter.'}</p>
     </div>`}
   </section>`;
 }
@@ -202,13 +202,14 @@ function vBugun(k) {
   const grup = (id, ad, ikon, L, alt) => L.length ? `<details class="bgrup" data-bgrup="${id}"${bgAcik(id) ? ' open' : ''}><summary><span class="bgik">${ikon}</span><span class="f"><b>${ad} <em>${L.length}</em></b><small>${esc(alt || basliklar(L).slice(0, 3).join(' · '))}</small></span><i class="bgok" aria-hidden="true"></i></summary><div class="bgic">${L.join('')}</div></details>` : '';
   return `
   <header class="ust"><div class="kim">${FOTO(k, KISI[k], "buyuk")}<div><div class="alt">${haftaYaz(wk)} haftası</div><h1>Merhaba, ${esc(KISA(k))}</h1></div></div></header>
-  ${f('kisayolKart')}${f('kyBugunKart')}${f('bugunDuyuruKart')}
+  ${f('kyBugunKart')}${f('bugunDuyuruKart')}
   <div class="bkol bsol">
     ${f('bugunPlanKart')}
-    ${bekleyen.length ? `<section class="kart uyari"><h2>Kontrol bekleyen ${bekleyen.length} kayıt</h2><p class="not">Belge kontrolü bitince puanın yazılır. ${bekleyen.map(x => esc(AD[x.t])).join(', ')}</p></section>` : ''}
-    ${kotaKarti(k, true)}
+    ${bekleyen.length ? `<section class="kart uyari"><h2>Kontrol bekleyen ${bekleyen.length} kayıt</h2><p class="not">Belge kontrolü bitince puanınız yazılır. ${bekleyen.map(x => esc(AD[x.t])).join(', ')}</p></section>` : ''}
   </div>
-  <div class="bkol bsag">
+  ${f('kisayolKart')}
+  <div class="bkol bsag">${kotaKarti(k, true)}</div>
+  <div class="bkol balt">
     ${firsat.length || ozetK.length ? '<h3 class="bbas">Fırsatlar ve özet</h3>' : ''}
     ${grup('firsat', 'Fırsatlar ve uyarılar', '🔔', firsat)}
     ${grup('ozet', 'Haftam ve portföyüm', '📊', ozetK, 'Haftalık özet · Portföyüm')}
@@ -227,10 +228,10 @@ function vYaris(k) {
   const kalanGun = 6 - ((new Date().getDay() + 6) % 7);
   const KATIK = { Islem: '🤝', Portfoy: '🏠', Uretim: '⚡' };
   /* sekmeler: her kategoride kendi sıran */
-  const sekme = ['Islem', 'Portfoy', 'Uretim'].map(x => { const n = s.L[x].findIndex(o => o.k === k) + 1; return `<button role="tab" class="ysk${x === kat ? ' sec' : ''}" aria-selected="${x === kat}" data-ysek="${x}"><span class="yskik">${KATIK[x]}</span><span class="f"><b>${KATAD[x]}</b><small>${n ? n + '. sıradasın' : 'sırada değilsin'}</small></span>${n && n <= 3 ? `<i>${['🥇', '🥈', '🥉'][n - 1]}</i>` : ''}</button>`; }).join('');
+  const sekme = ['Islem', 'Portfoy', 'Uretim'].map(x => { const n = s.L[x].findIndex(o => o.k === k) + 1; return `<button role="tab" class="ysk${x === kat ? ' sec' : ''}" aria-selected="${x === kat}" data-ysek="${x}"><span class="yskik">${KATIK[x]}</span><span class="f"><b>${KATAD[x]}</b><small>${n ? n + '. sıradasınız' : 'sırada değilsiniz'}</small></span>${n && n <= 3 ? `<i>${['🥇', '🥈', '🥉'][n - 1]}</i>` : ''}</button>`; }).join('');
   /* kürsü: ilk üç (2-1-3 dizilişi), altında senin satırın */
-  const kursu = [1, 0, 2].map(j => { const o = L[j]; if (!o) return `<div class="ykb bos y${j + 1}"><div class="ykbas"></div><div class="ykblok"><b>${j + 1}</b></div></div>`; const ben = o.k === k; return `<div class="ykb y${j + 1}${ben ? ' ben' : ''}"><div class="ykbas"><span class="ykfoto">${FOTO(o.k)}<span class="ykmad">${['🥇', '🥈', '🥉'][j]}</span></span><b>${ben ? 'Sen' : esc(KISA(o.k))}</b><small>${deger(kat, o)}</small></div><div class="ykblok"><b>${j + 1}</b></div></div>`; }).join('');
-  const benSatir = i >= 3 ? `<div class="ybenn"><span class="ysira">${i + 1}</span>${FOTO(k)}<div class="f"><b>Sen</b><small>${deger(kat, L[i])}</small></div><em>${i + 1 - 3} sıra sonra ilk üçtesin</em></div>` : i < 0 ? `<div class="ybenn yok"><span class="ysira">–</span>${FOTO(k)}<div class="f"><b>Sen</b><small>Bu kategoride henüz kaydın yok</small></div><em>İlk kayıtla sıraya gir</em></div>` : '';
+  const kursu = [1, 0, 2].map(j => { const o = L[j]; if (!o) return `<div class="ykb bos y${j + 1}"><div class="ykbas"></div><div class="ykblok"><b>${j + 1}</b></div></div>`; const ben = o.k === k; return `<div class="ykb y${j + 1}${ben ? ' ben' : ''}"><div class="ykbas"><span class="ykfoto">${FOTO(o.k)}<span class="ykmad">${['🥇', '🥈', '🥉'][j]}</span></span><b>${ben ? 'Siz' : esc(KISA(o.k))}</b><small>${deger(kat, o)}</small></div><div class="ykblok"><b>${j + 1}</b></div></div>`; }).join('');
+  const benSatir = i >= 3 ? `<div class="ybenn"><span class="ysira">${i + 1}</span>${FOTO(k)}<div class="f"><b>Siz</b><small>${deger(kat, L[i])}</small></div><em>${i + 1 - 3} sıra sonra ilk üçtesiniz</em></div>` : i < 0 ? `<div class="ybenn yok"><span class="ysira">–</span>${FOTO(k)}<div class="f"><b>Siz</b><small>Bu kategoride henüz kaydınız yok</small></div><em>İlk kayıtla sıraya girilir</em></div>` : '';
   const gecen = sonuc(ekle(wk, -7)), kendi = ozet(k, wk);
   /* Umut 28.12 sadeleştirme: önce kişinin kendi haftası; sıralama, kayıtlar ve kurallar kapalı başlıkta. Hesap aynı. */
   const siraOzet = ['Islem', 'Portfoy', 'Uretim'].map(x => { const n = s.L[x].findIndex(o => o.k === k) + 1; return KATAD[x] + ' ' + (n ? n + '.' : '–'); }).join(' · ');
@@ -250,7 +251,7 @@ function vYaris(k) {
       ${['Islem', 'Portfoy', 'Uretim'].map(x => { const u = gecen.unvan[x], h = gecen.hak[x]; return `<div class="yesk"><span class="yskik">${KATIK[x]}</span><div class="f"><small>${KATAD[x]}</small><b>${u.length ? esc(u.map(KISA).join(' / ')) : x === 'Uretim' ? 'Eşiği geçen yok' : 'Kayıt yok'}</b></div><span class="pill ${h.length ? 'yesil' : ''}">${h.length ? 'Hak: ' + esc(h.map(KISA).join(' / ')) : 'hak yok'}</span></div>`; }).join('')}
     </section>
   </div></div>`)}
-  ${ygrup('ykayit', '🗓', 'Bu haftaki kayıtlarınız', kendi.r.length ? `${kendi.r.length} kayıt · ${kendi.uretim} puan` : 'Henüz kayıt yok', haftaSeridi(k))}
+  ${ygrup('ykayit', '🗓', 'Bu haftaki kayıtlarınızız', kendi.r.length ? `${kendi.r.length} kayıt · ${kendi.uretim} puan` : 'Henüz kayıt yok', haftaSeridi(k))}
   ${krBag('havuz')}`;
 }
 function unvanListe(s) {

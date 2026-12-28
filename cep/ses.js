@@ -18,7 +18,7 @@
   function durdur() { if (aktif) { try { aktif.stop(); } catch (e) {} } }
   function baslat(el, b) {
     if (aktif) { var ayni = aktif._el === el; durdur(); if (ayni) return; }
-    if (!SR) { ipucu(el, 'Bu telefonda doğrudan ses tanıma yok. Klavyedeki 🎤 tuşuna basıp konuşarak yazabilirsin.'); el.focus(); return; }
+    if (!SR) { ipucu(el, 'Bu telefonda doğrudan ses tanıma yok. Klavyedeki 🎤 tuşuna basıp konuşarak yazabilirsiniz.'); el.focus(); return; }
     var r = new SR(); r.lang = 'tr-TR'; r.interimResults = true; r.continuous = true; r._el = el;
     var bas = el.value ? el.value.replace(/\s*$/, ' ') : '', kesin = '';
     r.onresult = function (e) {
@@ -28,13 +28,13 @@
       el.value = v; el.dispatchEvent(new Event('input', { bubbles: true }));
     };
     r.onerror = function (e) {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') ipucu(el, 'Mikrofon izni verilmedi. İzin ver ya da klavyedeki 🎤 tuşuyla konuşarak yaz.');
-      else if (e.error === 'no-speech') ipucu(el, 'Ses duyulmadı, tekrar dene.');
-      else if (e.error !== 'aborted') ipucu(el, 'Ses tanıma şu an çalışmadı. Klavyedeki 🎤 tuşuyla konuşarak yazabilirsin.');
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') ipucu(el, 'Mikrofon izni verilmedi. İzin verebilir ya da klavyedeki 🎤 tuşuyla konuşarak yazabilirsiniz.');
+      else if (e.error === 'no-speech') ipucu(el, 'Ses duyulmadı, tekrar deneyebilirsiniz.');
+      else if (e.error !== 'aborted') ipucu(el, 'Ses tanıma şu an çalışmadı. Klavyedeki 🎤 tuşuyla konuşarak yazabilirsiniz.');
     };
     r.onend = function () { if (aktif === r) aktif = null; var ip = el.parentNode.querySelector('.ses-ipucu'); if (ip && /^Dinliyorum/.test(ip.textContent)) ip.remove(); b.classList.remove('dinliyor'); b.setAttribute('aria-pressed', 'false'); el.value = el.value.replace(/\s+$/, ''); el.dispatchEvent(new Event('change', { bubbles: true })); };
-    try { r.start(); aktif = r; b.classList.add('dinliyor'); b.setAttribute('aria-pressed', 'true'); ipucu(el, 'Dinliyorum… bitince mikrofona tekrar dokun.'); }
-    catch (x) { ipucu(el, 'Ses tanıma başlatılamadı. Klavyedeki 🎤 tuşuyla konuşarak yazabilirsin.'); }
+    try { r.start(); aktif = r; b.classList.add('dinliyor'); b.setAttribute('aria-pressed', 'true'); ipucu(el, 'Dinliyorum… bitince mikrofona tekrar dokunabilirsiniz.'); }
+    catch (x) { ipucu(el, 'Ses tanıma başlatılamadı. Klavyedeki 🎤 tuşuyla konuşarak yazabilirsiniz.'); }
   }
   function ekle(el) {
     if (el.dataset.sesli || el.type === 'hidden' || el.readOnly || el.disabled) return;

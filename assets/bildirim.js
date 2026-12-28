@@ -99,23 +99,23 @@
     var acik = $('bldAcik'), kisi = $('bldKisi');
     goster(kisi, false); goster($('bldPin'), false); goster($('bldAc'), false); goster($('bldTest'), false); goster($('bldKapa'), false);
     if (ios && !anaEkranda()) {
-      acik.innerHTML = 'iPhone\'da bildirim için ' + UYG + ' ana ekrana eklenmeli: Safari\'de alttaki <b>Paylaş</b> tuşu &gt; <b>Ana Ekrana Ekle</b>. Sonra ana ekrandaki simgesinden açıp bu tuşa tekrar bas.';
+      acik.innerHTML = 'iPhone\'da bildirim için ' + UYG + ' ana ekrana eklenmeli: Safari\'de alttaki <b>Paylaş</b> tuşu &gt; <b>Ana Ekrana Ekle</b>. Sonra ana ekrandaki simgesinden açıp bu tuşa tekrar basabilirsiniz.';
     } else if (!destekli()) {
       acik.textContent = 'Bu telefon ya da tarayıcı bildirimleri desteklemiyor. iPhone\'da iOS 16.4 veya üstü gerekir; portalı ana ekrandan sildirip yeniden eklemek gerekebilir.';
     } else if (Notification.permission === 'denied') {
-      acik.innerHTML = 'Bildirim izni kapalı. ' + (ios ? 'Ayarlar &gt; Bildirimler &gt; <b>RE/MAX Doğuş</b>' : 'Tarayıcı ayarlarında bu site için Bildirimler') + ' iznini açıp tekrar dene.';
+      acik.innerHTML = 'Bildirim izni kapalı. ' + (ios ? 'Ayarlar &gt; Bildirimler &gt; <b>RE/MAX Doğuş</b>' : 'Tarayıcı ayarlarında bu site için Bildirimler') + ' iznini açıp tekrar deneyebilirsiniz.';
     } else if (acikMi()) {
-      acik.textContent = 'Bildirimler bu telefonda açık (' + ls('bld_kisi') + '). Sana yeni müşteri yönlendirildiğinde ve sabah aranacak müşterilerin için bildirim gelir.';
+      acik.textContent = 'Bildirimler bu telefonda açık (' + ls('bld_kisi') + '). Size yeni müşteri yönlendirildiğinde, sabah aranacak müşterileriniz ve hatırlatmalarınız için bildirim gelir.';
       goster($('bldTest'), true); goster($('bldKapa'), true);
     } else {
-      acik.textContent = 'Adını seçip aç: sana yeni müşteri yönlendirildiğinde ve sabah o gün aranacak müşterilerin olduğunda bu telefona bildirim gelir.';
+      acik.textContent = 'Adınızı seçip açabilirsiniz: size yeni müşteri yönlendirildiğinde, o gün aranacak müşterileriniz ve hatırlatmalarınız olduğunda bu telefona bildirim gelir.';
       kisi.value = ls('bld_kisi'); goster(kisi, true); goster($('bldAc'), true);
     }
   }
   // Portalda tek "Bildirimler" kartı: kapalıyken bu paneli açar, açıkken Bildirimlerim listesine gider
   function kartGuncelle() {
     var d = document.getElementById('bldlerimDesc');
-    if (d) d.textContent = acikMi() ? 'Açık · ' + ls('bld_kisi') + ' · son 30 günün bildirimleri' : 'Kapalı · dokun, yeni müşteri ve takip hatırlatmaları telefonuna gelsin';
+    if (d) d.textContent = acikMi() ? 'Açık · ' + ls('bld_kisi') + ' · son 30 günün bildirimleri' : 'Kapalı · dokununca yeni müşteri ve hatırlatma bildirimleri açılır';
   }
   window.bildirimAcikMi = acikMi;
   window.bildirimPaneli = function () { yaz(''); ciz(); ort.classList.add('acik'); };
@@ -124,13 +124,13 @@
   ort.onclick = function (e) { if (e.target === ort) kapat(); };
   $('bldAc').onclick = function () {
     var kisi = $('bldKisi').value, b = this;
-    if (!kisi) { yaz('Önce adını seç.'); return; }
+    if (!kisi) { yaz('Önce adınızı seçmeniz gerekir.'); return; }
     b.disabled = true; yaz('İzin isteniyor…');
     // İzin isteği dokunuşun hemen ardından gelmeli (iPhone şartı)
     Notification.requestPermission().then(function (izin) {
-      if (izin !== 'granted') { yaz(izin === 'denied' ? 'İzin reddedildi.' : 'İzin penceresi kapandı, tekrar dene ve "İzin Ver" de.'); ciz(); return; }
+      if (izin !== 'granted') { yaz(izin === 'denied' ? 'İzin reddedildi.' : 'İzin penceresi kapandı, tekrar deneyip "İzin Ver" seçilebilir.'); ciz(); return; }
       yaz('Kaydediliyor…');
-      return aboneOl(kisi, $('bldPin').value.trim()).then(function () { $('bldPin').value = ''; ciz(); yaz('Bildirimler açıldı ✓ Deneme bildirimiyle kontrol edebilirsin.'); });
+      return aboneOl(kisi, $('bldPin').value.trim()).then(function () { $('bldPin').value = ''; ciz(); yaz('Bildirimler açıldı ✓ Deneme bildirimiyle kontrol edebilirsiniz.'); });
     }).catch(function (e) {
       if (e.giris) { goster($('bldPin'), true); $('bldPin').focus(); yaz(e.message); return; }
       yaz('Hata: ' + (e.message || e));
@@ -140,7 +140,7 @@
     yaz('Gönderiliyor…');
     post('pushTest', { token: ls('bld_token') }).then(function (j) {
       if (j.ok) yaz('Gönderildi, birkaç saniye içinde gelmeli.');
-      else if (j.error === 'ABONE_YOK') { ls('bld_token', null); ciz(); yaz('Bu telefonun kaydı bulunamadı, tekrar aç.'); }
+      else if (j.error === 'ABONE_YOK') { ls('bld_token', null); ciz(); yaz('Bu telefonun kaydı bulunamadı, tekrar açabilirsiniz.'); }
       else if (j.error === 'ANAHTAR_YOK') yaz('Gönderme anahtarı henüz yüklenmedi.');
       else yaz('Gitmedi: ' + (j.sonuc || j.error || ''));
     }).catch(function (e) { yaz('Hata: ' + (e.message || e)); });
@@ -169,7 +169,7 @@
       if (!j.ok) return;
       var n = j.okunmamis || 0, r = document.getElementById('bldlerimSayi'), d = document.getElementById('bldlerimDesc');
       r.textContent = n > 9 ? '9+' : String(n); r.style.display = n > 0 ? '' : 'none';
-      d.textContent = n > 0 ? n + ' okunmamış bildirimin var' : 'Açık · ' + ls('bld_kisi') + ' · son 30 günün bildirimleri';
+      d.textContent = n > 0 ? n + ' okunmamış bildiriminiz var' : 'Açık · ' + ls('bld_kisi') + ' · son 30 günün bildirimleri';
       try { if (navigator.setAppBadge) (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); } catch (e) {}
     }).catch(function () {});
   }

@@ -23,10 +23,10 @@ function bugunFsboDusus() {
     ${L.slice(0, 4).map(f => { const y = fdYuzde(f), ar = fdBuHaftaAradim(f.id); return `<div class="fdsatir">
       <div class="f"><b>${esc(f.baslik || 'İlan')}</b><small>${f.sahip ? esc(f.sahip) + ' · ' : ''}${esc(f.oda || '')}${f.oda ? ' · ' : ''}${esc(f.tur)} · ${esc(pfGun(f.dusus))}</small>
         <span class="fdfiyat"><s>${esc(TLF(f.eskiFiyat))}</s> → <b>${esc(TLF(f.fiyat))}</b>${y ? ` <em>%${y} indirim</em>` : ''}</span>
-        ${f.aradin ? '<span class="pill yesil">Daha önce aramıştın</span>' : ''}${ar ? '<span class="pill">Bu hafta aradın ✓</span>' : ''}</div>
+        ${f.aradin ? '<span class="pill yesil">Daha önce aradınız</span>' : ''}${ar ? '<span class="pill">Bu hafta aradınız ✓</span>' : ''}</div>
       <div class="fdbtn">${f.tel ? `<a class="ana" href="${telAra(f.tel)}">Ara</a>` : ''}${f.link ? `<a class="ana ikincil" href="${esc(f.link)}" target="_blank" rel="noopener">İlan</a>` : ''}<button class="ana ikincil" type="button" data-fdmesaj="${esc(f.id)}">Mesaj</button><button class="link" type="button" data-fdgor="${esc(f.id + '|' + f.dusus)}">Gördüm</button></div>
     </div>`; }).join('')}
-    <button class="link" type="button" data-fdkaydet="1">Aradıktan sonra Kaydet › FSBO'dan işaretle</button></section>`;
+    <button class="link" type="button" data-fdkaydet="1">Aradıktan sonra Kaydet › FSBO'dan işaretlenir</button></section>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;

@@ -23,7 +23,7 @@ function orOfisAlan(p) {
   if (!CO() || CO().isAdmin || S.goz || !p.dId || p.dId === CO().id) return '';
   if (!OR.gelen) orYukle();
   const v = (OR.giden || []).filter(x => x.anahtar === p.anahtar);
-  const durum = v.map(x => `<div class="ogsatir"><span class="uyana"><b>${esc(x.musteri || 'Müşterin')} için istedin</b><small>${esc(pfGun(x.tarih.slice(0, 10)))} · ${x.durum === 'kabul' ? '✅ kabul etti' : x.durum === 'ret' ? 'uygun görmedi' : 'cevap bekleniyor'}</small></span><span class="rfbtn">${x.durum === 'kabul' ? orTelBtn(x.tel, x.kim) : ''}</span></div>`).join('');
+  const durum = v.map(x => `<div class="ogsatir"><span class="uyana"><b>${esc(x.musteri || 'Müşteriniz')} için istediniz</b><small>${esc(pfGun(x.tarih.slice(0, 10)))} · ${x.durum === 'kabul' ? '✅ kabul etti' : x.durum === 'ret' ? 'uygun görmedi' : 'cevap bekleniyor'}</small></span><span class="rfbtn">${x.durum === 'kabul' ? orTelBtn(x.tel, x.kim) : ''}</span></div>`).join('');
   const L = (K.liste || []).filter(m => !/Mülk sahibi/.test(String(m.tip || ''))).map(m => ({ m, u: typeof pfUyumlu === 'function' ? pfUyumlu(m, p) : null }))
     .sort((a, b) => (b.u ? b.u.puan + 10 : 0) - (a.u ? a.u.puan + 10 : 0) || String(a.m.ad).localeCompare(String(b.m.ad), 'tr'));
   const form = OR.acik === p.dId + '|' + p.anahtar ? `<label class="orl">Müşterin<select id="orMusteri"><option value="">Seç…</option>${L.map(({ m, u }) => `<option value="${esc(m.id)}">${esc(m.ad || 'İsimsiz')}${u ? ' · uygun' : ''}</option>`).join('')}</select></label>
@@ -44,7 +44,7 @@ function bugunOrtakKart() {
   if (!gelen.length && !cevap.length && !kabul.length) return '';
   return `<section class="kart ogkart"><h2>🤝 Ortaklık istekleri</h2>
     ${gelen.map(x => `<div class="ogsatir orsatir"><span class="uyana"><b>${esc(x.kim)}</b><small>${esc(pfKisaAdres(x.adres))} · müşterisi ${esc(x.musteri || '-')}</small>${x.not ? `<small class="ornot">“${esc(x.not)}”</small>` : ''}</span><span class="rfbtn"><button class="ogkutla" data-orcevap="${esc(x.id)}" data-kabul="1">Kabul</button><button class="link" data-orcevap="${esc(x.id)}" data-kabul="0">Uygun değil</button></span></div>`).join('')}
-    ${kabul.map(x => `<div class="ogsatir"><span class="uyana"><b>${esc(x.kim)} ile ortaksın ✅</b><small>${esc(pfKisaAdres(x.adres))} · müşterisi ${esc(x.musteri || '-')}</small></span><span class="rfbtn">${orTelBtn(x.tel, x.kim)}<button class="link" data-orgor="${esc(x.id)}">Tamam</button></span></div>`).join('')}
+    ${kabul.map(x => `<div class="ogsatir"><span class="uyana"><b>${esc(x.kim)} ile ortaksınız ✅</b><small>${esc(pfKisaAdres(x.adres))} · müşterisi ${esc(x.musteri || '-')}</small></span><span class="rfbtn">${orTelBtn(x.tel, x.kim)}<button class="link" data-orgor="${esc(x.id)}">Tamam</button></span></div>`).join('')}
     ${cevap.map(x => `<div class="ogsatir"><span class="uyana"><b>${esc(x.kim)} ${x.durum === 'kabul' ? 'kabul etti ✅' : 'uygun görmedi'}</b><small>${esc(pfKisaAdres(x.adres))} · ${esc(x.musteri || '')}</small></span><span class="rfbtn">${x.durum === 'kabul' ? orTelBtn(x.tel, x.kim) : ''}<button class="link" data-orgor="${esc(x.id)}">Tamam</button></span></div>`).join('')}
     <p id="orCevapMesaj" class="mesaj" role="status"></p></section>`;
 }
@@ -57,13 +57,13 @@ document.addEventListener('click', async e => {
     const p = (PF.ofis || []).find(x => x.dId + '|' + x.anahtar === d.orgonder), msg = $('#orMesaj');
     const m = (K.liste || []).find(x => x.id === ($('#orMusteri') || {}).value);
     if (!p) return;
-    if (!m) { if (msg) { msg.textContent = 'Müşterini seç.'; msg.className = 'mesaj hata'; } return; }
+    if (!m) { if (msg) { msg.textContent = 'Müşteri seçimi gerekli.'; msg.className = 'mesaj hata'; } return; }
     b.disabled = true; if (msg) { msg.textContent = 'Gönderiliyor…'; msg.className = 'mesaj'; }
     try {
       const r = await pfApi('cepOrtakYaz', { islem: 'iste', sahip: p.dId, anahtar: p.anahtar, adres: p.adres, musteri: orIlk(m.ad), not: (($('#orNot') || {}).value || '').trim() });
       if (!r || !r.success) throw new Error((r && r.error) || 'Gönderilemedi');
       OR.acik = null; await orYukle(true); ciz();
-    } catch (x) { b.disabled = false; if (msg) { msg.textContent = x.message || 'Bağlantı hatası, tekrar dene.'; msg.className = 'mesaj hata'; } }
+    } catch (x) { b.disabled = false; if (msg) { msg.textContent = x.message || 'Bağlantı hatası, tekrar deneyebilirsiniz.'; msg.className = 'mesaj hata'; } }
     return;
   }
   if (d.orcevap) {
@@ -73,6 +73,6 @@ document.addEventListener('click', async e => {
       if (!r || !r.success) throw new Error((r && r.error) || 'Kaydedilemedi');
       const x = (OR.gelen || []).find(y => y.id === d.orcevap); if (x) { x.durum = kabul ? 'kabul' : 'ret'; x.tel = r.tel || ''; }
       ciz();
-    } catch (x) { b.disabled = false; if (msg) { msg.textContent = x.message || 'Bağlantı hatası, tekrar dene.'; msg.className = 'mesaj hata'; } }
+    } catch (x) { b.disabled = false; if (msg) { msg.textContent = x.message || 'Bağlantı hatası, tekrar deneyebilirsiniz.'; msg.className = 'mesaj hata'; } }
   }
 });
