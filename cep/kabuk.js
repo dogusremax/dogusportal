@@ -165,6 +165,8 @@ document.addEventListener('change', e => { const i = e.target; if (i.type === 'f
    numaralı adımlar. Sunum 16.12'den beri kişi + adresle kayıtlı (sunum.js; Umut: "müşteriden imza almıyoruz"). Metinler yansız. */
 const KY_IK = { sunum: '📝', kibris: '🏝', yetki: '🏠', fsbo: '📞', etki: '📇', gosterim: '🔑', musteri: '👥', oto: '⚡' };
 function kyAdim(n, baslik, ic, ek = '') { return `<div class="kyadim" data-ky="${n}"><span class="kyno"><b>${n}</b><i aria-hidden="true">✓</i></span><div class="kyic"><div class="kybas">${baslik}</div>${ic}</div>${ek}</div>`; }
+/* Umut 28.12: "bu kayıtları sadece siz görebilirsiniz yazsın" (1./2. sunum, Kıbrıs sunumu, etki araması; FSBO hariç) */
+function kyOzel() { return '<div class="kyozel"><span aria-hidden="true">🔒</span><div class="f"><b>Bu kayıtları yalnız siz görebilirsiniz</b><small>Kişi, telefon ve adres yönetim ekranlarında görünmez; yönetim yalnız sayıyı, tarihi ve kontrol sonucunu görür.</small></div></div>'; }
 function kyBelge(id, acc, kamera) {
   return `<div class="kybelge"><input id="${id}" type="file" accept="${acc}" required tabindex="-1" aria-hidden="true">
   <div class="kyon" aria-hidden="true"><span class="kyonik">${kamera ? '📷' : '📄'}</span><small>Henüz seçilmedi</small></div>

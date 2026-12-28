@@ -37,6 +37,7 @@ function vEtkiForm(k) {
   const ist = (n, h) => kyAdim(n, h[0], h[1]).replace(`data-ky="${n}"`, `data-ky="${n}" data-istege="1"`);
   const form = `<form id="etkiForm" class="kart form kyform" novalidate>
     <div class="kyust"><span class="kyik">📇</span><div><h2>Etki çevresi araması</h2><small>Ad, soyad ve telefonla kaydedilen arama sayılır.</small></div></div>
+    ${kyOzel()}
     ${on.tkId ? `<div class="ethatbant"><span>⏰</span><div class="f"><b>Hatırlatma: ${esc((on.ad || '') + ' ' + (on.soyad || ''))}</b><small>${on.tel ? 'Arayıp sonucu kaydedin; hatırlatma yapıldı olarak işaretlenir.' : ''}</small></div>${on.tel ? `<a class="kyek" href="tel:0${esc(on.tel)}">📞 Ara</a>` : ''}</div>` : ''}
     ${kyAdim(1, 'Aranan kişi', adim1)}
     ${ist(2, ['Görüşme <em class="etist">isteğe bağlı</em>', adim2])}
@@ -46,7 +47,7 @@ function vEtkiForm(k) {
   const L = (ET.liste || []).slice(0, 6), yak = (ET.liste || []).filter(x => x.hatirlat && x.hatirlat >= bugun).sort((a, b) => a.hatirlat.localeCompare(b.hatirlat)).slice(0, 4);
   const satir = x => `<div class="etsatir"><span class="etbas" aria-hidden="true">${esc((x.ad || '?').charAt(0))}</span><div class="f"><b>${esc(x.ad + ' ' + x.soyad)}</b><small>${esc(TELF(x.tel))}${x.sonuc ? ' · ' + esc(x.sonuc) : ''}</small></div><small class="etzaman">${esc(TRT(x.ts.slice(0, 10)).slice(0, 5))}${x.sayildi ? '' : '<br><i>sayılmadı</i>'}</small></div>`;
   const yan = `<aside class="kart kyyan"><div class="sb"><h2>Bu hafta</h2><b class="num">${etHafta(k)}</b></div>
-    <ul class="kykural"><li><b>📇 Kim aradı, kimi aradı</b><span>Ad, soyad ve telefon olmadan arama sayılmaz; elle sayı girilmez.</span></li><li><b>🔁 Haftada bir kez</b><span>Aynı numara aynı hafta ikinci kez sayılmaz; not ve hatırlatma yine kaydedilir.</span></li><li><b>⏰ Hatırlatma</b><span>Takvimim'e düşer, günü gelince Bugün ekranında çıkar.</span></li><li><b>🔒 Gizli</b><span>Kişi bilgisi yalnız kaydeden danışmanda görünür; yönetim yalnız sayıyı ve kontrol sonucunu görür.</span></li></ul>
+    <ul class="kykural"><li><b>📇 Kim aradı, kimi aradı</b><span>Ad, soyad ve telefon olmadan arama sayılmaz; elle sayı girilmez.</span></li><li><b>🔁 Haftada bir kez</b><span>Aynı numara aynı hafta ikinci kez sayılmaz; not ve hatırlatma yine kaydedilir.</span></li><li><b>⏰ Hatırlatma</b><span>Takvimim'e düşer, günü gelince Bugün ekranında çıkar.</span></li></ul>
     ${yak.length ? `<h2 class="etalt">Yaklaşan hatırlatmalar</h2>${yak.map(x => `<div class="etsatir"><span class="etbas hat" aria-hidden="true">⏰</span><div class="f"><b>${esc(x.ad + ' ' + x.soyad)}</b><small>${esc(x.not || x.tel)}</small></div><small class="etzaman">${esc(etTarihYaz(x.hatirlat))}</small></div>`).join('')}` : ''}
     <h2 class="etalt">Son aramalar</h2>${ET.liste ? (L.length ? L.map(satir).join('') : '<p class="not">Henüz kayıt yok. İlk aramayı soldan kaydedin.</p>') : '<p class="not">Yükleniyor…</p>'}</aside>`;
   return form + yan;
