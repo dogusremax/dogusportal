@@ -36,6 +36,8 @@ def qr_net(url, x, y, hedef):
                 c += 1
     return '<path d="%s" fill="%s" shape-rendering="crispEdges"/>' % ("".join(p), K.LACI)
 
+OFIS_TEL = "0216 315 15 15"
+
 def svg_dar(kok, k, logo_uri):
     kid, ad, soyad, cep, posta, ig, unvan = k
     UST, GOV_ALT, BILGI_ALT = 46, 256, 392
@@ -84,20 +86,35 @@ def svg_dar(kok, k, logo_uri):
     fs = 26.0
     while fs > 15 and max(K.genislik(ad_u, "RHD-300.ttf", fs, fs * 0.14), K.genislik(soy_u, "RHD-800.ttf", fs, fs * 0.08)) > maxw:
         fs -= 0.5
-    ny = 127
+    ny = 88
     o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Light" font-size="%.1f" letter-spacing="%.2f" fill="%s">%s</text>' % (sx - 1, ny, fs, fs * 0.14, K.YAZI, K.esc(ad_u)))
     o.append('<text x="%d" y="%.1f" font-family="Red Hat Display ExtraBold" font-size="%.1f" letter-spacing="%.2f" fill="%s">%s</text>' % (sx - 1, ny + fs * 1.06, fs, fs * 0.08, K.KIRMIZI, K.esc(soy_u)))
-    uy = ny + fs * 1.06 + 21
+    # unvan
+    uy = ny + fs * 1.06 + 18
+    unv = K.tr_upper(unvan or "Gayrimenkul Danışmanı")
+    o.append('<text x="%d" y="%.1f" font-family="Red Hat Text Bold" font-size="7.9" letter-spacing="1.25" fill="%s">%s</text>' % (sx, uy, K.GRI, K.esc(unv)))
+    # davet cümlesi (satır satır, sütun genişliğine sarılır)
+    cumle = "Emlak Konut Yeni Fikirtepe\u2019deki tüm satılık ve kiralık seçenekler için beni arayabilirsiniz."
+    cf, cs, cw_max = 10.8, 14.2, 152
+    kelime, satirlar_c, s0 = cumle.split(" "), [], ""
+    for w in kelime:
+        t = (s0 + " " + w).strip()
+        if K.genislik(t, "RHT-500.ttf", cf) <= cw_max: s0 = t
+        else: satirlar_c.append(s0); s0 = w
+    satirlar_c.append(s0)
+    cy0 = uy + 19
+    for n, t in enumerate(satirlar_c):
+        o.append('<text x="%d" y="%.1f" font-family="Red Hat Text Medium" font-size="%.1f" fill="%s">%s</text>' % (sx, cy0 + n * cs, cf, K.YAZI, K.esc(t)))
     # slogan
-    sy0 = GOV_ALT - 32  # slogan gövdenin altına yaslı
-    o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Medium" font-size="12.5" fill="%s">Yeni Fikirtepe\u2019nin</text>' % (sx, sy0, K.YAZI))
-    o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Bold" font-size="12.5" fill="%s">Gayrimenkul Merkezi</text>' % (sx, sy0 + 16, K.KIRMIZI))
+    sy0 = GOV_ALT - 30
+    o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Medium" font-size="12" fill="%s">Yeni Fikirtepe\u2019nin</text>' % (sx, sy0, K.YAZI))
+    o.append('<text x="%d" y="%.1f" font-family="Red Hat Display Bold" font-size="12" fill="%s">Gayrimenkul Merkezi</text>' % (sx, sy0 + 15, K.KIRMIZI))
     # bilgi bandı
     o.append('<rect x="0" y="%d" width="%d" height="%d" fill="#FFFFFF"/>' % (GOV_ALT, DW, BILGI_ALT - GOV_ALT))
     o.append('<rect x="0" y="%d" width="%d" height="1" fill="#E3DDD5"/>' % (GOV_ALT, DW))
-    satir = [("tel", cep), ("posta", "%s@remaxdogus.com.tr" % posta), ("ig", "@" + ig), ("konum", K.ADRES)]
+    satir = [("posta", "%s@remaxdogus.com.tr" % posta), ("ig", "@" + ig), ("konum", K.ADRES)]
     for i, (t, m) in enumerate(satir):
-        cy = GOV_ALT + 26 + i * 28
+        cy = GOV_ALT + 36 + i * 32
         ik = K.ikon(t, 0, 0)
         o.append('<g transform="translate(%.1f %.1f) scale(0.72)">%s</g>' % (sx + 10, cy, ik))
         f = 12.0
@@ -117,10 +134,10 @@ def svg_dar(kok, k, logo_uri):
     o.append('<rect x="0" y="%d" width="%d" height="%d" fill="url(#alt)"/>' % (BILGI_ALT, DW, DH - BILGI_ALT))
     o.append('<rect x="0" y="%d" width="%d" height="1.5" fill="%s"/>' % (BILGI_ALT, DW, K.KIRMIZI))
     by = BILGI_ALT + (DH - BILGI_ALT) / 2 + 1
-    web = "www." + K.WEB
-    wf = 13
-    ww = K.genislik(web, "RHD-500.ttf", wf, 0.4)
-    o.append('<text x="%.1f" y="%.1f" font-family="Red Hat Display Medium" font-size="%d" letter-spacing="0.4" fill="#FFFFFF">%s</text>' % ((DW - ww) / 2, by + wf * 0.35, wf, web))
+    web = OFIS_TEL
+    wf = 16
+    ww = K.genislik(web, "RHD-700.ttf", wf, 1.2)
+    o.append('<text x="%.1f" y="%.1f" font-family="Red Hat Display Bold" font-size="%d" letter-spacing="1.2" fill="#FFFFFF">%s</text>' % ((DW - ww) / 2, by + wf * 0.35, wf, web))
     o.append('</svg>')
     return "".join(o), cw
 
