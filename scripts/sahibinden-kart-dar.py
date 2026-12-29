@@ -112,9 +112,9 @@ def svg_dar(kok, k, logo_uri):
     # bilgi bandı
     o.append('<rect x="0" y="%d" width="%d" height="%d" fill="#FFFFFF"/>' % (GOV_ALT, DW, BILGI_ALT - GOV_ALT))
     o.append('<rect x="0" y="%d" width="%d" height="1" fill="#E3DDD5"/>' % (GOV_ALT, DW))
-    satir = [("posta", "%s@remaxdogus.com.tr" % posta), ("ig", "@" + ig), ("konum", K.ADRES)]
+    satir = [("ig", "@" + ig), ("konum", K.ADRES)]
     for i, (t, m) in enumerate(satir):
-        cy = GOV_ALT + 36 + i * 32
+        cy = GOV_ALT + 48 + i * 36
         ik = K.ikon(t, 0, 0)
         o.append('<g transform="translate(%.1f %.1f) scale(0.72)">%s</g>' % (sx + 10, cy, ik))
         f = 12.0
