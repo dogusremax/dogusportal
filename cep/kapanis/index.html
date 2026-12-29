@@ -2332,8 +2332,11 @@ function odemeDurumu(r){
   if(String(r.advisor||'').trim() === BROKER_NAME) return 'yok';
   return r.dekontLink ? 'odendi' : 'odenmedi';
 }
+/* Kayda özel hakediş (Sheets 'Hakediş' sütunu): broker elle girdiyse oran hesabının yerine geçer, 0 = otomatik */
+function ozelHakedis(r){ const h = Number(r && r.hakedis) || 0; return h > 0 ? Math.round(h) : 0; }
 /* Danışmanın o kayıttan hak ettiği tutar (ödenen / ödenmeyen toplamları bunun üzerinden) */
 function danismanHakedis(r){
+  if(ozelHakedis(r)) return ozelHakedis(r);
   return Math.round((Number(r && r.totalHB) || 0) * danismanPayOrani(r && r.address, r && r.advisor));
 }
 /* Kaydın, kapanışı yapan danışmanın üstüne yazılan ciro payı */
@@ -2555,7 +2558,7 @@ function ortakBildirimGonder(rec, girenAd, ortakAd){
       adres:      rec.address || '',
       tutar:      Number(rec.amount)||0,
       toplamHB:   Number(rec.totalHB)||0,
-      kazanc:     Math.round((Number(rec.totalHB)||0) * danismanPayOrani(rec.address, rec.advisor)),
+      kazanc:     danismanHakedis(rec),
       musteri:    rec.buyerName || rec.ownerName || '',
       tapuLink:   rec.tapuLink || '',
       kontratLink:rec.kontratLink || '',
@@ -3671,14 +3674,14 @@ async function showRecordDetail(id){
   // paylaşımlıysa bölünmüş kaydedilir, o yüzden burada tekrar bölmüyoruz.
   const _oran = danismanPayOrani(r.address, r.advisor);
   const _yuzde = Math.round(_oran*100);
-  const _faturaTutari = Math.round((Number(r.totalHB)||0) * _oran);
+  const _faturaTutari = danismanHakedis(r);
   const faturaRow = (Number(r.totalHB)>0) ? `
       <div style="margin-top:16px;font-weight:600;font-size:13px;color:var(--text2);margin-bottom:2px">🧾 Ofise Kesilen Fatura</div>
       <div style="display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--border)">
         <span style="color:var(--text2);font-size:13px;flex-shrink:0">${(r.advisor||'').trim()===BROKER_NAME ? 'Sana Kalan (ofise)' : 'Danışmanın Kazandığı (KDV dahil)'}</span>
         <span style="font-weight:700;font-size:14px;text-align:right;color:var(--green);font-family:Arial,sans-serif">${money(_faturaTutari)}</span>
       </div>
-      <div style="font-size:11px;color:var(--text3);padding:4px 0 0">Toplam HB ${money(r.totalHB)} × %${_yuzde}${adresKibrisMi(r.address)?' · Kıbrıs':''}</div>` : '';
+      <div style="font-size:11px;color:var(--text3);padding:4px 0 0">${ozelHakedis(r) ? 'Hakediş elle girildi (Toplam HB '+money(r.totalHB)+')' : 'Toplam HB '+money(r.totalHB)+' × %'+_yuzde+(adresKibrisMi(r.address)?' · Kıbrıs':'')}</div>` : '';
   /* Otomatik oluşan ortak kaydı: kimin girdiği + eksik fatura uyarısı/yükleme butonu */
   const ortakFaturaRow = (()=>{
     if(!ortakOtoKayitMi(r)) return '';
@@ -3898,6 +3901,7 @@ function editRecord(id){
       ${fld('Adres','edit-address',nameFmt(r.address),'text','','oninput="capitalizeWords(this)"')}
       <div style="display:flex;gap:10px">${fld('İşlem Tutarı (TL)','edit-amount',num(r.amount),'number','flex:1')}${fld('Kapora (TL)','edit-deposit',num(r.deposit),'number','flex:1')}</div>
       <div style="display:flex;gap:10px">${fld('Mülk Sah. HB (TL)','edit-hbOwner',num(r.hbOwner),'number','flex:1')}${fld('Alıcı/Kir. HB (TL)','edit-hbBuyer',num(r.hbBuyer),'number','flex:1')}</div>
+      ${fld('Danışman hakedişi (TL) · 0 ise orandan hesaplanır','edit-hakedis',num(r.hakedis),'number')}
       ${refBlock}
       <div style="font-weight:600;font-size:13px;color:var(--text2);margin:14px 0 6px">👤 Mülk Sahibi</div>
       ${kisiBlok('owner')}${fld('Telefon','edit-ownerPhone',phoneFmt(r.ownerPhone),'text','',phoneAttrs)}${fld('E-posta','edit-ownerEmail',r.ownerEmail,'text','',mailAttrs)}
@@ -4056,12 +4060,15 @@ async function saveRecordEdit(id){
       + 'Toplam HB: ' + fmt(hbOwner+hbBuyer) + ' → ' + fmt(y1+y2))) return;
     hbOwner=y1; hbBuyer=y2;
   })();
+  // HB değişti ama hakedişe dokunulmadıysa eski elle girilen hakediş geçersizdir, orana dönülür
+  let hakedis=gn('edit-hakedis');
+  if(hakedis === (Number(old.hakedis)||0) && hbOwner+hbBuyer !== (Number(old.totalHB)||0)) hakedis=0;
 
   const rec={
     ...old,
     id:old.id, advisor, type:gv('edit-type'), date:dateNew,
     address:gv('edit-address'), amount:gn('edit-amount'), deposit:gn('edit-deposit'),
-    hbOwner, hbBuyer, totalHB:hbOwner+hbBuyer,
+    hbOwner, hbBuyer, totalHB:hbOwner+hbBuyer, hakedis,
     ref:refNew,
     ownerName:gv('edit-ownerName'), ownerTc:gv('edit-ownerTc'), ownerPhone:gv('edit-ownerPhone'), ownerEmail:gv('edit-ownerEmail'),
     buyerName:gv('edit-buyerName'), buyerTc:gv('edit-buyerTc'), buyerPhone:gv('edit-buyerPhone'), buyerEmail:gv('edit-buyerEmail'),
@@ -4303,7 +4310,7 @@ function _renderRecordsCiz(recs){
   const kibrisBrokerCiro = filtered.reduce((s,r)=>s+brokerCiroPayi(r),0);
   const toplamTutar = filtered.reduce((s,r)=>s+(Number(r.amount)||0),0);
   // Danışman Kazancı sütununun toplamı (her satırda kendi pay oranıyla hesaplanır)
-  const toplamKazanc = filtered.reduce((s,r)=>s+Math.round((Number(r.totalHB)||0)*danismanPayOrani(r.address,r.advisor)),0);
+  const toplamKazanc = filtered.reduce((s,r)=>s+danismanHakedis(r),0);
   const advFilter2 = document.getElementById('filter-advisor').value;
 
   document.getElementById('records-tbody').innerHTML=filtered.length?filtered.map(r=>`
@@ -4314,7 +4321,7 @@ function _renderRecordsCiz(recs){
       <td style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)">${r.address||'—'}</td>
       <td>${docBadges(r)}</td>
       <td style="font-family:Arial,sans-serif;text-align:center">${fmt(danismanCiroPayi(r))}${kibrisCoBrokeMu(r)?'<div style="font-size:9px;color:var(--text3);font-weight:400;line-height:1.2">Kıbrıs ½</div>':''}</td>
-      <td style="font-family:Arial,sans-serif;color:var(--green);font-weight:600;text-align:center;white-space:nowrap">${(()=>{const t=Math.round((Number(r.totalHB)||0)*danismanPayOrani(r.address,r.advisor));return t>0?fmt(t):'—';})()}</td>
+      <td style="font-family:Arial,sans-serif;color:var(--green);font-weight:600;text-align:center;white-space:nowrap">${(()=>{const t=danismanHakedis(r);return t>0?fmt(t):'—';})()}</td>
       <td style="text-align:center;white-space:nowrap">${(()=>{
         if((r.advisor||'').trim()==='Umut Tokkuş') return '<span style="color:var(--text3)">—</span>';
         const etiket = (link,ad)=>`<a href="${link}" target="_blank" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:24px;padding:0 8px;text-decoration:none;font-size:11px;font-weight:600;color:var(--green);background:var(--green-bg);border:1px solid #B8DEC9;border-radius:6px">${ad}</a>`;
