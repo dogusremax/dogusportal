@@ -3,7 +3,7 @@ window.CEP_UYG = [
   { grup: 'İşlem', l: [
     ['odeme', 'Kapora İste', 'IBAN ve açıklamalı ödeme linki', '/odeme.html'],
     ['kira', 'Kira Masası', 'Form linki, evrak ve kontrat', '/kira-dosya.html'],
-    ['kapanis', 'Kapanış Formu', 'Satış ve kiralama kapanışı', '/cep/kapanis/?v=1'],
+    ['kapanis', 'Kapanış Formu', 'Satış ve kiralama kapanışı', '/cep/kapanis/?v=2'],
     ['hesap', 'Hesaplama Araçları', 'Kira artışı, harç, kredi', '/hesaplama.html'],
     ['hbedel', 'Hizmet Bedeli Paylaşımı', 'Şirketi olmayan danışmanın payı, KDV', '/hizmet-bedeli.html'],
     ['satislist', 'Satış Hazırlık Listesi', 'Tapuya gitmeden önce gerekenler', '/tapu-satis-listesi.html'],

@@ -2450,24 +2450,39 @@ function disCoopTutari(r){
    - Panoda (kayıt + Sheets) ikisinde birden görünür
    Kopyalama action'ı Apps Script'e eklenmemişse aynı link paylaşılır:
    panoda yine ikisinde de görünür, Drive'da tek kopya kalır. */
-async function mkFaturaEsKaydaIsle(rec, linkler){
+/* Faturalar sıralı liste: 1. ve 2. eski alanlarda, 3. ve sonrası mkFaturaEk'te (her satır bir link).
+   Hisseli mülkte her hissedara ayrı fatura kesilebildiği için sayı sınırı yok (29.12.2026).
+   Kaldırılan faturanın yeri boş kalır, ortak kayıttaki sıra kaymaz. */
+function mkFaturalar(r){
+  const l = [r.mkFaturaLink, r.mkFaturaLink2].concat(String(r.mkFaturaEk||'').split('\n')).map(x=>String(x||'').trim());
+  while(l.length && !l[l.length-1]) l.pop();
+  return l;
+}
+function mkFaturaAlanlari(l){
+  return { mkFaturaLink: l[0]||'', mkFaturaLink2: l[1]||'', mkFaturaEk: l.slice(2).join('\n') };
+}
+/* Yeni linkleri boş yerlere koyar; listede olanı tekrar eklemez, elle yüklenmişi ezmez */
+function mkFaturaEkle(l, yeniler){
+  const s = l.slice();
+  yeniler.forEach(x=>{ if(!x || s.includes(x)) return; const b = s.indexOf(''); if(b<0) s.push(x); else s[b] = x; });
+  return s;
+}
+async function mkFaturaEsKaydaIsle(rec, yeniler){   // yeniler: bu işlemde eklenen linkler; yalnız onlar kopyalanır
   try{
     if(!rec || !ortakIciCoopMu(rec)) return false;
     const es = ortakEsKayitBul(rec);
     if(!es) return false;
     const temizAd = String((rec.buyerName||rec.ownerName||'musteri')).replace(/[\\\/:*?"<>|]/g,'-');
-    const kopya = [];
-    for(let i = 0; i < 2; i++){
+    const linkler = mkFaturalar(rec), kopya = mkFaturalar(es);
+    for(let i = 0; i < linkler.length; i++){
       const src = linkler[i];
-      if(!src){ kopya.push(null); continue; }
-      const dosyaAd = temizAd + ' - Kesilen Fatura' + (i === 1 ? ' 2' : '') + '.pdf';
+      if(!src || (kopya[i] && !yeniler.includes(src))){ kopya[i] = kopya[i] || ''; continue; }
+      const dosyaAd = temizAd + ' - Kesilen Fatura' + (i ? ' ' + (i+1) : '') + '.pdf';
       let k = null;
       try{ k = await ortakBelgeKopyala(src, es.advisor, 'Müşteriye Kesilen Fatura', dosyaAd); }catch(e){}
-      kopya.push(k || src);
+      kopya[i] = k || src;
     }
-    const yeni = Object.assign({}, es, {
-      mkFaturaLink:  kopya[0] || es.mkFaturaLink  || null,
-      mkFaturaLink2: kopya[1] || es.mkFaturaLink2 || null,
+    const yeni = Object.assign({}, es, mkFaturaAlanlari(kopya), {
       updatedAt: new Date().toISOString()
     });
     const local = loadRecords().filter(x=>String(x.id)!==String(es.id));
@@ -3157,7 +3172,7 @@ async function submitForm(){
       tahliyeLink: ortakLinks.tahliye || null,
       faturaLink: null,
       dekontLink: null, dekontLink2: null,
-      mkFaturaLink: null, mkFaturaLink2: null,
+      mkFaturaLink: null, mkFaturaLink2: null, mkFaturaEk: '',
       review: '',
       coopAuto: true,
       coopSourceId: rec.id,
@@ -3381,10 +3396,10 @@ async function dekontKaldir(id, slot){
 async function mkFaturaKaldir(id, slot){
   if(currentUser?.type!=='admin') return;
   if(!confirm('Bu faturayı kaldırmak istediğinden emin misin?')) return;
-  const alan = slot===2 ? 'mkFaturaLink2' : 'mkFaturaLink';
   const rec = _recordsCache.find(x=>String(x.id)===String(id));
   if(!rec) return;
-  const yeni = { ...rec, [alan]: '', updatedAt: new Date().toISOString() };
+  const liste = mkFaturalar(rec); liste[slot-1] = '';
+  const yeni = { ...rec, ...mkFaturaAlanlari(liste), updatedAt: new Date().toISOString() };
   const local = loadRecords().filter(x=>String(x.id)!==String(id));
   local.push(yeni); saveRecords(local);
   _recordsCache = _recordsCache.map(x=>String(x.id)===String(id)?yeni:x);
@@ -3559,7 +3574,7 @@ async function ortakFaturaYukle(input){
 }
 
 /* ===== MÜŞTERİYE KESİLEN FATURA (yalnızca broker yükler) =====
-   Dekontlarla aynı mantık: broker yükler, danışman görür. Alan: mkFaturaLink / mkFaturaLink2 */
+   Dekontlarla aynı mantık: broker yükler, danışman görür. Alan: mkFaturaLink / mkFaturaLink2 / mkFaturaEk (bkz. mkFaturalar) */
 var _mkfAktifId = null;
 var _mkfAktifSlot = 1;
 function mkFaturaTetikle(id, slot){
@@ -3573,7 +3588,6 @@ function mkFaturaTetikle(id, slot){
 async function mkFaturaYukle(input){
   const id = _mkfAktifId;
   const slot = _mkfAktifSlot || 1;
-  const alan = slot===2 ? 'mkFaturaLink2' : 'mkFaturaLink';
   const file = input.files && input.files[0];
   if(!id || !file) return;
   if(currentUser?.type!=='admin'){ alert('Yetki yok.'); return; }
@@ -3590,13 +3604,16 @@ async function mkFaturaYukle(input){
 
   try{
     const ext = file.name.split('.').pop();
-    const etiket = slot===2 ? ' - Kesilen Fatura 2' : ' - Kesilen Fatura';
+    const etiket = ' - Kesilen Fatura' + (slot>1 ? ' '+slot : '');
     const ad = ((rec.buyerName||rec.ownerName||'musteri') + etiket).replace(/[\\\/:*?"<>|]/g,'-');
     // Fatura, Matbu arşiv yapısına yüklenir: MATBU EVRAK ARŞİVİ / Danışman / Müşteriye Kesilen Fatura /
     const link = await uploadBelgeToDrive(file, rec.advisor, 'Müşteriye Kesilen Fatura', `${ad}.${ext}`);
     if(!link){ yuklemeBitir(); alert('Fatura yüklenemedi, tekrar dene.'); if(btn){btn.disabled=false;} return; }
 
-    const yeni = { ...rec, [alan]: link, updatedAt: new Date().toISOString() };
+    const liste = mkFaturalar(rec);
+    while(liste.length < slot) liste.push('');
+    liste[slot-1] = link;
+    const yeni = { ...rec, ...mkFaturaAlanlari(liste), updatedAt: new Date().toISOString() };
     const local = loadRecords().filter(x=>String(x.id)!==String(id));
     local.push(yeni); saveRecords(local);
     _recordsCache = _recordsCache.map(x=>String(x.id)===String(id)?yeni:x);
@@ -3612,7 +3629,7 @@ async function mkFaturaYukle(input){
           saveToSheets(yeni)
         ]);
         // Ortak kapanışsa ortağın kaydına + Drive klasörüne de işle
-        if(await mkFaturaEsKaydaIsle(yeni, [yeni.mkFaturaLink, yeni.mkFaturaLink2])){
+        if(await mkFaturaEsKaydaIsle(yeni, [link])){
           renderRecords();
           showRecordDetail(id);
         }
@@ -3716,21 +3733,24 @@ async function showRecordDetail(id){
       if(isAdminDetail){
         return `
       <div style="display:flex;gap:6px;margin-bottom:8px">
-        <button onclick="acFaturaKesmeModal('${r.id}')" style="flex:1;background:var(--accent-bg);border:1px dashed var(--border2);border-radius:10px;padding:11px;font-size:13px;color:var(--accent);font-weight:600;cursor:pointer">🧾 ${baslik} Kes</button>
+        <button onclick="acFaturaKesmeModal('${r.id}')" style="flex:1;background:var(--accent-bg);border:1px dashed var(--border2);border-radius:10px;padding:11px;font-size:13px;color:var(--accent);font-weight:600;cursor:pointer">🧾 ${baslik}</button>
         <button id="mkf-btn-${r.id}-${slot}" onclick="mkFaturaTetikle('${r.id}',${slot})" style="flex:1;background:none;border:1px dashed var(--border2);border-radius:10px;padding:11px;font-size:13px;color:var(--text2);font-weight:600;cursor:pointer">📎 Kesilmişi Yükle</button>
       </div>`;
       }
       return `<div style="padding:9px 0;border-bottom:1px solid var(--border);color:var(--text3);font-size:13px">${baslik}: Henüz eklenmedi</div>`;
     };
-    if(!isAdminDetail && !r.mkFaturaLink && !r.mkFaturaLink2){
+    const fListe = mkFaturalar(r), fDolu = fListe.filter(Boolean).length;
+    const fBos = fListe.indexOf('') < 0 ? fListe.length + 1 : fListe.indexOf('') + 1;   // yeni faturanın yeri
+    if(!isAdminDetail && !fDolu){
       return `
       <div style="margin-top:16px;font-weight:600;font-size:13px;color:var(--text2);margin-bottom:2px">🧾 Müşteriye Kesilen Fatura</div>
       <div style="padding:9px 0;border-bottom:1px solid var(--border);color:var(--text3);font-size:13px">Henüz eklenmedi</div>`;
     }
     return `
       <div style="margin-top:16px;font-weight:600;font-size:13px;color:var(--text2);margin-bottom:6px">🧾 Müşteriye Kesilen Faturalar</div>
-      ${fSlotSatir(r.mkFaturaLink, 1, 'Fatura 1')}
-      ${fSlotSatir(r.mkFaturaLink2, 2, 'Fatura 2')}
+      ${fListe.map((l,i)=>l ? fSlotSatir(l, i+1, 'Fatura '+(i+1)) : '').join('')}
+      ${isAdminDetail ? `<div style="height:8px"></div>${fSlotSatir('', fBos, fDolu ? 'Yeni Fatura Kes' : 'Fatura Kes')}
+      <div style="font-size:11.5px;color:var(--text3);line-height:1.5;margin-bottom:4px">Satıcı, alıcı ve hissedarların her biri için ayrı fatura eklenebilir.</div>` : ''}
       ${isAdminDetail ? `
       <div style="display:flex;gap:6px;margin-top:8px">
         <button onclick="faturaResmiGetir('${r.id}',false)" style="flex:1;padding:11px 8px;border:1px solid var(--border2);border-radius:10px;background:var(--accent-bg);color:var(--accent);font-weight:600;font-size:12px;cursor:pointer">⬇️ Resmi Faturayı Getir</button>
@@ -4053,6 +4073,7 @@ async function saveRecordEdit(id){
     dekontLink2: old.dekontLink2 || null,
     mkFaturaLink: old.mkFaturaLink || null,
     mkFaturaLink2: old.mkFaturaLink2 || null,
+    mkFaturaEk: old.mkFaturaEk || '',
     createdAt: old.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
@@ -4310,12 +4331,14 @@ function _renderRecordsCiz(recs){
       <td style="text-align:center;white-space:nowrap">${(()=>{
         const etiket = (link,ad)=>`<a href="${link}" target="_blank" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:24px;padding:0 8px;text-decoration:none;font-size:11px;font-weight:600;color:var(--green);background:var(--green-bg);border:1px solid #B8DEC9;border-radius:6px">${ad}</a>`;
         const p=[];
-        if(r.mkFaturaLink) p.push(etiket(r.mkFaturaLink, r.mkFaturaLink2?'Fatura 1':'Fatura'));
-        if(r.mkFaturaLink2) p.push(etiket(r.mkFaturaLink2,'Fatura 2'));
-        if(!r.mkFaturaLink && isAdmin && ortakIciCoopMu(r) && (()=>{const e=ortakEsKayitBul(r);return e&&(e.mkFaturaLink||e.mkFaturaLink2);})()){
+        const fl = mkFaturalar(r), dolu = fl.filter(Boolean).length;
+        // Tabloda ilk ikisi görünür, kalanı ve yeni fatura ekleme kayıt detayında
+        fl.forEach((l,i)=>{ if(l && p.length<2) p.push(etiket(l, fl.length>1?'Fatura '+(i+1):'Fatura')); });
+        if(dolu && (isAdmin || dolu>2)) p.push(`<button onclick="event.stopPropagation();showRecordDetail('${r.id}')" title="${isAdmin?'Alıcı, satıcı veya hissedar faturası ekle':'Tüm faturalar'}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:24px;padding:0 8px;background:none;border:1px solid var(--border2);border-radius:6px;font-size:11px;font-weight:600;color:var(--accent);cursor:pointer">+${dolu>2?dolu-2:''}</button>`);
+        if(!dolu && isAdmin && ortakIciCoopMu(r) && (()=>{const e=ortakEsKayitBul(r);return e&&mkFaturalar(e).length;})()){
           p.push(`<span title="Müşteri faturası ortak kaydından kesildi" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:24px;padding:0 8px;background:#EEF4FF;border:1px solid #C7D9FF;border-radius:6px;font-size:11px;font-weight:600;color:#1A56A0">🤝 Ortakta</span>`);
         }
-        else if(!r.mkFaturaLink && isAdmin){
+        else if(!dolu && isAdmin){
           p.push(`<button onclick="event.stopPropagation();acFaturaKesmeModal('${r.id}')" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:24px;padding:0 8px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:6px;font-size:11px;font-weight:600;color:#EA580C;cursor:pointer">Fatura Kes</button>`);
           p.push(`<button onclick="event.stopPropagation();mkFaturaTetikle('${r.id}',1)" title="Kesilmiş faturayı yükle" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:24px;padding:0 7px;background:none;border:1px solid var(--border2);border-radius:6px;font-size:11px;font-weight:600;color:var(--text3);cursor:pointer">📎</button>`);
         }
@@ -4757,8 +4780,8 @@ async function renderMyClosings(){
     const p=[];
     if(r.dekontLink) p.push(`<a href="${r.dekontLink}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);border:1px solid #B8DEC9;border-radius:20px;padding:3px 10px;font-size:11px;color:var(--green);text-decoration:none;font-weight:600">Dekont${r.dekontLink2?' 1':''}</a>`);
     if(r.dekontLink2) p.push(`<a href="${r.dekontLink2}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);border:1px solid #B8DEC9;border-radius:20px;padding:3px 10px;font-size:11px;color:var(--green);text-decoration:none;font-weight:600">Dekont 2</a>`);
-    if(r.mkFaturaLink) p.push(`<a href="${r.mkFaturaLink}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;background:var(--accent-bg);border:1px solid var(--border2);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--accent);text-decoration:none;font-weight:600">${r.mkFaturaLink2?'Fatura 1':'Kesilen Fatura'}</a>`);
-    if(r.mkFaturaLink2) p.push(`<a href="${r.mkFaturaLink2}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;background:var(--accent-bg);border:1px solid var(--border2);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--accent);text-decoration:none;font-weight:600">Fatura 2</a>`);
+    const fl=mkFaturalar(r);
+    fl.forEach((l,i)=>{ if(l) p.push(`<a href="${l}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;background:var(--accent-bg);border:1px solid var(--border2);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--accent);text-decoration:none;font-weight:600">${fl.length>1?'Fatura '+(i+1):'Kesilen Fatura'}</a>`); });
     return p.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px">${p.join('')}</div>` : '';
   };
   /* Ortak kapanıştan otomatik oluşan kayıt: bilgi satırı + tek dokunuşla fatura yükleme */
@@ -5228,10 +5251,8 @@ let _fkTamTutar = false;    // tutar tam mı, yarım mı gösteriliyor
 /* Ortak kapanışta tutar modunu değiştir: tam hizmet bedeli / sadece bu kaydın payı */
 function fkTutarModu(tam){
   _fkTamTutar = !!tam;
-  document.querySelectorAll('.fk-tutar').forEach(inp=>{
-    const v = tam ? inp.dataset.tam : inp.dataset.yari;
-    if(v !== undefined && v !== '') inp.value = v;
-  });
+  document.querySelectorAll('.fk-tutar').forEach(inp=>{ delete inp.dataset.elle; });
+  fkBol('owner'); fkBol('buyer');
   const bt = document.getElementById('fk-mod-tam');
   const by = document.getElementById('fk-mod-yari');
   if(bt && by){
@@ -5247,64 +5268,55 @@ function fkTutarModu(tam){
   fkHesapla();
 }
 
+/* Bir tarafın hizmet bedelini o tarafta seçili kişilere eşit böler (kuruş farkı son kişide).
+   O tarafta tutar elle yazıldıysa dokunmaz. */
+function fkBol(taraf){
+  const hb = Number(_fkRec && (taraf==='owner' ? _fkRec.hbOwner : _fkRec.hbBuyer)) || 0;
+  const kutular = [...document.querySelectorAll('#fk-taraf-'+taraf+' .fk-tutar')];
+  if(!hb || kutular.some(x=>x.dataset.elle)) return;
+  const kurus = Math.round(hb * (_fkTamTutar ? 2 : 1) * 100);
+  const secili = kutular.filter(x=>document.querySelector('.fk-cb[data-key="'+x.dataset.key+'"]').checked);
+  const pay = secili.length ? Math.floor(kurus / secili.length) : 0;
+  kutular.forEach(x=>{ x.value = kurus/100; });
+  secili.forEach((x,i)=>{ x.value = (i===secili.length-1 ? kurus - pay*i : pay) / 100; });
+}
+let _fkEkNo = 0;
+function fkKisiEkle(taraf){
+  const liste = document.getElementById('fk-taraf-'+taraf);
+  liste.insertAdjacentHTML('beforeend', fkSatir(taraf+'-'+(++_fkEkNo), taraf==='owner'?'Mülk Sahibi (hissedar)':'Alıcı / Kiracı (hissedar)', '', '', '', '', true));
+  fkBol(taraf); fkHesapla();
+  liste.lastElementChild.querySelector('.fk-ad').focus();
+}
+function fkKisiSil(key){
+  document.querySelector('.fk-kisi[data-key="'+key+'"]').remove();
+  fkBol(key.split('-')[0]); fkHesapla();
+}
+
 function fkPara(n){
   return (Number(n)||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' TL';
 }
 
-function acFaturaKesmeModal(id){
-  if(currentUser?.type!=='admin'){ alert('Fatura yalnızca broker tarafından kesilebilir.'); return; }
-  const r = (_recordsCache||[]).find(x=>String(x.id)===String(id));
-  if(!r){ alert('Kayıt bulunamadı.'); return; }
-  _fkRec = r;
-
-  /* ===== OFİS İÇİ ORTAK KAPANIŞ: müşteriye TEK ve TAM fatura =====
-     Kayıtta HB ikiye bölünmüş durumda (danışman payı). Müşteri ise hizmet bedelinin
-     TAMAMINI ödedi. O yüzden fatura tam tutardan kesilir ve iki kayda birden işlenir. */
-  _fkCoop = ortakIciCoopMu(r);
-  _fkEs   = _fkCoop ? ortakEsKayitBul(r) : null;
-  _fkTamTutar = _fkCoop;
-
-  const kutu = document.getElementById('fk-coop-kutu');
-  if(_fkCoop){
-    const ortakAd = String(r.ref||'').slice(6).trim();
-    const tamToplam = (Number(r.hbOwner)||0)*2 + (Number(r.hbBuyer)||0)*2;
-    const esFatura = _fkEs && (_fkEs.mkFaturaLink || _fkEs.mkFaturaLink2);
-    kutu.style.display = 'block';
-    kutu.innerHTML = `
-      <div style="background:#EEF4FF;border:1.5px solid #C7D9FF;border-radius:12px;padding:12px 13px">
-        <div style="font-size:13px;font-weight:700;color:#1A56A0">🤝 Ofis içi ortak kapanış — ${ortakAd}</div>
-        <div style="font-size:11.5px;color:#31527F;margin-top:4px;line-height:1.55">
-          Kayıtta HB <b>ikiye bölünmüş</b> (danışman payı). Müşteri hizmet bedelinin tamamını ödedi,
-          bu yüzden fatura <b>tam tutardan tek seferde</b> kesilir — ${ortakAd} kaydından ayrıca fatura kesmene gerek yok.
-        </div>
-        ${esFatura ? `<div style="margin-top:8px;background:#FEF2F2;border:1px solid #FECACA;border-radius:9px;padding:8px 10px;font-size:11.5px;color:#C0392B;line-height:1.5">⚠️ Bu kapanışın müşteri faturası <b>${ortakAd}</b> kaydından zaten kesilmiş görünüyor. Tekrar kesersen çift fatura olur.</div>` : ''}
-        <div style="display:flex;gap:6px;margin-top:10px">
-          <button type="button" id="fk-mod-tam" onclick="fkTutarModu(true)" style="flex:1;padding:9px 6px;border-radius:9px;border:1.5px solid #1A56A0;background:#1A56A0;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer">Tam tutar · ${fkPara(tamToplam)}</button>
-          <button type="button" id="fk-mod-yari" onclick="fkTutarModu(false)" style="flex:1;padding:9px 6px;border-radius:9px;border:1.5px solid #C7D9FF;background:#fff;color:#31527F;font-size:11.5px;font-weight:600;cursor:pointer">Sadece bu payı · ${fkPara(tamToplam/2)}</button>
-        </div>
-      </div>`;
-  } else {
-    kutu.style.display = 'none';
-    kutu.innerHTML = '';
-  }
-  const _carp = _fkCoop ? 2 : 1;
-
-  document.getElementById('fk-danisman').textContent = (r.advisor||'') + ' · ' + (r.address||'');
-  document.getElementById('fk-tarih').value = new Date().toISOString().split('T')[0];
-
-  const satir = (key, etiket, ad, tc, tel, mail, tutar) => `
-    <div style="border:1.5px solid #E0DDD6;border-radius:12px;padding:11px 12px;margin-bottom:8px">
+/* ek=true: sonradan eklenen hissedar; adı, TC'si ve telefonu burada yazılır */
+const fkSatir = (key, etiket, ad, tc, tel, mail, ek) => `
+    <div class="fk-kisi" data-key="${key}" style="border:1.5px solid #E0DDD6;border-radius:12px;padding:11px 12px;margin-bottom:8px">
       <label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;margin:0">
-        <input type="checkbox" class="fk-cb" data-key="${key}" onchange="fkHesapla()" style="width:18px;height:18px;margin-top:1px;flex-shrink:0;accent-color:#1A56A0">
+        <input type="checkbox" class="fk-cb" data-key="${key}" ${ek?'checked':''} onchange="fkBol('${key.split('-')[0]}');fkHesapla()" style="width:18px;height:18px;margin-top:1px;flex-shrink:0;accent-color:#1A56A0">
         <span style="flex:1">
           <span style="display:block;font-size:10px;font-weight:700;letter-spacing:.06em;color:#A8A59F;text-transform:uppercase">${etiket}</span>
-          <span style="display:block;font-size:14px;font-weight:600;color:#1A1916;margin-top:1px">${ad||'—'}</span>
+          <span style="display:block;font-size:14px;font-weight:600;color:#1A1916;margin-top:1px">${ad||(ek?'Yeni kişi':'—')}</span>
           <span style="display:block;font-size:11px;color:#8A867E;margin-top:1px">${tc?('TC: '+tc):''}${tel?(' · '+tel):''}</span>
         </span>
+        ${ek?`<button type="button" onclick="event.preventDefault();fkKisiSil('${key}')" style="background:none;border:1px solid #FECACA;border-radius:8px;padding:4px 10px;font-size:11.5px;color:#DC2626;cursor:pointer">Kaldır</button>`:''}
       </label>
       <div class="fk-tutar-wrap" data-for="${key}" style="display:none;margin-top:9px;padding-top:9px;border-top:1px dashed #E0DDD6">
+        ${ek?`<label style="display:block;font-size:11px;font-weight:600;color:#6B6860;margin:0 0 4px">Ad Soyad</label>
+        <input type="text" class="fk-ad" data-key="${key}" placeholder="Hissedarın adı soyadı" autocomplete="off" style="width:100%;padding:9px 12px;border:1.5px solid #E0DDD6;border-radius:10px;font-size:13px;box-sizing:border-box">
+        <label style="display:block;font-size:11px;font-weight:600;color:#6B6860;margin:8px 0 4px">T.C. Kimlik No / Vergi No</label>
+        <input type="text" class="fk-tc" data-key="${key}" inputmode="numeric" maxlength="11" autocomplete="off" oninput="this.value=this.value.replace(/\\D/g,'')" style="width:100%;padding:9px 12px;border:1.5px solid #E0DDD6;border-radius:10px;font-size:13px;box-sizing:border-box">
+        <label style="display:block;font-size:11px;font-weight:600;color:#6B6860;margin:8px 0 4px">Telefon</label>
+        <input type="tel" class="fk-tel" data-key="${key}" autocomplete="off" style="width:100%;padding:9px 12px;border:1.5px solid #E0DDD6;border-radius:10px;font-size:13px;box-sizing:border-box;margin-bottom:8px">`:''}
         <label style="display:block;font-size:11px;font-weight:600;color:#6B6860;margin-bottom:4px">Hizmet Bedeli (KDV dahil)</label>
-        <input type="number" data-tl="0" class="fk-tutar" data-key="${key}" data-yari="${tutar||''}" data-tam="${tutar?(Number(tutar)*2):''}" value="${tutar ? (_fkTamTutar ? Number(tutar)*_carp : Number(tutar)) : ''}" min="0" step="0.01" placeholder="0" oninput="fkHesapla()" style="width:100%;padding:10px 12px;border:1.5px solid #E0DDD6;border-radius:10px;font-size:14px;font-weight:600;box-sizing:border-box">
+        <input type="number" data-tl="0" class="fk-tutar" data-key="${key}" min="0" step="0.01" placeholder="0" oninput="this.dataset.elle=1;fkHesapla()" style="width:100%;padding:10px 12px;border:1.5px solid #E0DDD6;border-radius:10px;font-size:14px;font-weight:600;box-sizing:border-box">
         <label style="display:block;font-size:11px;font-weight:600;color:#6B6860;margin:8px 0 4px">Müşteri Tipi</label>
         <select class="fk-tur" data-key="${key}" onchange="fkTipDegisti('${key}')" style="width:100%;padding:9px 12px;border:1.5px solid #E0DDD6;border-radius:10px;font-size:13px;box-sizing:border-box;background:#fff">
           <option value="person">Şahıs (TC Kimlik No)</option>
@@ -5327,24 +5339,68 @@ function acFaturaKesmeModal(id){
         </div>
         <label style="display:block;font-size:11px;font-weight:600;color:#6B6860;margin:8px 0 4px">E-posta <span style="font-weight:400;color:#A8A59F">(fatura buraya gönderilir)</span></label>
         <input type="email" class="fk-mail" data-key="${key}" value="${mail||''}" placeholder="ornek@mail.com" style="width:100%;padding:9px 12px;border:1.5px solid ${mail?'#E0DDD6':'#F0C674'};border-radius:10px;font-size:13px;box-sizing:border-box;background:${mail?'#fff':'#FFFDF5'}">
+        ${ek?'':`
         <input type="hidden" class="fk-ad" data-key="${key}" value="${(ad||'').replace(/"/g,'&quot;')}">
         <input type="hidden" class="fk-tc" data-key="${key}" value="${tc||''}">
-        <input type="hidden" class="fk-tel" data-key="${key}" value="${tel||''}">
+        <input type="hidden" class="fk-tel" data-key="${key}" value="${tel||''}">`}
       </div>
     </div>`;
 
-  let html = '';
-  if(r.ownerName) html += satir('owner','Mülk Sahibi', r.ownerName, r.ownerTc, r.ownerPhone, r.ownerEmail, r.hbOwner);
-  if(r.buyerName) html += satir('buyer','Alıcı / Kiracı', r.buyerName, r.buyerTc, r.buyerPhone, r.buyerEmail, r.hbBuyer);
+function acFaturaKesmeModal(id){
+  if(currentUser?.type!=='admin'){ alert('Fatura yalnızca broker tarafından kesilebilir.'); return; }
+  const r = (_recordsCache||[]).find(x=>String(x.id)===String(id));
+  if(!r){ alert('Kayıt bulunamadı.'); return; }
+  _fkRec = r;
+
+  /* ===== OFİS İÇİ ORTAK KAPANIŞ: müşteriye TEK ve TAM fatura =====
+     Kayıtta HB ikiye bölünmüş durumda (danışman payı). Müşteri ise hizmet bedelinin
+     TAMAMINI ödedi. O yüzden fatura tam tutardan kesilir ve iki kayda birden işlenir. */
+  _fkCoop = ortakIciCoopMu(r);
+  _fkEs   = _fkCoop ? ortakEsKayitBul(r) : null;
+  _fkTamTutar = _fkCoop;
+
+  const kutu = document.getElementById('fk-coop-kutu');
+  if(_fkCoop){
+    const ortakAd = String(r.ref||'').slice(6).trim();
+    const tamToplam = (Number(r.hbOwner)||0)*2 + (Number(r.hbBuyer)||0)*2;
+    const esFatura = _fkEs && mkFaturalar(_fkEs).length;
+    kutu.style.display = 'block';
+    kutu.innerHTML = `
+      <div style="background:#EEF4FF;border:1.5px solid #C7D9FF;border-radius:12px;padding:12px 13px">
+        <div style="font-size:13px;font-weight:700;color:#1A56A0">🤝 Ofis içi ortak kapanış — ${ortakAd}</div>
+        <div style="font-size:11.5px;color:#31527F;margin-top:4px;line-height:1.55">
+          Kayıtta HB <b>ikiye bölünmüş</b> (danışman payı). Müşteri hizmet bedelinin tamamını ödedi,
+          bu yüzden fatura <b>tam tutardan tek seferde</b> kesilir — ${ortakAd} kaydından ayrıca fatura kesmene gerek yok.
+        </div>
+        ${esFatura ? `<div style="margin-top:8px;background:#FEF2F2;border:1px solid #FECACA;border-radius:9px;padding:8px 10px;font-size:11.5px;color:#C0392B;line-height:1.5">⚠️ Bu kapanışın müşteri faturası <b>${ortakAd}</b> kaydından zaten kesilmiş görünüyor. Tekrar kesersen çift fatura olur.</div>` : ''}
+        <div style="display:flex;gap:6px;margin-top:10px">
+          <button type="button" id="fk-mod-tam" onclick="fkTutarModu(true)" style="flex:1;padding:9px 6px;border-radius:9px;border:1.5px solid #1A56A0;background:#1A56A0;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer">Tam tutar · ${fkPara(tamToplam)}</button>
+          <button type="button" id="fk-mod-yari" onclick="fkTutarModu(false)" style="flex:1;padding:9px 6px;border-radius:9px;border:1.5px solid #C7D9FF;background:#fff;color:#31527F;font-size:11.5px;font-weight:600;cursor:pointer">Sadece bu payı · ${fkPara(tamToplam/2)}</button>
+        </div>
+      </div>`;
+  } else {
+    kutu.style.display = 'none';
+    kutu.innerHTML = '';
+  }
+
+  document.getElementById('fk-danisman').textContent = (r.advisor||'') + ' · ' + (r.address||'');
+  document.getElementById('fk-tarih').value = new Date().toISOString().split('T')[0];
+
+  const kesilmis = mkFaturalar(r).filter(Boolean).length;
+  const taraf = (k, satirlar, dugme) => `<div id="fk-taraf-${k}">${satirlar}</div>
+    <button type="button" onclick="fkKisiEkle('${k}')" style="width:100%;margin-bottom:12px;padding:10px;border:1px dashed #C7D9FF;border-radius:10px;background:#F7FAFF;color:#1A56A0;font-size:12.5px;font-weight:600;cursor:pointer">+ ${dugme}</button>`;
+  const html = (kesilmis ? `<div style="margin-bottom:10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:9px 11px;font-size:11.5px;color:#B45309;line-height:1.5">Bu kapanışta ${kesilmis} fatura zaten ekli. Aynı kişiye ikinci kez kesilmemesi için yalnızca faturası eksik olanlar seçilmeli.</div>` : '')
+    + taraf('owner', r.ownerName ? fkSatir('owner','Mülk Sahibi', r.ownerName, r.ownerTc, r.ownerPhone, r.ownerEmail) : '', 'Mülk sahibi tarafına kişi ekle')
+    + taraf('buyer', r.buyerName ? fkSatir('buyer','Alıcı / Kiracı', r.buyerName, r.buyerTc, r.buyerPhone, r.buyerEmail) : '', 'Alıcı / kiracı tarafına kişi ekle');
   // Ortak kapanışta HB'si olan tarafı otomatik seç — tek dokunuşla kesilsin
   const _otoSec = [];
-  if(_fkCoop){
+  if(_fkCoop && !kesilmis){
     if(r.ownerName && (Number(r.hbOwner)||0) > 0) _otoSec.push('owner');
     if(r.buyerName && (Number(r.hbBuyer)||0) > 0) _otoSec.push('buyer');
   }
-  if(!html) html = '<div style="font-size:13px;color:#A8A59F;padding:10px 0">Bu kayıtta müşteri bilgisi yok.</div>';
   document.getElementById('fk-musteri-liste').innerHTML = html;
   _otoSec.forEach(k=>{ const cb=document.querySelector('.fk-cb[data-key="'+k+'"]'); if(cb) cb.checked=true; });
+  fkBol('owner'); fkBol('buyer');
   // Kapanışta şirket seçildiyse faturada da şirket, unvan ve vergi dairesi hazır gelsin (18.12.2026)
   ['owner','buyer'].forEach(k=>{
     if(r[k+'Tur']!=='sirket') return;
@@ -5409,7 +5465,7 @@ function fkIlceBul(adres){
   return 'Kadıköy';
 }
 
-async function faturaResmiGetir(id, mailAt, mailAdres){
+async function faturaResmiGetir(id, mailAt){
   const durum = document.getElementById('fk-resmi-durum-' + id);
   if(durum){
     durum.style.display = 'block';
@@ -5417,34 +5473,36 @@ async function faturaResmiGetir(id, mailAt, mailAdres){
   }
 
   try{
-    const p = new URLSearchParams();
-    p.append('action','faturaResmiGetir');
-    p.append('data', JSON.stringify({ kayitId: id, mailAt: !!mailAt, mailAdres: mailAdres||'' }));
-    const resp = await fetch(APPS_SCRIPT_URL,{method:'POST',body:p,redirect:'follow'});
-    const j = await resp.json();
+    const iste = async ek => {
+      const p = new URLSearchParams();
+      p.append('action','faturaResmiGetir');
+      p.append('data', JSON.stringify({ kayitId: id, mailAt: !!mailAt, ...ek }));
+      const resp = await fetch(APPS_SCRIPT_URL,{method:'POST',body:p,redirect:'follow'});
+      return resp.json();
+    };
+    const j = await iste({});
 
     if(!j || !j.ok) throw new Error(j && j.error ? j.error : 'Bilinmeyen hata');
 
     const satirlar = (j.faturalar||[]);
-    if(durum) durum.innerHTML = satirlar.map(f=>'• '+f.ad+' — '+f.durum).join('<br>');
-
-    // Mail adresi eksikse sor ve tekrar dene
-    if(mailAt && !mailAdres && satirlar.some(f=>String(f.durum).includes('MAİL ADRESİ YOK'))){
-      const eksik = satirlar.find(f=>String(f.durum).includes('MAİL ADRESİ YOK'));
-      const girilen = prompt(eksik.ad + ' için e-posta adresi kayıtlı değil.\nFatura hangi adrese gönderilsin?', '');
-      if(girilen && girilen.includes('@')){
-        return faturaResmiGetir(id, true, girilen.trim());
-      }
+    // Mail adresi eksik olan her kişi için ayrı sorulur; adres yalnız o kişinin faturasına kullanılır
+    if(mailAt) for(let i=0; i<satirlar.length; i++){
+      const f = satirlar[i];
+      if(!f.faturaId || !String(f.durum).includes('MAİL ADRESİ YOK')) continue;
+      const girilen = prompt(f.ad + ' için e-posta adresi kayıtlı değil.\nFatura hangi adrese gönderilsin?', '');
+      if(!girilen || !girilen.includes('@')) continue;
+      const tek = await iste({ faturaId: f.faturaId, mailAdres: girilen.trim() });
+      if(tek && tek.ok && tek.faturalar && tek.faturalar[0]) satirlar[i] = tek.faturalar[0];
     }
+    if(durum) durum.innerHTML = satirlar.map(f=>'• '+f.ad+' — '+f.durum).join('<br>');
 
     // Drive linklerini kayda yaz (buton yeşile dönsün)
     const linkler = satirlar.map(f=>f.link).filter(Boolean);
     if(linkler.length){
       const rec = (_recordsCache||[]).find(x=>String(x.id)===String(id));
       if(rec){
-        const yeni = { ...rec, updatedAt: new Date().toISOString() };
-        if(linkler[0]) yeni.mkFaturaLink = linkler[0];
-        if(linkler[1]) yeni.mkFaturaLink2 = linkler[1];
+        const eski = mkFaturalar(rec);
+        const yeni = { ...rec, ...mkFaturaAlanlari(mkFaturaEkle(eski, linkler)), updatedAt: new Date().toISOString() };
         const local = loadRecords().filter(x=>String(x.id)!==String(id));
         local.push(yeni); saveRecords(local);
         _recordsCache = _recordsCache.map(x=>String(x.id)===String(id)?yeni:x);
@@ -5457,7 +5515,7 @@ async function faturaResmiGetir(id, mailAt, mailAdres){
           ]);
           }catch(e){ console.warn('Sessiz hata:', e); }
         // Ortak kapanışsa resmi fatura eş kayda + ortağın Drive klasörüne de işlensin
-        await mkFaturaEsKaydaIsle(yeni, [yeni.mkFaturaLink, yeni.mkFaturaLink2]);
+        await mkFaturaEsKaydaIsle(yeni, linkler.filter(l=>!eski.includes(l)));
         renderRecords();
       }
     }
@@ -5484,8 +5542,8 @@ function fkSecilenler(){
     const tip = g('fk-tur') || 'person';
     const unvan = g('fk-unvan').trim();
     secilenler.push({
-      tip: key==='owner' ? 'Mülk Sahibi' : 'Alıcı/Kiracı',
-      ad: (tip==='company' && unvan) ? unvan : g('fk-ad'),
+      tip: key.split('-')[0]==='owner' ? 'Mülk Sahibi' : 'Alıcı/Kiracı',
+      ad: (tip==='company' && unvan) ? unvan : g('fk-ad').trim(),
       kisiAd: g('fk-ad'),
       musteriTipi: tip,
       tc: g('fk-tc'), mail: g('fk-mail'), tel: g('fk-tel'),
@@ -5507,6 +5565,7 @@ function fkOnizle(){
 
   const secilenler = fkSecilenler();
   if(!secilenler.length){ alert('En az bir müşteri seçin.'); return; }
+  if(secilenler.some(x=>!x.ad)){ alert('Eklenen kişinin adı soyadı (şirketse ünvanı) boş görünüyor.'); return; }
   if(secilenler.some(x=>x.toplam<=0)){ alert('Tutar 0\'dan büyük olmalı.'); return; }
 
   const tarihTr = tarih.split('-').reverse().join('.');
@@ -5612,10 +5671,7 @@ async function fkGonder(){
       const linkler = (j.faturalar||[]).map(f=>f.link).filter(Boolean);
       if(linkler.length){
         const id = _fkRec.id;
-        const yeni = { ..._fkRec, updatedAt: new Date().toISOString() };
-        if(!yeni.mkFaturaLink && linkler[0]) yeni.mkFaturaLink = linkler[0];
-        if(!yeni.mkFaturaLink2 && linkler[1]) yeni.mkFaturaLink2 = linkler[1];
-        else if(!yeni.mkFaturaLink2 && linkler[0] && yeni.mkFaturaLink !== linkler[0]) yeni.mkFaturaLink2 = linkler[0];
+        const yeni = { ..._fkRec, ...mkFaturaAlanlari(mkFaturaEkle(mkFaturalar(_fkRec), linkler)), updatedAt: new Date().toISOString() };
 
         const local = loadRecords().filter(x=>String(x.id)!==String(id));
         local.push(yeni); saveRecords(local);
@@ -5625,7 +5681,7 @@ async function fkGonder(){
            (Drive'da ortağın klasörüne kopyalanır), böylece ikinci kez kesilmez. */
         if(_fkCoop && _fkTamTutar){
           durum.textContent = 'Fatura ortak danışmanın arşivine de işleniyor...';
-          await mkFaturaEsKaydaIsle(yeni, [yeni.mkFaturaLink, yeni.mkFaturaLink2]);
+          await mkFaturaEsKaydaIsle(yeni, linkler);
         }
 
         try{
