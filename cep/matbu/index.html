@@ -422,6 +422,10 @@ table.paraf .pff{font-size:7pt;color:#595959;text-align:center;border-top:1px so
 .pg1.kv-tight2 .shead{font-size:11pt;margin:2mm 0 1mm}
 .pg1.kv-tight2 .pgbottom{margin-top:4mm}
 .pg1.kv-tight2 .sigrow{gap:4px}
+/* iki kefil + kalabalık taraflar: 1. sayfa tek A4'te kalsın */
+.pg1.kv-tight3 table.ftbl td{font-size:7.2pt;padding:.4px 8px;line-height:1.12}
+.pg1.kv-tight3 .sig .space{height:9mm}
+.pg1.kv-tight3 table.sigs{border-spacing:4mm 1mm;margin-top:1mm}
 .pg1.kv-tight2 .sigbox{padding:2mm 1.5mm;min-height:20mm}
 .pg1.kv-tight2 .sigbox .idlbl{font-size:7.5pt}
 .pg1.kv-tight .sigbox{padding:2.5mm 2mm;min-height:23mm}
@@ -1454,19 +1458,21 @@ const TEMPLATES = [
     {t:"Kefil", tEn:"Guarantor", fields:[
       {k:"kfVar", l:"Kefil Var mı?", lEn:"Is There a Guarantor?", type:"select", opts:["Yok","Var"], optsEn:["No","Yes"],
        def:"Yok", defDolu:"kfIsim", defDoluDeger:"Var", rebuild:1},
-      {k:"kfIsim", l:"Adı ve Soyadı", lEn:"Full Name", showIf:[{k:"kfVar",v:"Var"}]},
-      {k:"kfTc", l:"T.C. Kimlik Numarası", lEn:"National ID / Passport No", showIf:[{k:"kfVar",v:"Var"}]},
-      {k:"kfTel", l:"Telefon", lEn:"Phone", fmt:"phone", showIf:[{k:"kfVar",v:"Var"}]},
-      {k:"kfIs", l:"İş Adresi", lEn:"Work Address", type:"textarea", showIf:[{k:"kfVar",v:"Var"}]},
-      {k:"kfAdres", l:"İkamet Adresi", lEn:"Residential Address", type:"textarea", showIf:[{k:"kfVar",v:"Var"}]},
-      {k:"kfFotoOn", l:"Kimlik — Ön Yüz", lEn:"ID — Front", type:"photo", showIf:[{k:"kfVar",v:"Var"}]},
-      {k:"kfFotoArka", l:"Kimlik — Arka Yüz", lEn:"ID — Back", type:"photo", showIf:[{k:"kfVar",v:"Var"}]},
+    ]},
+    {t:"Kefil", tEn:"Guarantor", showIf:[{k:"kfVar",v:"Var"}], repeat:{base:"kf", label:"Kefil", labelEn:"Guarantor", max:2}, fields:[
+      {k:"kfIsim", l:"Adı ve Soyadı", lEn:"Full Name"},
+      {k:"kfTc", l:"T.C. Kimlik Numarası", lEn:"National ID / Passport No"},
+      {k:"kfTel", l:"Telefon", lEn:"Phone", fmt:"phone"},
+      {k:"kfIs", l:"İş Adresi", lEn:"Work Address", type:"textarea"},
+      {k:"kfAdres", l:"İkamet Adresi", lEn:"Residential Address", type:"textarea"},
+      {k:"kfFotoOn", l:"Kimlik — Ön Yüz", lEn:"ID — Front", type:"photo"},
+      {k:"kfFotoArka", l:"Kimlik — Arka Yüz", lEn:"ID — Back", type:"photo"},
       {k:"kfMedeni", l:"Medeni Durumu", lEn:"Marital Status", type:"select", opts:["Bekar","Evli"], optsEn:["Single","Married"],
-       def:"Bekar", defDolu:"kfEsIsim", defDoluDeger:"Evli", rebuild:1, showIf:[{k:"kfVar",v:"Var"}]},
-      {k:"kfEsIsim", l:"Eşinin Adı Soyadı", lEn:"Spouse Full Name", showIf:[{k:"kfVar",v:"Var"},{k:"kfMedeni",v:"Evli"}], not:"Evli kefil için eşin yazılı rızası şarttır (TBK m.584). Eş Rıza Belgesi'ni de doldurun."},
-      {k:"kfEsTc", l:"Eşinin T.C. Kimlik No", lEn:"Spouse National ID / Passport No", showIf:[{k:"kfVar",v:"Var"},{k:"kfMedeni",v:"Evli"}]},
-      {k:"kfEsFotoOn", l:"Eşinin Kimliği — Ön Yüz", lEn:"Spouse ID — Front", type:"photo", showIf:[{k:"kfVar",v:"Var"},{k:"kfMedeni",v:"Evli"}]},
-      {k:"kfEsFotoArka", l:"Eşinin Kimliği — Arka Yüz", lEn:"Spouse ID — Back", type:"photo", showIf:[{k:"kfVar",v:"Var"},{k:"kfMedeni",v:"Evli"}]},
+       def:"Bekar", defDolu:"kfEsIsim", defDoluDeger:"Evli", rebuild:1},
+      {k:"kfEsIsim", l:"Eşinin Adı Soyadı", lEn:"Spouse Full Name", showIf:[{k:"kfMedeni",v:"Evli"}], not:"Evli kefil için eşin yazılı rızası şarttır (TBK m.584). Eş Rıza Belgesi'ni de doldurun."},
+      {k:"kfEsTc", l:"Eşinin T.C. Kimlik No", lEn:"Spouse National ID / Passport No", showIf:[{k:"kfMedeni",v:"Evli"}]},
+      {k:"kfEsFotoOn", l:"Eşinin Kimliği — Ön Yüz", lEn:"Spouse ID — Front", type:"photo", showIf:[{k:"kfMedeni",v:"Evli"}]},
+      {k:"kfEsFotoArka", l:"Eşinin Kimliği — Arka Yüz", lEn:"Spouse ID — Back", type:"photo", showIf:[{k:"kfMedeni",v:"Evli"}]},
     ]},
     {t:"Kira Koşulları", tEn:"Lease Terms", fields:[
       {k:"yillik", get l(){ return /^\s*6\s*ay/i.test(V.muddet||"") ? "Altı Aylık Kira (TL)" : "Bir Senelik Kira (TL)"; },
@@ -1625,8 +1631,9 @@ const TEMPLATES = [
                      ckc>1?`Tenant${nEn} Phone`:"Tenant Phone Number"), fvi("kcTel",i)]);
     }
     const kefilVar = secimDegeri("kfVar") === "Var";
+    const ckf = kefilVar ? repCount("kf") : 0;
     const kn = n => kefilVar ? n : n - 2;          // kefil yoksa 18-19. maddeler çıkar, sonrakiler kayar
-    const sigK = sigBlock([...Array.from({length:ckv},(_,x)=>({t:L(ckv>1?"MÜLK SAHİBİ "+(x+1):"MÜLK SAHİBİ", ckv>1?"OWNER "+(x+1):"OWNER"),s:fvi("kvIsim",x+1),tc:fvRaw(kfor("kvTc",x+1))})),...(kefilVar?[{t:L("KEFİL","GUARANTOR"),s:fv("kfIsim"),tc:fvRaw("kfTc")}]:[]),...Array.from({length:ckc},(_,x)=>({t:L(ckc>1?"KİRACI "+(x+1):"KİRACI", ckc>1?"TENANT "+(x+1):"TENANT"),s:fvi("kcIsim",x+1),tc:fvRaw(kfor("kcTc",x+1))}))], true);
+    const sigK = sigBlock([...Array.from({length:ckv},(_,x)=>({t:L(ckv>1?"MÜLK SAHİBİ "+(x+1):"MÜLK SAHİBİ", ckv>1?"OWNER "+(x+1):"OWNER"),s:fvi("kvIsim",x+1),tc:fvRaw(kfor("kvTc",x+1))})),...Array.from({length:ckf},(_,x)=>({t:L(ckf>1?"KEFİL "+(x+1):"KEFİL", ckf>1?"GUARANTOR "+(x+1):"GUARANTOR"),s:fvi("kfIsim",x+1),tc:fvRaw(kfor("kfTc",x+1))})),...Array.from({length:ckc},(_,x)=>({t:L(ckc>1?"KİRACI "+(x+1):"KİRACI", ckc>1?"TENANT "+(x+1):"TENANT"),s:fvi("kcIsim",x+1),tc:fvRaw(kfor("kcTc",x+1))}))], true);
     // Ödeme cümlesi: mal sahibi sayısına göre her birinin hesabı ayrı yazılır.
     let odemeTr, odemeEn;
     if (ckv > 1){
@@ -1642,7 +1649,7 @@ const TEMPLATES = [
       odemeEn = `to the account No. ${f("kvIban",170)} of the lessor owner, in the name of ${f("kvHesapAdi",110)}`;
     }
     return `
-    <div class="pgsec pg1 pgflex${(function(){var t=ckv+ckc;return t>=5?" kv-tight2":t>=3?" kv-tight":"";})()}">
+    <div class="pgsec pg1 pgflex${(function(){var t=ckv+ckc+(ckf>1?2:0);return ckf>1&&t>=7?" kv-tight2 kv-tight3":t>=5?" kv-tight2":t>=3?" kv-tight":"";})()}">
     <div class="pgfill">
     <div class="tcenter">${L("KİRA SÖZLEŞMESİ","RESIDENTIAL LEASE AGREEMENT")}</div>
     <div class="tgrow">${ftbl([
@@ -1675,13 +1682,16 @@ const TEMPLATES = [
       [L("Kiralanan Şeyin Ne İçin Kullanılacağı","Purpose of Use"), fv("amac")],
     ])}</div>
     ${kefilVar ? `${secHead(L("Kefil Bilgileri","Guarantor Details"))}
-    <div class="kfgrow">${ftbl([
-      [L("Adı Ve Soyadı","Full Name"), fv("kfIsim")],
-      [L("Türkiye Cumhuriyeti Kimlik Numarası","National ID / Passport No"), fv("kfTc")],
-      [L("Telefon","Phone"), fv("kfTel")],
-      [L("İş Adresi","Work Address"), fv("kfIs")],
-      [L("İkamet Adresi","Residential Address"), fv("kfAdres")],
-    ])}</div>` : ""}
+    <div class="kfgrow">${ftbl(Array.from({length:ckf},(_,x)=>x+1).flatMap(i=>{
+      const n = ckf>1 ? `Kefil ${i} ` : "", nEn = ckf>1 ? `Guarantor ${i} ` : "";
+      return [
+        [L(n+"Adı Ve Soyadı",nEn+"Full Name"), fvi("kfIsim",i)],
+        [L(n+(ckf>1?"T.C. Kimlik Numarası":"Türkiye Cumhuriyeti Kimlik Numarası"),nEn+"National ID / Passport No"), fvi("kfTc",i)],
+        [L(n+"Telefon",nEn+"Phone"), fvi("kfTel",i)],
+        [L(n+"İş Adresi",nEn+"Work Address"), fvi("kfIs",i)],
+        [L(n+"İkamet Adresi",nEn+"Residential Address"), fvi("kfAdres",i)],
+      ];
+    }))}</div>` : ""}
     </div>
     <div class="pgbottom">${sigK}</div>
     </div>
@@ -1712,8 +1722,10 @@ const TEMPLATES = [
     <div class="clz"><b>16.</b> ${Lc("Taraflardan herhangi biri, diğer tarafın işbu sözleşmeye aykırı hareket etmesi durumunda yazılı bildirimle sözleşmeyi feshedebilir.", "Either party may terminate the agreement by written notice if the other party acts in breach of this agreement.")}</div>
     <div class="clz"><b>17.</b> ${Lc("Kiracı ve Mal Sahibi'nin sözleşmede yazılı adresleri yasal tebligat adresleridir; değişiklik yazılı bildirilmedikçe bu adreslere yapılacak her türlü tebligat -tebliğ edilmese dahi- yapılmış sayılır.", "The addresses of the Tenant and Owner stated in the agreement are their legal notification addresses; unless a change is notified in writing, any notification made to these addresses shall be deemed served even if not actually delivered.")}</div>
     ${kefilVar ? `
-    <div class="clz"><b>18.</b> ${Lc("Kefil, kiracı ile birlikte işbu sözleşmeden doğmuş ve doğacak tüm borçlardan azami sorumluluk tutarı kapsamında müteselsilen sorumlu olup sözleşmenin tüm şartlarını kabul eder. Kefilin sorumluluğu sözleşme devam ettiği, uzatıldığı ve yenilendiği sürece ve kiracı kiralananı eksiksiz ve borçsuz teslim edene kadar devam eder.", "The Guarantor is jointly and severally liable together with the tenant for all debts arisen and to arise from this agreement, up to the maximum liability amount, and accepts all terms of the agreement. The Guarantor's liability continues as long as the agreement continues, is extended and renewed, and until the tenant delivers the leased property complete and debt-free.")}</div>
-    <div class="clz"><b>19.</b> ${Lc("Müteselsil kefilin il dışına çıkması, vefatı, iflası ya da kefaletten vazgeçmesi halinde sözleşme yeni müteselsil kefil ile yenilenecektir. Mal Sahibi başka bir kefil gösterilmesini isterse Kiracı bu isteği yerine getirecektir.", "If the joint guarantor leaves the province, dies, becomes bankrupt or withdraws from the guarantee, the agreement shall be renewed with a new joint guarantor. If the Owner requests that another guarantor be provided, the Tenant shall fulfil this request.")}</div>
+    <div class="clz"><b>18.</b> ${ckf>1 ? Lc("Kefillerin her biri, kiracı ile birlikte işbu sözleşmeden doğmuş ve doğacak tüm borçlardan kendi azami sorumluluk tutarı kapsamında müteselsilen sorumlu olup sözleşmenin tüm şartlarını kabul eder. Kefillerin sorumluluğu sözleşme devam ettiği, uzatıldığı ve yenilendiği sürece ve kiracı kiralananı eksiksiz ve borçsuz teslim edene kadar devam eder.", "Each of the Guarantors is jointly and severally liable together with the tenant for all debts arisen and to arise from this agreement, up to their own maximum liability amount, and accepts all terms of the agreement. The Guarantors' liability continues as long as the agreement continues, is extended and renewed, and until the tenant delivers the leased property complete and debt-free.")
+      : Lc("Kefil, kiracı ile birlikte işbu sözleşmeden doğmuş ve doğacak tüm borçlardan azami sorumluluk tutarı kapsamında müteselsilen sorumlu olup sözleşmenin tüm şartlarını kabul eder. Kefilin sorumluluğu sözleşme devam ettiği, uzatıldığı ve yenilendiği sürece ve kiracı kiralananı eksiksiz ve borçsuz teslim edene kadar devam eder.", "The Guarantor is jointly and severally liable together with the tenant for all debts arisen and to arise from this agreement, up to the maximum liability amount, and accepts all terms of the agreement. The Guarantor's liability continues as long as the agreement continues, is extended and renewed, and until the tenant delivers the leased property complete and debt-free.")}</div>
+    <div class="clz"><b>19.</b> ${ckf>1 ? Lc("Müteselsil kefillerden herhangi birinin il dışına çıkması, vefatı, iflası ya da kefaletten vazgeçmesi halinde sözleşme yeni müteselsil kefil ile yenilenecektir. Mal Sahibi başka bir kefil gösterilmesini isterse Kiracı bu isteği yerine getirecektir.", "If any of the joint guarantors leaves the province, dies, becomes bankrupt or withdraws from the guarantee, the agreement shall be renewed with a new joint guarantor. If the Owner requests that another guarantor be provided, the Tenant shall fulfil this request.")
+      : Lc("Müteselsil kefilin il dışına çıkması, vefatı, iflası ya da kefaletten vazgeçmesi halinde sözleşme yeni müteselsil kefil ile yenilenecektir. Mal Sahibi başka bir kefil gösterilmesini isterse Kiracı bu isteği yerine getirecektir.", "If the joint guarantor leaves the province, dies, becomes bankrupt or withdraws from the guarantee, the agreement shall be renewed with a new joint guarantor. If the Owner requests that another guarantor be provided, the Tenant shall fulfil this request.")}</div>
     ` : ""}
     <div class="pgbottom">${sigK}</div>
     </div>
@@ -1722,7 +1734,7 @@ const TEMPLATES = [
     <div class="clz"><b>${kn(20)}.</b> ${Lc("Gayrimenkul sahibi daireyi satmaya karar verirse Kiracı, randevu ile gelen müşterilere evi göstermekle yükümlüdür. Ayrıca sözleşmenin bitiminden önceki 2 ay içinde, kendisinin belirleyeceği haftanın iki gününde evi yeni kiracı adaylarına gösterecektir.", "If the property owner decides to sell the flat, the Tenant is obliged to show the property to customers who come by appointment. Furthermore, within the 2 months before the end of the agreement, the Tenant shall show the property to prospective new tenants on two days of the week to be determined by the Tenant.")}</div>
     <div class="clz"><b>${kn(21)}.</b> ${Lc("Kira müddeti bittiği halde kiralananı boşaltmaz ise Kiracı, Mal Sahibi'nin bundan doğacak zarar ve ziyanını tazmin edecektir.", "If the Tenant does not vacate the leased property although the lease term has ended, the Tenant shall compensate the Owner for any resulting loss and damage.")}</div>
     <div class="clz"><b>${kn(22)}.</b> ${Lc("Kiracının kiralanan içinde ve dışında yaptıracağı tezyinat masrafları kendisine aittir; sözleşme bittiğinde bu masraflar için tazminat isteyemez ve yapılan tüm ilaveler Mal Sahibinin olur.", "The costs of any decoration the Tenant has carried out inside and outside the leased property belong to the Tenant; upon termination of the agreement the Tenant may not claim compensation for such costs, and all additions made become the property of the Owner.")}</div>
-    <div class="clz">${Lc(`Bu sözleşmeden kaynaklanan uyuşmazlıklarda İstanbul Anadolu Mahkemeleri ve İcra Daireleri yetkilidir. Sözleşmede yer almayan hususlarda Türk Medeni Kanunu, Türk Borçlar Kanunu, 634 sayılı Kat Mülkiyeti Kanunu ve yürürlükteki ilgili mevzuat ile Yargıtay içtihatları uygulanır. İşbu sözleşme matbu şartlar ile 22 maddelik özel şartlar ve Ek-A'dan oluşmuş olup taraflar ve müteselsil kefil tarafından ${fvRaw("imzaTarihi")?`<b>${fvRaw("imzaTarihi")}</b>`:"..........................."} tarihinde okunarak kabul edilmiş ve iki nüsha olarak imzalanmıştır.`, `Istanbul Anatolian Courts and Enforcement Offices have jurisdiction over disputes arising from this agreement. For matters not covered in the agreement, the Turkish Civil Code, the Turkish Code of Obligations, the Condominium Law No. 634, the relevant legislation in force and the case-law of the Court of Cassation shall apply. This agreement, consisting of the printed terms, 22 special conditions and Annex-A, has been read, accepted and signed in two copies by the parties and the joint guarantor on ${fvRaw("imzaTarihi")?`<b>${fvRaw("imzaTarihi")}</b>`:"..........................."}.`)}</div>
+    <div class="clz">${Lc(`Bu sözleşmeden kaynaklanan uyuşmazlıklarda İstanbul Anadolu Mahkemeleri ve İcra Daireleri yetkilidir. Sözleşmede yer almayan hususlarda Türk Medeni Kanunu, Türk Borçlar Kanunu, 634 sayılı Kat Mülkiyeti Kanunu ve yürürlükteki ilgili mevzuat ile Yargıtay içtihatları uygulanır. İşbu sözleşme matbu şartlar ile 22 maddelik özel şartlar ve Ek-A'dan oluşmuş olup taraflar ve müteselsil ${ckf>1?"kefiller":"kefil"} tarafından ${fvRaw("imzaTarihi")?`<b>${fvRaw("imzaTarihi")}</b>`:"..........................."} tarihinde okunarak kabul edilmiş ve iki nüsha olarak imzalanmıştır.`, `Istanbul Anatolian Courts and Enforcement Offices have jurisdiction over disputes arising from this agreement. For matters not covered in the agreement, the Turkish Civil Code, the Turkish Code of Obligations, the Condominium Law No. 634, the relevant legislation in force and the case-law of the Court of Cassation shall apply. This agreement, consisting of the printed terms, 22 special conditions and Annex-A, has been read, accepted and signed in two copies by the parties and the joint ${ckf>1?"guarantors":"guarantor"} on ${fvRaw("imzaTarihi")?`<b>${fvRaw("imzaTarihi")}</b>`:"..........................."}.`)}</div>
     ${secHead(L("EK-A — DEMİRBAŞ LİSTESİ","ANNEX-A — LIST OF FIXTURES"))}
     ${fvRaw("demirbasVar")==="Yok"
       ? `<div class="clz" style="margin-top:2mm">${L("Kiralanan taşınmazda taraflarca tespit edilen demirbaş bulunmamaktadır.","No fixtures have been identified by the parties in the leased property.")}</div>`
@@ -1736,7 +1748,7 @@ const TEMPLATES = [
     <div class="shead kefhead">${L("Kefil / Kefalet Beyanı","Guarantor / Guarantee Declaration")}</div>
     <table class="kefal">
       <tr><th>${L("Kefaletin Türü","Type of Guarantee")}</th><th>${L("Müşterek ve Müteselsil Kefil ve Adresi","Joint Guarantor and Address")}</th><th>${L("Azami Kefalet Tutarı","Maximum Guarantee Amount")}</th><th>${L("Kefalet Tarihi","Guarantee Date")}</th><th>${L("İmza","Signature")}</th></tr>
-      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td></td></tr>
+      ${"<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td></td></tr>".repeat(ckf)}
     </table>
     ` : ""}
     <div class="pgbottom">${sigK}</div>
@@ -1763,8 +1775,12 @@ const TEMPLATES = [
         const kvK = kart(isimli(L("KİRAYA VEREN","LESSOR"), kfor("kvIsim", i), kvN, i), kfor("kvFotoOn", i), kfor("kvFotoArka", i));
         if (kvK) kartlar.push(kvK);
       }
-      if (kefilVar) { const c = kart(isimli(L("KEFİL","GUARANTOR"), "kfIsim", 1, 1), "kfFotoOn", "kfFotoArka"); if (c) kartlar.push(c); }
-      if (kefilVar && secimDegeri("kfMedeni") === "Evli") { const c = kart(isimli(L("KEFİL EŞİ","GUARANTOR SPOUSE"), "kfEsIsim", 1, 1), "kfEsFotoOn", "kfEsFotoArka"); if (c) kartlar.push(c); }
+      for (let i = 1; i <= ckf; i++) {
+        const kfK = kart(isimli(L("KEFİL","GUARANTOR"), kfor("kfIsim", i), ckf, i), kfor("kfFotoOn", i), kfor("kfFotoArka", i));
+        if (kfK) kartlar.push(kfK);
+        const kfE = secimDegeri("kfMedeni", i) !== "Evli" ? "" : kart(isimli(L("KEFİL EŞİ","GUARANTOR SPOUSE"), kfor("kfEsIsim", i), ckf, i), kfor("kfEsFotoOn", i), kfor("kfEsFotoArka", i));
+        if (kfE) kartlar.push(kfE);
+      }
       const SAYFADA = 3;                       // A4'e sığan kimlik kartı sayısı
       let idSayfa = "";
       for (let s = 0; s < kartlar.length; s += SAYFADA) {
@@ -2509,7 +2525,7 @@ function kiraAktarUygula(){
   alanlar.kfVar = alanlar.kfIsim ? "Var" : "Yok";
   Object.keys(alanlar).forEach(k => { const m = k.match(/^(kc|kf)EsFoto(On|Arka)(_\d+)?$/); if (m) alanlar[m[1] + "Medeni" + (m[3]||"")] = "Evli"; });
   const yeni = { ...taslak, ...alanlar, __dosya: a.dosyaNo, __ekler: yer.artan,
-                 __rep: { ...(taslak.__rep||{}), kv: a.kv || 1, kc: a.kc || 1, ek: Math.max(1, yer.ek) } };
+                 __rep: { ...(taslak.__rep||{}), kv: a.kv || 1, kc: a.kc || 1, ek: Math.max(1, yer.ek), ...(alanlar.kfIsim ? { kf: (taslak.__rep||{}).kf || 2 } : {}) } };
   kiraOto(yeni);
   localStorage.setItem(draftKey(tid), JSON.stringify(yeni));
   openTpl(tid);
@@ -2923,6 +2939,7 @@ function buildForm(){
         }
       }
       V[el.dataset.k] = fmt === "money" ? before : el.value;
+      if (el.dataset.k === "kfVar" && el.value === "Var" && !(V.__rep||{}).kf) V.__rep = { ...(V.__rep||{}), kf: 2 };   // ofis kuralı: iki kefil alınır; tek kefilse 2. kişi "kaldır" ile çıkar
       if (el.dataset.k === "depozitoBirim") paraKutuYaz("depozito");
       if (currentTpl.id === "kira" && kiraOto(V, el.dataset.k)) {
         ["yillik","aylikYazi","bitis"].forEach(k=>{ const e = document.getElementById("in_"+k); if (e && e !== el) e.value = k === "yillik" ? paraGoster(k, V[k]) : V[k] || ""; });
