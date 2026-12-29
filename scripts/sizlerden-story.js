@@ -3,6 +3,8 @@
 //  - Yeni gelen yorum (YENI_SINIR'dan sonra arşive düşen): 10:00–21:00 arası ilk çalışmada (15 dk'da bir) paylaşılır; akşam 21:00'den sonra gelen ertesi sabah 10:00'da.
 //  - Eski (stok) yorumlar: haftada bir, ÇARŞAMBA 12:00'den sonraki ilk çalışmada bir tane; her hafta sıradaki danışman
 //    (eskiSon'dan devam, stoğu bitmiş danışman atlanır). Bitince sadece yeni yorumlar paylaşılır. SADECE_YENI=1 iken stok atlanır.
+//  - Yorumda birden çok danışman geçiyorsa her birine ayrı story + gönderi: ilki hemen, diğerleri .gecmis.json "bekleyen"
+//    sırasından sonraki çalışmalarda (10:00–21:00) paylaşılır. Yalnız yeni yorumlar için; stok yorumlar tek danışmanla kalır.
 // SITE: sayfaların okunduğu adres (workflow yerel sunucu verir; yeni commit'lenen yorum Pages'e düşmeden görsel üretilebilsin).
 // `node sizlerden-story.js sec` sadece seçim yapar (.secim.json), argümansız çalışınca seçimi görsele çevirir.
 const fs = require('fs');
@@ -45,12 +47,22 @@ function sec() {
   const bas = SIRA.indexOf(eskiSon) + 1;
   const sirali = Array.from({ length: SIRA.length }, (_, k) => SIRA[(bas + k) % SIRA.length]);
 
-  let r = null, id = null;
+  let r = null, id = null, ek = false;
+  const paylasSaati = (saat >= 10 && saat < 21) || process.env.SIMDI_PAYLAS === '1';
+  // Aynı yorumda adı geçen diğer danışman(lar)ın sırası (yorum arşivden kalktıysa ya da danışman ayrıldıysa atlanır)
+  const arsiv = oku('data/google-yorumlar.json', {}).yorumlar || [];
+  gecmis.bekleyen = (gecmis.bekleyen || []).filter(b => danismanlar.some(d => d.id === b.danisman)
+    && arsiv.some(x => x.id === b.yorumId && x.puan >= 4 && x.metin && x.metin.trim()));
   const yeniler = adaylar.filter(x => (x.ilkGorulme || '') >= YENI_SINIR).sort((a, b) => a.ilkGorulme.localeCompare(b.ilkGorulme));
-  if (yeniler.length && ((saat >= 10 && saat < 21) || process.env.SIMDI_PAYLAS === '1')) {
+  if (gecmis.bekleyen.length && paylasSaati) {
+    const b = gecmis.bekleyen.shift();
+    r = arsiv.find(x => x.id === b.yorumId); id = b.danisman; ek = true;
+  } else if (yeniler.length && paylasSaati) {
     r = yeniler[0];
-    id = sirali.find(i => r.danismanlar.includes(i));
-  } else if (!yeniler.length && process.env.SADECE_YENI !== '1' && carsamba && saat >= 12 && (!eskiSonGun || gunFark(bugun, eskiSonGun) >= 6)) {
+    const kisiler = sirali.filter(i => r.danismanlar.includes(i) && danismanlar.some(d => d.id === i));
+    id = kisiler[0];
+    kisiler.slice(1).forEach(i => gecmis.bekleyen.push({ yorumId: r.id, danisman: i }));
+  } else if (!gecmis.bekleyen.length && !yeniler.length && process.env.SADECE_YENI !== '1' && carsamba && saat >= 12 && (!eskiSonGun || gunFark(bugun, eskiSonGun) >= 6)) {
     for (const i of sirali) {
       const l = adaylar.filter(x => x.danismanlar.includes(i));
       if (!l.length) continue;
@@ -61,10 +73,10 @@ function sec() {
   }
   if (!r) return console.log(adaylar.length ? 'Şu an paylaşım zamanı değil.' : 'Paylaşılmamış yorum yok.');
 
-  gecmis.son = id; gecmis.sonGun = bugun; gecmis.paylasilan.push(r.id);
+  gecmis.son = id; gecmis.sonGun = bugun; if (!ek) gecmis.paylasilan.push(r.id);
   fs.writeFileSync(GECMIS, JSON.stringify(gecmis, null, 1));
   const { ad } = danismanlar.find(d => d.id === id);
-  fs.writeFileSync(SECIM, JSON.stringify({ danisman: id, ad, yorumId: r.id, puan: r.puan, yazar: kisaAd(r.yazar), metin: r.metin.replace(/\s+/g, ' ').trim(), yeni: r.ilkGorulme >= YENI_SINIR }));
+  fs.writeFileSync(SECIM, JSON.stringify({ danisman: id, ad, yorumId: r.id, anahtar: ek ? r.id + '|' + id : r.id, puan: r.puan, yazar: kisaAd(r.yazar), metin: r.metin.replace(/\s+/g, ' ').trim(), yeni: r.ilkGorulme >= YENI_SINIR }));
   console.log('Seçildi:', r.ilkGorulme >= YENI_SINIR ? 'YENİ' : 'eski', '|', ad, '|', kisaAd(r.yazar), '|', r.metin.slice(0, 80));
 }
 
@@ -111,7 +123,7 @@ async function uret() {
   const dosya = `${DIR}/${bugun}-${Math.max(no, 1)}.png`;
   fs.writeFileSync(dosya, Buffer.from(png, 'base64'));
   const feed = kareler.map((b, i) => { const f = dosya.replace('.png', `-k${i + 1}.png`); fs.writeFileSync(f, b); return 'https://dogusportal.com/' + f; });
-  fs.writeFileSync(DIR + '/.media', JSON.stringify({ date: bugun, key: secim.yorumId, isVideo: false, url: 'https://dogusportal.com/' + dosya, feed, secim }, null, 1));
+  fs.writeFileSync(DIR + '/.media', JSON.stringify({ date: bugun, key: secim.anahtar || secim.yorumId, isVideo: false, url: 'https://dogusportal.com/' + dosya, feed, secim }, null, 1));
   fs.writeFileSync(DIR + '/.son', `${bugun} ${secim.ad} · ${secim.yazar}`);
   console.log('✓ story', dosya, '|', secim.ad, '|', secim.yazar);
 }
