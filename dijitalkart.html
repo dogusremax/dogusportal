@@ -197,7 +197,7 @@ body.pub{background:#0a1022;color:#fff;background-image:radial-gradient(60% 38% 
 </div>
 
 <script>
-const API="https://script.google.com/macros/s/AKfycbxzztKVNRqNhVEN-tub1svPXYTwTIDPmAiJ4MUVJHNqcicTDwflqSmIfmeFvvqOw0WaLQ/exec";
+const API="https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec?servis=kart";
 const NAVY="linear-gradient(180deg,#0d224f 0%,#0b1d44 60%,#0f1a33 100%)";
 const THEMES={
   kirmizi:{glow:"rgba(220,28,46,.38)",badge:"#DC1C2E"},
@@ -218,7 +218,7 @@ if(slug){ document.body.classList.add("pub"); $("ed").classList.add("hide"); $("
 async function loadPublic(s){
   $("pcard").innerHTML='<div style="padding:60px;text-align:center;color:#888">Yükleniyor…</div>';
   try{
-    const r=await fetch(API+"?action=get&slug="+encodeURIComponent(s)); const j=await r.json(); if(!j.ok) throw new Error(j.error);
+    const r=await fetch(API+"&action=get&slug="+encodeURIComponent(s)); const j=await r.json(); if(!j.ok) throw new Error(j.error);
     renderPublic(j.card);
   }catch(e){ $("pcard").innerHTML=`<div style="padding:60px;text-align:center;color:#888">Kart bulunamadı.<br><small>${e.message}</small></div>`; }
 }

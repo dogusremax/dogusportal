@@ -182,7 +182,7 @@ body.pub{background:var(--pbg)}
 </div>
 
 <script>
-const API="https://script.google.com/macros/s/AKfycbxzztKVNRqNhVEN-tub1svPXYTwTIDPmAiJ4MUVJHNqcicTDwflqSmIfmeFvvqOw0WaLQ/exec";
+const API="https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec?servis=kart";
 const THEMES={
   kirmizi:{bg:"#f8f4f4",hero:"linear-gradient(155deg,#f03a4c 0%,#c4121f 55%,#8e0c19 100%)",fg:"#fff",badge:"#DC1C2E",chip:"#DC1C2E"},
   lacivert:{bg:"#f2f5fb",hero:"linear-gradient(155deg,#2a63d6 0%,#003DA5 55%,#002062 100%)",fg:"#fff",badge:"#003DA5",chip:"#003DA5"},
@@ -203,7 +203,7 @@ if(slug){ document.body.classList.add("pub"); $("ed").classList.add("hide"); $("
 async function loadPublic(s){
   $("pcard").innerHTML='<div style="padding:60px;text-align:center;color:#888">Yükleniyor…</div>';
   try{
-    const r=await fetch(API+"?action=get&slug="+encodeURIComponent(s)); const j=await r.json(); if(!j.ok) throw new Error(j.error);
+    const r=await fetch(API+"&action=get&slug="+encodeURIComponent(s)); const j=await r.json(); if(!j.ok) throw new Error(j.error);
     renderPublic(j.card);
   }catch(e){ $("pcard").innerHTML=`<div style="padding:60px;text-align:center;color:#888">Kart bulunamadı.<br><small>${e.message}</small></div>`; }
 }
