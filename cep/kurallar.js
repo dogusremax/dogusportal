@@ -33,7 +33,7 @@ function krKonular() {
       ['Randevu', 'Mülk sahibi Müşteri Takip\'e eklenir. Yetki alınana kadar ilan diğer danışmanlarda "Ofisten biri görüşüyor" işaretiyle görünür; yetki alınınca listeden düşer.'],
       ['İstemiyor', 'İlan "Aradığım ilanlar"da bu etiketle kalır, takibe devam edilebilir; diğer danışmanlar da etiketi görür.'],
       ['Takip notu', 'Her not müşteri takip notu gibi sayılır (aynı ilana günde bir kez).'],
-      ['Kendi ilanım', 'Listede olmayan ilan da eklenebilir, yalnız ekleyen görür. FSBO kotasına bir kez sayılır (mal sahibi telefonuyla, haftada en çok 5).']]],
+      ['Kendi ilanım', 'Listede olmayan ilan da eklenebilir, yalnız ekleyen görür. FSBO kotasına bir kez sayılır (haftada en çok 5). Telefonu olmayan ilanda mesaj sayılmaz, yalnız randevu sayılır.']]],
     ['etki', '📇', 'Etki çevresi', 'Ad, soyad, telefon', [
       ['Kim arandı', 'Ad, soyad ve telefon olmadan arama sayılmaz; elle sayı girilmez.'],
       ['Haftada bir kez', 'Aynı numara aynı hafta ikinci kez sayılmaz; not ve hatırlatma yine kaydedilir.'],
