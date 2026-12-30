@@ -200,6 +200,7 @@ const L={
     puanSonra:"⏳ Form kaydedildi. Puanınız 15 dakika içinde Danışman Takip'e kendiliğinden işlenecek, tekrar doldurmanıza gerek yok.",
     alreadySaved:"Bu form zaten kaydedildi ve gönderildi.",
     bekleyenUyari:"📱 İnternet/sunucu cevap vermedi ama form KAYBOLMADI: telefonda saklandı. Sayfa açıldıkça kendiliğinden gönderilecek, tekrar doldurmayın.",
+    bekleyenOturum:"🔑 Oturumunuz kapanmış, form henüz gönderilemedi ama KAYBOLMADI: telefonda saklandı. Doğuş Cep'e yeniden giriş yaptığınızda kendiliğinden gönderilecek.",
     bekleyenBant:"⏳ {n} form gönderilmeyi bekliyor (otomatik denenecek, şimdi denemek için dokunun)",
     bekleyenGitti:"✅ Bekleyen {n} form gönderildi",
     mailYok:"Müşteri e-postası yok, mail atılmadı.",
@@ -269,6 +270,7 @@ const L={
     puanSonra:"⏳ Form saved. Your points will be added to Danışman Takip automatically within 15 minutes; no need to fill it again.",
     alreadySaved:"This form has already been saved and sent.",
     bekleyenUyari:"📱 No response from the server, but the form is NOT lost: it is stored on this phone and will be sent automatically. Do not fill it again.",
+    bekleyenOturum:"🔑 Your session has ended. The form is NOT lost: it is stored on this phone and will be sent after you sign in to Doğuş Cep again.",
     bekleyenBant:"⏳ {n} form(s) waiting to be sent (tap to retry now)",
     bekleyenGitti:"✅ {n} pending form(s) sent",
     mailYok:"No customer e-mail, nothing was sent.",
@@ -784,9 +786,16 @@ async function kaydetDrive(otomatik){
       if(d.puan===0&&!d.puanSonra)bozuk.push("puan: "+(d.puanHata||"?"));
       if(d.mail==="hata")bozuk.push("mail: "+(d.mailHata||"?"));
       if(bozuk.length)umutaBildir("işlem yapamadı",bozuk.join(" | "));
-    }else{
+    }else if(d.red){
+      // kimlik filtresi reddetti: bilgi düzeltilmeden tekrar göndermenin anlamı yok
       bekleyenSil(kid);sonKayit=null;
       alert("Hata: "+(d.error||"Bilinmeyen"));
+      if(btn){btn.disabled=false;btn.textContent=t("btnSave");}
+    }else{
+      // 30.12.2026 (Orhan'ın kaydolmayan formu): geçici sunucu / oturum hatasında form silinmez, telefonda bekler ve yeniden gönderilir
+      bekleyenGoster();
+      alert(t(d.yetki?"bekleyenOturum":"bekleyenUyari"));
+      umutaBildir("formu gönderemiyor","sunucu kabul etmedi, form telefonda bekliyor: "+(d.error||"bilinmeyen hata"));
       if(btn){btn.disabled=false;btn.textContent=t("btnSave");}
     }
   }catch(e){
