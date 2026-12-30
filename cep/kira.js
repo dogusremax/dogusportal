@@ -5,7 +5,7 @@
    açıklanmadıysa son açıklanan oranla TAHMİNİ hesap gösterilir ve bu açıkça yazılır.
    Hiçbir mesaj otomatik gitmez. */
 const KR = { liste: null, oranlar: null, acik: null, yuk: false, t: 0 };
-const KR_API = 'https://script.google.com/macros/s/AKfycbyAib-VsOPJjxW0evButcc8fuZ3A2wcv_NHrRJDHEN8wDH-cl57GPoT7x-q_X-poSr9/exec';
+const KR_API = 'https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec?servis=kiratakip';
 const KRV = 'cep_kira_v1';
 try { const c = JSON.parse(localStorage.getItem(KRV)); if (c && Date.now() - c.t < 864e5) { KR.liste = c.v; KR.uid = c.id; } } catch (e) {}
 async function krYukle() {
