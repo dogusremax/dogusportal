@@ -323,6 +323,16 @@ function loop(){
   raf=parts.length?requestAnimationFrame(loop):null;
 }
 
+// ---- ses testi ----
+function testSes(){
+  ac();dingSound();fanfare();
+  const ok=!!window.speechSynthesis;let tr=false;
+  try{tr=speechSynthesis.getVoices().some(v=>/^tr/i.test(v.lang))}catch(e){}
+  if(ok){say('Tombala başlıyor! Hazır olun!',1.3,1.0)}
+  const b=$('voice');b.title=!ok?'Bu tarayıcı konuşamıyor':(tr?'':'Türkçe ses yok');
+  if(!ok||!tr){b.textContent=!ok?'Konuşma yok (sadece ses efekti)':'Türkçe ses yok (efekt açık)'}
+}
+$('voice').addEventListener('dblclick',testSes);
 // ---- tam ekran ----
 const FSOK=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
 function toggleFS(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(x){}}
@@ -343,7 +353,7 @@ function hostInit(){
   ch.on('broadcast',{event:'hello'},m=>{conn[m.payload.p]=Date.now();chips();sendState()});
   ch.subscribe(st=>{if(st=='SUBSCRIBED')sendState()});
   setInterval(sendState,6000);
-  $('go').onclick=()=>{$('intro').classList.add('hide');if(FSOK&&!document.fullscreenElement)toggleFS()};
+  $('go').onclick=()=>{$('intro').classList.add('hide');testSes();if(FSOK&&!document.fullscreenElement)toggleFS()};
   $('fs').onclick=toggleFS;
   document.addEventListener('keydown',e=>{if(e.key=='f'||e.key=='F')toggleFS()});
   $('showqr').onclick=()=>$('intro').classList.remove('hide');
