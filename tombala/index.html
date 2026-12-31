@@ -104,6 +104,18 @@ body.phone{overflow:hidden}
 .toast{position:fixed;left:50%;top:6%;transform:translate(-50%,-300%);opacity:0;background:linear-gradient(160deg,var(--redd),var(--red),var(--coral));padding:1.6vmin 4vmin;border-radius:3vmin;font-weight:800;font-size:max(4.4vmin,18px);z-index:9;transition:transform .6s cubic-bezier(.2,1.4,.4,1);text-align:center;white-space:nowrap}
 .toast.show{transform:translate(-50%,0);opacity:1}
 .sw{font-size:max(2.4vmin,11px);color:#9aa5e8;text-decoration:underline;background:none;padding:0;border-radius:0}
+
+#ph .card{background:var(--pc,#2f6fe0);border-radius:2.4vmin;padding:1.6vmin 2vmin;color:#fff;box-shadow:0 1vmin 3vmin rgba(0,0,0,.5),inset 0 0 0 .5vmin rgba(255,255,255,.35);transform:none}
+#ph .card h2{color:#fff;letter-spacing:.04em;text-transform:uppercase}
+#ph .card h2 small{background:rgba(255,255,255,.95);color:var(--pcd)}
+#ph .grid{gap:.55vmin;background:var(--pcd);padding:.55vmin;border-radius:1.2vmin}
+#ph .grid b{background:var(--pe);color:transparent;border-radius:.7vmin;box-shadow:none;transform:none;isolation:isolate;font-weight:800;transition:color .4s}
+#ph .grid b.n{background:#fffdf3;color:#1c1c28;box-shadow:inset 0 -.4vmin 0 rgba(0,0,0,.08)}
+#ph .grid b.m,#ph .grid b.rowdone.m{background:#fffdf3;color:#fff;transform:none}
+#ph .grid b.m::before{content:"";position:absolute;inset:7%;border-radius:50%;z-index:-1;background:radial-gradient(circle at 34% 28%,var(--pcl),var(--pcd) 75%);box-shadow:0 .5vmin 1vmin rgba(0,0,0,.4);animation:tok .45s cubic-bezier(.2,1.5,.4,1)}
+#ph .grid b.rowdone.m::before{background:radial-gradient(circle at 34% 28%,#ffe9a0,#c99400 75%)}
+#ph .grid b.rowdone.m{color:#2a1d00}
+@keyframes tok{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
 </style>
 </head>
 <body>
@@ -132,6 +144,7 @@ body.phone{overflow:hidden}
 <script>
 const SB=supabase.createClient('https://wsvhoncnperbfysderxp.supabase.co','sb_publishable_a-zsxZ3pwDi2AeJ3dRIDVw_PV4HIlwn');
 const Q=new URLSearchParams(location.search),PHONE=Q.has('oda');
+const CARDCOL=[['#e0407f','#8f1648','#ff8fb8','#b82f66'],['#2f6fe0','#12307a','#8fb5ff','#2253b0'],['#23a05a','#0b5a2b','#7be0a6','#1a7a43'],['#f08a1c','#8d4600','#ffc480','#c76d0c'],['#7b3fc4','#3d1670','#c4a0f5','#5e2c9c']];
 const NAMES=['Ela Tokkuş','Umut Ata Tokkuş','Makbule Tokkuş','Arzu Karaman','Umut Tokkuş'];
 const $=id=>document.getElementById(id);
 let S;
@@ -304,6 +317,7 @@ function phoneInit(){
   function paint(){
     if(me===null||!$('pcard'))return;
     $('pn').textContent=NAMES[me];
+    const C=CARDCOL[me],pc=$('pcard');pc.style.setProperty('--pc',C[0]);pc.style.setProperty('--pcd',C[1]);pc.style.setProperty('--pcl',C[2]);pc.style.setProperty('--pe',C[3]);
     if(!st){$('pcard').innerHTML='<h2>Oyun bekleniyor…</h2>';return}
     const set=new Set(st.drawn),cd=st.cards[me];let tot=0;
     const done=cd.map(r=>{const n=r.filter(Boolean),m=n.filter(x=>set.has(x)).length;tot+=m;return m==5});
