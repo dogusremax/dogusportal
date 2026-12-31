@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Tokkuş Ailesi Tombalası</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Beş kişilik aile tombalası. 1-90 arası sayı çekilir, her oyuncunun 3 satırlı kartı otomatik işaretlenir, çinko 1, çinko 2 ve tombala kutlanır. Lacivert ve kırmızı, büyük ekran için tasarlanmış bir tombala oyunu.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#050A30;--navy2:#0b1348;--red:#DC1C2E;--redd:#910B19;--coral:#FB5160;--gold:#ffd166}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--navy);color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+body{background:radial-gradient(1200px 700px at 15% 0%,#16226b 0%,transparent 60%),radial-gradient(900px 600px at 100% 100%,#3a0a22 0%,transparent 60%),var(--navy)}
+#app{display:grid;grid-template-columns:34vw 1fr;gap:1.4vw;height:100vh;padding:1.4vw}
+.left{display:flex;flex-direction:column;gap:1.2vh;min-height:0}
+.brand{display:flex;align-items:center;gap:.8vw}
+.logo{background:linear-gradient(160deg,var(--redd),var(--red) 45%,var(--coral));padding:.5vh 1vw;border-radius:.7vw;font-weight:800;font-size:1.5vw;letter-spacing:.02em}
+.brand h1{font-size:1.9vw;font-weight:800}
+.stage{flex:0 0 auto;display:flex;align-items:center;gap:1.6vw;padding:1.2vh 1.6vw;border-radius:1.6vw;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12)}
+.ball{width:15vw;height:15vw;max-height:30vh;max-width:30vh;flex:none;border-radius:50%;display:grid;place-items:center;font-size:min(7.5vw,15vh);font-weight:800;color:var(--navy);background:radial-gradient(circle at 32% 28%,#fff 0,#ffe9ec 30%,#f6b0b8 100%);box-shadow:0 1.5vh 4vh rgba(220,28,46,.55),inset -1vh -1vh 3vh rgba(145,11,25,.25);transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
+.ball.pop{animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:translateY(-40%) scale(.2) rotate(-200deg);opacity:0}60%{opacity:1}100%{transform:none}}
+.ball.idle{background:radial-gradient(circle at 32% 28%,#2a3590,#0b1348);color:#6f7ccf;box-shadow:inset 0 0 3vh rgba(0,0,0,.5)}
+.info{display:flex;flex-direction:column;gap:.8vh;min-width:0}
+.info .lbl{font-size:1vw;color:#9aa5e8;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.prev{display:flex;gap:.5vw;flex-wrap:wrap}
+.prev span{width:3vw;height:3vw;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.3vw;background:rgba(255,255,255,.12);animation:fade .5s both}
+.prev span:first-child{background:var(--red)}
+@keyframes fade{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.count{font-size:1.2vw;color:#c6cdf5;font-weight:700}
+.btns{display:flex;gap:.7vw;flex-wrap:wrap}
+button{font:inherit;font-weight:800;border:0;border-radius:1vw;padding:1.2vh 1.4vw;font-size:1.3vw;color:#fff;background:rgba(255,255,255,.12);cursor:pointer;transition:transform .2s,background .25s,box-shadow .25s}
+button:hover{transform:translateY(-2px);background:rgba(255,255,255,.2)}
+button:active{transform:scale(.97)}
+button.main{flex:1 1 100%;padding-left:3vw;padding-right:3vw;font-size:1.8vw;padding:1.8vh 0;background:linear-gradient(160deg,var(--redd),var(--red) 45%,var(--coral));box-shadow:0 1vh 3vh rgba(220,28,46,.45)}
+button.on{background:var(--gold);color:var(--navy)}
+button:disabled{opacity:.4;cursor:default;transform:none}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(9,1fr);gap:.35vw;padding:1vw;border-radius:1.4vw;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.board i{font-style:normal;display:grid;place-items:center;border-radius:.5vw;font-weight:700;font-size:1.1vw;color:#5f6bb8;background:rgba(255,255,255,.04);transition:all .5s cubic-bezier(.2,1.2,.4,1)}
+.board i.d{background:var(--red);color:#fff;transform:scale(1.04);box-shadow:0 0 1.4vw rgba(220,28,46,.5)}
+.board i.last{background:var(--gold);color:var(--navy)}
+.right{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:1vw;min-height:0}
+.card{display:flex;flex-direction:column;min-height:0;border-radius:1.2vw;padding:.8vw;background:linear-gradient(180deg,#fff,#eef0fa);color:var(--navy);box-shadow:0 1vh 3vh rgba(0,0,0,.4);transition:box-shadow .5s,transform .5s}
+.card.c1{box-shadow:0 0 0 .25vw var(--gold),0 1vh 3vh rgba(0,0,0,.4)}
+.card.win{box-shadow:0 0 0 .3vw var(--red),0 0 3vw rgba(220,28,46,.7);transform:scale(1.015)}
+.card h2{font-size:1.4vw;font-weight:800;display:flex;justify-content:space-between;align-items:center;margin-bottom:.5vh}
+.card h2 small{font-size:.9vw;background:var(--navy);color:#fff;padding:.2vh .6vw;border-radius:2vw}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(3,1fr);gap:.25vw}
+.grid b{display:grid;place-items:center;border-radius:.5vw;font-size:min(1.9vw,3.4vh);font-weight:800;background:#e1e5f6;color:transparent;position:relative;overflow:hidden;transition:background .4s,color .4s,transform .5s cubic-bezier(.2,1.5,.4,1)}
+.grid b.n{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px #d3d8f0}
+.grid b.m{background:linear-gradient(160deg,var(--redd),var(--red) 50%,var(--coral));color:#fff;transform:scale(1.07);box-shadow:none}
+.grid b.rowdone.m{background:linear-gradient(160deg,#c99400,var(--gold));color:var(--navy)}
+.prizes{display:flex;flex-direction:column;gap:1vh;padding:1.2vw;border-radius:1.2vw;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);min-height:0}
+.prizes h2{font-size:1.4vw}
+.prize{flex:1;border-radius:1vw;padding:.8vh 1vw;background:rgba(255,255,255,.06);display:flex;flex-direction:column;justify-content:center;transition:all .6s}
+.prize span{font-size:.95vw;color:#9aa5e8;font-weight:700;letter-spacing:.1em}
+.prize strong{font-size:1.7vw}
+.prize.got{background:linear-gradient(160deg,var(--redd),var(--red) 50%,var(--coral))}
+.prize.got span{color:#ffe0e3}
+#over{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,10,48,.78);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .5s;z-index:5;text-align:center}
+#over.show{opacity:1;pointer-events:auto}
+#over .box{transform:scale(.7);transition:transform .7s cubic-bezier(.2,1.4,.4,1)}
+#over.show .box{transform:none}
+#over h3{font-size:9vw;font-weight:800;background:linear-gradient(160deg,var(--gold),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+#over p{font-size:4vw;font-weight:800;margin:2vh 0}
+#over small{font-size:1.4vw;color:#9aa5e8}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:6}
+
+#intro{position:fixed;inset:0;z-index:7;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 30%,#1a2780,var(--navy));transition:opacity .7s,visibility .7s}
+#intro.hide{opacity:0;visibility:hidden}
+.ibox{display:grid;grid-template-columns:auto 1fr;gap:4vw;align-items:center;max-width:90vw}
+#qr{background:#fff;padding:1.6vw;border-radius:2vw;width:30vw;height:30vw;box-shadow:0 2vh 6vh rgba(220,28,46,.4)}
+#qr svg{width:100%;height:100%;display:block}
+.ibox h2{font-size:3.4vw;font-weight:800;line-height:1.15;margin-bottom:1.5vh}
+.ibox p{font-size:1.5vw;color:#c6cdf5;margin-bottom:2.5vh}
+.chips{display:flex;flex-direction:column;gap:.8vh;margin-bottom:3vh}
+.chip{display:flex;align-items:center;gap:1vw;font-size:1.8vw;font-weight:700;padding:.8vh 1.2vw;border-radius:1vw;background:rgba(255,255,255,.08);transition:background .5s}
+.chip i{width:1.2vw;height:1.2vw;border-radius:50%;background:#4a548f;transition:all .5s}
+.chip.on{background:rgba(60,200,120,.22)}.chip.on i{background:#3ddc84;box-shadow:0 0 1vw #3ddc84}
+.chip em{margin-left:auto;font-style:normal;font-size:1.1vw;color:#9aa5e8}
+#ph{display:none}
+body.phone #app,body.phone #over,body.phone #intro{display:none}
+body.phone #ph{display:flex}
+body.phone{overflow:hidden}
+#ph{position:fixed;inset:0;flex-direction:column;padding:max(1.5vmin,env(safe-area-inset-top)) max(2vmin,env(safe-area-inset-right)) max(1.5vmin,env(safe-area-inset-bottom)) max(2vmin,env(safe-area-inset-left));gap:1.4vmin}
+.ptop{display:flex;align-items:center;gap:2vmin}
+.ptop h1{font-size:max(3.6vmin,15px);font-weight:800;flex:1}
+.pball{width:max(9vmin,40px);height:max(9vmin,40px);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:max(4.6vmin,20px);color:var(--navy);background:radial-gradient(circle at 32% 28%,#fff,#f6b0b8);flex:none}
+.pball.pop{animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+.pcnt{font-size:max(2.8vmin,12px);color:#c6cdf5;font-weight:700}
+.plast{display:flex;gap:1vmin}.plast span{width:max(5vmin,24px);height:max(5vmin,24px);border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);font-weight:800;font-size:max(2.4vmin,11px)}
+#ph .card{flex:1;min-height:0;padding:1.4vmin}
+#ph .card h2{font-size:max(3vmin,13px)}
+#ph .card h2 small{font-size:max(2.2vmin,10px)}
+#ph .grid{gap:.6vmin}
+#ph .grid b{font-size:min(5vmin,5.5vw);border-radius:1vmin}
+.hint{display:none;text-align:center;font-size:max(3.4vmin,14px);font-weight:700;color:var(--gold)}
+@media (orientation:portrait){.hint{display:block}}
+.pick{margin:auto;text-align:center;width:min(90vw,520px)}
+.pick h2{font-size:26px;margin-bottom:18px}
+.pick button{display:block;width:100%;margin:0 0 10px;font-size:20px;padding:16px}
+.toast{position:fixed;left:50%;top:6%;transform:translate(-50%,-300%);opacity:0;background:linear-gradient(160deg,var(--redd),var(--red),var(--coral));padding:1.6vmin 4vmin;border-radius:3vmin;font-weight:800;font-size:max(4.4vmin,18px);z-index:9;transition:transform .6s cubic-bezier(.2,1.4,.4,1);text-align:center;white-space:nowrap}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.sw{font-size:max(2.4vmin,11px);color:#9aa5e8;text-decoration:underline;background:none;padding:0;border-radius:0}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="left">
+    <div class="brand"><div class="logo">TOKKUŞ</div><h1>Ailesi Tombalası</h1></div>
+    <div class="stage">
+      <div class="ball idle" id="ball">?</div>
+      <div class="info"><div class="lbl">Son çekilenler</div><div class="prev" id="prev"></div><div class="count" id="count">0 / 90</div></div>
+    </div>
+    <div class="btns">
+      <button class="main" id="draw">Sayı Çek <small style="font-weight:500;opacity:.8">(Boşluk)</small></button>
+      <button id="auto">Otomatik: Kapalı</button>
+      <button id="voice" class="on">Sesli: Açık</button>
+      <button id="again">Yeni Oyun</button>
+      <button id="showqr">QR</button>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+  <section class="right" id="right"></section>
+</div>
+<div id="over"><div class="box"><h3 id="oh"></h3><p id="op"></p><small>Devam etmek için dokunun</small></div></div>
+<div id="intro"><div class="ibox"><div id="qr"></div><div><h2>Tokkuş Ailesi Tombalası<br><span style="color:var(--coral)">QR kodu okutun</span></h2><p>Telefonunuzda kartınız açılsın. Telefonu yan çevirin.</p><div class="chips" id="chips"></div><button class="main" id="go">Oyuna Başla</button></div></div></div>
+<div id="ph"></div><div class="toast" id="toast"></div>
+<canvas id="cv"></canvas>
+<script>
+const SB=supabase.createClient('https://wsvhoncnperbfysderxp.supabase.co','sb_publishable_a-zsxZ3pwDi2AeJ3dRIDVw_PV4HIlwn');
+const Q=new URLSearchParams(location.search),PHONE=Q.has('oda');
+const NAMES=['Ela Tokkuş','Umut Ata Tokkuş','Makbule Tokkuş','Arzu Karaman','Umut Tokkuş'];
+const $=id=>document.getElementById(id);
+let S;
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeCard(){
+  for(;;){
+    const rows=[0,1,2].map(()=>shuffle([0,1,2,3,4,5,6,7,8]).slice(0,5));
+    const cnt=Array(9).fill(0);rows.flat().forEach(c=>cnt[c]++);
+    if(cnt.some(x=>x<1))continue;
+    const cells=[[],[],[]];
+    for(let c=0;c<9;c++){
+      const lo=c==0?1:c*10,hi=c==8?90:c*10+9;
+      const pool=[];for(let n=lo;n<=hi;n++)pool.push(n);
+      const nums=shuffle(pool).slice(0,cnt[c]).sort((a,b)=>a-b);
+      let k=0;for(let r=0;r<3;r++)if(rows[r].includes(c))cells[r][c]=nums[k++];
+    }
+    return cells;
+  }
+}
+function newGame(){
+  S={cards:NAMES.map(()=>makeCard()),pool:shuffle(Array.from({length:90},(_,i)=>i+1)),drawn:[],aw:{c1:null,c2:null,t:null},over:false};
+  build();render(true);
+  $('ball').className='ball idle';$('ball').textContent='?';
+  stopAuto();
+}
+function build(){
+  const b=$('board');b.innerHTML='';
+  for(let i=1;i<=90;i++){const e=document.createElement('i');e.id='b'+i;e.textContent=i;b.appendChild(e)}
+  const r=$('right');r.innerHTML='';
+  S.cards.forEach((cd,p)=>{
+    const d=document.createElement('div');d.className='card';d.id='p'+p;
+    d.innerHTML='<h2>'+NAMES[p]+'<small id="s'+p+'">0 / 15</small></h2><div class="grid">'+cd.map((row,ri)=>{let h='';for(let c=0;c<9;c++)h+='<b id="c'+p+'_'+ri+'_'+c+'" class="'+(row[c]?'n':'')+'">'+(row[c]||'')+'</b>';return h}).join('')+'</div>';
+    r.appendChild(d);
+  });
+  const pz=document.createElement('div');pz.className='prizes';
+  pz.innerHTML='<h2>Ödüller</h2><div class="prize" id="z1"><span>ÇİNKO 1</span><strong>—</strong></div><div class="prize" id="z2"><span>ÇİNKO 2</span><strong>—</strong></div><div class="prize" id="z3"><span>TOMBALA</span><strong>—</strong></div>';
+  r.appendChild(pz);
+}
+function stats(p){
+  const cd=S.cards[p],set=new Set(S.drawn);let rows=0,tot=0;const done=[];
+  cd.forEach((row,ri)=>{const nums=row.filter(Boolean);const m=nums.filter(n=>set.has(n)).length;tot+=m;const d=m==5;if(d)rows++;done.push(d)});
+  return{rows,tot,done};
+}
+function render(){
+  const set=new Set(S.drawn),last=S.drawn[S.drawn.length-1];
+  for(let i=1;i<=90;i++){const e=$('b'+i);e.className=set.has(i)?(i==last?'d last':'d'):''}
+  S.cards.forEach((cd,p)=>{
+    const st=stats(p);$('s'+p).textContent=st.tot+' / 15';
+    cd.forEach((row,ri)=>{for(let c=0;c<9;c++){if(!row[c])continue;const e=$('c'+p+'_'+ri+'_'+c);e.className='n'+(set.has(row[c])?' m':'')+(st.done[ri]?' rowdone':'')}});
+    $('p'+p).classList.toggle('c1',st.rows>0&&!S.over);
+  });
+  bc();
+  $('count').textContent=S.drawn.length+' / 90';
+  const pv=$('prev');pv.innerHTML='';S.drawn.slice(-6,-1).reverse().forEach(n=>{const s=document.createElement('span');s.textContent=n;pv.appendChild(s)});
+  [['c1','z1'],['c2','z2'],['t','z3']].forEach(([k,z])=>{const e=$(z);const w=S.aw[k];e.classList.toggle('got',!!w);e.querySelector('strong').textContent=w?w.map(p=>NAMES[p]).join(' & '):'—'});
+}
+const ON=['','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz'],TN=['','on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan'];
+function words(n){return (TN[Math.floor(n/10)]+' '+ON[n%10]).trim()}
+let AC=null;
+function ac(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}return AC}
+function tone(f,t0,d,type,vol){const a=ac();if(!a||!$('voice').classList.contains('on'))return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(vol||.15,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+function rollSound(){for(let i=0;i<14;i++)tone(180+i*28,i*.055,.05,'triangle',.12)}
+function dingSound(){tone(880,0,.5,'sine',.18);tone(1320,.08,.6,'sine',.12)}
+function fanfare(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.35,'square',.08))}
+function say(t,pitch,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';const v=speechSynthesis.getVoices().find(v=>/^tr/i.test(v.lang));if(v)u.voice=v;u.pitch=pitch;u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
+function speak(t,loud){
+  if(!$('voice').classList.contains('on')||!window.speechSynthesis)return;
+  try{speechSynthesis.cancel()}catch(e){}
+  say(t,loud?1.5:1.2,loud?1.1:1.0);
+}
+function announce(n){
+  if(!$('voice').classList.contains('on')||!window.speechSynthesis)return;
+  const intro=['Dikkat!','Geliyor!','Hazır olun!','Ve gelen sayı!','Heyecan artıyor!','Şans kimde?'];
+  try{speechSynthesis.cancel()}catch(e){}
+  say(intro[rnd(intro.length)],1.25,1.1);
+  say(words(n)+'!',1.45,.9);
+  say(words(n),1.0,.9);
+}
+let rolling=false;
+function draw(fast){
+  if(S.over||!S.pool.length||rolling||$('over').classList.contains('show'))return;
+  if(fast===true){commit();return}
+  rolling=true;const b=$('ball');b.className='ball';b.style.transform='scale(1.06)';rollSound();
+  const iv=setInterval(()=>{b.textContent=1+rnd(90)},55);
+  setTimeout(()=>{clearInterval(iv);b.style.transform='';rolling=false;commit(true)},800);
+}
+function commit(snd){
+  const n=S.pool.pop();S.drawn.push(n);
+  const b=$('ball');b.className='ball';void b.offsetWidth;b.className='ball pop';b.textContent=n;
+  if(snd){dingSound();announce(n)}
+  render();
+  checkWins();
+}
+function checkWins(){
+  const sts=NAMES.map((_,i)=>stats(i));
+  let ev=null;
+  if(!S.aw.t){const w=sts.map((s,i)=>s.tot==15?i:-1).filter(i=>i>=0);if(w.length){S.aw.t=w;S.over=true;ev=['TOMBALA!',w];}}
+  if(!S.aw.c2){const w=sts.map((s,i)=>s.rows>=2?i:-1).filter(i=>i>=0);if(w.length){S.aw.c2=w;if(!ev)ev=['ÇİNKO 2!',w];}}
+  if(!S.aw.c1){const w=sts.map((s,i)=>s.rows>=1?i:-1).filter(i=>i>=0);if(w.length){S.aw.c1=w;if(!ev)ev=['ÇİNKO 1!',w];}}
+  if(ev){
+    render();
+    ev[1].forEach(p=>$('p'+p).classList.add('win'));
+    $('oh').textContent=ev[0];$('op').textContent=ev[1].map(p=>NAMES[p]).join(' & ');
+    setTimeout(()=>{$('over').classList.add('show');confetti(ev[0]=='TOMBALA!'?260:120);fanfare();speak(ev[0]+' '+ev[1].map(p=>NAMES[p]).join(' ve ')+'!',true);},900);
+    pauseAuto();
+  }
+}
+function closeOver(){
+  $('over').classList.remove('show');
+  document.querySelectorAll('.card.win').forEach(e=>e.classList.remove('win'));
+  if(S.over)stopAuto();else resumeAuto();
+}
+let timer=null,wasAuto=false;
+function startAuto(){stopAuto();timer=setInterval(()=>draw(),5000);$('auto').textContent='Otomatik: Açık';$('auto').classList.add('on')}
+function stopAuto(){clearInterval(timer);timer=null;wasAuto=false;$('auto').textContent='Otomatik: Kapalı';$('auto').classList.remove('on')}
+function pauseAuto(){wasAuto=!!timer;clearInterval(timer);timer=null}
+function resumeAuto(){if(wasAuto)startAuto();wasAuto=false}
+$('draw').onclick=()=>draw();
+$('auto').onclick=()=>timer?stopAuto():startAuto();
+$('voice').onclick=e=>{const b=e.currentTarget;b.classList.toggle('on');b.textContent='Sesli: '+(b.classList.contains('on')?'Açık':'Kapalı');if(window.speechSynthesis)speechSynthesis.cancel()};
+$('again').onclick=()=>{$('over').classList.remove('show');newGame()};
+$('over').onclick=closeOver;
+document.addEventListener('keydown',e=>{if(e.code=='Space'&&!PHONE){e.preventDefault();$('over').classList.contains('show')?closeOver():draw()}});
+// konfeti
+const cv=$('cv'),cx=cv.getContext('2d');let parts=[],raf=null;
+function fit(){cv.width=innerWidth;cv.height=innerHeight}fit();addEventListener('resize',fit);
+function confetti(n){
+  const cols=['#DC1C2E','#FB5160','#ffd166','#ffffff','#5b6bff'];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*26,vy:-Math.random()*22-4,g:.5,s:6+Math.random()*10,c:cols[rnd(5)],r:Math.random()*6,vr:(Math.random()-.5)*.4,l:140+Math.random()*80});
+  if(!raf)loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.l>0&&p.y<cv.height+30);
+  parts.forEach(p=>{p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.l/40);cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);cx.restore()});
+  raf=parts.length?requestAnimationFrame(loop):null;
+}
+
+// ---- canlı bağlantı ----
+let ROOM=null,ch=null,conn={},bct=null;
+function mkroom(){const A='ABCDEFGHJKLMNPRSTUVYZ23456789';let r='';for(let i=0;i<5;i++)r+=A[rnd(A.length)];return r}
+function bc(){if(!ch||PHONE)return;clearTimeout(bct);bct=setTimeout(sendState,120)}
+function sendState(){if(!ch)return;ch.send({type:'broadcast',event:'state',payload:{cards:S.cards,drawn:S.drawn,aw:S.aw,over:S.over,names:NAMES}})}
+function link(){return location.origin+location.pathname+'?oda='+ROOM}
+function drawQR(){const q=qrcode(0,'M');q.addData(link());q.make();$('qr').innerHTML=q.createSvgTag({cellSize:8,margin:0,scalable:true})}
+function chips(){const now=Date.now();$('chips').innerHTML=NAMES.map((n,i)=>{const on=conn[i]&&now-conn[i]<25000;return '<div class="chip'+(on?' on':'')+'"><i></i>'+n+'<em>'+(on?'bağlandı':'')+'</em></div>'}).join('')}
+function hostInit(){
+  try{ROOM=localStorage.getItem('tombala_oda')}catch(e){}
+  if(!ROOM){ROOM=mkroom();try{localStorage.setItem('tombala_oda',ROOM)}catch(e){}}
+  newGame();drawQR();chips();setInterval(chips,2000);
+  ch=SB.channel('tombala-'+ROOM,{config:{broadcast:{self:false}}});
+  ch.on('broadcast',{event:'hello'},m=>{conn[m.payload.p]=Date.now();chips();sendState()});
+  ch.subscribe(st=>{if(st=='SUBSCRIBED')sendState()});
+  setInterval(sendState,6000);
+  $('go').onclick=()=>$('intro').classList.add('hide');
+  $('showqr').onclick=()=>$('intro').classList.remove('hide');
+}
+// ---- telefon ----
+function phoneInit(){
+  document.body.classList.add('phone');
+  ROOM=Q.get('oda');let me=null,st=null,prevAw={c1:null,c2:null,t:null},first=true;
+  try{me=localStorage.getItem('tp_'+ROOM);me=me===null?null:+me}catch(e){}
+  const ph=$('ph');
+  function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');if(navigator.vibrate)navigator.vibrate([200,100,200]);setTimeout(()=>e.classList.remove('show'),4500)}
+  function pick(){ph.innerHTML='<div class="pick"><h2>Siz kimsiniz?</h2>'+NAMES.map((n,i)=>'<button data-i="'+i+'">'+n+'</button>').join('')+'</div>';
+    ph.querySelectorAll('button').forEach(b=>b.onclick=()=>{me=+b.dataset.i;try{localStorage.setItem('tp_'+ROOM,me)}catch(e){}shell();hello();paint()})}
+  function shell(){ph.innerHTML='<div class="ptop"><div class="pball" id="pb">?</div><h1 id="pn"></h1><div class="plast" id="pl"></div><div class="pcnt" id="pc"></div></div><div class="hint">Telefonu yan çevirin</div><div class="card" id="pcard"></div>'+'<button class="sw" id="sw">Kişiyi değiştir</button>';
+    $('sw').onclick=()=>{me=null;try{localStorage.removeItem('tp_'+ROOM)}catch(e){}pick()}}
+  function paint(){
+    if(me===null||!$('pcard'))return;
+    $('pn').textContent=NAMES[me];
+    if(!st){$('pcard').innerHTML='<h2>Oyun bekleniyor…</h2>';return}
+    const set=new Set(st.drawn),cd=st.cards[me];let tot=0;
+    const done=cd.map(r=>{const n=r.filter(Boolean),m=n.filter(x=>set.has(x)).length;tot+=m;return m==5});
+    $('pcard').innerHTML='<h2>Kartınız<small>'+tot+' / 15</small></h2><div class="grid">'+cd.map((row,ri)=>{let h='';for(let c=0;c<9;c++){const v=row[c];h+='<b class="'+(v?'n':'')+(v&&set.has(v)?' m':'')+(done[ri]?' rowdone':'')+'">'+(v||'')+'</b>'}return h}).join('')+'</div>';
+    const last=st.drawn[st.drawn.length-1];const pb=$('pb');
+    if(pb.textContent!=String(last||'?')){pb.textContent=last||'?';pb.className='pball';void pb.offsetWidth;pb.className='pball pop'}
+    $('pl').innerHTML=st.drawn.slice(-5,-1).reverse().map(n=>'<span>'+n+'</span>').join('');
+    $('pc').textContent=st.drawn.length+'/90';
+  }
+  function hello(){if(me!==null&&ch)ch.send({type:'broadcast',event:'hello',payload:{p:me}})}
+  ch=SB.channel('tombala-'+ROOM,{config:{broadcast:{self:false}}});
+  ch.on('broadcast',{event:'state'},m=>{
+    const n=m.payload;
+    if(!first){[['c1','ÇİNKO 1'],['c2','ÇİNKO 2'],['t','TOMBALA']].forEach(([k,t])=>{if(n.aw[k]&&!(st&&st.aw[k]))toast(t+'! '+n.aw[k].map(p=>NAMES[p].split(' ')[0]).join(' & '))})}
+    first=false;st=n;paint()});
+  ch.subscribe(s=>{if(s=='SUBSCRIBED')hello()});
+  setInterval(hello,10000);
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+  if(me===null)pick();else{shell();paint()}
+}
+if(PHONE)phoneInit();else hostInit();
+window.__t={draw:()=>draw(true),S:()=>S};
+</script>
+</body>
+</html>
