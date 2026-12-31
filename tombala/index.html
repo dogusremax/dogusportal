@@ -118,6 +118,24 @@ body.phone{overflow:hidden}
 #ph .grid b.rowdone.m::before{background:radial-gradient(circle at 34% 28%,#ffe9a0,#c99400 75%)}
 #ph .grid b.rowdone.m{color:#2a1d00}
 @keyframes tok{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+
+#right .card{background:var(--pc);color:#fff;border-radius:1.4vw;box-shadow:0 1vh 3vh rgba(0,0,0,.45),inset 0 0 0 .22vw rgba(255,255,255,.35)}
+#right .card.c1{box-shadow:0 0 0 .25vw var(--gold),0 1vh 3vh rgba(0,0,0,.4),inset 0 0 0 .22vw rgba(255,255,255,.35)}
+#right .card.win{box-shadow:0 0 0 .3vw #fff,0 0 3vw rgba(255,255,255,.7)}
+#right .card h2{color:#fff;text-transform:uppercase;letter-spacing:.03em}
+#right .card h2 small{background:#fff;color:var(--pcd)}
+#right .grid{gap:.25vw;background:var(--pcd);padding:.25vw;border-radius:.6vw}
+#right .grid b{background:var(--pe);color:transparent;transform:none;box-shadow:none;isolation:isolate;border-radius:.4vw}
+#right .grid b.n{background:#fffdf3;color:#1c1c28;box-shadow:inset 0 -.2vw 0 rgba(0,0,0,.08)}
+#right .grid b.m,#right .grid b.rowdone.m{background:#fffdf3;color:#fff;transform:none}
+#right .grid b.m::before{content:"";position:absolute;inset:6%;border-radius:50%;z-index:-1;background:radial-gradient(circle at 34% 28%,var(--pcl),var(--pcd) 75%);box-shadow:0 .3vw .6vw rgba(0,0,0,.4);animation:tok .45s cubic-bezier(.2,1.5,.4,1)}
+#right .grid b.rowdone.m::before{background:radial-gradient(circle at 34% 28%,#ffe9a0,#c99400 75%)}
+#right .grid b.rowdone.m{color:#2a1d00}
+
+.wheelwrap{position:relative;width:min(16vw,31vh);aspect-ratio:1;flex:none}
+#wh{z-index:0;position:absolute;inset:0;width:100%;height:100%;border-radius:50%;box-shadow:0 1.5vh 4vh rgba(220,28,46,.5)}
+.wheelwrap .ball{position:absolute;inset:30%;width:auto;height:auto;max-width:none;max-height:none;font-size:min(3.4vw,6.6vh);z-index:5;box-shadow:0 .6vh 2vh rgba(0,0,0,.6)}
+.ptr{position:absolute;left:50%;top:-1.4vh;width:0;height:0;margin-left:-1vw;border-left:1vw solid transparent;border-right:1vw solid transparent;border-top:2.4vh solid var(--gold);filter:drop-shadow(0 .4vh .4vh rgba(0,0,0,.6));z-index:3}
 </style>
 </head>
 <body>
@@ -125,7 +143,7 @@ body.phone{overflow:hidden}
   <section class="left">
     <div class="brand"><div class="logo">TOKKUŞ</div><h1>Ailesi Tombalası</h1></div>
     <div class="stage">
-      <div class="ball idle" id="ball">?</div>
+      <div class="wheelwrap"><canvas id="wh" width="640" height="640"></canvas><div class="ptr"></div><div class="ball idle" id="ball">?</div></div>
       <div class="info"><div class="lbl">Son çekilenler</div><div class="prev" id="prev"></div><div class="count" id="count">0 / 90</div></div>
     </div>
     <div class="btns">
@@ -170,7 +188,7 @@ function makeCard(){
 }
 function newGame(){
   S={cards:NAMES.map(()=>makeCard()),pool:shuffle(Array.from({length:90},(_,i)=>i+1)),drawn:[],aw:{c1:null,c2:null,t:null},over:false};
-  build();render(true);
+  build();render(true);drawWheel(Array.from({length:SEC},(_,i)=>i*5+1));
   $('ball').className='ball idle';$('ball').textContent='?';
   stopAuto();
 }
@@ -179,7 +197,7 @@ function build(){
   for(let i=1;i<=90;i++){const e=document.createElement('i');e.id='b'+i;e.textContent=i;b.appendChild(e)}
   const r=$('right');r.innerHTML='';
   S.cards.forEach((cd,p)=>{
-    const d=document.createElement('div');d.className='card';d.id='p'+p;
+    const d=document.createElement('div');d.className='card';d.id='p'+p;{const C=CARDCOL[p];d.style.setProperty('--pc',C[0]);d.style.setProperty('--pcd',C[1]);d.style.setProperty('--pcl',C[2]);d.style.setProperty('--pe',C[3])}
     d.innerHTML='<h2>'+NAMES[p]+'<small id="s'+p+'">0 / 15</small></h2><div class="grid">'+cd.map((row,ri)=>{let h='';for(let c=0;c<9;c++)h+='<b id="c'+p+'_'+ri+'_'+c+'" class="'+(row[c]?'n':'')+'">'+(row[c]||'')+'</b>';return h}).join('')+'</div>';
     r.appendChild(d);
   });
@@ -227,13 +245,30 @@ function announce(n){
   say(words(n)+'!',1.45,.9);
   say(words(n),1.0,.9);
 }
-let rolling=false;
+let rolling=false,rot=0;const SEC=18,SA=360/SEC;
+function drawWheel(nums){
+  const c=$('wh'),x=c.getContext('2d'),R=c.width/2;x.clearRect(0,0,c.width,c.height);
+  for(let i=0;i<SEC;i++){
+    const a0=(i-.5)*SA*Math.PI/180-Math.PI/2,a1=(i+.5)*SA*Math.PI/180-Math.PI/2;
+    x.beginPath();x.moveTo(R,R);x.arc(R,R,R-8,a0,a1);x.closePath();
+    x.fillStyle=i%2?'#1b2a8a':'#DC1C2E';x.fill();x.strokeStyle='#ffd166';x.lineWidth=3;x.stroke();
+    x.save();x.translate(R,R);x.rotate(i*SA*Math.PI/180);x.fillStyle='#fff';x.font='800 64px "Plus Jakarta Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(nums[i],0,-R*.72);x.restore();
+  }
+  x.beginPath();x.arc(R,R,R-4,0,7);x.lineWidth=10;x.strokeStyle='#ffd166';x.stroke();
+}
 function draw(fast){
   if(S.over||!S.pool.length||rolling||$('over').classList.contains('show'))return;
   if(fast===true){commit();return}
-  rolling=true;const b=$('ball');b.className='ball';b.style.transform='scale(1.06)';rollSound();
-  const iv=setInterval(()=>{b.textContent=1+rnd(90)},55);
-  setTimeout(()=>{clearInterval(iv);b.style.transform='';rolling=false;commit(true)},800);
+  rolling=true;const b=$('ball');b.className='ball idle';b.textContent='?';
+  const n=S.pool[S.pool.length-1],k=rnd(SEC);
+  const others=shuffle(Array.from({length:90},(_,i)=>i+1).filter(v=>v!=n));
+  const nums=[];for(let i=0;i<SEC;i++)nums.push(i==k?n:others[i]);
+  const w=$('wh');w.style.transition='none';rot=((rot%360)+360)%360;w.style.transform='rotate('+rot+'deg)';drawWheel(nums);void w.offsetWidth;
+  const delta=(((-k*SA-rot)%360)+360)%360,total=360*4+delta,T=3400;
+  w.style.transition='transform '+T+'ms cubic-bezier(.12,.6,.12,1)';rot+=total;w.style.transform='rotate('+rot+'deg)';
+  const steps=Math.round(total/SA);
+  for(let i=1;i<=steps;i++){const t=1-Math.pow(1-i/steps,1/3.2);setTimeout(()=>tone(500+(i%2)*90,0,.04,'triangle',.1),t*T*.92)}
+  setTimeout(()=>{rolling=false;commit(true)},T+80);
 }
 function commit(snd){
   const n=S.pool.pop();S.drawn.push(n);
@@ -262,7 +297,7 @@ function closeOver(){
   if(S.over)stopAuto();else resumeAuto();
 }
 let timer=null,wasAuto=false;
-function startAuto(){stopAuto();timer=setInterval(()=>draw(),5000);$('auto').textContent='Otomatik: Açık';$('auto').classList.add('on')}
+function startAuto(){stopAuto();timer=setInterval(()=>draw(),8000);$('auto').textContent='Otomatik: Açık';$('auto').classList.add('on')}
 function stopAuto(){clearInterval(timer);timer=null;wasAuto=false;$('auto').textContent='Otomatik: Kapalı';$('auto').classList.remove('on')}
 function pauseAuto(){wasAuto=!!timer;clearInterval(timer);timer=null}
 function resumeAuto(){if(wasAuto)startAuto();wasAuto=false}
