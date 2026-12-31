@@ -5,6 +5,7 @@
 <title>Tokkuş Ailesi Tombalası</title>
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Beş kişilik aile tombalası. 1-90 arası sayı çekilir, her oyuncunun 3 satırlı kartı otomatik işaretlenir, çinko 1, çinko 2 ve tombala kutlanır. Lacivert ve kırmızı, büyük ekran için tasarlanmış bir tombala oyunu.">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#050A30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -103,6 +104,7 @@ body.phone{overflow:hidden}
 .pick button{display:block;width:100%;margin:0 0 10px;font-size:20px;padding:16px}
 .toast{position:fixed;left:50%;top:6%;transform:translate(-50%,-300%);opacity:0;background:linear-gradient(160deg,var(--redd),var(--red),var(--coral));padding:1.6vmin 4vmin;border-radius:3vmin;font-weight:800;font-size:max(4.4vmin,18px);z-index:9;transition:transform .6s cubic-bezier(.2,1.4,.4,1);text-align:center;white-space:nowrap}
 .toast.show{transform:translate(-50%,0);opacity:1}
+.fsb{font-size:max(4.5vmin,20px)!important;text-decoration:none!important;color:#fff!important;background:rgba(255,255,255,.14)!important;border-radius:1.4vmin!important;padding:.4vmin 1.6vmin!important}
 .sw{font-size:max(2.4vmin,11px);color:#9aa5e8;text-decoration:underline;background:none;padding:0;border-radius:0}
 
 #ph .card{background:var(--pc,#2f6fe0);border-radius:2.4vmin;padding:1.6vmin 2vmin;color:#fff;box-shadow:0 1vmin 3vmin rgba(0,0,0,.5),inset 0 0 0 .5vmin rgba(255,255,255,.35);transform:none}
@@ -132,6 +134,7 @@ body.phone{overflow:hidden}
       <button id="voice" class="on">Sesli: Açık</button>
       <button id="again">Yeni Oyun</button>
       <button id="showqr">QR</button>
+      <button id="fs">Tam Ekran</button>
     </div>
     <div class="board" id="board"></div>
   </section>
@@ -284,6 +287,10 @@ function loop(){
   raf=parts.length?requestAnimationFrame(loop):null;
 }
 
+// ---- tam ekran ----
+const FSOK=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+function toggleFS(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(x){}}
+function fsTip(){const t=$('toast');t.textContent='iPhone: Paylaş > Ana Ekrana Ekle ile tam ekran açılır';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),5000)}
 // ---- canlı bağlantı ----
 let ROOM=null,ch=null,conn={},bct=null;
 function mkroom(){const A='ABCDEFGHJKLMNPRSTUVYZ23456789';let r='';for(let i=0;i<5;i++)r+=A[rnd(A.length)];return r}
@@ -300,7 +307,9 @@ function hostInit(){
   ch.on('broadcast',{event:'hello'},m=>{conn[m.payload.p]=Date.now();chips();sendState()});
   ch.subscribe(st=>{if(st=='SUBSCRIBED')sendState()});
   setInterval(sendState,6000);
-  $('go').onclick=()=>$('intro').classList.add('hide');
+  $('go').onclick=()=>{$('intro').classList.add('hide');if(FSOK&&!document.fullscreenElement)toggleFS()};
+  $('fs').onclick=toggleFS;
+  document.addEventListener('keydown',e=>{if(e.key=='f'||e.key=='F')toggleFS()});
   $('showqr').onclick=()=>$('intro').classList.remove('hide');
 }
 // ---- telefon ----
@@ -311,8 +320,9 @@ function phoneInit(){
   const ph=$('ph');
   function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');if(navigator.vibrate)navigator.vibrate([200,100,200]);setTimeout(()=>e.classList.remove('show'),4500)}
   function pick(){ph.innerHTML='<div class="pick"><h2>Siz kimsiniz?</h2>'+NAMES.map((n,i)=>'<button data-i="'+i+'">'+n+'</button>').join('')+'</div>';
-    ph.querySelectorAll('button').forEach(b=>b.onclick=()=>{me=+b.dataset.i;try{localStorage.setItem('tp_'+ROOM,me)}catch(e){}shell();hello();paint()})}
-  function shell(){ph.innerHTML='<div class="ptop"><div class="pball" id="pb">?</div><h1 id="pn"></h1><div class="plast" id="pl"></div><div class="pcnt" id="pc"></div></div><div class="hint">Telefonu yan çevirin</div><div class="card" id="pcard"></div>'+'<button class="sw" id="sw">Kişiyi değiştir</button>';
+    ph.querySelectorAll('button').forEach(b=>b.onclick=()=>{me=+b.dataset.i;try{localStorage.setItem('tp_'+ROOM,me)}catch(e){}shell();hello();paint();if(FSOK)toggleFS()})}
+  function shell(){ph.innerHTML='<div class="ptop"><div class="pball" id="pb">?</div><h1 id="pn"></h1><div class="plast" id="pl"></div><div class="pcnt" id="pc"></div><button class="sw fsb" id="pfs">⛶</button></div><div class="hint">Telefonu yan çevirin</div><div class="card" id="pcard"></div>'+'<button class="sw" id="sw">Kişiyi değiştir</button>';
+    $('pfs').onclick=()=>FSOK?toggleFS():fsTip();
     $('sw').onclick=()=>{me=null;try{localStorage.removeItem('tp_'+ROOM)}catch(e){}pick()}}
   function paint(){
     if(me===null||!$('pcard'))return;
