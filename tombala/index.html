@@ -228,7 +228,7 @@ const ON=['','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz'],T
 function words(n){return (TN[Math.floor(n/10)]+' '+ON[n%10]).trim()}
 let AC=null;
 function ac(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}return AC}
-function tone(f,t0,d,type,vol){const a=ac();if(!a||!$('voice').classList.contains('on'))return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(vol||.15,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+function tone(f,t0,d,type,vol){const a=ac();if(!a||($('voice')&&!$('voice').classList.contains('on')))return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(vol||.15,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
 function rollSound(){for(let i=0;i<14;i++)tone(180+i*28,i*.055,.05,'triangle',.12)}
 function dingSound(){tone(880,0,.5,'sine',.18);tone(1320,.08,.6,'sine',.12)}
 function fanfare(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.35,'square',.08))}
@@ -361,13 +361,14 @@ function hostInit(){
 // ---- telefon ----
 function phoneInit(){
   document.body.classList.add('phone');
-  ROOM=Q.get('oda');let me=null,st=null,prevAw={c1:null,c2:null,t:null},first=true;
+  ROOM=Q.get('oda');let prevSp=null,spk=false,me=null,st=null,prevAw={c1:null,c2:null,t:null},first=true;
   try{me=localStorage.getItem('tp_'+ROOM);me=me===null?null:+me}catch(e){}
   const ph=$('ph');
   function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');if(navigator.vibrate)navigator.vibrate([200,100,200]);setTimeout(()=>e.classList.remove('show'),4500)}
   function pick(){ph.innerHTML='<div class="pick"><h2>Siz kimsiniz?</h2>'+NAMES.map((n,i)=>'<button data-i="'+i+'">'+n+'</button>').join('')+'</div>';
     ph.querySelectorAll('button').forEach(b=>b.onclick=()=>{me=+b.dataset.i;try{localStorage.setItem('tp_'+ROOM,me)}catch(e){}shell();hello();paint();if(FSOK)toggleFS()})}
-  function shell(){ph.innerHTML='<div class="ptop"><div class="pball" id="pb">?</div><h1 id="pn"></h1><div class="plast" id="pl"></div><div class="pcnt" id="pc"></div><button class="sw fsb" id="pfs">⛶</button></div><div class="hint">Telefonu yan çevirin</div><div class="card" id="pcard"></div>'+'<button class="sw" id="sw">Kişiyi değiştir</button>';
+  function shell(){ph.innerHTML='<div class="ptop"><div class="pball" id="pb">?</div><h1 id="pn"></h1><div class="plast" id="pl"></div><div class="pcnt" id="pc"></div><button class="sw fsb" id="pspk">🔇</button><button class="sw fsb" id="pfs">⛶</button></div><div class="hint">Telefonu yan çevirin</div><div class="card" id="pcard"></div>'+'<button class="sw" id="sw">Kişiyi değiştir</button>';
+    $('pspk').onclick=()=>{spk=!spk;$('pspk').textContent=spk?'🔊':'🔇';if(spk){ac();dingSound();say('Ses açık',1.2,1)}else{try{speechSynthesis.cancel()}catch(e){}}};
     $('pfs').onclick=()=>FSOK?toggleFS():fsTip();
     $('sw').onclick=()=>{me=null;try{localStorage.removeItem('tp_'+ROOM)}catch(e){}pick()}}
   function paint(){
@@ -388,7 +389,11 @@ function phoneInit(){
   ch.on('broadcast',{event:'state'},m=>{
     const n=m.payload;
     if(!first){[['c1','ÇİNKO 1'],['c2','ÇİNKO 2'],['t','TOMBALA']].forEach(([k,t])=>{if(n.aw[k]&&!(st&&st.aw[k]))toast(t+'! '+n.aw[k].map(p=>NAMES[p].split(' ')[0]).join(' & '))})}
-    first=false;st=n;paint()});
+    const was=st?st.drawn.length:n.drawn.length;
+    first=false;st=n;paint();
+    if(spk&&n.drawn.length>was){const x=n.drawn[n.drawn.length-1];dingSound();try{speechSynthesis.cancel()}catch(e){}say(words(x)+'!',1.4,.9);say(words(x),1.0,.9)}
+    if(spk){[['c1','Çinko bir'],['c2','Çinko iki'],['t','Tombala']].forEach(([k,t])=>{if(n.aw[k]&&!(prevSp&&prevSp[k])){fanfare();say(t+'! '+n.aw[k].map(p=>NAMES[p]).join(' ve '),1.5,1.1)}})}
+    prevSp=n.aw});
   ch.subscribe(s=>{if(s=='SUBSCRIBED')hello()});
   setInterval(hello,10000);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
