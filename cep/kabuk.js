@@ -6,11 +6,11 @@ S = { kayitlar: [], iade: {}, sekme: 'bugun', ysekme: 'Islem', tur: 'sunum', fsb
 let O = null;
 window.veriAl = () => veriAl();   // sunum.js ve kibris.js kayıttan sonra çağırır; dışarıdan görünmediği için kaydedilen iş "Bağlantı hatası" gösteriyordu (28.12)
 window.cepOturum = () => O;   // kisiler.js okur
-// 1 Ocak 2027 08:00 (TR) PIN yenileme: bu andan önce açılmış oturumlar eski PIN'i taşır, yeniden giriş istenir
+// 1 Ocak 2027 08:00 (TR) açılış. PIN'ler yenilenmedi (Umut 22.12 "Aynı PIN'le devam etsinler"), bu yüzden önceki oturumlar geçerli kalır; 1 Ocak sabahı herkesin oturumu boşuna düşmüştü
 const PIN_DEGISIM = Date.parse('2027-01-01T05:00:00Z');
 // Çıkış adresi (Umut 15.12 'çıkamıyorum'): dogusportal.com/cep/?cikis=1 oturumu kapatır
 try { if (/[?&]cikis=1/.test(location.search)) { ['cep_oturum_v1', 'cep_veri_v1', 'cep_etap_v1', 'cep_kisi_v1', 'cep_portfoy_v1', 'cep_takvim_v1', 'cep_musteri_v1', 'cep_kira_v1', 'cep_mtak_yon_v1', 'cep_mtak_ben_v1', 'cep_not_v1', 'cep_finans_v1', 'cep_moral_v1', 'cep_koc_v1', 'cep_astro_v1', 'cep_kasa_v1', 'cep_ofis_v1', 'ot_depo'].forEach(k => localStorage.removeItem(k)); history.replaceState(null, '', location.pathname); } } catch (e) {}
-try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2 || (Date.now() >= PIN_DEGISIM && !(O.t >= PIN_DEGISIM)))) O = null; } catch (e) {}
+try { O = JSON.parse(localStorage.getItem(OT)); if (O && (O.exp < Date.now() || O.v !== 2)) O = null; } catch (e) {}
 /* 25.12.2026 (Umut "tek şifre ve güvenli"): PIN telefonda saklanmaz, yalnız oturum anahtarı durur. Eski oturumda ve sayfalarda kalmış PIN'ler burada silinir. */
 const PIN_KALINTI = ['dogusBrokerPin', 'dogusBrokerOnay', 'dogusBrokerAd', 'skorbordPin', 'kiraPin', 'fsbo_pin', 'oda_pin', 'kb_pin', 'portfoyPin', 'pd_pin', 'ua_pin', 'destek_pin', 'ilan_pin', 'sk_pin', 'hm_pin', 'posta_pin', 'gk_pin'];
 const pinKalintiSil = d => { try { PIN_KALINTI.forEach(k => d.removeItem(k)); } catch (e) {} };
@@ -702,7 +702,7 @@ document.addEventListener('submit', async e => {
       sor.catch(() => {});
       // Hızlı giriş: kasa bu PIN'le açılırsa ekran hemen gelir; aynı PIN'i sunucu arkadan onaylar
       let geldi = false; sor.then(() => { geldi = true; }, () => {});
-      const ks = KASA.varMi() ? await KASA.ac(pin, Date.now() >= PIN_DEGISIM ? PIN_DEGISIM : 0) : null;
+      const ks = KASA.varMi() ? await KASA.ac(pin, 0) : null;
       if (ks && !geldi) {
         ks.yaz(); O = ks.o; delete O.pin; onayT = ks.onay; const acik = O;
         try { localStorage.setItem(OT, JSON.stringify(O)); localStorage.setItem('cep_pin_uz', String(pin.length)); } catch (x) {}
