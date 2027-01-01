@@ -3777,7 +3777,7 @@ function triggerDownload(blob, name){
 }
 /* mobil: hazır PDF paneli — kullanıcı GERÇEK bağlantıya dokunur, iOS/Android reddedemez */
 let pdfCache = { key:null, blob:null };
-function docKey(){ return (currentTpl?currentTpl.id:"") + "|" + JSON.stringify(V||{}); }
+function docKey(){ return (currentTpl?currentTpl.id:"") + "|" + JSON.stringify({ ...V, __kayit: undefined }); }
 
 let currentPdf = { blob:null, name:null, url:null };
 function showPdfSheet(blob, name){
@@ -3820,12 +3820,18 @@ function closePdfSheet(){
 /* =================== DRIVE'A KAYDET =================== */
 const DRIVE_ENDPOINT = 'https://script.google.com/macros/s/AKfycby3N2cq5LI99_UgjzlxIjZr7looJz88Rft-BJ9E5ZgP9-ZmUEmoXARoIm717JAmTGuD/exec';
 
-/* isim penceresi — prompt() mobil PWA'da yutulabildiği için kendi modalimiz */
-function askName(suggested){
+/* isim penceresi — prompt() mobil PWA'da yutulabildiği için kendi modalimiz.
+   onceki: bu form daha önce kaydedildiyse {ad, baskaKisi}. O zaman "güncelle" / "yeni evrak" seçtirir ki
+   her düzeltmede kayıtlara yeni bir imzasız kopya eklenmesin. Dönen: null ya da {ad, guncelle}. */
+function askName(suggested, onceki){
   return new Promise(resolve=>{
     let m = document.getElementById("nameModal");
     if (!m){ m = document.createElement("div"); m.id = "nameModal"; document.body.appendChild(m); }
     m.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(15,20,40,.55);display:flex;align-items:center;justify-content:center;padding:18px;";
+    const ana = "width:100%;padding:13px;border:0;background:#1A56C4;color:#fff;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px";
+    const ikinci = "width:100%;padding:13px;border:1px solid #1A56C4;background:#fff;color:#1A56C4;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px";
+    const gun = `<button id="nmGun" style="${onceki && onceki.baskaKisi ? ikinci : ana}">🔄 Önceki kaydı güncelle</button>`;
+    const yeni = `<button id="nmOk" style="${onceki && !onceki.baskaKisi ? ikinci : ana}">${onceki ? "➕ Yeni evrak olarak kaydet" : "Kaydet"}</button>`;
     m.innerHTML = `
       <div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.3)">
         <div style="font-weight:700;font-size:17px;color:#12275C;margin-bottom:4px">Kayıt adı</div>
@@ -3834,23 +3840,42 @@ function askName(suggested){
           style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #C9D2E3;border-radius:10px;font-size:16px;outline:none"
           placeholder="Örn. Ahmet Yılmaz Bağdat Cad.">
         <div id="nmErr" style="color:#C8102E;font-size:12px;margin-top:6px;display:none">Lütfen bir ad girin.</div>
-        <div style="display:flex;gap:8px;margin-top:16px">
-          <button id="nmCancel" style="flex:1;padding:12px;border:1px solid #C9D2E3;background:#fff;border-radius:10px;font-size:15px;cursor:pointer">Vazgeç</button>
-          <button id="nmOk" style="flex:1;padding:12px;border:0;background:#1A56C4;color:#fff;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">Kaydet</button>
-        </div>
+        ${onceki ? `<div style="font-size:13px;color:#12275C;background:#EEF3FC;border-radius:10px;padding:10px 12px;margin-top:12px;word-break:break-word">Bu form daha önce <b>${esc(onceki.ad)}</b> adıyla kaydedildi. ${onceki.baskaKisi ? "İsim değişmiş: başka bir müşteri içinse yeni evrak olarak kaydedin." : "Düzeltme yaptıysanız önceki kaydı güncelleyin; kayıtlarda ikinci kopya oluşmaz."}</div>` : ""}
+        <div style="margin-top:8px">${onceki ? (onceki.baskaKisi ? yeni + gun : gun + yeni) : yeni}</div>
+        <button id="nmCancel" style="width:100%;padding:12px;border:1px solid #C9D2E3;background:#fff;border-radius:10px;font-size:15px;cursor:pointer;margin-top:8px">Vazgeç</button>
       </div>`;
     const inp = document.getElementById("nmInp");
     inp.value = suggested || "";
     setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(_){ console.warn('Sessiz hata:', _); } }, 60);
     const done = (val)=>{ m.style.display="none"; m.innerHTML=""; resolve(val); };
-    document.getElementById("nmCancel").onclick = ()=> done(null);
-    document.getElementById("nmOk").onclick = ()=>{
+    const bitir = (guncelle)=>{
       const v = (inp.value||"").trim();
       if (!v){ document.getElementById("nmErr").style.display="block"; inp.focus(); return; }
-      done(v);
+      done({ ad: v, guncelle });
     };
-    inp.onkeydown = (e)=>{ if (e.key === "Enter") document.getElementById("nmOk").click(); };
+    document.getElementById("nmCancel").onclick = ()=> done(null);
+    document.getElementById("nmOk").onclick = ()=> bitir(false);
+    if (onceki) document.getElementById("nmGun").onclick = ()=> bitir(true);
+    inp.onkeydown = (e)=>{ if (e.key === "Enter") bitir(!!onceki && !onceki.baskaKisi); };
   });
+}
+
+/* Formun kayıtlardaki karşılığı: V.__kayit = {id: Drive dosyası, ad: kayıt adı, kisi: o günkü müşteri adı}. Taslakla birlikte saklanır. */
+const kayitDosyaId = link => ((String(link||"").match(/\/d\/([\w-]{20,})/) || [])[1] || "");
+const kayitKisi = () => String(V[currentTpl.nameKey] || "").trim().toLocaleLowerCase("tr").replace(/\s+/g, " ");
+function kayitOnceki(){
+  const k = V.__kayit;
+  return k && k.id ? { ad: k.ad || "", baskaKisi: kayitKisi() !== (k.kisi || "") } : null;
+}
+function kayitBagla(s, link){
+  const id = kayitDosyaId(link);
+  if (!id || !s.v) return;
+  s.v.__kayit = { id, ad: s.kayitAdi, kisi: s.kisi };
+  // Kaydedilirken başka evraka geçildiyse yalnız o evrakın taslağı güncellenir
+  try {
+    const t = s.v === V ? V : JSON.parse(localStorage.getItem(s.taslak) || "null");
+    if (t){ t.__kayit = s.v.__kayit; localStorage.setItem(s.taslak, JSON.stringify(t)); }
+  } catch(err){ console.warn('Sessiz hata:', err); }
 }
 
 function blobToBase64(blob){
@@ -3870,60 +3895,6 @@ function showDriveSheet(html){
   s.style.display = "flex";
 }
 function closeDriveSheet(){ const s=document.getElementById("drvSheet"); if(s){ s.style.display="none"; s.innerHTML=""; } }
-
-async function saveDrive(btn){
-  if (!confirmMissing()) return;
-  const suggested = (V[currentTpl.nameKey] || "").trim();
-  const kayitAdi = await askName(suggested);
-  if (!kayitAdi) return;
-
-  const old = btn.textContent;
-  btn.disabled = true; btn.textContent = "⏳ Kaydediliyor…";
-  try{
-    const blob = await buildPdfBlob();
-    const b64 = await blobToBase64(blob);
-    const d = new Date();
-    const tarih = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    const danisman = me.admin ? "Umut Tokkuş" : me.name;
-    const safe = kayitAdi.replace(/[\\/:*?"<>|]/g, "-");
-    const dosyaAdi = `${safe} _ ${currentTpl.title} _ ${tarih} _ ${danisman}.pdf`;
-
-    const p = new URLSearchParams();
-    p.append("action", "saveEvrak");
-    p.append("pin", (me && me.pin) || "");
-    p.append("danisman", danisman);
-    p.append("evrak", currentTpl.title);
-    p.append("kayitAdi", kayitAdi);
-    p.append("dosyaAdi", dosyaAdi);
-    p.append("mime", "application/pdf");
-    p.append("veri", b64);
-    p.append("tplId", currentTpl.id);
-    try { p.append("formVeri", JSON.stringify(V||{})); } catch(_){ p.append("formVeri","{}"); }
-
-    const r = await fetch(DRIVE_ENDPOINT, { method:"POST", body:p, redirect:"follow" });
-    const txt = await r.text();
-    let j = {}; try{ j = JSON.parse(txt); }catch(_){ console.warn('Sessiz hata:', _); }
-
-    if (j && j.ok){
-      showDriveSheet(`
-        <div style="font-size:34px;line-height:1">✅</div>
-        <div style="font-weight:700;font-size:18px;color:#12275C;margin:8px 0 4px">Drive'a kaydedildi</div>
-        <div style="font-size:13px;color:#5B6470;word-break:break-word;margin-bottom:14px">${dosyaAdi}</div>
-        ${j.link?`<a href="${j.link}" target="_blank" rel="noopener" style="display:block;padding:12px;background:#1A56C4;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;margin-bottom:8px">📂 Drive'da Aç</a>`:""}
-        <button onclick="closeDriveSheet()" style="width:100%;padding:12px;border:1px solid #C9D2E3;background:#fff;border-radius:10px;font-size:15px;cursor:pointer">Kapat</button>`);
-    } else {
-      throw new Error((j && j.error) ? j.error : "Sunucu yanıtı beklenmedik: " + txt.slice(0,120));
-    }
-  }catch(e){
-    showDriveSheet(`
-      <div style="font-size:34px;line-height:1">⚠️</div>
-      <div style="font-weight:700;font-size:18px;color:#C8102E;margin:8px 0 4px">Kaydedilemedi</div>
-      <div style="font-size:13px;color:#5B6470;word-break:break-word;margin-bottom:14px">${(e&&e.message)||e}</div>
-      <button onclick="closeDriveSheet()" style="width:100%;padding:12px;border:1px solid #C9D2E3;background:#fff;border-radius:10px;font-size:15px;cursor:pointer">Kapat</button>`);
-  }finally{
-    btn.disabled = false; btn.textContent = old;
-  }
-}
 
 /* =================== KAYITLAR PANELİ ===================
    Danışman kendi kayıtlarını, broker herkesinkini görür. */
@@ -3996,6 +3967,9 @@ function kytDuzenle(i){
   if (!tpl){ alert("Bu evrak türü uygulamada bulunamadı."); return; }
   // form verisini yükle + taslağa yaz, sonra şablonu aç
   V = veri || {};
+  currentTpl = tpl;
+  const kid = kayitDosyaId(k.link);
+  if (kid) V.__kayit = { id: kid, ad: k.kayitAdi, kisi: kayitKisi() }; else delete V.__kayit;
   localStorage.setItem(draftKey(tpl.id), JSON.stringify(V));
   closeKayitlar();
   openTpl(tpl.id);
@@ -4014,6 +3988,7 @@ async function kytSil(i){
     const p = new URLSearchParams();
     p.append("action", "deleteEvrak");
     p.append("link", k.link);
+    p.append("pin", (me && me.pin) || "");   // sunucu silme için giriş ister; PIN gitmeyince "yetki" hatası veriyordu
     const r = await fetch(DRIVE_ENDPOINT, { method:"POST", body:p, redirect:"follow" });
     const txt = await r.text();
     let j = {}; try{ j = JSON.parse(txt); }catch(_){ console.warn('Sessiz hata:', _); }
@@ -4068,26 +4043,29 @@ function kytRender(q){
 /* =================== TEK BUTON: KAYDET ===================
    İsim sor → PDF'i bir kez üret → Drive'a yükle →
    aynı panelde cihaza indirme seçeneğini sun. */
-let lastSave = { blob:null, name:null, kayitAdi:null, danisman:null };
+let lastSave = { blob:null, name:null, kayitAdi:null, danisman:null };   // kid, guncelle, tpl, formVeri, v, kisi, taslak: kaydet() doldurur
 
-async function driveUpload(blob, kayitAdi, dosyaAdi, danisman){
+async function driveUpload(s){
+  const { blob, kayitAdi, name: dosyaAdi, danisman } = s;
   try{
     const b64 = await blobToBase64(blob);
     const p = new URLSearchParams();
     p.append("action", "saveEvrak");
     p.append("pin", (me && me.pin) || "");
     p.append("danisman", danisman);
-    p.append("evrak", currentTpl.title);
+    p.append("evrak", s.tpl.title);
     p.append("kayitAdi", kayitAdi);
     p.append("dosyaAdi", dosyaAdi);
     p.append("mime", "application/pdf");
     p.append("veri", b64);
-    p.append("tplId", currentTpl.id);
-    try { p.append("formVeri", JSON.stringify(V||{})); } catch(_){ p.append("formVeri","{}"); }
+    p.append("tplId", s.tpl.id);
+    p.append("kid", s.kid);   // aynı kayıt tekrar denenirse sunucu ikinci dosya açmaz
+    if (s.guncelle) p.append("guncelle", s.guncelle);
+    p.append("formVeri", s.formVeri);
     const r = await fetch(DRIVE_ENDPOINT, { method:"POST", body:p, redirect:"follow" });
     const txt = await r.text();
     let j = {}; try{ j = JSON.parse(txt); }catch(_){ console.warn('Sessiz hata:', _); }
-    if (j && j.ok) return { ok:true, link:j.link };
+    if (j && j.ok){ kayitBagla(s, j.link); return { ok:true, link:j.link, guncellendi:!!j.guncellendi }; }
     return { ok:false, error:(j && j.error) ? j.error : ("Sunucu yanıtı beklenmedik: " + txt.slice(0,120)) };
   }catch(e){
     return { ok:false, error:(e && e.message) ? e.message : String(e) };
@@ -4097,8 +4075,10 @@ async function driveUpload(blob, kayitAdi, dosyaAdi, danisman){
 async function kaydet(btn){
   if (!confirmMissing()) return;
   const suggested = (V[currentTpl.nameKey] || "").trim();
-  const kayitAdi = await askName(suggested);
-  if (!kayitAdi) return;
+  const onceki = kayitOnceki();
+  const secim = await askName(onceki && !onceki.baskaKisi ? onceki.ad : suggested, onceki);
+  if (!secim) return;
+  const kayitAdi = secim.ad;
 
   const old = btn.textContent;
   btn.disabled = true; btn.textContent = "⏳ Hazırlanıyor…";
@@ -4115,14 +4095,16 @@ async function kaydet(btn){
     const safe = kayitAdi.replace(/[\\/:*?"<>|]/g, "-");
     const dosyaAdi = `${safe} _ ${currentTpl.title} _ ${tarih} _ ${danisman}.pdf`;
 
-    lastSave = { blob, name:dosyaAdi, kayitAdi, danisman };
+    const kid = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    lastSave = { blob, name:dosyaAdi, kayitAdi, danisman, kid, guncelle: secim.guncelle ? V.__kayit.id : "", tpl: currentTpl,
+                 formVeri: JSON.stringify({ ...V, __kayit: undefined, kid }), v: V, kisi: kayitKisi(), taslak: draftKey(currentTpl.id) };
     currentPdf = { blob, name:dosyaAdi, url:URL.createObjectURL(blob) };
 
     btn.textContent = "⏳ Drive'a yükleniyor…";
     updateBusy("Drive'a yükleniyor…", Math.round(blob.size/1024) + " KB gönderiliyor");
-    const r = await driveUpload(blob, kayitAdi, dosyaAdi, danisman);
+    const r = await driveUpload(lastSave);
     hideBusy();
-    showSaveSheet(r.ok ? { ok:true, link:r.link, name:dosyaAdi }
+    showSaveSheet(r.ok ? { ok:true, link:r.link, name:dosyaAdi, guncellendi:r.guncellendi }
                        : { ok:false, error:r.error, name:dosyaAdi });
   }catch(e){
     hideBusy();
@@ -4161,9 +4143,9 @@ async function retryDrive(b){
   if (!lastSave.blob) return;
   const old = b.textContent;
   b.disabled = true; b.textContent = "⏳ Yükleniyor…";
-  const r = await driveUpload(lastSave.blob, lastSave.kayitAdi, lastSave.name, lastSave.danisman);
+  const r = await driveUpload(lastSave);
   b.disabled = false; b.textContent = old;
-  showSaveSheet(r.ok ? { ok:true, link:r.link, name:lastSave.name }
+  showSaveSheet(r.ok ? { ok:true, link:r.link, name:lastSave.name, guncellendi:r.guncellendi }
                      : { ok:false, error:r.error, name:lastSave.name });
 }
 
@@ -4193,7 +4175,7 @@ function showSaveSheet(s){
 
   const head = s.ok
     ? `<div style="font-size:34px;line-height:1">✅</div>
-       <div style="font-weight:700;font-size:18px;color:#0E7A3D;margin:8px 0 4px">Drive'a kaydedildi</div>`
+       <div style="font-weight:700;font-size:18px;color:#0E7A3D;margin:8px 0 4px">${s.guncellendi ? "Önceki kayıt güncellendi" : "Drive'a kaydedildi"}</div>`
     : `<div style="font-size:34px;line-height:1">⚠️</div>
        <div style="font-weight:700;font-size:18px;color:#C8102E;margin:8px 0 4px">Drive'a kaydedilemedi</div>
        <div style="font-size:12px;color:#C8102E;word-break:break-word;margin-bottom:6px;white-space:pre-line">${esc(s.error||"")}</div>

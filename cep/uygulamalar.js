@@ -7,7 +7,7 @@ window.CEP_UYG = [
     ['hesap', 'Hesaplama Araçları', 'Kira artışı, harç, kredi', '/hesaplama.html'],
     ['hbedel', 'Hizmet Bedeli Paylaşımı', 'Şirketi olmayan danışmanın payı, KDV', '/hizmet-bedeli.html'],
     ['satislist', 'Satış Hazırlık Listesi', 'Tapuya gitmeden önce gerekenler', '/tapu-satis-listesi.html'],
-    ['matbu', 'Matbu Evrak Arşivim', 'Sözleşme, form, yer gösterme', '/cep/matbu/?v=2'],
+    ['matbu', 'Matbu Evrak Arşivim', 'Sözleşme, form, yer gösterme', '/cep/matbu/?v=3'],
     ['yergoster', 'Yer Gösterme', 'Müşteriye imzalat, gösterim puanı', '/cep/matbu/yer-gosterme.html?v=2']
   ]},
   { grup: 'Müşteri ve takvim', l: [
