@@ -1927,7 +1927,7 @@ const ADVISOR_PHOTOS={
   'Gamze Yetkin':     ['1qQjf0VhmCwLywOD9yBsMguPlCMt7wJr9'],
   'Gizem Gök':        ['1ppuPVDhFcBZyY4QDBMHgL7acTy6SAQdR'],
   'İrem Aleyna Tetik':['1K6kJuM3AnValMiy41pLuqN66WQmDXLjT'],
-  'Aysun&Orhan Team': ['1qCW-9vQSnRgSNrqcUn_xIeuYP7oM2Wp9','1JNN6eHt1Vy4YR-_taSkZxSQ7jrhDaxge'],
+  'Aysun&Orhan Team': ['/assets/ekip/avatar/aysun.jpg','1JNN6eHt1Vy4YR-_taSkZxSQ7jrhDaxge'],
   'Umut Tokkuş':      ['1K8Ue_RzlvD5ZwA2kqKj_O9AXuI2KaBYe'],
   'Özlem Varol':      ['1ZcDqNhYVBJlARSUk46APolmWsyZLMexe']
 };
@@ -1941,7 +1941,7 @@ function avatarHTML(name,size,fontPx){
   const i=Math.max(0,ADVISORS.findIndex(a=>a.name===name));
   const bg=AVATAR_COLORS[i%AVATAR_COLORS.length];
   const ids=ADVISOR_PHOTOS[name]||[];
-  const imgs=ids.map(id=>`<img src="https://lh3.googleusercontent.com/d/${id}=w200" alt="" width="72" height="72" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://drive.google.com/thumbnail?id=${id}&sz=w200'}else{this.remove()}">`).join('');
+  const imgs=ids.map(id=>id[0]==='/'?`<img src="${id}" alt="" width="72" height="72" loading="lazy" decoding="async" onerror="this.remove()">`:`<img src="https://lh3.googleusercontent.com/d/${id}=w200" alt="" width="72" height="72" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://drive.google.com/thumbnail?id=${id}&sz=w200'}else{this.remove()}">`).join('');
   return `<span class="av${ids.length>1?' duo':''}" style="width:${size}px;height:${size}px;background:${bg};font-size:${fontPx}px">${advInitials(name)}${imgs}</span>`;
 }
 function buildAdvisorGrid(){
