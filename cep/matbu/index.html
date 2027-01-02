@@ -4314,10 +4314,12 @@ async function techsignGonder(){
     const tel = s.querySelector(".tTel").value.replace(/\D/g, "").replace(/^90/, "0");
     const rol = s.dataset.rol || "";
     if (!ad){ msg.textContent = rol + " için ad soyad yazın."; return; }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(eposta)){ msg.textContent = ad + " için geçerli bir e-posta yazın."; return; }
+    // E-posta isteğe bağlı: yoksa link ve şifre yalnız SMS ile gider, o zaman cep telefonu şart (Umut, 2.1.2027)
+    if (!eposta && !tel){ msg.textContent = ad + " için e-posta ya da cep telefonu yazın."; return; }
+    if (eposta && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(eposta)){ msg.textContent = ad + " için geçerli bir e-posta yazın."; return; }
     // Müşteri satırında ofis / danışman / uydurma bilgi olmaz (kimlik filtresi)
     if (!/DANIŞMAN|CONSULTANT/i.test(rol)){
-      const h = kfMailHata(eposta, ad) || kfTelHata(tel, ad);
+      const h = (eposta && kfMailHata(eposta, ad)) || kfTelHata(tel, ad);
       if (h){ msg.textContent = ad + ": " + h; return; }
     }
     if (tel && !/^05\d{9}$/.test(tel)){ msg.textContent = ad + " için telefonu 05XX XXX XX XX biçiminde yazın."; return; }
@@ -4328,7 +4330,7 @@ async function techsignGonder(){
   if (!b.dataset.onay){
     const br = document.getElementById("tBroker"), brk = tsBrokerKayit();
     msg.className = "tsMsg b";
-    msg.innerHTML = "<b>İmza linki şu kişilere gidecek:</b><br>" + taraflar.map(t => tsEsc(t.ad) + " · " + tsEsc(t.eposta) + (t.tel ? " · SMS" : "")).join("<br>") +
+    msg.innerHTML = "<b>İmza linki şu kişilere gidecek:</b><br>" + taraflar.map(t => tsEsc(t.ad) + " · " + (t.eposta ? tsEsc(t.eposta) + (t.tel ? " · SMS" : "") : "yalnız SMS · " + tsEsc(fmtPhone(t.tel)))).join("<br>") +
       (br ? "<br>" + tsEsc(br.selectedOptions[0].text) + (brk ? " · " + tsEsc(brk.eposta) + (brk.tel ? " · SMS" : "") : "") + " · Broker" : "") + "<br>Doğruysa tekrar basın.";
     b.dataset.onay = "1"; b.textContent = "Evet, gönder";
     return;
@@ -4441,8 +4443,8 @@ async function techsignAc(){
   });
   const alanlar = k => `
       <label class="tsAlan">Ad soyad<input class="tAd" autocomplete="off" value="${tsEsc(k.ad)}" placeholder="Ad Soyad"></label>
-      <label class="tsAlan">E-posta<input class="tEposta" type="email" inputmode="email" autocomplete="off" value="${tsEsc(k.eposta||"")}" placeholder="İmza linki buraya gelir"></label>
-      <label class="tsAlan">Cep telefonu<input class="tTel" type="tel" inputmode="tel" autocomplete="off" value="${tsEsc(fmtPhone(k.tel||""))}" oninput="bicimYaz(this, fmtPhone, event)" placeholder="Yazılırsa SMS ile şifre de gider"></label>`;
+      <label class="tsAlan">E-posta (yoksa boş kalabilir)<input class="tEposta" type="email" inputmode="email" autocomplete="off" value="${tsEsc(k.eposta||"")}" placeholder="İmza linki buraya gelir"></label>
+      <label class="tsAlan">Cep telefonu<input class="tTel" type="tel" inputmode="tel" autocomplete="off" value="${tsEsc(fmtPhone(k.tel||""))}" oninput="bicimYaz(this, fmtPhone, event)" placeholder="Link ve şifre SMS ile gider"></label>`;
   const kart = k => {
     const rol = String(k.baslik || "").trim();
     if (k.logo) return `<div class="tsKart">
@@ -4474,14 +4476,15 @@ function techsignSonuc(j){
   const belge = currentTpl ? currentTpl.title : "Belge";
   const satir = x => {
     const tel = (x.tel || "").replace(/^0/, "90");
-    const metin = `Merhaba ${x.ad}, ${belge} Techsign üzerinden imzanıza gönderildi. E-postanıza gelen linkten ya da buradan imzalayabilirsiniz: ${x.link}`;
-    return `<div class="tsSatir2"><div><b>${tsEsc(x.ad)}</b><small>${tsEsc(x.rol)}${x.sms ? " · SMS gitti" : ""}</small></div><span class="tsPill t">İmza bekliyor</span></div>
+    const metin = `Merhaba ${x.ad}, ${belge} Techsign üzerinden imzanıza gönderildi. ${x.mailsiz ? "SMS ile" : "E-postanıza"} gelen linkten ya da buradan imzalayabilirsiniz: ${x.link}`;
+    return `<div class="tsSatir2"><div><b>${tsEsc(x.ad)}</b><small>${tsEsc(x.rol)}${x.mailsiz ? " · yalnız SMS gitti" : x.sms ? " · SMS gitti" : ""}</small></div><span class="tsPill t">İmza bekliyor</span></div>
       ${x.link && !x.broker && tel && !/DANIŞMAN|CONSULTANT/i.test(x.rol) ? `<a class="tsWa" href="https://wa.me/${tel}?text=${encodeURIComponent(metin)}" target="_blank" rel="noopener">WhatsApp'tan da hatırlat</a>` : ""}`;
   };
   m.innerHTML = `<div class="tsKap">
-    ${tsUst("Techsign'a gönderildi", "İmza linki herkesin e-postasına gitti")}
+    ${tsUst("Techsign'a gönderildi", j.taraflar.some(x => x.mailsiz) ? "İmza linki e-posta ve SMS ile gitti" : "İmza linki herkesin e-postasına gitti")}
     <div class="tsGovde">
       <div class="tsKart">${j.taraflar.map(satir).join("")}</div>
+      ${j.taraflar.some(x => x.mailsiz) ? `<div class="tsKart"><p class="tsMsg b" style="margin:0">E-postası olmayan imzacıya Techsign imzalı kopya gönderemez. İmzalar tamamlanınca PDF'i WhatsApp'tan iletmenizi rica ederiz.</p></div>` : ""}
       <div class="tsKart"><p class="tsMsg b" style="margin:0">${tsYetkiMi() ? "Herkes imzalayınca yetki Danışman Takip'e kendiliğinden yazılır, PDF arşive gider." : "Bütün imzalar tamamlanınca imzalı PDF kendiliğinden Drive klasörünüze konur. Durumu \"Gönderdiklerim\" listesinden görebilirsiniz."}</p></div>
       <button type="button" class="tsAna" onclick="tsKapat()">Tamam</button>
     </div></div>`;
